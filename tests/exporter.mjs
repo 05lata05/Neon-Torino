@@ -10,6 +10,7 @@ import validator from 'gltf-validator';
 import { buildGameplayData } from '../tools/gameplay_data.mjs';
 import { bays, facadeMaterial, facadeType, floorsOf, floorV } from '../tools/facades.mjs';
 import { boundingRect, clipConvex, roofModel } from '../tools/roofs.mjs';
+import { buildFacadeLayout, groundFloor, units, upperFloor } from '../tools/facade_kit.mjs';
 
 async function readExport(file) {
   const bytes = readFileSync(file);
@@ -143,12 +144,79 @@ assert.ok(near(floorsOf(1, 1, 19).f, 19) && near(floorV(9.5, floorsOf(1, 1, 19))
 assert.equal(bays(10), 3, 'whole window bays per wall');
 assert.ok(near(bays(1), 1 / 3), 'short walls keep their width');
 
+// Facade kit layout: walls in 1.5 m units, the upper-floor rhythm, shop fronts and the entrance on the ground floor.
+assert.deepEqual(units(10), { n: 6, scale: 10 / 9 }, 'whole units, stretched to fill the wall');
+assert.deepEqual(units(1), { n: 1, scale: 1 / 1.5 }, 'a short wall is one unit');
+assert.equal(upperFloor(10, 'street'), 'WWBWWBWW', 'window, French window, window, leftovers at the ends');
+assert.equal(upperFloor(3, 'other'), 'WWW');
+assert.equal(upperFloor(2, 'party'), 'XX');
+assert.deepEqual(groundFloor(10, 'street', [0, 1], true), {
+  pieces: 'SSEWW',
+  placed: [
+    { shop: 0, piece: 0 },
+    { shop: 1, piece: 1 },
+  ],
+});
+assert.deepEqual(groundFloor(2, 'street', [0]), { pieces: 'WW', placed: [] }, 'no room for a shop front');
+assert.equal(groundFloor(3, 'party', [0], true).pieces, 'XXX', 'nothing opens on a party wall');
+{
+  // a 30 x 12 m block between a street (south) and a neighbour (west), a shop on its street side
+  const block = [
+    [0, 0],
+    [30, 0],
+    [30, 12],
+    [0, 12],
+  ];
+  const neighbour = [
+    [-10, 0],
+    [0, 0],
+    [0, 12],
+    [-10, 12],
+  ];
+  const { layout, stats } = buildFacadeLayout(
+    [
+      { index: 0, outer: block, holes: [], levels: 5, height: 16, material: 'Facade_Block_Ochre', block: true },
+      { index: 1, outer: neighbour, holes: [], levels: 2, height: 6, material: 'Facade_Historic_Ochre', block: false },
+    ],
+    [
+      {
+        pts: [
+          [-50, 20],
+          [80, 20],
+        ],
+        reach: 6.5,
+      },
+    ],
+    [
+      ['n1', 'Panetteria', 'shop=bakery', null, [24, 14]],
+      ['n2', 'Upstairs', 'office=company', 2, [5, 14]],
+    ],
+    [0, 0],
+    point => point,
+  );
+  assert.equal(layout.buildings.length, 1, 'only the kit buildings');
+  const walls = layout.buildings[0].walls;
+  assert.deepEqual(
+    walls.map(w => w.kind),
+    ['other', 'other', 'street', 'party'],
+  );
+  const front = walls[2];
+  assert.deepEqual(front.normal, [0, 1], 'outward normal towards the street');
+  assert.equal(front.upper, upperFloor(20, 'street'));
+  assert.deepEqual(front.shops, [{ piece: 3, osmId: 'n1', name: 'Panetteria', category: 'shop=bakery' }], 'shop front near its point');
+  assert.ok(front.ground.includes('E'), 'the entrance on the street wall');
+  assert.equal(stats.shops, 1, 'a shop above the ground floor gets no shop front');
+}
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const temporary = mkdtempSync(path.join(tmpdir(), 'neon-torino-export-'));
 try {
   const freshFile = path.join(temporary, 'fresh.glb');
   const freshData = path.join(temporary, 'gameplay.json');
-  execFileSync(process.execPath, [path.join(root, 'tools/export_gltf.mjs'), freshFile, freshData], { stdio: 'inherit' });
+  const freshFacades = path.join(temporary, 'facades.json');
+  execFileSync(process.execPath, [path.join(root, 'tools/export_gltf.mjs'), freshFile, freshData, freshFacades], {
+    stdio: 'inherit',
+  });
   const fresh = await readExport(freshFile);
   const committed = await readExport(path.join(root, 'unreal/import/santa_rita.glb'));
   const stale = 'The committed 3D export is out of date. Run npm run unreal and commit the regenerated GLB.';
@@ -195,6 +263,19 @@ try {
   );
   const stored = readFileSync(path.join(root, 'unreal/import/santa_rita_data.json'), 'utf8');
   assert.ok(stored === readFileSync(freshData, 'utf8'), 'Gameplay export is stale. Run npm run unreal.');
+  const facades = readFileSync(freshFacades, 'utf8');
+  const layout = JSON.parse(facades);
+  assert.deepEqual(layout.coordinates.originMapMetres, data.coordinates.originMapMetres);
+  assert.ok(layout.buildings.length > 0, 'Missing facade kit buildings');
+  for (const b of layout.buildings)
+    for (const w of b.walls) {
+      const width = s => [...s].reduce((sum, c) => sum + layout.pieces[c].units, 0) * layout.unit * w.scale;
+      const len = Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]);
+      assert.ok(Math.abs(width(w.ground) - len) < 0.05 && Math.abs(width(w.upper) - len) < 0.05, 'pieces fill the wall');
+      for (const s of w.shops || []) assert.equal(w.ground[s.piece], 'S');
+    }
+  const storedFacades = readFileSync(path.join(root, 'unreal/import/santa_rita_facades.json'), 'utf8');
+  assert.ok(storedFacades === facades, 'Facade layout export is stale. Run npm run unreal.');
   console.log('Unreal export is valid and matches the current map.');
 } finally {
   rmSync(temporary, { recursive: true, force: true });

@@ -6,6 +6,7 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
 - `import/santa_rita.glb`: Santa Rita as a 3D file (roads, sidewalks, parks, water, pitches, buildings with their
   real footprints, courtyards and heights, the landmarks). Generated from `data/torino.json` by
   `tools/export_gltf.mjs` (`npm run unreal`): never edit it by hand, regenerate it when the map data changes.
+- `import/santa_rita_facades.json`: where the facade kit pieces go on the apartment blocks (see "Facade kit layout").
 - `scripts/build_level.py`: editor script that rebuilds the city in the SantaRita level in one go (steps 4–6 below):
   imports the .glb, sets collision, places one actor per mesh, sets the game mode and the Player Start, saves.
   Tried in Unreal Engine 5.8. When the .glb has not changed it changes no file, so Git sees nothing to commit.
@@ -66,6 +67,22 @@ as the city import when placing it in Unreal.
   A point is the mapped location or a marker derived from the mapped outline. Confirm the floor, storefront and
   orientation in the editor before placing a sign. The data is for scenery, as described in [the realism standard](../docs/REALISM.md).
   To refresh `data/santa_rita_shop_signs.json` from the map tiles, run `npm run map`, then `npm run unreal`.
+
+## Facade kit layout
+
+`npm run unreal` also writes `import/santa_rita_facades.json`: the layout of the facade kit (`art/ASSETS.md`, A4) on
+the 1950s–70s apartment blocks (facade type `block`, 3 levels or more), for the C++ assembly. Same origin and axes as
+`santa_rita_data.json`. The rules and the invented details are at the top of `tools/facade_kit.mjs`.
+
+- `unit` is 1.5 m; `pieces` maps a letter to its kit asset and width in units: `W` window with roller shutter (1),
+  `B` French window with balcony (2), `S` shop front (3), `E` building entrance (2), `X` blank (1).
+- Each of `buildings` has the GLB building index, its facade `material`, `levels`, `groundFloorHeight` (4 m),
+  `floorHeight` (3 m), `height` and its outer `walls` in ring order, so every wall start is a corner.
+- A wall goes `from` → `to`, with the outward `normal`, `kind` (`street`, `party` or `other`), `scale` (every piece is
+  stretched along the wall by it, so the pieces fill the wall exactly), the `ground` floor pieces and the `upper`
+  pieces (the same for every floor above). Pieces are laid from `from` to `to`.
+- `shops` on a wall: the index of its `S` piece in `ground` and the real `osmId`, `name` and `category`, for the
+  sign on the sign band.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 

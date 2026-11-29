@@ -1,5 +1,6 @@
 // Exports Santa Rita from data/torino.json to a glTF file (unreal/import/santa_rita.glb) for the Unreal Engine prototype.
-// Usage: node tools/export_gltf.mjs [out.glb [gameplay.json]]. Without arguments, write both Unreal imports.
+// Usage: node tools/export_gltf.mjs [out.glb [gameplay.json [facades.json]]]. Without arguments, write all three
+// Unreal imports (the facade kit layout comes from tools/facade_kit.mjs).
 //
 // What goes in (real data): roads with their widths, green areas, water, pitches, parking, buildings with their
 // real footprints, courtyards and heights (OSM levels or Arpa Piemonte), the Santa Rita landmarks.
@@ -16,12 +17,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ShapeUtils, Vector2 } from 'three';
 import { buildGameplayData } from './gameplay_data.mjs';
+import { buildFacadeLayout } from './facade_kit.mjs';
 import { bays, FACADE_MATERIALS, facadeMaterial, facadeType, floorsOf, floorV } from './facades.mjs';
 import { clipConvex, roofModel, splitEdge } from './roofs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = process.argv[2] || path.join(ROOT, 'unreal', 'import', 'santa_rita.glb');
 const DATA_OUT = process.argv[3] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_data.json'));
+const FACADES_OUT = process.argv[4] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_facades.json'));
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 'utf8'));
 const TILE = 250; // metres: meshes are split in tiles, so Unreal can cull and stream them
 
@@ -408,11 +411,13 @@ for (const a of DATA.A) {
 }
 
 const RW = { P: 15, S: 11, T: 9, R: 7.5, V: 5, X: 8 };
+const roadReach = []; // half the road plus its sidewalk, for the facade kit's street walls
 for (const r of roads) {
   let w = RW[r.cls] || 7;
   if (r.lanes > 0 && r.cls !== 'X' && r.cls !== 'V') w = Math.min(18, Math.max(RW[r.cls] * 0.6, r.lanes * 3.3 + 1.5));
   else if (r.cls === 'R' && r.oneway !== 0) w = 6;
   if (r.cls !== 'V') ribbon('Sidewalks', 'Sidewalk', r.pts, w + 6, 0.05);
+  roadReach.push({ pts: r.pts, reach: r.cls === 'V' ? w / 2 : w / 2 + 3 });
   ribbon('Roads', r.cls === 'V' ? 'Path' : 'Asphalt', r.pts, w, 0.08);
 }
 
@@ -427,6 +432,7 @@ const heightOf = (levels, kind) => {
 let nb = 0;
 const roofStats = { tagged: 0, small: 0, flat: 0 };
 const facadeStats = {};
+const kitBuildings = []; // every building, for the facade kit layout
 for (const [i, b] of DATA.B.entries()) {
   const outer = decPoly(b[2], DATA.qb),
     holes = b.slice(3).map(s => decPoly(s, DATA.qb));
@@ -446,6 +452,17 @@ for (const [i, b] of DATA.B.entries()) {
   facadeStats[type] = (facadeStats[type] || 0) + 1;
   const wall = facadeMaterial(type, use !== use.toLowerCase(), centroid(outer));
   extrude('Buildings', wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h));
+  const ring = clean(outer);
+  if (ring)
+    kitBuildings.push({
+      index: i,
+      outer: ring,
+      holes: holes.map(clean).filter(Boolean),
+      levels,
+      height: h,
+      material: wall,
+      block: type === 'block' && levels >= 3 && kind === 0,
+    });
   nb++;
 }
 
@@ -615,5 +632,17 @@ if (DATA_OUT) {
   fs.writeFileSync(DATA_OUT, JSON.stringify(gameplay) + '\n');
   console.log(
     `wrote ${path.relative(ROOT, DATA_OUT)}: ${gameplay.roadGraph.nodes.length} road nodes, ${gameplay.roadGraph.edges.length} directed edges`,
+  );
+}
+
+if (FACADES_OUT) {
+  const shopSigns = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_shop_signs.json'), 'utf8'));
+  const { layout, stats } = buildFacadeLayout(kitBuildings, roadReach, shopSigns, O, W);
+  fs.mkdirSync(path.dirname(FACADES_OUT), { recursive: true });
+  fs.writeFileSync(FACADES_OUT, JSON.stringify(layout) + '\n');
+  console.log(
+    `wrote ${path.relative(ROOT, FACADES_OUT)}: ${(fs.statSync(FACADES_OUT).size / 1e6).toFixed(1)} MB, ${stats.buildings} blocks, ` +
+      `${stats.walls} walls (${stats.street} on the street, ${stats.party} party walls), ${stats.shops} shop fronts` +
+      (stats.unplacedShops ? ` (${stats.unplacedShops} shops without room)` : ''),
   );
 }
