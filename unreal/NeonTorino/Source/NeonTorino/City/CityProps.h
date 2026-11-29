@@ -24,6 +24,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "UObject/SoftObjectPath.h"
 #include "SantaRitaData.h"
 #include "CityProps.generated.h"
 

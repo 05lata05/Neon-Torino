@@ -69,6 +69,8 @@ void ACityProps::FindArtMeshes()
 	Filter.PackagePaths.Add(TEXT("/Game/Art"));
 	Filter.bRecursivePaths = true;
 	Filter.ClassPaths.Add(UStaticMesh::StaticClass()->GetClassPathName());
+	// with play.bat (-game) the registry may not have scanned the art folder yet when play starts
+	Registry.ScanPathsSynchronous({TEXT("/Game/Art")});
 	TArray<FAssetData> Assets;
 	Registry.GetAssets(Filter, Assets);
 	for (const FAssetData& Asset : Assets)
