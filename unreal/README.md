@@ -7,6 +7,9 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
   real footprints, courtyards and heights, the landmarks). Generated from `data/torino.json` by
   `tools/export_gltf.mjs` (`npm run unreal`): never edit it by hand, regenerate it when the map data changes.
 - `import/santa_rita_facades.json`: where the facade kit pieces go on the apartment blocks (see "Facade kit layout").
+- `../art/refs/Santuario/` and `../art/refs/Stadio_Grande_Torino/`: the landmarks' real OSM outlines as `.obj` edge
+  loops for the art track, written by `tools/landmark_refs.mjs` (also run by `npm run unreal`). The header of each
+  file gives its pivot's position in the city, in the same local metres as `import/santa_rita_data.json`.
 - `scripts/build_level.py`: editor script that rebuilds the city in the SantaRita level in one go (steps 4–6 below):
   imports the .glb, sets collision, places one actor per mesh, sets the game mode and the Player Start, saves.
   Tried in Unreal Engine 5.8. When the .glb has not changed it changes no file, so Git sees nothing to commit.

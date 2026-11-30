@@ -9,7 +9,7 @@
     "osm": "python3 tools/fetch_osm.py",
     "test": "node tests/exporter.mjs && node tests/smoke.mjs",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/**/*.mjs\"",
-    "unreal": "node tools/export_gltf.mjs"
+    "unreal": "node tools/export_gltf.mjs && node tools/landmark_refs.mjs"
   },
   "devDependencies": {
     "gltf-validator": "2.0.0-dev.3.10",
