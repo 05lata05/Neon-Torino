@@ -1,7 +1,7 @@
 // Validate the committed Unreal import and reproduce it from the current map.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,8 @@ import { buildGameplayData } from '../tools/gameplay_data.mjs';
 import { bays, facadeMaterial, facadeType, floorsOf, floorV } from '../tools/facades.mjs';
 import { boundingRect, clipConvex, roofModel } from '../tools/roofs.mjs';
 import { buildFacadeLayout, groundFloor, units, upperFloor } from '../tools/facade_kit.mjs';
+import { buildLandmarkRefs, findSantuario } from '../tools/landmark_refs.mjs';
+import { createHash } from 'node:crypto';
 
 async function readExport(file) {
   const bytes = readFileSync(file);
@@ -276,6 +278,37 @@ try {
     }
   const storedFacades = readFileSync(path.join(root, 'unreal/import/santa_rita_facades.json'), 'utf8');
   assert.ok(storedFacades === facades, 'Facade layout export is stale. Run npm run unreal.');
+
+  // Landmark footprints for the art track (art/refs/, Git LFS): the Santuario is the church on piazza Santa Rita.
+  const santuario = findSantuario(map);
+  assert.equal(map.B[santuario.index][1], 1, 'the Santuario is a church');
+  assert.ok(santuario.outer.length >= 4);
+  const refs = buildLandmarkRefs(map, data.coordinates.originMapMetres);
+  assert.deepEqual(Object.keys(refs), ['Santuario/Santuario_footprint.obj', 'Stadio_Grande_Torino/Stadio_Grande_Torino_footprint.obj']);
+  for (const [rel, text] of Object.entries(refs)) {
+    // every edge loop is closed and points at existing vertices
+    const vertices = text.split('\n').filter(l => l.startsWith('v ')).length;
+    const loops = text.split('\n').filter(l => l.startsWith('l '));
+    assert.ok(loops.length > 0, rel + ': no outlines');
+    for (const l of loops) {
+      const ids = l.slice(2).split(' ').map(Number);
+      assert.equal(ids[0], ids.at(-1), rel + ': open loop');
+      assert.ok(
+        ids.every(i => i >= 1 && i <= vertices),
+        rel + ': bad vertex index',
+      );
+    }
+    // the committed file is the LFS pointer in a checkout without LFS (GitHub check): compare its hash then
+    // not committed yet (the nightly session cannot upload to Git LFS): nothing to compare
+    if (!existsSync(path.join(root, 'art/refs', rel))) {
+      console.log('art/refs/' + rel + ' is not committed yet: run npm run unreal and commit it.');
+      continue;
+    }
+    const stored = readFileSync(path.join(root, 'art/refs', rel), 'utf8');
+    const oid = stored.match(/^oid sha256:([0-9a-f]{64})$/m);
+    const same = oid ? oid[1] === createHash('sha256').update(text).digest('hex') : stored === text;
+    assert.ok(same, 'art/refs/' + rel + ' is stale. Run npm run unreal.');
+  }
   console.log('Unreal export is valid and matches the current map.');
 } finally {
   rmSync(temporary, { recursive: true, force: true });
