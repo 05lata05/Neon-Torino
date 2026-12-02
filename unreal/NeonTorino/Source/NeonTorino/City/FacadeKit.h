@@ -28,6 +28,17 @@
 class UHierarchicalInstancedStaticMeshComponent;
 class UStaticMesh;
 
+// one piece type: its slot, its width in units, and its instances (made when first used): with collision on the
+// ground floor, where cars and people can hit them, without on the floors above
+struct FFacadePieceType
+{
+	TObjectPtr<UStaticMesh>* Slot = nullptr;
+	FName ArtName;
+	int32 Units = 1;
+	UHierarchicalInstancedStaticMeshComponent* GroundInstances = nullptr;
+	UHierarchicalInstancedStaticMeshComponent* UpperInstances = nullptr;
+};
+
 UCLASS()
 class AFacadeKit : public AActor
 {
@@ -98,16 +109,9 @@ private:
 	TObjectPtr<UStaticMesh> Cube;
 
 	FSantaRitaData Layout;
+	float UnitCm = 150.f; // the kit's narrowest bay, from the layout file
 
-	// one piece type: its slot, its width in units, and its instances (made when first used)
-	struct FPieceType
-	{
-		TObjectPtr<UStaticMesh>* Slot = nullptr;
-		FName ArtName;
-		int32 Units = 1;
-		UHierarchicalInstancedStaticMeshComponent* Instances = nullptr;
-	};
-	TMap<TCHAR, FPieceType> Pieces;
+	TMap<TCHAR, FFacadePieceType> Pieces;
 
 	// placeholder instances (made when first used)
 	UHierarchicalInstancedStaticMeshComponent* Slabs = nullptr;
@@ -123,8 +127,8 @@ private:
 	UHierarchicalInstancedStaticMeshComponent* MakePlaceholder(const FLinearColor& Colour, bool bCollision);
 
 	// one piece of one floor: Left is its bottom-left corner seen from the street (world, cm), Along the unit vector
-	// from there to its bottom-right corner, Out the outward normal, Width its stretched width (cm)
-	void PlacePiece(TCHAR Letter, const FVector& Left, const FVector& Along, const FVector& Out, float Width, float Height);
+	// from there to its bottom-right corner, Out the outward normal, Width its stretched width and Height the floor's (cm)
+	void PlacePiece(TCHAR Letter, bool bGround, const FVector& Left, const FVector& Along, const FVector& Out, float Width, float Height);
 	void PlacePlaceholder(TCHAR Letter, const FVector& Left, const FVector& Along, const FVector& Out, float Width, float Height);
 	void PlaceSign(const FString& Name, const FString& Category, const FVector& Left, const FVector& Along, const FVector& Out, float Width);
 	void PlaceBuildings();

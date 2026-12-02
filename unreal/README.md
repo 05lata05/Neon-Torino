@@ -87,6 +87,15 @@ the 1950s–70s apartment blocks (facade type `block`, 3 levels or more), for th
 - `shops` on a wall: the index of its `S` piece in `ground` and the real `osmId`, `name` and `category`, for the
   sign on the sign band.
 
+`City/FacadeKit` (C++, spawned in the SantaRita level when play starts) reads this file and places the pieces: each by
+its contract pivot (bottom-left corner seen from the street, front +X outwards), stretched along the wall by `scale`,
+the ground floor from 0 to 4 m, then one row of `upper` per floor. Every piece has a mesh slot in the actor's Details
+panel; an empty slot takes the asset of the same name from `/Game/Art` (imported by `scripts/import_art.py`), else a
+placeholder is drawn: balcony slab and railing, dark shop window, entrance door (plain windows only with
+`bPlaceholderWindows`, since the facade material already draws them). The real shop names go on the shop fronts' sign
+band (3.4–4.0 m); `CityProps` skips those shops. Pieces farther than `CullDistance` (400 m) are not drawn. Written
+without Unreal: not tried in the editor yet.
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 
 ## Playing

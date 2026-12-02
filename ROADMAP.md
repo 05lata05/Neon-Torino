@@ -82,7 +82,7 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
   - [ ] Run `npm run unreal` on a PC and commit the two `.obj` files in `art/refs/` (Git LFS uploads are blocked from the nightly session) (manual) (~0.1)
 - Facade kit assembly: the pieces of `art/ASSETS.md` placed along the real footprints, floor by floor, shop fronts where there are shops, signs on the sign band (~2), in steps:
   - [x] Facade layout export: every outer wall of the 1950s–70s blocks split into floors and bays, with the kit piece of each slot (window, French window with balcony, shop front where a mapped shop is, entrance, blank party walls), in `unreal/import/santa_rita_facades.json` (~1)
-  - [ ] Facade kit assembly in C++ (`City/FacadeKit`): reads that file and places the pieces from mesh slots (placeholder boxes when empty), the shop signs on the shop fronts' sign band (~1)
+  - [x] Facade kit assembly in C++ (`City/FacadeKit`): reads that file and places the pieces from mesh slots (placeholder boxes when empty), the shop signs on the shop fronts' sign band (~1)
   - [ ] Try the facade kit assembly in Unreal and fix it (local) (needs review) (~1)
 - [ ] ⇄ A4: the art facade kit in the assembly (local) (needs review) (~0.5)
 - [ ] ⇄ A5: the Santuario and its square placed in Unreal (local) (needs review) (~1)
