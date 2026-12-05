@@ -98,10 +98,10 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [ ] Traffic on the real road graph, with traffic lights at junctions (local) (~2)
 - [ ] Pedestrians on the sidewalks (MassCrowd from City Sample or our own, see `docs/REFERENCES.md`) (local) (~1)
 - [ ] Police and wanted level, chases, helicopter: port the browser game's rules (`src/entities/police.js`, `POLICE` in `src/config.js`) to C++ (local) (~2)
-- [ ] Mesh slots in `GttTram` (one per module, door leaves that open at stops), boxes when empty (~1)
+- [x] Mesh slots in `GttTram` (one per module, door leaves that open at stops), boxes when empty (~1)
 - [ ] ⇄ A3: the art tram 8000 in the slots (local) (needs review) (~0.5)
 - [x] GTT trams 4 and 10 on the real tracks in C++: rails drawn from `santa_rita_data.json`, Hitachi series 8000 shape (5 modules, 28 m, doors on the right, yellow and blue), stops, braking for obstacles (rules from the browser game's `src/entities/trams.js`) (~1)
-- [ ] Try the trams in Unreal and fix them (local) (~1)
+- [ ] Try the trams in Unreal and fix them, mesh slots and doors included (local) (~1)
 - [ ] Damage, street races, rewarded stunts (local) (~2)
 
 ## U4 · Game, money and empire

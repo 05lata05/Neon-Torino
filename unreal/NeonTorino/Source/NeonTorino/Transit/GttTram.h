@@ -12,6 +12,20 @@
 // harder when something is very close; at the end of the line start again from its beginning. The browser
 // game's numbers were tuned for its smaller scale; here they are real-world values: 50 km/h top speed,
 // 1.2 m/s² acceleration, 1.5 m/s² service and 3 m/s² emergency braking, 10–15 s at each stop.
+//
+// Mesh slots (art/ASSETS.md, GTT tram A3): one slot per module (SM_GTT8000_Module0…4) and one for the door leaf
+// (SM_GTT8000_DoorLeaf). An empty slot is filled in Setup with the asset of the same name imported by
+// unreal/scripts/import_art.py anywhere under /Game/Art; if that is missing too, the placeholder boxes above are
+// drawn. A module model replaces that module's boxes (the hidden box keeps the collision, so the other trams' and
+// the cars' collisions do not depend on the art), placed by its contract pivot: centre of the module at rail-top
+// height, front (+X) towards the cab. The eight door leaves (two per double door) are always separate parts, the
+// model's or 0.65 × 2.1 m boxes, and open at the stops once the tram has stopped; the tram leaves only with
+// the doors closed.
+// Invented details: the door motion (out by 6 cm, then sliding 0.65 m along the body away from the door's centre,
+// about like the real swing-plug doors, 3 s each way), the doors closing in the last 3 s of the stop, and the leaf
+// model's orientation that art/ASSETS.md does not fix yet: outer face at its front (+X), the leaf extending from
+// the hinge pivot to the right as seen from outside (Unreal −Y, Blender +X); bFlipDoorLeafModel mirrors it if the
+// model is the other way round.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -19,6 +33,7 @@
 #include "GttTram.generated.h"
 
 class USplineComponent;
+class UStaticMesh;
 class UStaticMeshComponent;
 
 UCLASS()
@@ -61,12 +76,39 @@ public:
 
 	static constexpr int32 NumModules = 5;
 
+	// SM_GTT8000_Module0 (cab) … Module4 (rear): pivot at the centre of the module at rail-top height, front +X
+	UPROPERTY(EditAnywhere, EditFixedSize, Category = "Neon Torino|Tram|Meshes")
+	TArray<TObjectPtr<UStaticMesh>> ModuleMeshes;
+
+	// SM_GTT8000_DoorLeaf: one leaf, 0.65 × 2.1 m, pivot at its hinge side (see the header comment)
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Tram|Meshes")
+	TObjectPtr<UStaticMesh> DoorLeafMesh;
+
+	// mirrors the door leaf model if it extends from its hinge the other way
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Tram|Meshes")
+	bool bFlipDoorLeafModel = false;
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Tram")
+	float DoorTime = 3.f; // seconds to open or close the doors
+
 private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere)
 	TArray<TObjectPtr<UStaticMeshComponent>> Modules;
+
+	// two leaves per double door, rear leaf first; FDoorLeaf of the same index says where it hinges
+	UPROPERTY(VisibleAnywhere)
+	TArray<TObjectPtr<UStaticMeshComponent>> DoorLeaves;
+
+	struct FDoorLeaf
+	{
+		int32 Module = 0;
+		FVector Hinge = FVector::ZeroVector; // cm from the module's centre: x forward, y right (outside), z up
+		float Extent = 1.f;                  // +1 the closed leaf extends forward from the hinge, -1 backwards
+	};
+	TArray<FDoorLeaf> LeafLayout;
 
 	UPROPERTY()
 	TObjectPtr<USplineComponent> Path;
@@ -76,15 +118,26 @@ private:
 	float Speed = 0.f;      // cm/s
 	float Dwell = 0.f;      // seconds left at the current stop
 	float LastStop = -1e9f; // distance of the last stop served
+	float DoorOpen = 0.f;   // 0 closed … 1 open
+	bool bDoorLeafModel = false;
 
 	static constexpr float Gap = 10.f;          // cm between modules (bellows)
 	static constexpr float Width = 240.f;
 	static constexpr float Height = 348.f;
 	static constexpr float FloorHeight = 0.f;   // the boxes start at the rail top: low-floor tram
+	static constexpr float LeafWidth = 65.f;    // cm, half of a 1.30 m double door
+	static constexpr float LeafHeight = 210.f;
+	static constexpr float LeafBottom = 5.f;    // cm above the rail top
+	static constexpr float PlugOut = 6.f;       // cm the leaves move out before sliding
 	static float ModuleLength(int32 Index);     // cm
 	static float TotalLength();
 
 	float ObstacleDistance() const;
+	// fills the empty slots with the art imported under /Game/Art and swaps the boxes for it
+	void FindArtMeshes();
+	void ApplyArtMeshes();
+	FVector ModuleSizeCm(int32 Index) const;
+	void UpdateDoors(float DeltaSeconds);
 	void Place();
 	void PlaceModule(UStaticMeshComponent* Module, float FrontDistance, float Length);
 };
