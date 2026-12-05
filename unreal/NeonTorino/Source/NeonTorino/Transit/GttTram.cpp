@@ -1,5 +1,7 @@
 #include "GttTram.h"
 
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "AssetRegistry/IAssetRegistry.h"
 #include "Components/SplineComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -7,6 +9,9 @@
 #include "Components/TextRenderComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UObject/SoftObjectPath.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogGttTram, Log, All);
 
 float AGttTram::ModuleLength(int32 Index)
 {
@@ -23,6 +28,11 @@ float AGttTram::TotalLength()
 		L += ModuleLength(i);
 	}
 	return L;
+}
+
+FVector AGttTram::ModuleSizeCm(int32 Index) const
+{
+	return FVector(ModuleLength(Index), Width, Height);
 }
 
 AGttTram::AGttTram()
@@ -48,7 +58,11 @@ AGttTram::AGttTram()
 		P->SetRelativeLocation(CentreM / ModuleM * 100.f);
 		P->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		P->ComponentTags.Add(Tag);
+		// hidden when the module's art model is in its slot
+		P->ComponentTags.Add(TEXT("Placeholder"));
 	};
+
+	ModuleMeshes.Init(nullptr, NumModules);
 
 	const float H = Height / 100.f, Half = H / 2, W = Width / 100.f;
 	for (int32 i = 0; i < NumModules; ++i)
@@ -80,11 +94,29 @@ AGttTram::AGttTram()
 		}
 		if (i == 1 || i == 3)
 		{
-			// two double doors (1.30 m) per suspended module, on the right side only: single-ended tram
-			for (const float X : {-1.0f, 1.0f})
+			// two double doors (1.30 m) per suspended module, on the right side only: single-ended tram; each door
+			// is two leaves hinged at its sides, closing towards its centre (boxes until the leaf model exists)
+			for (const float X : {-100.f, 100.f})
 			{
-				AddPart(M, Size, N + (X < 0 ? TEXT("DoorRear") : TEXT("DoorFront")), TEXT("Door"), FVector(1.3f, 0.04f, 2.1f),
-					FVector(X, W / 2 + 0.03f, -Half + 1.1f));
+				for (const float Extent : {1.f, -1.f})
+				{
+					FDoorLeaf Leaf;
+					Leaf.Module = i;
+					Leaf.Hinge = FVector(X - Extent * LeafWidth, Width / 2 + 3.f, -Height / 2 + LeafBottom);
+					Leaf.Extent = Extent;
+					const FString LeafName = FString::Printf(TEXT("%sDoor%s%s"), *N, X < 0 ? TEXT("Rear") : TEXT("Front"),
+						Extent > 0 ? TEXT("LeafA") : TEXT("LeafB"));
+					UStaticMeshComponent* P = CreateDefaultSubobject<UStaticMeshComponent>(*LeafName);
+					P->SetupAttachment(M);
+					P->SetMobility(EComponentMobility::Movable);
+					P->SetUsingAbsoluteScale(true);
+					P->SetStaticMesh(CubeMesh);
+					P->SetRelativeScale3D(FVector(LeafWidth, 4.f, LeafHeight) / 100.f);
+					P->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					P->ComponentTags.Add(TEXT("Door"));
+					DoorLeaves.Add(P);
+					LeafLayout.Add(Leaf);
+				}
 			}
 		}
 	}
@@ -130,6 +162,11 @@ void AGttTram::Setup(USplineComponent* InPath, const TArray<float>& InStops, con
 	Line = InLine;
 	S = FMath::Max(Start, TotalLength() + 100.f);
 	Speed = 0.f;
+	DoorOpen = 0.f;
+
+	// art models first, so the livery below only paints the boxes still in use
+	FindArtMeshes();
+	ApplyArtMeshes();
 
 	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	if (Base)
@@ -181,6 +218,124 @@ void AGttTram::Setup(USplineComponent* InPath, const TArray<float>& InStops, con
 		Number->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 	Place();
+	UpdateDoors(0.f);
+}
+
+void AGttTram::FindArtMeshes()
+{
+	// every static mesh imported by import_art.py, by asset name (the names are unique by art/ASSETS.md)
+	TMap<FName, FSoftObjectPath> Art;
+	IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
+	FARFilter Filter;
+	Filter.PackagePaths.Add(TEXT("/Game/Art"));
+	Filter.bRecursivePaths = true;
+	Filter.ClassPaths.Add(UStaticMesh::StaticClass()->GetClassPathName());
+	// with play.bat (-game) the registry may not have scanned the art folder yet when play starts
+	Registry.ScanPathsSynchronous({TEXT("/Game/Art")});
+	TArray<FAssetData> Assets;
+	Registry.GetAssets(Filter, Assets);
+	for (const FAssetData& Asset : Assets)
+	{
+		Art.Add(Asset.AssetName, Asset.GetSoftObjectPath());
+	}
+	auto Find = [&Art](FName Name) -> UStaticMesh*
+	{
+		const FSoftObjectPath* P = Art.Find(Name);
+		return P ? Cast<UStaticMesh>(P->TryLoad()) : nullptr;
+	};
+
+	ModuleMeshes.SetNum(NumModules);
+	TArray<FString> Found;
+	for (int32 i = 0; i < NumModules; ++i)
+	{
+		if (!ModuleMeshes[i])
+		{
+			ModuleMeshes[i] = Find(*FString::Printf(TEXT("SM_GTT8000_Module%d"), i));
+		}
+		if (ModuleMeshes[i])
+		{
+			Found.Add(ModuleMeshes[i]->GetName());
+		}
+	}
+	if (!DoorLeafMesh)
+	{
+		DoorLeafMesh = Find(TEXT("SM_GTT8000_DoorLeaf"));
+	}
+	if (DoorLeafMesh)
+	{
+		Found.Add(DoorLeafMesh->GetName());
+	}
+	UE_LOG(LogGttTram, Log, TEXT("Tram %s: art models in use: %s"), *Line,
+		Found.IsEmpty() ? TEXT("none (placeholders)") : *FString::Join(Found, TEXT(", ")));
+}
+
+void AGttTram::ApplyArtMeshes()
+{
+	for (int32 i = 0; i < Modules.Num() && i < ModuleMeshes.Num(); ++i)
+	{
+		UStaticMesh* Mesh = ModuleMeshes[i];
+		UStaticMeshComponent* Module = Modules[i];
+		if (!Mesh || !Module)
+		{
+			continue;
+		}
+		// the box stays for the collision, hidden with its painted parts
+		Module->SetVisibility(false, false);
+		for (USceneComponent* Child : Module->GetAttachChildren())
+		{
+			if (Child && Child->ComponentHasTag(TEXT("Placeholder")))
+			{
+				Child->SetVisibility(false, false);
+			}
+		}
+		UStaticMeshComponent* Model = NewObject<UStaticMeshComponent>(this, *FString::Printf(TEXT("Module%dModel"), i));
+		Model->SetupAttachment(Module);
+		Model->SetMobility(EComponentMobility::Movable);
+		Model->SetUsingAbsoluteScale(true);
+		Model->SetStaticMesh(Mesh);
+		Model->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		// contract pivot: centre of the module at rail-top height (the box's centre is half the height above it)
+		Model->SetRelativeLocation(FVector(0.f, 0.f, -50.f));
+		Model->RegisterComponent();
+	}
+
+	bDoorLeafModel = DoorLeafMesh != nullptr;
+	if (bDoorLeafModel)
+	{
+		for (int32 k = 0; k < DoorLeaves.Num(); ++k)
+		{
+			UStaticMeshComponent* P = DoorLeaves[k];
+			P->SetStaticMesh(DoorLeafMesh);
+			P->ComponentTags.Remove(TEXT("Door")); // keeps its own materials
+			// outer face (+X) turned to the right side of the tram; leaf mirrored so it extends towards the door's centre
+			P->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+			const float Mirror = (LeafLayout[k].Extent > 0 ? 1.f : -1.f) * (bFlipDoorLeafModel ? -1.f : 1.f);
+			P->SetRelativeScale3D(FVector(1.f, Mirror, 1.f));
+		}
+	}
+}
+
+void AGttTram::UpdateDoors(float DeltaSeconds)
+{
+	// open only once stopped at a stop, close in the last DoorTime seconds of it
+	const bool bOpen = Dwell > DoorTime && Speed < 5.f;
+	DoorOpen = FMath::Clamp(DoorOpen + (bOpen ? 1.f : -1.f) * DeltaSeconds / FMath::Max(DoorTime, 0.1f), 0.f, 1.f);
+	const float Out = PlugOut * FMath::Clamp(DoorOpen / 0.3f, 0.f, 1.f);
+	const float Slide = LeafWidth * FMath::Clamp((DoorOpen - 0.3f) / 0.7f, 0.f, 1.f);
+
+	for (int32 k = 0; k < DoorLeaves.Num(); ++k)
+	{
+		const FDoorLeaf& Leaf = LeafLayout[k];
+		// the model has its pivot at the hinge; the box is centred on the leaf
+		FVector Cm = Leaf.Hinge;
+		if (!bDoorLeafModel)
+		{
+			Cm += FVector(Leaf.Extent * LeafWidth / 2, 0.f, LeafHeight / 2);
+		}
+		Cm += FVector(-Leaf.Extent * Slide, Out, 0.f);
+		// the module is a 100 cm cube scaled to its size: relative locations are in its scaled units
+		DoorLeaves[k]->SetRelativeLocation(Cm / ModuleSizeCm(Leaf.Module) * 100.f);
+	}
 }
 
 void AGttTram::Tick(float DeltaSeconds)
@@ -198,6 +353,11 @@ void AGttTram::Tick(float DeltaSeconds)
 	if (Dwell > 0.f)
 	{
 		Dwell -= Dt;
+		Target = 0.f;
+	}
+	else if (DoorOpen > 0.f)
+	{
+		// leave only with the doors closed
 		Target = 0.f;
 	}
 	else
@@ -244,6 +404,7 @@ void AGttTram::Tick(float DeltaSeconds)
 		LastStop = -1e9f;
 	}
 	Place();
+	UpdateDoors(Dt);
 }
 
 float AGttTram::ObstacleDistance() const
