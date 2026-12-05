@@ -159,7 +159,7 @@ void AFacadeKit::FindArtMeshes()
 	Registry.GetAssets(Filter, Assets);
 
 	TArray<FString> Found;
-	for (TPair<TCHAR, FFacadePieceType>& Entry : Pieces)
+	for (TPair<int32, FFacadePieceType>& Entry : Pieces)
 	{
 		TObjectPtr<UStaticMesh>& Slot = *Entry.Value.Slot;
 		for (int32 i = 0; !Slot && i < Assets.Num(); ++i)

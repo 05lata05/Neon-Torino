@@ -111,7 +111,7 @@ private:
 	FSantaRitaData Layout;
 	float UnitCm = 150.f; // the kit's narrowest bay, from the layout file
 
-	TMap<TCHAR, FFacadePieceType> Pieces;
+	TMap<int32, FFacadePieceType> Pieces; // by piece letter (W, B, S, E, X)
 
 	// placeholder instances (made when first used)
 	UHierarchicalInstancedStaticMeshComponent* Slabs = nullptr;
