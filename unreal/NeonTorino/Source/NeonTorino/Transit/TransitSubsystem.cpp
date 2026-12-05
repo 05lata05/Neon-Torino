@@ -2,6 +2,7 @@
 
 #include "TramNetwork.h"
 #include "CityProps.h"
+#include "FacadeKit.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
@@ -23,6 +24,11 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (!TActorIterator<ATramNetwork>(&InWorld))
 	{
 		InWorld.SpawnActor<ATramNetwork>(ATramNetwork::StaticClass(), FTransform::Identity);
+	}
+	// the facade kit before the props: the props skip the shops whose sign is on a shop front of the kit
+	if (!TActorIterator<AFacadeKit>(&InWorld))
+	{
+		InWorld.SpawnActor<AFacadeKit>(AFacadeKit::StaticClass(), FTransform::Identity);
 	}
 	if (!TActorIterator<ACityProps>(&InWorld))
 	{

@@ -10,7 +10,8 @@
 // Invented details: all shapes are simple placeholders built from Unreal's basic shapes until real models
 // exist (tree heights 7–12 m with a seeded random variation, lamps 7 m, benches, bins, stop poles and tram
 // shelters); benches and stops face the nearest street; a shop sign is put on the first wall met going from
-// the nearest street towards the shop's mapped point, 3.2 m up, with a colour chosen by category.
+// the nearest street towards the shop's mapped point, 3.2 m up, with a colour chosen by category. Shops that have
+// a shop front in the facade kit (AFacadeKit) get their sign there instead.
 //
 // Mesh slots (art/ASSETS.md, street furniture A2): every prop has a slot for its art model. A slot left empty is
 // filled at BeginPlay with the asset of the same name imported by unreal/scripts/import_art.py anywhere under
@@ -91,6 +92,11 @@ public:
 	// SM_GTT_TramShelter: 4.0 × 1.6 × 2.6 m; pivot at the centre of the base, open side front
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props|Meshes")
 	TObjectPtr<UStaticMesh> TramShelterMesh;
+
+	// sign board colour of a shop category (`shop=bakery`…), shared with the facade kit's signs: the index of its
+	// colour, and the colour of an index (the last index, returned for unknown categories, is the default colour)
+	static int32 SignColourIndex(const FString& Category);
+	static FLinearColor SignColour(int32 Index);
 
 protected:
 	virtual void BeginPlay() override;

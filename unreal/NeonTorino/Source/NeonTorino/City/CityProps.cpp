@@ -1,5 +1,7 @@
 #include "CityProps.h"
 
+#include "FacadeKit.h"
+
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -490,15 +492,15 @@ void ACityProps::PlaceStops()
 	UE_LOG(LogCityProps, Log, TEXT("City props: %d bus stops, %d tram stops"), Bus, Tram);
 }
 
-void ACityProps::PlaceShopSigns()
+namespace
 {
-	// board colour by category (invented, for readability)
-	struct FKind
+	// sign board colour by category (invented, for readability)
+	struct FSignKind
 	{
 		const TCHAR* Match;
 		FLinearColor Colour;
 	};
-	static const FKind Kinds[] = {
+	const FSignKind SignKinds[] = {
 		{TEXT("pharmacy"), FLinearColor(0.02f, 0.45f, 0.12f)},
 		{TEXT("bar"), FLinearColor(0.45f, 0.04f, 0.05f)},
 		{TEXT("cafe"), FLinearColor(0.45f, 0.04f, 0.05f)},
@@ -510,15 +512,39 @@ void ACityProps::PlaceShopSigns()
 		{TEXT("hairdresser"), FLinearColor(0.35f, 0.10f, 0.35f)},
 		{TEXT("bank"), FLinearColor(0.08f, 0.15f, 0.35f)},
 	};
-	TArray<UInstancedStaticMeshComponent*> Boards;
-	for (const FKind& K : Kinds)
+	const FLinearColor DefaultSignColour(0.10f, 0.12f, 0.16f);
+}
+
+int32 ACityProps::SignColourIndex(const FString& Category)
+{
+	for (int32 k = 0; k < int32(UE_ARRAY_COUNT(SignKinds)); ++k)
 	{
-		Boards.Add(MakeInstances(Cube, K.Colour));
+		if (!Category.IsEmpty() && Category.Contains(SignKinds[k].Match))
+		{
+			return k;
+		}
 	}
-	UInstancedStaticMeshComponent* Default = MakeInstances(Cube, FLinearColor(0.10f, 0.12f, 0.16f));
+	return int32(UE_ARRAY_COUNT(SignKinds));
+}
+
+FLinearColor ACityProps::SignColour(int32 Index)
+{
+	return Index >= 0 && Index < int32(UE_ARRAY_COUNT(SignKinds)) ? SignKinds[Index].Colour : DefaultSignColour;
+}
+
+void ACityProps::PlaceShopSigns()
+{
+	// one board colour per category (SignColour), the default one last
+	TArray<UInstancedStaticMeshComponent*> Boards;
+	for (int32 k = 0; k <= SignColourIndex(FString()); ++k)
+	{
+		Boards.Add(MakeInstances(Cube, SignColour(k)));
+	}
+	// shops whose sign the facade kit puts on their shop front
+	const TSet<FString> OnShopFronts = AFacadeKit::ShopsOnShopFronts(GetWorld());
 
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(CityPropsSigns), false, this);
-	int32 Placed = 0, Missed = 0;
+	int32 Placed = 0, Missed = 0, OnKit = 0;
 	for (const TSharedPtr<FJsonValue>& V : Data.Array(TEXT("shopSigns")))
 	{
 		const TSharedPtr<FJsonObject> Shop = V->AsObject();
@@ -529,6 +555,12 @@ void ACityProps::PlaceShopSigns()
 			continue;
 		}
 		Shop->TryGetStringField(TEXT("category"), Category);
+		FString Id;
+		if (Shop->TryGetStringField(TEXT("osmId"), Id) && OnShopFronts.Contains(Id))
+		{
+			++OnKit;
+			continue;
+		}
 
 		// from the nearest street towards the shop, 3.2 m up: the first wall met is the shop's facade
 		const FVector Point = Data.ToWorld(E, S, 3.2);
@@ -560,15 +592,7 @@ void ACityProps::PlaceShopSigns()
 		const FString Text = Name.Len() > 30 ? Name.Left(27) + TEXT("...") : Name;
 		const float BoardWidth = FMath::Clamp(Text.Len() * 24.f + 60.f, 150.f, 650.f);
 
-		UInstancedStaticMeshComponent* Board = Default;
-		for (int32 k = 0; k < UE_ARRAY_COUNT(Kinds); ++k)
-		{
-			if (Category.Contains(Kinds[k].Match))
-			{
-				Board = Boards[k];
-				break;
-			}
-		}
+		UInstancedStaticMeshComponent* Board = Boards[SignColourIndex(Category)];
 		const FVector At = Hit.ImpactPoint + Normal * 6.f;
 		Board->AddInstance(FTransform(Face, At, FVector(0.08f, BoardWidth / 100.f, 0.6f)), true);
 
@@ -584,5 +608,5 @@ void ACityProps::PlaceShopSigns()
 		Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		++Placed;
 	}
-	UE_LOG(LogCityProps, Log, TEXT("City props: %d shop signs placed, %d without a wall nearby"), Placed, Missed);
+	UE_LOG(LogCityProps, Log, TEXT("City props: %d shop signs placed, %d without a wall nearby, %d on the facade kit's shop fronts"), Placed, Missed, OnKit);
 }
