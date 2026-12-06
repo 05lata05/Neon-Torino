@@ -12,7 +12,11 @@ Status: `placeholder` (code boxes) → `blockout` → `model` → `in game`.
 
 | Asset | Size (m) | Pivot / front | Budget | Detail | Status | Used by |
 |---|---|---|---|---|---|---|
-| `SM_Calibration_Arrow` | 1 × 1 × 2, arrow pointing front, letter "F" on the front, "R" on the right | base centre / arrow tip | 1k tris | S | — | import test |
+| `SM_Calibration_Arrow` | 1 × 1 × 2, arrow pointing front, letter "F" on the front, "R" on the right | base centre / arrow tip | 1k tris | S | model (Blender checked; Unreal pending) | import test |
+
+Calibration-only materials: `M_Calibration_Body`, `M_Calibration_Arrow`, `M_Calibration_Letter`. Their generated,
+solid-colour BaseColor textures are 16 × 16 px (a deliberate exception to the 2K default, not a photographic asset).
+The colours and bevel are invented test graphics, not references to real Turin objects.
 
 ## Materials (A1) — tileable, world-scale UVs (1 UV = 1 m)
 

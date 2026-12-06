@@ -27,7 +27,7 @@ owner checks it in game before merging (all art does).
 
 ## A0 · Pipeline — first, and short
 Goal: prove that an asset goes from Blender to the game with the right size, orientation and materials.
-- [ ] Blender set up as in `docs/ART_PIPELINE.md` §1, the **Neon Torino** FBX export preset saved (~0.5)
+- [x] Blender set up as in `docs/ART_PIPELINE.md` §1, the **Neon Torino** FBX export preset saved (~0.5)
 - [ ] `SM_Calibration_Arrow` (1 × 1 × 2 m, "F" on the front, "R" on the right) exported to `art/exports/Test/` ⇄ code imports it: check size, front = Unreal +X, right = +Y; fix §1/§3 of the pipeline if needed (~0.5)
 - [ ] Reference walk in Santa Rita: photos of a lamp, a bench, a bin, a GTT stop, a tram shelter, a tram 8000 (front, side, rear, doors), 3 typical facades, shop fronts, pavement and kerbs → `art/refs/` (~1)
 - [ ] Texture library: pick the CC0 materials from ambientCG / Poly Haven for each row of A1, note them in `docs/CREDITS.md` (~0.5)

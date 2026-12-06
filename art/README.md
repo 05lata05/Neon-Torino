@@ -11,6 +11,9 @@ refs/<Asset>/        reference photos (small JPEGs)
 source/<Asset>.blend Blender files, one per asset or kit
 textures/<Asset>/    T_<Asset>_BaseColor / _Normal / _ORM .png
 exports/<Category>/  SM_<Asset>.fbx: what the game imports
+renders/<Category>/  Blender screenshots for art pull requests
+qa/<Category>/       generated measurements and validation results
+tools/              reproducible Blender generators, checks and export presets
 ```
 
 Binary files (`.blend`, `.fbx`, textures) go through Git LFS: run `git lfs install` once (GitHub Desktop asks for it).
