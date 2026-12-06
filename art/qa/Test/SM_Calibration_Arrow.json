@@ -1,0 +1,62 @@
+{
+  "asset": "SM_Calibration_Arrow",
+  "blender_version": "5.3.0",
+  "dimensions_metres": [
+    1.0010000467300415,
+    1.0010000467300415,
+    2.000499963760376
+  ],
+  "triangle_count": 493,
+  "material_slots": [
+    "M_Calibration_Body",
+    "M_Calibration_Arrow",
+    "M_Calibration_Letter"
+  ],
+  "uv_layers": 1,
+  "origin_metres": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "front_blender": "-Y",
+  "expected_front_unreal": "+X",
+  "right_blender": "+X",
+  "expected_right_unreal": "+Y",
+  "unreal_import_verified": false,
+  "texture_files": [
+    "art/textures/Calibration_Body/T_Calibration_Body_BaseColor.png",
+    "art/textures/Calibration_Arrow/T_Calibration_Arrow_BaseColor.png",
+    "art/textures/Calibration_Letter/T_Calibration_Letter_BaseColor.png"
+  ],
+  "export_preset_saved_in_blender_user_config": true,
+  "repository_export_preset": "art/tools/export_presets/Neon_Torino.py",
+  "source_saved": true,
+  "fbx_saved": true,
+  "render_saved": true,
+  "blender_fbx_roundtrip": {
+    "passed": true,
+    "imported_dimensions_metres": [
+      1.001000165939331,
+      1.001000165939331,
+      2.000499963760376
+    ],
+    "minimum_z_metres": 0.0,
+    "arrow_tip_metres": [
+      3.8466023255523396e-08,
+      -0.4399999976158142,
+      2.000499963760376
+    ],
+    "front_letter_vertex_references": 108,
+    "right_letter_vertex_references": 792,
+    "material_names": [
+      "M_Calibration_Arrow",
+      "M_Calibration_Body",
+      "M_Calibration_Letter"
+    ]
+  }
+}
