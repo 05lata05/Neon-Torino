@@ -166,8 +166,10 @@ class Car:
             self.patch(a, WHITE, span(s * w * 0.62, s * w * 0.76, 3), span(belt - 0.255, belt - 0.21, 2), rear, 0.016)
         self.patch(a, BLACK, span(-w * 0.44, w * 0.44, 8), span(hood - 0.21, hood - 0.13, 2), front, 0.006)
         self.patch(a, BLACK, span(-w * 0.58, w * 0.58, 8), span(0.27, 0.43, 3), front, 0.007)
-        self.patch(a, 'M_Paint_White', span(-0.26, 0.26, 4), span(0.45, 0.56, 2), front, 0.018)
-        self.patch(a, 'M_Paint_White', span(-0.26, 0.26, 4), span(0.62, 0.73, 2), rear, 0.016)
+        self.patch(a, 'M_Light_White',  # plate: not a paint, those change with the car
+                    span(-0.26, 0.26, 4), span(0.45, 0.56, 2), front, 0.018)
+        self.patch(a, 'M_Light_White',  # plate: not a paint, those change with the car
+                    span(-0.26, 0.26, 4), span(0.62, 0.73, 2), rear, 0.016)
         self.patch(a, BLACK, span(-w * 0.72, w * 0.72, 8), span(0.33, 0.46, 3), rear, 0.020)
         # sides: door joints, handles, sills, mirrors
         cab = [st[0] for st in self.stations if 'w' in st[6]]

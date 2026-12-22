@@ -15,7 +15,6 @@
       "M_Metal_Grey",
       "M_Light_White",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2
@@ -36,7 +35,6 @@
       "M_Metal_Grey",
       "M_Light_White",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2
@@ -97,7 +95,6 @@
       "M_Metal_Grey",
       "M_Light_White",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2
@@ -118,7 +115,6 @@
       "M_Metal_Grey",
       "M_Light_White",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2

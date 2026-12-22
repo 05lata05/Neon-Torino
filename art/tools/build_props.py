@@ -143,6 +143,50 @@ def dumpster():
     return a.collide((1.4, 1.05, 1.3), (0, 0, 0.65))
 
 
+def traffic_light():
+    """Dark green pole with a three-light signal for cars (green on) and one for people on the side."""
+    a = Asset('SM_TrafficLight_Turin', PROPS, 4000)
+    g, b = 'M_Metal_DarkGreen', 'M_Metal_Black'
+    a.lathe([(0.11, 0), (0.11, 0.04), (0.075, 0.08), (0.07, 0.9), (0.055, 0.95), (0.05, 3.35), (0.0, 3.4)], (0, 0, 0), g, seg=14)
+
+    def signal(turn, z, lights, size):
+        t = Matrix.Rotation(math.radians(turn), 4, 'Z')
+
+        def at(x, y, zz):
+            return tuple(t @ Vector((x, y, zz)))
+        h = size * 1.32 * len(lights)
+        a.box((size * 1.35, 0.17, h), at(0, -0.20, z + h / 2), g, bevel=0.03, seg=2, rot=(0, 0, turn))
+        for zz in (z + 0.12, z + h - 0.12):
+            a.box((0.05, 0.12, 0.04), at(0, -0.08, zz), g, rot=(0, 0, turn))
+        for k, mat in enumerate(lights):
+            zc = z + size * 1.32 * (k + 0.5)
+            ring = [at(size * 0.5 * math.cos(q), -0.291, zc + size * 0.5 * math.sin(q)) for q in [2 * math.pi * i / 18 for i in range(18)]]
+            a.quad(ring, mat)
+            # visor: a half tube above the lamp
+            arc_ = [math.pi * (i / 10) for i in range(11)]
+            rows = [[at(size * 0.54 * math.cos(q), y, zc + size * 0.54 * math.sin(q)) for q in arc_] for y in (-0.285, -0.285 - size * 0.8)]
+            a.grid(rows, b)
+            a.grid([[p for p in r] for r in rows], b, flip=True)
+    signal(0, 2.35, ['M_Light_Green', 'M_Light_Amber', 'M_Light_Off_Red'], 0.21)
+    signal(90, 2.15, ['M_Light_Off_Red', 'M_Light_Red'], 0.20)
+    a.box((0.10, 0.09, 0.16), (0, 0.09, 1.05), 'M_GTT_Yellow', bevel=0.015, seg=2)  # button box for people
+    return a.collide((0.18, 0.18, 3.4), (0, 0, 1.7))
+
+
+def stripe():
+    """One stripe of a zebra crossing, 3 x 0.5 m along the road; it lies 1 cm above the ground."""
+    a = Asset('SM_Road_Stripe', PROPS, 20, collision=False)
+    a.quad([(-0.25, -1.5, 0.012), (0.25, -1.5, 0.012), (0.25, 1.5, 0.012), (-0.25, 1.5, 0.012)], 'M_Road_Paint_White')
+    return a
+
+
+def blue_line():
+    """Line of a paid parking place, 5.3 x 0.12 m along the road, with the mark at its end."""
+    a = Asset('SM_Road_Line_Blue', PROPS, 20, collision=False)
+    a.quad([(-0.06, -2.65, 0.012), (0.06, -2.65, 0.012), (0.06, 2.65, 0.012), (-0.06, 2.65, 0.012)], 'M_Road_Paint_Blue')
+    return a
+
+
 def lamp_square():
     """Lamp of the squares: green pole with bell-shaped lanterns on four curved arms, one higher in the middle."""
     a = Asset('SM_Lamp_Turin_B', PROPS, 6000)
@@ -348,12 +392,12 @@ def main():
     nt.save('SM_Calibration_Arrow')
 
     nt.reset()
-    makers = (dumpster, bin_street, bench, lamp, stop_pole, shelter, lamp_square, toret, bollard, barrier)
+    makers = (dumpster, bin_street, bench, lamp, stop_pole, shelter, lamp_square, toret, bollard, barrier, traffic_light, stripe, blue_line)
     props = [f().export() for f in makers]
-    spots = ((-3.6, 0), (-1.9, 0), (0, 0), (1.7, 0.3), (2.7, 0), (5.6, 0.6), (8.7, 0.4), (9.7, 0), (10.6, 0), (12.1, 0))
+    spots = ((-3.6, 0), (-1.9, 0), (0, 0), (1.7, 0.3), (2.7, 0), (5.6, 0.6), (8.7, 0.4), (9.7, 0), (10.6, 0), (12.1, 0), (-5.2, 0.3), (-5.6, -2.6), (-6.4, -2.0))
     for p, (x, y) in zip(props, spots):
         p.place((x, y, 0))
-    nt.studio((4.3, 0, 1.6), (4.3, -16.5, 2.0), 36)
+    nt.studio((3.4, 0, 1.6), (3.4, -18.5, 2.0), 36)
     nt.render(nt.ART / 'renders' / 'A2_Street_Furniture.jpg', (1700, 750), 20)
     nt.camera((0.2, 0, 0.45), (-2.2, -2.9, 1.35), 40)
     nt.render(nt.ART / 'renders' / 'A2_Bench_Bin.jpg', (1000, 700), 20)
