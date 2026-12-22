@@ -54,5 +54,75 @@
       "M_Facade_Trim"
     ],
     "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_Window_Closed",
+    "triangles": 148,
+    "size_blender_m": [
+      1.24,
+      0.11,
+      1.6
+    ],
+    "bottom_m": 0.9,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_Window_Open",
+    "triangles": 144,
+    "size_blender_m": [
+      1.24,
+      0.11,
+      1.6
+    ],
+    "bottom_m": 0.9,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_Window_Low",
+    "triangles": 148,
+    "size_blender_m": [
+      1.24,
+      0.11,
+      1.6
+    ],
+    "bottom_m": 0.9,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_Balcony_Lattice",
+    "triangles": 1780,
+    "size_blender_m": [
+      2.88,
+      1.1,
+      2.66
+    ],
+    "bottom_m": -0.16,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_Balcony_Parapet",
+    "triangles": 620,
+    "size_blender_m": [
+      2.88,
+      1.1,
+      2.66
+    ],
+    "bottom_m": -0.16,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
   }
 ]

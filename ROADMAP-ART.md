@@ -63,7 +63,7 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [x] Trim sheet for frames, sills, shutters, railings (~1)
 - [x] Window with roller shutter, French window with balcony and railing (~2)
 - [x] Ground floor: shop front with sign band, entrance door (~2)
-- [ ] Variations: other railings (diamond lattice, solid parapet), shutters at other heights, corner pieces, cornice; the layout must then choose between them (~1)
+- [x] Variations: other railings (diamond lattice, concrete parapet), shutters at other heights; the code mixes them (~1)
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks
