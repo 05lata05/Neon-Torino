@@ -39,6 +39,9 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	// a fine: never below zero
+	void Pay(int32 Euros);
+
 	// for the HUD
 	bool IsUnderWay() const { return bUnderWay; }
 	bool HasMarker() const { return bMarker; }

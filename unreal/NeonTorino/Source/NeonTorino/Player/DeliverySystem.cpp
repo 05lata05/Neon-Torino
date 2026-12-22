@@ -108,6 +108,12 @@ bool ADeliverySystem::Choose(const FVector2D& P, double Min, double Max)
 	return false;
 }
 
+void ADeliverySystem::Pay(int32 Euros)
+{
+	Money = FMath::Max(0, Money - Euros);
+	Save();
+}
+
 void ADeliverySystem::Save() const
 {
 	if (UNeonTorinoSave* Saved = Cast<UNeonTorinoSave>(UGameplayStatics::CreateSaveGameObject(UNeonTorinoSave::StaticClass())))

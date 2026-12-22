@@ -10,6 +10,11 @@
 // it), waits at the red lights and lets one car at a time through the other junctions.
 // Hit by the player it becomes a physics body, as in the game this one is inspired by.
 //
+// Police: crashing into cars, hitting people and stealing cars from the traffic make the player wanted (1 to 5 stars). Up
+// to 6 police cars then come by the shortest way along the road graph, faster than the others and through the red
+// lights. Out of their sight for a while the stars go; stopped next to one of them, the player is fined and let go.
+// Rules and numbers from the browser game (POLICE in src/config.js). Invented: no real police force is portrayed.
+//
 // Real data: the roads, their direction and speed limits, which junctions have traffic lights (the ones mapped, as
 // placed by tools/street_scene.py). Invented details: number and kind of cars, colours, speeds below the limit,
 // lane positions (derived from the width rule of tools/export_gltf.mjs, inside the parked cars), light phases (17 s
@@ -38,6 +43,7 @@ struct FTrafficCar
 	TArray<TObjectPtr<UStaticMeshComponent>> Wheels; // front left, front right, rear left, rear right
 
 	int32 Model = 0;
+	bool bPolice = false;
 	int32 Edge = INDEX_NONE, Next = INDEX_NONE;
 	float Lane = 0.f;        // -1 … 1: which half of a wide one-way street
 	bool bTurning = false;   // on the curve between Edge and Next
@@ -85,6 +91,12 @@ public:
 	float Braking = 350.f; // cm/s²
 
 	virtual void Tick(float DeltaSeconds) override;
+
+	// something the player did: raises the wanted level to at least Level, or by one when it is already there
+	void AddHeat(int32 Level);
+	int32 GetWanted() const { return Wanted; }
+	// what the last arrest cost, shown by the HUD for a few seconds; 0: nothing to show
+	int32 GetFine() const { return FineTime > 0.f ? Fine : 0; }
 
 	// the player steals the nearest slow car within Reach (cm): it leaves the traffic, the caller puts a vehicle in its place
 	bool TakeCar(const FVector& At, float Reach, FTransform& OutPlace, int32& OutModel, UMaterialInterface*& OutPaint);
@@ -134,6 +146,9 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInterface>> Paints;
 
+	int32 Wanted = 0, Fine = 0;
+	float Unseen = 0.f, Caught = 0.f, FineTime = 0.f, HeatPause = 0.f, NextWays = 0.f; // seconds
+	TArray<float> Way; // cm by road from every junction to the player
 	TArray<FEdge> Edges;
 	TArray<FNode> Nodes;
 	FRandomStream Random;
@@ -145,6 +160,10 @@ private:
 	bool Spawn(int32 Index, bool bAnywhere);
 	void Drive(int32 Index, float Dt, const FVector& Player);
 	int32 ChooseNext(int32 Edge);
+	// police: the edge that leads to the player by the shortest way
+	int32 ChooseChase(int32 Edge) const;
+	void UpdatePolice(float Dt, const APawn* Pawn);
+	int32 PoliceWanted() const; // cars for the present level
 	bool RedLight(const FNode& Node, const FVector2D& Dir) const;
 	// start and end of the lane of an edge, junctions cut off
 	void LaneOf(int32 Edge, float Lane, FVector2D& OutStart, FVector2D& OutEnd) const;

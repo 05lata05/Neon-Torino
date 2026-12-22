@@ -12,6 +12,7 @@
 #include "Internationalization/Culture.h"
 #include "Internationalization/Internationalization.h"
 #include "OnFootPlayer.h"
+#include "Transit/CityTraffic.h"
 
 void AStreetHud::BeginPlay()
 {
@@ -193,6 +194,27 @@ void AStreetHud::DrawHUD()
 			Job = FString::Printf(TEXT("%s %s"), bItalian ? TEXT("C'\u00E8 un pacco da ritirare in") : TEXT("There is a parcel to pick up in"), *Deliveries->GetStreet());
 		}
 		DrawText(Job, FLinearColor(1.f, 0.85f, 0.35f), Left, 64.f * Scale, Font, 1.4f * Scale);
+	}
+	if (!Traffic)
+	{
+		if (TActorIterator<ACityTraffic> It(GetWorld()); It)
+		{
+			Traffic = *It;
+		}
+	}
+	if (Traffic)
+	{
+		// wanted level: red squares at the top right, five at most
+		const float K2 = 22.f * Scale;
+		for (int32 i = 0; i < Traffic->GetWanted(); ++i)
+		{
+			DrawRect(FLinearColor(0.95f, 0.15f, 0.1f), Canvas->ClipX - 28.f * Scale - (i + 1) * (K2 + 8.f * Scale), 28.f * Scale, K2, K2);
+		}
+		if (Traffic->GetFine() > 0)
+		{
+			const FString Text = FString::Printf(TEXT("%s -\u20AC %d"), bItalian ? TEXT("Fermato dalla polizia") : TEXT("Stopped by the police"), Traffic->GetFine());
+			DrawText(Text, FLinearColor(1.f, 0.4f, 0.35f), 28.f * Scale, 104.f * Scale, Font, 1.6f * Scale);
+		}
 	}
 	const bool bOnFoot = Pawn->IsA(AOnFootPlayer::StaticClass());
 	const FString Hint = bOnFoot

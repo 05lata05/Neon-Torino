@@ -3,8 +3,10 @@
 #include "Components/CapsuleComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Transit/CityTraffic.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCityPeople, Log, All);
 
@@ -286,6 +288,13 @@ void ACityPeople::OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherAc
 		if (Person.Capsule.Get() == HitComponent && Person.FallenAt < 0.f)
 		{
 			Person.FallenAt = float(GetWorld()->GetTimeSeconds());
+			if (const APawn* Driver = Cast<APawn>(OtherActor); Driver && Driver->IsPlayerControlled())
+			{
+				for (TActorIterator<ACityTraffic> It(GetWorld()); It; ++It)
+				{
+					It->AddHeat(2);
+				}
+			}
 			Person.Capsule->SetSimulatePhysics(true);
 			Person.Capsule->SetMassOverrideInKg(NAME_None, 70.f);
 			Person.Capsule->SetPhysicsLinearVelocity(OtherActor->GetVelocity() * 0.8f + FVector(0.f, 0.f, 150.f));

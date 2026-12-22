@@ -9,6 +9,7 @@ namespace
 		{TEXT("SM_Car_Hatchback"), 124.f, -124.f, 72.5f, 30.f, 198.f},
 		{TEXT("SM_Car_City_Tall"), 117.f, -115.f, 68.5f, 29.f, 183.f},
 		{TEXT("SM_Car_SUV"), 132.f, -130.f, 79.f, 33.5f, 210.f},
+		{TEXT("SM_Car_Police"), 124.f, -124.f, 72.5f, 30.f, 198.f},
 	};
 
 	template <class T>

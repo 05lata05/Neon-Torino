@@ -7,9 +7,11 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
+#include "Player/DeliverySystem.h"
 #include "UObject/ConstructorHelpers.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCityTraffic, Log, All);
@@ -18,6 +20,11 @@ namespace
 {
 	constexpr float LightCycle = 34.f, LightGreen = 14.f; // seconds
 	constexpr float CurveSpeed = 480.f;                   // cm/s in the junctions
+	constexpr float ChaseSpeed = 1900.f, ChaseCurveSpeed = 750.f; // cm/s, police
+	// the browser game's numbers (POLICE in src/config.js)
+	constexpr int32 PoliceCars[] = {0, 1, 2, 3, 5, 6};
+	constexpr float LoseBase = 7.f, LosePerLevel = 2.5f, BustSeconds = 1.5f;
+	constexpr int32 FineBase = 200, FinePerLevel = 150;
 	constexpr float WreckTime = 20.f;                     // seconds a wreck stays
 
 	FVector2D Bezier(const FVector2D& A, const FVector2D& C, const FVector2D& B, float T)
@@ -66,13 +73,22 @@ void ACityTraffic::BeginPlay()
 		return;
 	}
 	FindArt();
-	Cars.SetNum(NumCars);
+	Cars.SetNum(NumCars + PoliceCars[5]); // the last ones are the police, off the streets until needed
 	int32 Placed = 0;
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
-		Cars[i].Model = Random.RandRange(0, CarModels::Num - 1);
+		Cars[i].bPolice = i >= NumCars;
+		Cars[i].Model = Cars[i].bPolice ? CarModels::Police : Random.RandRange(0, CarModels::NumCity - 1);
 		MakeCar(Cars[i]);
-		Placed += Spawn(i, true);
+		if (Cars[i].bPolice)
+		{
+			Cars[i].Body->SetVisibility(false, true);
+			Cars[i].Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
+		else
+		{
+			Placed += Spawn(i, true);
+		}
 	}
 	UE_LOG(LogCityTraffic, Log, TEXT("Traffic: %d cars on %d edges and %d junctions, %s"), Placed, Edges.Num(), Nodes.Num(),
 		BodyMeshes.ContainsByPredicate([](const TObjectPtr<UStaticMesh>& Mesh) { return !Mesh; }) ? TEXT("some models missing (boxes)") : TEXT("art models in use"));
@@ -257,7 +273,7 @@ void ACityTraffic::MakeCar(FTrafficCar& Car)
 	{
 		Car.Body->SetRelativeScale3D(FVector(Model.HalfLength / 50.f, 1.7f, 1.4f));
 	}
-	else if (!Paints.IsEmpty())
+	else if (!Paints.IsEmpty() && !Car.bPolice)
 	{
 		Car.Body->SetMaterial(0, Paints[Random.RandRange(0, Paints.Num() - 1)]); // the paint is the first slot
 	}
@@ -306,6 +322,110 @@ int32 ACityTraffic::ChooseNext(int32 Index)
 		return Node.Out.IsEmpty() ? INDEX_NONE : Node.Out[0];
 	}
 	return Options[Random.RandRange(0, Options.Num() - 1)];
+}
+
+int32 ACityTraffic::ChooseChase(int32 Index) const
+{
+	const FEdge& Edge = Edges[Index];
+	int32 Best = INDEX_NONE;
+	float BestWay = 1e9f;
+	for (int32 Out : Nodes[Edge.To].Out)
+	{
+		// turning round costs 60 m, so that they do not dither
+		const float Length = Edges[Out].Length + (Way.IsValidIndex(Edges[Out].To) ? Way[Edges[Out].To] : 0.f) + (Edges[Out].To == Edge.From ? 6000.f : 0.f);
+		if (Length < BestWay)
+		{
+			BestWay = Length;
+			Best = Out;
+		}
+	}
+	return Best;
+}
+
+int32 ACityTraffic::PoliceWanted() const
+{
+	return PoliceCars[FMath::Clamp(Wanted, 0, 5)];
+}
+
+void ACityTraffic::AddHeat(int32 Level)
+{
+	if (HeatPause > 0.f)
+	{
+		return; // one crash is one crash, however many blows it takes
+	}
+	HeatPause = 2.f;
+	Unseen = 0.f;
+	Wanted = FMath::Min(5, Wanted < Level ? Level : Wanted + 1);
+}
+
+void ACityTraffic::UpdatePolice(float Dt, const APawn* Pawn)
+{
+	HeatPause = FMath::Max(0.f, HeatPause - Dt);
+	FineTime = FMath::Max(0.f, FineTime - Dt);
+	if (Wanted == 0 || !Pawn)
+	{
+		return;
+	}
+	const FVector At = Pawn->GetActorLocation();
+	const FVector2D Player(At.X, At.Y);
+
+	// twice a second: the way to the player from every junction (Bellman-Ford over 1300 edges: a few passes are enough)
+	NextWays -= Dt;
+	if (NextWays <= 0.f)
+	{
+		NextWays = 0.5f;
+		Way.Init(1e8f, Nodes.Num());
+		int32 Nearest = 0;
+		for (int32 i = 1; i < Nodes.Num(); ++i)
+		{
+			if (FVector2D::DistSquared(Nodes[i].P, Player) < FVector2D::DistSquared(Nodes[Nearest].P, Player))
+			{
+				Nearest = i;
+			}
+		}
+		Way[Nearest] = 0.f;
+		bool bChanged = true;
+		for (int32 Pass = 0; Pass < 60 && bChanged; ++Pass)
+		{
+			bChanged = false;
+			for (const FEdge& Edge : Edges)
+			{
+				if (Way[Edge.To] + Edge.Length < Way[Edge.From] - 1.f)
+				{
+					Way[Edge.From] = Way[Edge.To] + Edge.Length;
+					bChanged = true;
+				}
+			}
+		}
+	}
+
+	double Closest = 1e9;
+	for (const FTrafficCar& Car : Cars)
+	{
+		if (Car.bPolice && Car.Edge != INDEX_NONE && Car.WreckedAt < 0.f)
+		{
+			Closest = FMath::Min(Closest, FVector2D::Distance(Car.P, Player));
+		}
+	}
+	Unseen = Closest < 7000.0 ? 0.f : Unseen + Dt;
+	if (Unseen > LoseBase + LosePerLevel * Wanted + 10.f) // 10 s more than in the browser game: the cars start farther away
+	{
+		Wanted = 0;
+		return;
+	}
+	Caught = Closest < 750.0 && Pawn->GetVelocity().Size() < 150.0 ? Caught + Dt : 0.f;
+	if (Caught > BustSeconds)
+	{
+		Fine = FineBase + FinePerLevel * Wanted;
+		FineTime = 5.f;
+		Caught = 0.f;
+		Wanted = 0;
+		HeatPause = 5.f;
+		for (TActorIterator<ADeliverySystem> It(GetWorld()); It; ++It)
+		{
+			It->Pay(Fine);
+		}
+	}
 }
 
 void ACityTraffic::LaneOf(int32 Index, float Lane, FVector2D& OutStart, FVector2D& OutEnd) const
@@ -382,7 +502,7 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 		Release(Index);
 		Car.Body->SetSimulatePhysics(false);
 		Car.Edge = E;
-		Car.Next = ChooseNext(E);
+		Car.Next = Car.bPolice ? ChooseChase(E) : ChooseNext(E);
 		Car.Lane = Lane;
 		Car.bTurning = false;
 		Car.S = S;
@@ -464,6 +584,14 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 		}
 		return;
 	}
+	if (Car.bPolice && Index - NumCars >= PoliceWanted() && Away > 6000.0)
+	{
+		// no longer needed: gone when nobody looks
+		Car.Edge = INDEX_NONE;
+		Car.Body->SetVisibility(false, true);
+		Car.Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		return;
+	}
 	if (Away > DespawnDistance || Car.Next == INDEX_NONE)
 	{
 		Spawn(Index, false);
@@ -479,8 +607,10 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 	const float LaneLength = FMath::Max(1.f, float(FVector2D::Distance(A, B)));
 	const float HalfLength = CarModels::Get(Car.Model).HalfLength;
 	const float Bend = float(FVector2D::DotProduct(Edge.Dir, NextEdge.Dir));
+	const float Cruise = Car.bPolice ? ChaseSpeed : Edge.Limit;
+	const float InCurve = Car.bPolice ? ChaseCurveSpeed : CurveSpeed;
 
-	float Target = Car.bTurning ? (Bend > 0.9f ? Edge.Limit : CurveSpeed) : Edge.Limit;
+	float Target = Car.bTurning ? (Bend > 0.9f ? Cruise : InCurve) : Cruise;
 	auto StopWithin = [this, &Target](float Distance)
 	{
 		Target = FMath::Min(Target, Distance <= 0.f ? 0.f : FMath::Sqrt(2.f * Braking * 0.7f * Distance));
@@ -492,10 +622,10 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 		if (Bend < 0.9f)
 		{
 			// slow down for the bend
-			Target = FMath::Min(Target, FMath::Sqrt(CurveSpeed * CurveSpeed + 2.f * Braking * 0.5f * FMath::Max(0.f, ToEnd)));
+			Target = FMath::Min(Target, FMath::Sqrt(InCurve * InCurve + 2.f * Braking * 0.5f * FMath::Max(0.f, ToEnd)));
 		}
 		const float ToLine = ToEnd - HalfLength;
-		if (Node.Degree > 2 && ToLine < 2500.f)
+		if (Node.Degree > 2 && ToLine < 2500.f && !Car.bPolice)
 		{
 			if (Node.bLights)
 			{
@@ -567,7 +697,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 		StopWithin(Car.Clear - 200.f);
 	}
 
-	Car.Speed = Car.Speed < Target ? FMath::Min(Target, Car.Speed + Acceleration * Dt) : FMath::Max(Target, Car.Speed - Braking * 1.6f * Dt);
+	Car.Speed = Car.Speed < Target ? FMath::Min(Target, Car.Speed + Acceleration * (Car.bPolice ? 2.f : 1.f) * Dt) : FMath::Max(Target, Car.Speed - Braking * 1.6f * Dt);
 	Car.Stuck = Car.Speed < 20.f ? Car.Stuck + Dt : 0.f;
 	if (Car.Stuck > 60.f && Away > 5000.0)
 	{
@@ -602,7 +732,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 			Car.S -= Length;
 			Car.bTurning = false;
 			Car.Edge = Car.Next;
-			Car.Next = ChooseNext(Car.Edge);
+			Car.Next = Car.bPolice ? ChooseChase(Car.Edge) : ChooseNext(Car.Edge);
 			Car.P = NA + NextEdge.Dir * Car.S;
 			Car.Dir = NextEdge.Dir;
 		}
@@ -622,13 +752,14 @@ void ACityTraffic::Tick(float DeltaSeconds)
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
 	const FVector Player = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
+	UpdatePolice(Dt, Pawn);
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		if (Cars[i].Edge != INDEX_NONE)
 		{
 			Drive(i, Dt, Player);
 		}
-		else if (Random.FRand() < Dt)
+		else if ((!Cars[i].bPolice || i - NumCars < PoliceWanted()) && Random.FRand() < Dt)
 		{
 			Spawn(i, false); // about once a second
 		}
@@ -642,7 +773,7 @@ bool ACityTraffic::TakeCar(const FVector& At, float Reach, FTransform& OutPlace,
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		const double D = FVector2D::Distance(Cars[i].P, FVector2D(At.X, At.Y));
-		if (Cars[i].Edge != INDEX_NONE && Cars[i].WreckedAt < 0.f && Cars[i].Speed < 300.f && D < BestD)
+		if (!Cars[i].bPolice && Cars[i].Edge != INDEX_NONE && Cars[i].WreckedAt < 0.f && Cars[i].Speed < 300.f && D < BestD)
 		{
 			Best = i;
 			BestD = D;
@@ -657,6 +788,7 @@ bool ACityTraffic::TakeCar(const FVector& At, float Reach, FTransform& OutPlace,
 	OutModel = Cars[Best].Model;
 	OutPaint = Body->GetMaterial(0);
 	Spawn(Best, false); // its place in the traffic goes to another car, out of sight
+	AddHeat(1);
 	return true;
 }
 
@@ -680,6 +812,10 @@ void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActo
 			return;
 		}
 		Car.WreckedAt = float(GetWorld()->GetTimeSeconds());
+		if (const APawn* Other = Cast<APawn>(OtherActor); Other && Other->IsPlayerControlled())
+		{
+			AddHeat(Car.bPolice ? 2 : 1);
+		}
 		Release(i);
 		Car.Body->SetSimulatePhysics(true);
 		Car.Body->SetMassOverrideInKg(NAME_None, 1100.f);
