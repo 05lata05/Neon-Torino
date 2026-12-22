@@ -31,7 +31,8 @@ Checked before adopting it (November 2026).
 - **The artist does not need Unreal.** Exports go to `art/exports/`; an editor script on the code side imports them
   with fixed settings. Blender runs well on modest PCs.
 - **Claude helps both.** The code track is mostly C++ and scripts; for the art track Claude can write Blender Python
-  tools (export, checks, generators), but it cannot model or look at the result: the artist does that.
+  tools (export, checks, generators) and build models with them, checked on preview renders (`art/tools/`); the artist
+  improves on them.
 
 **Risks and how they are handled**
 

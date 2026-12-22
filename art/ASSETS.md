@@ -35,7 +35,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | model |
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
-| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal` | vehicle and sign paints | tram, stops, cars | model |
+| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Skin` | glass, tyres, lamps, people | vehicles, lamps, people | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
@@ -98,8 +98,8 @@ kit is drawn (`unreal/scripts/facade_materials.py`).
 | Asset | Based on | Detail | Status |
 |---|---|---|---|
 | `SM_Santuario_SantaRita` | OSM footprint (`art/refs/Santuario/`), 40 m bell tower, photos | L | model |
-| `SM_Stadio_Grande_Torino_Details` (stands, roof) | OSM outlines, photos of the inside | M | model |
-| `SM_Torre_Maratona` | OSM outline, 40 m | M | model |
+| `SM_Stadio_Grande_Torino_Details` (stands, roof) | OSM outlines, photos | M | model |
+| `SM_Torre_Maratona` | OSM outline, 40 m, photo | M | model |
 | `SM_Braciere_Olimpico` (2006 Olympic cauldron) | OSM position, 57 m | M | model |
 
 Pivot of the Santuario: middle of the front, front = Blender's −Y. The others lie along the city's axes (Blender +X =
@@ -109,4 +109,14 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 ## Vehicles and people (A6)
 
 Cars of typical Italian city shapes **without real brands or logos**; pedestrians via MetaHuman (code track) or
-simple low-poly people. Rows added when the milestone starts.
+simple low-poly people. Pivot: centre on the ground, front = the car's nose.
+
+| Asset | Size (m) | Budget | Detail | Status |
+|---|---|---|---|---|
+| `SM_Car_Hatchback`, `SM_Car_City_Tall`, `SM_Car_SUV` (complete, for parked cars and simple traffic) | 3.95 / 3.65 / 4.2 long | 25k | M | model |
+| `SM_Car_Hatchback_Body`, `SM_Car_City_Tall_Body`, `SM_Car_SUV_Body` (no wheels) | same | 25k | M | model |
+| `SM_Car_Wheel` | Ø 0.60, 0.20 wide, pivot at its centre, outside = the car's right side | 3k | M | model |
+| `SM_GTT_Bus` | 12 × 2.55 × 3.25, three double doors on the right | 40k | M | model |
+
+The paint is the first slot of the cars (`M_Paint_…`): the code can put any other paint on it. Wheel centres (forward of
+the pivot, metres): hatchback ±1.24, tall car −1.15 / 1.17 (radius 0.29), SUV −1.30 / 1.32 (radius 0.335).

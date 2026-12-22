@@ -6,9 +6,10 @@ Real data: outer and inner outlines of the stands, the pitch, the tower's outlin
 position and height (57 m) from OpenStreetMap (data/torino.json, landmarks). From the photos looked at (Wikimedia
 Commons, "StadioGrandeTorinoCurvaPrimavera", "Stadio Olimpico di Torino"): a continuous roof on steel trusses with the
 inner third see-through, three rings of stands, white seats, glass barrier around the pitch, floodlights on the inner
-edge, the cauldron as a bundle of leaning tubes.
-Invented details: every height of the stands and of the roof, the outside front of the stadium (concrete pillars and
-glass, after its 1933 rationalist building), the shape of the tower (two tall blades joined by landings), stairs.
+edge; outside, the leaning concrete underside of the stands with its ribs, a glazed strip above it and white masts with
+cables that hold the roof ("Piazza d'Armi visioni", and a photo of the 2006 opening); the tower as a tall block with
+light corners and a dark ribbed middle over a base with an arched door ("Piazza d'Armi visioni").
+Invented details: every height of the stands and of the roof, stairs, gates, the cauldron as a bundle of leaning tubes.
 
 City-aligned models: Blender +X = east, +Y = north. Positions: art/placements.json.
 """
@@ -105,26 +106,44 @@ def stadium():
     terrace(a, 0.40, 8.2, 0.72, 15.4, 13)
     band(a, 0.72, 15.4, 0.72, 17.4, 'M_Paint_Red', smooth=False)
     terrace(a, 0.735, 17.0, 0.93, 21.8, 8)
-    # outside front: base, glazed strip, concrete ring, open gallery under the roof
-    band(a, 1.0, 0, 1.0, 1.1, 'M_Luserna_Stone', flip=True, smooth=False)
-    band(a, 1.0, 1.1, 1.0, 5.2, CONCRETE, flip=True, smooth=False)
-    band(a, 0.99, 5.2, 0.99, 8.0, GLASS, flip=True, smooth=False)
-    band(a, 1.0, 8.0, 1.0, 9.4, CONCRETE, flip=True, smooth=False)
-    band(a, 0.985, 9.4, 0.985, 14.6, GLASS, flip=True, smooth=False)
-    band(a, 1.0, 14.6, 1.0, 16.0, CONCRETE, flip=True, smooth=False)
-    band(a, 0.985, 16.0, 0.985, 21.8, CONCRETE, flip=True, smooth=False)
-    for z in (5.2, 8.0, 9.4, 14.6, 16.0):
-        band(a, 0.985, z, 1.0, z, CONCRETE, flip=z in (5.2, 9.4), smooth=False)
-    band(a, 0.93, 21.8, 0.985, 21.8, CONCRETE, smooth=False)
+    # outside: ground floor set back, leaning underside of the stands, glazed strip, white fascia
+    band(a, 0.90, 0, 0.90, 5.0, CONCRETE, flip=True, smooth=False)
+    band(a, 0.90, 5.0, 0.985, 12.4, CONCRETE, flip=True, smooth=False)
+    band(a, 0.985, 12.4, 1.0, 13.0, CONCRETE, flip=True, smooth=False)
+    band(a, 1.0, 13.0, 1.0, 13.9, 'M_Stone_Light', flip=True, smooth=False)
+    band(a, 0.985, 13.9, 0.985, 18.6, GLASS, flip=True, smooth=False)
+    band(a, 0.985, 13.9, 1.0, 13.9, CONCRETE, smooth=False)
+    band(a, 0.985, 18.6, 1.01, 18.6, STEEL, flip=True, smooth=False)
+    band(a, 1.01, 18.6, 1.01, 21.8, STEEL, flip=True, smooth=False)
+    for k in range(2 * N):  # window frames
+        x0, y0, _ = at(k // 2, 0.99, 0)
+        x1, y1, _ = at(k // 2 + 1, 0.99, 0)
+        m = (k % 2) / 2
+        a.box((0.12, 0.12, 4.7), (x0 + (x1 - x0) * m, y0 + (y1 - y0) * m, 16.25), STEEL)
+    band(a, 0.93, 21.8, 1.01, 21.8, CONCRETE, smooth=False)
     # pillars, roof columns and trusses: one every two segments
     for i in range(0, N, 2):
         t = math.degrees(math.atan2(at(i, 1, 0)[1] - at(i, 0, 0)[1], at(i, 1, 0)[0] - at(i, 0, 0)[0]))
-        x, y, _ = at(i, 1.004, 0)
-        a.box((0.9, 0.55, 21.8), (x, y, 10.9), CONCRETE, rot=(0, 0, t), bevel=0.05)
-        if i % 4 == 0:  # doors between the pillars
-            p, q = at(i, 1.002, 0), at(i + 1, 1.002, 0)
-            a.quad([(p[0] * .6 + q[0] * .4, p[1] * .6 + q[1] * .4, 0), (q[0], q[1], 0), (q[0], q[1], 3.2),
-                    (p[0] * .6 + q[0] * .4, p[1] * .6 + q[1] * .4, 3.2)], 'M_Metal_Black', both=True)
+        # ribs under the stands: a leaning blade on every bay
+        q = [at(i, 0.895, 0), at(i, 0.955, 0), at(i, 1.004, 12.6), at(i, 0.985, 12.4), at(i, 0.895, 5.0)]
+        d = (-math.sin(math.radians(t)) * 0.35, math.cos(math.radians(t)) * 0.35)
+        sides = [[(x + d[0] * k, y + d[1] * k, z) for x, y, z in q] for k in (-1, 1)]
+        for side_, order in ((sides[0], 1), (sides[1], -1)):
+            a.quad(side_[::order], CONCRETE)
+        for k in range(5):
+            m = (k + 1) % 5
+            a.quad([sides[0][m], sides[0][k], sides[1][k], sides[1][m]], CONCRETE)
+        if i % 4 == 0:  # gates of the ground floor
+            p, q = at(i, 0.903, 0), at(i + 1, 0.903, 0)
+            c = [(p[0] * (1 - m) + q[0] * m, p[1] * (1 - m) + q[1] * m) for m in (0.35, 0.95)]
+            a.quad([(*c[0], 0), (*c[1], 0), (*c[1], 3.4), (*c[0], 3.4)], 'M_Metal_Black', both=True)
+            # white mast with its cables
+            top_ = at(i, 0.95, 36.0)
+            for m in (-1, 1):
+                x, y, z = at(i, 0.97, 21.6)
+                a.tube([(x + d[0] * 5 * m, y + d[1] * 5 * m, z), top_], 0.24, SEATS, seg=8)
+            for f_, z in ((0.60, 28.3), (0.36, 29.5), (1.05, 26.0)):
+                a.tube([top_, at(i, f_, z)], 0.05, SEATS, seg=5)
         a.tube([at(i, 0.95, 21.6), at(i, 0.93, 26.2)], 0.28, STEEL, seg=8)
         top = [at(i, 1.03, 26.4), at(i, 0.70, 27.9), at(i, 0.36, 29.2), at(i, 0.02, 30.2)]
         low = [at(i, 0.95, 24.9), at(i, 0.70, 25.9), at(i, 0.36, 27.9), at(i, 0.04, 29.7)]
@@ -176,21 +195,36 @@ def tower():
     def b(w, d, z0, z1, x, y, mat, bevel=0.04):
         a.box((w, d, z1 - z0), (x * math.cos(r) - y * math.sin(r), x * math.sin(r) + y * math.cos(r), (z0 + z1) / 2), mat,
               rot=(0, 0, -turn), bevel=bevel)
-    b(10.2, 7.6, 0, 4.2, 0, 0, 'M_Stone_Ashlar')
-    b(10.8, 8.2, 4.2, 4.6, 0, 0, CONCRETE)
-    for s in (-1, 1):
-        b(1.1, 5.4, 4.6, h, s * 2.5, 0, CONCRETE)
-        b(0.25, 5.9, 4.6, h - 0.6, s * 2.5, 0, 'M_Stone_Light')
-    b(3.9, 0.35, 4.6, h - 3, 0, 1.6, CONCRETE)
-    for k in range(9):
-        z = 8.2 + 3.55 * k
-        b(4.2, 4.6, z, z + 0.28, 0, 0, CONCRETE)
-        b(3.9, 0.05, z + 1.0, z + 1.06, 0, -2.25, STEEL, bevel=0)
-        b(3.9, 0.05, z + 0.55, z + 0.6, 0, -2.25, STEEL, bevel=0)
-    b(7.4, 6.4, h - 0.6, h, 0, 0, CONCRETE)
-    b(1.6, 0.12, 0, 2.5, 0, -3.84, 'M_Metal_Black', bevel=0)
-    for x in (-3.4, 3.4):
-        b(1.8, 0.12, 1.2, 3.1, x, -3.84, GLASS, bevel=0)
+    w, d = 9.4, 7.0  # the long side follows the outline
+    b(w - 0.6, d - 0.6, 6.0, h - 0.8, 0, 0, 'M_Metal_Black')
+    for x in (-1, 1):  # light corners
+        for y in (-1, 1):
+            b(1.5, 1.2, 6.0, h - 1.4, x * (w / 2 - 0.75), y * (d / 2 - 0.6), 'M_Stone_Light')
+    b(w, d, h - 1.4, h, 0, 0, 'M_Stone_Light')
+    b(w - 0.8, d - 0.8, h, h + 0.02, 0, 0, CONCRETE, bevel=0)
+    for k in range(9):  # vertical ribs of the dark middle
+        x = -2.9 + 5.8 * k / 8
+        for y in (-1, 1):
+            b(0.16, 0.3, 6.0, h - 1.4, x, y * (d / 2 - 0.35), 'M_Metal_Grey', bevel=0.02)
+    for k in range(6):
+        y = -1.9 + 3.8 * k / 5
+        for x in (-1, 1):
+            b(0.3, 0.16, 6.0, h - 1.4, x * (w / 2 - 0.35), y, 'M_Metal_Grey', bevel=0.02)
+    for z in range(9, 38, 4):  # landings seen behind the ribs
+        b(w - 0.5, d - 0.5, z, z + 0.25, 0, 0, 'M_Metal_Grey', bevel=0)
+    b(w + 1.0, d + 1.0, 0, 6.0, 0, 0, 'M_Stone_Ashlar')
+    b(w + 1.3, d + 1.3, 5.8, 6.1, 0, 0, 'M_Stone_Light')
+    for y in (-1, 1):  # tall arched door on both long sides
+        face = y * (d / 2 + 0.5)
+        b(2.0, 0.1, 0, 3.6, 0, face, 'M_Glass_Dark', bevel=0)
+        for k in range(8):
+            t0 = math.pi * (k + 0.5) / 8
+            b(0.42, 0.2, 3.6 + 1.0 * math.sin(t0) - 0.2, 3.6 + 1.0 * math.sin(t0) + 0.2, 1.05 * math.cos(t0), face, 'M_Stone_Light', bevel=0.02)
+            b(2 * 0.95 * math.cos(math.asin((k + 0.5) / 8.5)), 0.1, 3.6 + 0.95 * k / 8, 3.6 + 0.95 * (k + 1) / 8, 0, face, 'M_Glass_Dark', bevel=0)
+        for x in (-1, 1):
+            b(0.3, 0.2, 0, 3.6, x * 1.12, face, 'M_Stone_Light', bevel=0.02)
+        for x in (-3.4, 3.4):
+            b(1.1, 0.12, 1.4, 3.4, x, face, 'M_Glass_Dark', bevel=0)
     a.collide((8.5, 8.5, h), (0, 0, h / 2))
     return a, c
 

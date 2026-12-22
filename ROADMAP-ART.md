@@ -72,8 +72,8 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [ ] ⇄ Code places them in place of the generated volumes (needs review)
 
 ## A6 · Vehicles and people
-- [ ] Three city cars of typical Italian shapes, **no real brands or logos** (~4)
-- [ ] GTT bus (no ad wraps from real brands) (~2)
+- [x] Three city cars of typical Italian shapes, **no real brands or logos** (~4)
+- [x] GTT bus (no ad wraps from real brands) (~2)
 - [ ] Pedestrians: decide with the code track between MetaHuman (Unreal) and simple low-poly people (~0.5)
 - [ ] ⇄ Code uses them for traffic and pedestrians (needs review)
 

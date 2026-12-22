@@ -1,0 +1,165 @@
+[
+  {
+    "asset": "SM_Car_Hatchback",
+    "triangles": 13376,
+    "size_blender_m": [
+      1.937,
+      3.968,
+      1.639
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_Silver",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_Paint_White",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_Hatchback_Body",
+    "triangles": 8992,
+    "size_blender_m": [
+      1.937,
+      3.968,
+      1.449
+    ],
+    "bottom_m": 0.19,
+    "materials": [
+      "M_Paint_Silver",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_Paint_White",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_City_Tall",
+    "triangles": 13482,
+    "size_blender_m": [
+      1.877,
+      3.682,
+      1.714
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_City_Tall_Body",
+    "triangles": 9098,
+    "size_blender_m": [
+      1.877,
+      3.682,
+      1.514
+    ],
+    "bottom_m": 0.2,
+    "materials": [
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_SUV",
+    "triangles": 14284,
+    "size_blender_m": [
+      2.065,
+      4.229,
+      1.779
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_Blue",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_Paint_White",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_SUV_Body",
+    "triangles": 9900,
+    "size_blender_m": [
+      2.065,
+      4.229,
+      1.509
+    ],
+    "bottom_m": 0.27,
+    "materials": [
+      "M_Paint_Blue",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_Paint_White",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_GTT_Bus",
+    "triangles": 8076,
+    "size_blender_m": [
+      2.96,
+      12.232,
+      3.285
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_GTT_Yellow",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Rubber_Black",
+      "M_GTT_Blue",
+      "M_Light_White",
+      "M_Display",
+      "M_Paint_White",
+      "M_Light_Red",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Car_Wheel",
+    "triangles": 1096,
+    "size_blender_m": [
+      0.2,
+      0.6,
+      0.6
+    ],
+    "bottom_m": -0.3,
+    "materials": [
+      "M_Rubber_Black",
+      "M_Metal_Grey",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 0
+  }
+]
