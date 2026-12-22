@@ -8,7 +8,8 @@
 data/santa_rita_street_scene.json is the extract of the map: roads with their parking tags, crossings, signals,
 fountains, bollards, containers, in metres [east, south] from the export's origin. The scatter file says which model of
 art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale)], ...]}, degrees = direction of the model's front, from
-east towards south. Unreal draws it with City/StreetScene.
+east towards south. Unreal draws it with City/StreetScene. `walks` are the sides of the streets where people walk: [node, node,
+distance from the axis (metres) on the right, on the left (0: no room)], nodes of santa_rita_data.json's road graph.
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
 (blue lines), rows of trees and their genus when mapped, position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
@@ -465,8 +466,49 @@ def layout(scene):
             if kind == 'container':  # they stand in rows of three
                 for k in (-1, 1):
                     put(model, (p[0] - math.sin(angle) * 1.6 * k, p[1] + math.cos(angle) * 1.6 * k), angle)
+    # where people walk: on each side of every street, the free strip nearest to the kerb
+    things = Grid()
+    for key, rows_ in out.items():
+        model = key.split('|')[0]
+        if model.startswith('SM_Car'):
+            for x, y, a, *_s in rows_:
+                for k in (-1.3, 0, 1.3):
+                    things.add((x + math.cos(math.radians(a)) * k, y + math.sin(math.radians(a)) * k), 0.9)
+        elif not model.startswith('SM_Road'):
+            for x, y, *_r in rows_:
+                things.add((x, y), 0.35 if model != 'SM_Dumpster' else 0.8)
+    for kind in ('trees', 'benches', 'wasteBins', 'streetLamps'):
+        for t in game['streetFurniture'][kind]:
+            things.add(t['position'], 0.5)
+    walks, done = [], set()
+    for i, j, k in graph['edges']:
+        if (min(i, j), max(i, j)) in done:
+            continue
+        done.add((min(i, j), max(i, j)))
+        a, b, street = graph['nodes'][i], graph['nodes'][j], graph['streets'][k]
+        length = math.dist(a, b)
+        if length < 1:
+            continue
+        d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        w = road_width(street['class'], street['lanes'] or 0, street['oneway'])
+        sides = []
+        for s in (1, -1):
+            best = (0.12, 0)  # at most 12% of the way in trouble
+            for step in range(16):
+                o = w / 2 + 0.9 + 0.35 * step
+                at = [(a[0] + d[0] * u - d[1] * s * o, a[1] + d[1] * u + d[0] * s * o)
+                      for u in (2.0 + q * 1.5 for q in range(max(1, int((length - 4) / 1.5))))]
+                trouble = sum(1.0 for p in at if not things.free(p, 0.28)) + sum(3.0 for p in at if built(p))
+                trouble += sum(1.0 for p in at if any(seg_dist(p, u, v) < q / 2 + 0.2 for u, v, q, _o in streets.near(p)))
+                score = trouble / len(at) + 0.004 * step
+                if score < best[0]:
+                    best = (score, round(o, 2))
+            sides.append(best[1])
+        if any(sides):
+            walks.append([i, j, *sides])
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],
                   angle='degrees from east towards south: direction of the front of the model',
+                  walks=walks,
                   instances={k: sorted(v) for k, v in sorted(out.items())})
     SCATTER.write_text(json.dumps(result, separators=(',', ':'), ensure_ascii=False).replace('"SM_', '\n"SM_') + '\n', encoding='utf-8')
     return result
@@ -482,6 +524,7 @@ def main():
     total = {}
     for k, v in result['instances'].items():
         total[k.split('|')[0]] = total.get(k.split('|')[0], 0) + len(v)
+    print(len(result['walks']), 'streets with room to walk')
     print('street scene:', ', '.join('{} {}'.format(v, k) for k, v in total.items()))
 
 

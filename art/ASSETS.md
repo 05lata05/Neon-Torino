@@ -37,6 +37,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Off_Red`, `M_Skin` | glass, tyres, lamps lit and off, people |
+| `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Denim`, `M_Hair_Dark`, `M_Hair_Grey` | clothes and hair | people | model |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
@@ -126,3 +127,13 @@ simple low-poly people. Pivot: centre on the ground, front = the car's nose.
 
 The paint is the first slot of the cars (`M_Paint_…`): the code can put any other paint on it. Wheel centres (forward of
 the pivot, metres): hatchback ±1.24, tall car −1.15 / 1.17 (radius 0.29), SUV −1.30 / 1.32 (radius 0.335).
+
+| Asset | What | Budget | Detail | Status |
+|---|---|---|---|---|
+| `SM_Person_A`, `SM_Person_B`, `SM_Person_C`, `SM_Person_D` | trunk and head: coat, jacket, sweater with a bag, elderly with a hat | 6k | S | model |
+| `SM_Person_A_Leg`, `SM_Person_B_Leg`, `SM_Person_C_Leg`, `SM_Person_D_Leg` | one leg, pivot at the hip, used for both | 1.5k | S | model |
+| `SM_Person_A_Arm`, `SM_Person_B_Arm`, `SM_Person_C_Arm`, `SM_Person_D_Arm` | one arm, pivot at the shoulder, used for both | 1.5k | S | model |
+
+People are three meshes each, so the code can make them walk by turning legs and arms, without a skeleton. Pivot of the
+trunk: on the ground between the feet, front = the face. Hips at 0.90 m, ±0.095 m to the sides; shoulders at 1.40 m,
+±0.198 m (times the person's height / 1.75: A 1.78, B 1.68, C 1.72, D 1.66). Invented people: nobody real.
