@@ -89,7 +89,7 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
 - [x] Data export for real signs of mapped Santa Rita shops and venues
 - [x] Real shop and venue signs in C++: a board with the real name on the facade facing the nearest street, colour by category (~1)
 - [x] Street scene from OpenStreetMap: parked cars on the sides where one can park, zebra crossings, blue lines, traffic lights, toret, containers, railings → `unreal/import/santa_rita_scatter.json` (`tools/street_scene.py`) (~1)
-- [ ] Street scene in C++ (`City/StreetScene`): reads that file and draws the models of `art/ASSETS.md` (~0.5)
+- [x] Street scene in C++ (`City/StreetScene`): reads that file and draws the models of `art/ASSETS.md` (~0.5)
 - [ ] Check the signs in Unreal (right wall, readable from the street) and fix them (local) (needs review) (~1)
 
 ## U3 · Driving and chases

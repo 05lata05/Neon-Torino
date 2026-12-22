@@ -208,13 +208,20 @@ void AGttTram::Setup(USplineComponent* InPath, const TArray<float>& InStops, con
 		Number->SetupAttachment(Cab);
 		Number->SetUsingAbsoluteScale(true);
 		Number->RegisterComponent();
+		Number->SetTextRenderColor(FColor(255, 170, 30));
 		const float L = ModuleLength(0);
 		Number->SetRelativeLocation(FVector((L / 2 + 9.f) / L * 100.f, 0.f, (Height / 2 - 22.f) / Height * 100.f));
+		if (ModuleMeshes.Num() && ModuleMeshes[0])
+		{
+			// the model's display lies on the slanted windscreen: 2.74 m forward, 2.59 m up, leaning back by 26 degrees
+			Number->SetRelativeLocation(FVector((274.f + 4.f) / L * 100.f, 0.f, (259.f - Height / 2) / Height * 100.f));
+			Number->SetRelativeRotation(FRotator(26.f, 0.f, 0.f));
+			Number->SetTextRenderColor(FColor(235, 240, 255)); // white LEDs, as on the real trams
+		}
 		Number->SetText(FText::FromString(Line));
 		Number->SetHorizontalAlignment(EHTA_Center);
 		Number->SetVerticalAlignment(EVRTA_TextCenter);
 		Number->SetWorldSize(24.f);
-		Number->SetTextRenderColor(FColor(255, 170, 30));
 		Number->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 	Place();

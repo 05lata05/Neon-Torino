@@ -24,7 +24,7 @@
 // Invented details: the door motion (out by 6 cm, then sliding 0.65 m along the body away from the door's centre,
 // about like the real swing-plug doors, 3 s each way), the doors closing in the last 3 s of the stop, and the leaf
 // model's orientation that art/ASSETS.md does not fix yet: outer face at its front (+X), the leaf extending from
-// the hinge pivot to the right as seen from outside (Unreal −Y, Blender +X); bFlipDoorLeafModel mirrors it if the
+// the leaf going from its hinge pivot towards Unreal −Y (Blender +X); bFlipDoorLeafModel mirrors it if the
 // model is the other way round.
 #pragma once
 

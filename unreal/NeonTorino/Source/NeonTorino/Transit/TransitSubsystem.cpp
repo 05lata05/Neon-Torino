@@ -3,6 +3,7 @@
 #include "TramNetwork.h"
 #include "CityProps.h"
 #include "FacadeKit.h"
+#include "StreetScene.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
@@ -33,5 +34,9 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (!TActorIterator<ACityProps>(&InWorld))
 	{
 		InWorld.SpawnActor<ACityProps>(ACityProps::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<AStreetScene>(&InWorld))
+	{
+		InWorld.SpawnActor<AStreetScene>(AStreetScene::StaticClass(), FTransform::Identity);
 	}
 }
