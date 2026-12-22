@@ -369,25 +369,41 @@ def rear():
     def tip(z):
         t = max(0.0, (z - 1.0) / 2.14)
         return m.L / 2 - 0.05 + 0.05 * math.sin(math.pi * min(1, z / 1.2)) - 0.22 * t ** 1.5 - 0.6 * max(0, t - 0.86) / 0.14
-    zs = [0.22, 0.34, 0.45, 0.56, 0.78, 1.02] + spread(1.02, 2.8, 9)[1:] + [2.86, 2.92, 3.0, 3.06, 3.10, 3.125, 3.14]
+    zs = [0.22, 0.28, 0.34, 0.42, 0.5, 0.78, 1.02, 1.22] + spread(1.22, 2.8, 12)[1:] + [2.86, 2.92, 3.0, 3.06, 3.10, 3.125, 3.14]
 
-    def cols(_z):
-        return columns(0.42, 0.62)
+    def cols(z):
+        # rear window with rounded top corners; a blue frame all around it
+        edge = 0.62 + 1.6 * max(0, z - 2.60) ** 1.5 + 0.25 * max(0, (0.5 - z) / 0.16)
+        return columns(0.42, edge)
 
     def paint(j, z):
         where = zone(j)
-        if WAIST < z < TOP:
-            return BLUE if where == 'pillar' else GLASS
-        if z < WAIST and where == 'side':
-            return YELLOW
-        return BLACK if where == 'front' and 0.56 < z < WAIST else BLUE
+        if where == 'front' and 0.34 < z < 2.92:
+            return GLASS if z > 1.22 else BLACK
+        return GLASS if where == 'side' and WAIST < z < TOP else BLUE
     p = m.nose(-s0, tip, zs, cols, paint, n=3.4, sign=-1)
-    for k in (1, -1):
-        for j in range(4):
-            t0 = 0.70 + 0.05 * j
-            ts = (t0, t0 + 0.05) if k > 0 else (math.pi - t0, math.pi - t0 - 0.05)
-            pts = [p(ts[0], 0.82), p(ts[1], 0.82), p(ts[1], 0.94), p(ts[0], 0.94)]
-            m.poly('M_Light_Red', *[(s - 0.012, r * 1.004, z) for s, r, z in pts])
+    for k in (1, -1):  # after tram 8018: slanted lights above, round fog lights below
+        def q(t, z, k=k):
+            x, y, h = p(t if k > 0 else math.pi - t, z)
+            return (x - 0.014, y * 1.004, h)
+        for j in range(5):
+            t0 = 0.72 + 0.045 * j
+            m.poly('M_Light_Red', q(t0, 1.02 - 0.012 * j), q(t0 + 0.045, 1.008 - 0.012 * j), q(t0 + 0.045, 1.06 - 0.012 * j),
+                   q(t0, 1.10 - 0.014 * j))
+        c = Vector(q(0.93, 0.60))
+        ring = [tuple(c + Vector((0, 0.075 * math.cos(x), 0.075 * math.sin(x)))) for x in spread(0, 2 * math.pi, 18)[:-1]]
+        m.poly('M_Light_Red', *ring)
+        m.tube([put(*v) for v in ring], 0.008, GREY, seg=5, closed=True)
+        # the yellow of the side ends in a curve on the blue corner
+        g = 1 if k > 0 else -1
+        rows = spread(0.22, WAIST, 10)
+        for za, zb in zip(rows, rows[1:]):
+            ea, eb = [s0 + 0.5 * ((z - 0.22) / 0.8) ** 1.7 for z in (za, zb)]
+            wa, wb = g * (half(za) + 0.004), g * (half(zb) + 0.004)
+            m.poly(BLUE, (s0 - 0.01, wa, za), (ea, wa, za), (eb, wb, zb), (s0 - 0.01, wb, zb))
+    for j in range(4):
+        t0 = math.pi / 2 - 0.08 + 0.04 * j
+        m.poly('M_Light_Red', *[(x - 0.014, y, z) for x, y, z in (p(t0, 1.30), p(t0 + 0.04, 1.30), p(t0 + 0.04, 1.34), p(t0, 1.34))])
     lo, hi = p(math.pi / 2, 2.56), p(math.pi / 2, 2.78)
     m.quad([put(lo[0] - 0.02, -0.4, lo[2]), put(lo[0] - 0.02, 0.4, lo[2]), put(hi[0] - 0.02, 0.4, hi[2]), put(hi[0] - 0.02, -0.4, hi[2])],
            'M_Display', uvs=[(0, 0), (0.8, 0), (0.8, 0.22), (0, 0.22)])

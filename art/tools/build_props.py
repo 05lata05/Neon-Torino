@@ -3,7 +3,7 @@
     blender --background --python art/tools/build_props.py      (or: python art/tools/build_props.py, with bpy)
 
 Real data: the sizes in the contract (art/ASSETS.md). Invented details: the shapes, drawn from memory of what stands
-on Turin's streets (green cast-iron-like benches with wooden slats, green waste bins, dark green poles with an LED head,
+on Turin's streets (green cast-iron-like benches with wooden slats, green round bins, dark green poles with an LED head,
 glass shelters, yellow and blue stop signs with generic lettering, no logos); the trees are grown by a seeded script
 with the proportions of a street lime (dense egg-shaped crown) and of a plane tree (tall trunk, wide open crown).
 """
@@ -42,18 +42,127 @@ def arrow():
 
 
 def bin_street():
+    """The dark green cylinder with a rounded hood seen on piazza Santa Rita."""
     a = Asset('SM_Bin_Street', PROPS, 1000)
     g = 'M_Metal_DarkGreen'
-    a.lathe([(0.17, 0.0), (0.18, 0.03), (0.06, 0.05), (0.05, 0.14)], (0, 0, 0), g, seg=14)
-    a.lathe([(0.0, 0.14), (0.205, 0.14), (0.235, 0.62), (0.245, 0.64), (0.245, 0.66), (0.225, 0.665)], (0, 0, 0), g, seg=20)
-    a.cyl(0.225, 0.02, (0, 0, 0.60), 'M_Metal_Black', seg=20)
-    for k in range(4):  # posts of the lid, open at the front
-        t = math.radians(45 + 90 * k)
-        a.box((0.03, 0.03, 0.17), (0.2 * math.cos(t), 0.2 * math.sin(t), 0.74), g)
-    a.lathe([(0.25, 0.815), (0.25, 0.835), (0.2, 0.875), (0.08, 0.9), (0.0, 0.9)], (0, 0, 0), g, seg=20)
-    a.lathe([(0.0, 0.815), (0.25, 0.815)], (0, 0, 0), g, seg=20)
-    a.box((0.16, 0.01, 0.16), (0, -0.228, 0.42), 'M_Paint_White', bevel=0.004)  # the notice on the front
+    a.lathe([(0.20, 0.0), (0.215, 0.02), (0.215, 0.06), (0.235, 0.08), (0.24, 0.56), (0.25, 0.58), (0.25, 0.60)], (0, 0, 0), g, seg=24)
+    # hood: closed at the back and on the sides, open at the front between 0.62 and 0.76 m
+    seg, half_open = 24, math.radians(52)
+    ring = [half_open + (2 * math.pi - 2 * half_open) * k / seg for k in range(seg + 1)]
+    rows = [[(0.235 * math.sin(t), -0.235 * math.cos(t), z) for t in ring] for z in (0.60, 0.77)]
+    a.grid(rows, g)
+    a.grid([[(x * 0.97, y * 0.97, z) for x, y, z in r] for r in rows], 'M_Metal_Black', flip=True)
+    a.lathe([(0.24, 0.765), (0.235, 0.81), (0.19, 0.865), (0.10, 0.895), (0.0, 0.9)], (0, 0, 0), g, seg=24)
+    a.lathe([(0.0, 0.60), (0.235, 0.60)], (0, 0, 0), 'M_Metal_Black', seg=24)
+    a.lathe([(0.243, 0.40), (0.246, 0.41), (0.246, 0.44), (0.243, 0.45)], (0, 0, 0), 'M_Metal_Grey', seg=24)
     return a.collide((0.46, 0.46, 0.9), (0, 0, 0.45))
+
+
+def toret():
+    """Turin's green cast-iron drinking fountain with the bull's head ("toret")."""
+    a = Asset('SM_Toret', PROPS, 6000)
+    g = 'M_Metal_DarkGreen'
+    a.box((0.52, 0.80, 0.05), (0, -0.12, 0.025), 'M_Luserna_Stone', bevel=0.008)
+    a.box((0.40, 0.36, 0.12), (0, 0.06, 0.11), g, bevel=0.02, seg=2)
+    a.box((0.33, 0.30, 0.62), (0, 0.06, 0.46), g, bevel=0.025, seg=2)
+    for s in (-1, 1):  # recessed-looking panels
+        a.box((0.02, 0.20, 0.44), (s * 0.17, 0.06, 0.47), g, bevel=0.008)
+    a.box((0.24, 0.02, 0.36), (0, -0.095, 0.40), g, bevel=0.008)
+    a.box((0.40, 0.37, 0.06), (0, 0.06, 0.79), g, bevel=0.015, seg=2)
+    a.box((0.35, 0.32, 0.05), (0, 0.06, 0.84), g, bevel=0.015, seg=2)
+    a.lathe([(0.175, 0.86), (0.17, 0.92), (0.13, 0.99), (0.07, 1.035), (0.045, 1.05), (0.05, 1.075), (0.035, 1.10), (0.0, 1.11)],
+            (0, 0.06, 0), g, seg=20)
+    # bull's head: skull, muzzle, ears, horns, spout
+    a.lathe([(0.0, -0.10), (0.075, -0.08), (0.095, -0.01), (0.09, 0.05), (0.06, 0.09), (0.0, 0.10)], (0, -0.13, 0.67), g, seg=16)
+    a.cyl(0.075, 0.14, (0, -0.20, 0.625), g, axis='y', seg=14, r2=0.09, rot=(18, 0, 0))
+    a.box((0.12, 0.05, 0.07), (0, -0.275, 0.60), g, bevel=0.02, seg=2)
+    for s in (-1, 1):
+        a.tube([(s * 0.05, -0.14, 0.74), (s * 0.11, -0.16, 0.765), (s * 0.145, -0.17, 0.81), (s * 0.13, -0.18, 0.85)],
+               [0.02, 0.018, 0.013, 0.004], g, seg=8)
+        a.box((0.09, 0.02, 0.04), (s * 0.13, -0.13, 0.70), g, bevel=0.008, rot=(0, s * -20, 0))
+        a.box((0.018, 0.012, 0.018), (s * 0.045, -0.225, 0.69), 'M_Metal_Black', bevel=0.004)
+        a.box((0.014, 0.01, 0.014), (s * 0.025, -0.302, 0.61), 'M_Metal_Black')
+    a.cyl(0.014, 0.05, (0, -0.315, 0.575), 'M_Metal_Grey', axis='y', seg=8)
+    a.cyl(0.005, 0.46, (0, -0.335, 0.34), 'M_Glass_Dark', seg=6)  # the water, always running
+    # basin with its grate
+    a.lathe([(0.15, 0.05), (0.19, 0.09), (0.20, 0.13), (0.18, 0.13), (0.14, 0.08), (0.0, 0.07)], (0, -0.33, 0), g, seg=20)
+    for k in range(-2, 3):
+        a.box((0.012, 2 * math.sqrt(0.0324 - (0.06 * k) ** 2), 0.012), (0.06 * k, -0.33, 0.12), 'M_Metal_Black')
+    return a.collide((0.45, 0.75, 1.1), (0, -0.1, 0.55))
+
+
+def barrier():
+    """Green pedestrian railing with St Andrew's crosses, 2 m: along kerbs and islands of the squares."""
+    a = Asset('SM_Barrier_Turin', PROPS, 1500)
+    g = 'M_Metal_DarkGreen'
+    for x in (-0.98, 0.98):
+        a.box((0.06, 0.06, 1.02), (x, 0, 0.51), g, bevel=0.008)
+        a.box((0.075, 0.075, 0.03), (x, 0, 1.035), g, bevel=0.012)
+        a.box((0.14, 0.14, 0.012), (x, 0, 0.006), g)
+    for z, t in ((0.94, 0.045), (0.22, 0.035), (0.80, 0.025)):
+        a.box((1.92, t, t), (0, 0, z), g, bevel=0.006)
+    a.box((0.035, 0.035, 0.60), (0, 0, 0.51), g)
+    for c in (-0.48, 0.48):
+        ang = math.degrees(math.atan2(0.57, 0.92))
+        for s in (-1, 1):
+            a.box((1.08, 0.022, 0.028), (c, 0.012 * s, 0.51), g, rot=(0, s * ang, 0))
+        a.cyl(0.05, 0.05, (c, 0, 0.51), g, axis='y', seg=12)
+    return a.collide((2.0, 0.1, 1.04), (0, 0, 0.52))
+
+
+def bollard():
+    """Stone bollard with a rounded head, as in front of the Santuario."""
+    a = Asset('SM_Bollard_Stone', PROPS, 800)
+    a.lathe([(0.17, 0), (0.17, 0.64), (0.155, 0.66), (0.155, 0.70), (0.175, 0.72), (0.175, 0.80), (0.14, 0.88), (0.07, 0.93), (0.0, 0.945)],
+            (0, 0, 0), 'M_Stone_Light', seg=20)
+    return a.collide((0.32, 0.32, 0.94), (0, 0, 0.47))
+
+
+def dumpster():
+    """Large waste container on wheels with a rounded lid (dark grey, green lid), generic: no operator's marks."""
+    a = Asset('SM_Dumpster', PROPS, 2500)
+    d, g = 'M_Metal_Black', 'M_Metal_DarkGreen'
+    lo = [(-0.62, -0.38), (0.62, -0.38), (0.62, 0.38), (-0.62, 0.38)]
+    hi = [(-0.68, -0.52), (0.68, -0.52), (0.68, 0.52), (-0.68, 0.52)]
+    a.grid([[(x, y, 0.20) for x, y in lo + lo[:1]], [(x, y, 1.05) for x, y in hi + hi[:1]]], d, smooth=False)
+    a.box((1.24, 0.76, 0.02), (0, 0, 0.21), d)
+    a.box((1.44, 1.12, 0.06), (0, 0, 1.06), d, bevel=0.015)
+    n = 10
+    arc_ = [(-0.54 + 1.08 * k / n, 1.09 + 0.24 * math.sin(math.pi * k / n) ** 0.7) for k in range(n + 1)]
+    a.prism(arc_ + [(0.54, 1.085), (-0.54, 1.085)], 1.38, g, axis='x', smooth=False)
+    for x in (-0.45, 0, 0.45):
+        a.box((0.05, 0.03, 0.75), (x, -0.475, 0.63), d, rot=(9.3, 0, 0), bevel=0.008)
+    for s in (-1, 1):
+        a.cyl(0.022, 0.18, (s * 0.76, 0, 0.98), 'M_Metal_Grey', axis='x', seg=8)
+        for y in (-0.30, 0.30):
+            a.cyl(0.095, 0.045, (s * 0.52, y, 0.095), 'M_Rubber_Black', axis='x', seg=14)
+            a.box((0.06, 0.05, 0.12), (s * 0.52, y, 0.16), 'M_Metal_Grey')
+    for s in (-1, 1):  # reflective strips
+        for k in range(3):
+            a.box((0.05, 0.006, 0.12), (s * (0.60 - 0.07 * k), -0.512, 0.92), 'M_Paint_Red' if k % 2 == 0 else 'M_Paint_White', rot=(9.3, 0, 0))
+    return a.collide((1.4, 1.05, 1.3), (0, 0, 0.65))
+
+
+def lamp_square():
+    """Lamp of the squares: green pole with bell-shaped lanterns on four curved arms, one higher in the middle."""
+    a = Asset('SM_Lamp_Turin_B', PROPS, 6000)
+    g = 'M_Metal_DarkGreen'
+    a.lathe([(0.17, 0), (0.17, 0.06), (0.13, 0.12), (0.12, 0.8), (0.14, 0.84), (0.10, 0.92), (0.065, 1.1), (0.05, 4.5), (0.07, 4.53), (0.045, 4.6), (0.035, 5.0)],
+            (0, 0, 0), g, seg=16)
+
+    def lantern(x, y, z):
+        a.lathe([(0.03, z - 0.12), (0.06, z - 0.05), (0.11, z), (0.12, z + 0.02)], (x, y, 0), g, seg=14)
+        a.lathe([(0.115, z + 0.02), (0.19, z + 0.30)], (x, y, 0), 'M_Light_White', seg=14)
+        a.lathe([(0.23, z + 0.30), (0.22, z + 0.33), (0.10, z + 0.40), (0.03, z + 0.43), (0.0, z + 0.47)], (x, y, 0), g, seg=14)
+        a.lathe([(0.0, z + 0.30), (0.23, z + 0.30)], (x, y, 0), g, seg=14)
+    lantern(0, 0, 5.08)
+    for k in range(4):
+        t = math.pi / 4 + math.pi / 2 * k
+        c, s = math.cos(t), math.sin(t)
+        a.tube([(0.04 * c, 0.04 * s, 4.05), (0.25 * c, 0.25 * s, 3.98), (0.46 * c, 0.46 * s, 4.08), (0.55 * c, 0.55 * s, 4.30), (0.55 * c, 0.55 * s, 4.42)],
+               0.02, g, seg=7)
+        lantern(0.55 * c, 0.55 * s, 4.5)
+    return a.collide((0.3, 0.3, 5.0), (0, 0, 2.5))
 
 
 def bench():
@@ -239,13 +348,17 @@ def main():
     nt.save('SM_Calibration_Arrow')
 
     nt.reset()
-    props = [f().export() for f in (bin_street, bench, lamp, stop_pole, shelter)]
-    for p, x in zip(props, (-1.6, 0.2, 2.2, 3.6, 7.0)):
-        p.place((x, 0, 0))
-    nt.studio((3.0, 0, 1.4), (1.2, -9.5, 2.3), 32)
-    nt.render(nt.ART / 'renders' / 'A2_Street_Furniture.jpg', (1500, 850), 24)
-    nt.camera((0.2, 0, 0.45), (-1.9, -2.7, 1.35), 42)
-    nt.render(nt.ART / 'renders' / 'A2_Bench_Bin.jpg', (1100, 750), 24)
+    makers = (dumpster, bin_street, bench, lamp, stop_pole, shelter, lamp_square, toret, bollard, barrier)
+    props = [f().export() for f in makers]
+    spots = ((-3.6, 0), (-1.9, 0), (0, 0), (1.7, 0.3), (2.7, 0), (5.6, 0.6), (8.7, 0.4), (9.7, 0), (10.6, 0), (12.1, 0))
+    for p, (x, y) in zip(props, spots):
+        p.place((x, y, 0))
+    nt.studio((4.3, 0, 1.6), (4.3, -16.5, 2.0), 36)
+    nt.render(nt.ART / 'renders' / 'A2_Street_Furniture.jpg', (1700, 750), 20)
+    nt.camera((0.2, 0, 0.45), (-2.2, -2.9, 1.35), 40)
+    nt.render(nt.ART / 'renders' / 'A2_Bench_Bin.jpg', (1000, 700), 20)
+    nt.camera((10.3, 0, 0.6), (9.0, -3.4, 1.3), 38)
+    nt.render(nt.ART / 'renders' / 'A2_Toret_Barrier.jpg', (1000, 700), 20)
     nt.save('Street_Furniture')
 
     nt.reset()

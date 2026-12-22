@@ -47,6 +47,7 @@ Goal: the street feels like Turin. Each asset at detail **S/M** (`art/ASSETS.md`
 - [x] `SM_Lamp_Turin_A`, the street lamp of Santa Rita's streets (~1)
 - [x] `SM_GTT_StopPole` and `SM_GTT_TramShelter` (~1.5)
 - [x] Trees: `SM_Tree_Tilia_A/B` (lime) and `SM_Tree_Platanus_A` (plane), with leaf cards and a trunk collision (~2)
+- [x] More of Turin's streets: `SM_Toret`, `SM_Barrier_Turin`, `SM_Bollard_Stone`, `SM_Dumpster`, `SM_Lamp_Turin_B` (~1)
 - [ ] ⇄ Code puts them in the `CityProps` mesh slots (needs review)
 
 ## A3 · GTT tram, Hitachi series 8000 — the hero
@@ -66,13 +67,13 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks
-- [ ] Santuario di Santa Rita da Cascia on its OSM footprint (the code track exports it to `art/refs/Santuario/`) (~4)
-- [ ] Stadio Olimpico Grande Torino: stands, roof, Torre Maratona details (~3)
+- [x] Santuario di Santa Rita da Cascia on its OSM footprint (the code track exports it to `art/refs/Santuario/`) (~4)
+- [x] Stadio Olimpico Grande Torino and Olympic cauldron: stands, roof, Torre Maratona details (~3)
 - [ ] ⇄ Code places them in place of the generated volumes (needs review)
 
 ## A6 · Vehicles and people
-- [ ] Three city cars of typical Italian shapes, **no real brands or logos** (~4)
-- [ ] GTT bus (no ad wraps from real brands) (~2)
+- [x] Three city cars of typical Italian shapes, **no real brands or logos** (~4)
+- [x] GTT bus (no ad wraps from real brands) (~2)
 - [ ] Pedestrians: decide with the code track between MetaHuman (Unreal) and simple low-poly people (~0.5)
 - [ ] ⇄ Code uses them for traffic and pedestrians (needs review)
 

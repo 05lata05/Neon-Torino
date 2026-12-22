@@ -16,8 +16,27 @@
     "collision_boxes": 1
   },
   {
+    "asset": "SM_Dumpster",
+    "triangles": 628,
+    "size_blender_m": [
+      1.7,
+      1.12,
+      1.33
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_Paint_Red",
+      "M_Paint_White"
+    ],
+    "collision_boxes": 1
+  },
+  {
     "asset": "SM_Bin_Street",
-    "triangles": 652,
+    "triangles": 768,
     "size_blender_m": [
       0.5,
       0.5,
@@ -27,7 +46,7 @@
     "materials": [
       "M_Metal_DarkGreen",
       "M_Metal_Black",
-      "M_Paint_White"
+      "M_Metal_Grey"
     ],
     "collision_boxes": 1
   },
@@ -99,6 +118,67 @@
       "M_Stop_Sign"
     ],
     "collision_boxes": 5
+  },
+  {
+    "asset": "SM_Lamp_Turin_B",
+    "triangles": 1844,
+    "size_blender_m": [
+      1.238,
+      1.226,
+      5.55
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_DarkGreen",
+      "M_Light_White"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Toret",
+    "triangles": 1836,
+    "size_blender_m": [
+      0.52,
+      0.81,
+      1.11
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Luserna_Stone",
+      "M_Metal_DarkGreen",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Bollard_Stone",
+    "triangles": 320,
+    "size_blender_m": [
+      0.35,
+      0.35,
+      0.945
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Stone_Light"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Barrier_Turin",
+    "triangles": 480,
+    "size_blender_m": [
+      2.1,
+      0.14,
+      1.05
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_DarkGreen"
+    ],
+    "collision_boxes": 1
   },
   {
     "asset": "SM_Tree_Tilia_A",

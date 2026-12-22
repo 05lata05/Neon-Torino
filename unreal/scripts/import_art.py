@@ -15,7 +15,9 @@
    MI_Plaster_Ochre), or the only slot of a mesh -> the mesh's own set (SM_Bench_Turin -> MI_Bench_Turin);
 6. puts the ground, road and roof materials on the city's meshes (art_contract.CITY_SLOTS) and updates the facade
    materials (facade_materials.py: photographic plaster, painted windows hidden where the facade kit is drawn);
-7. writes in the Output Log the size in metres and the number of UCX_ collision shapes of every mesh, to compare
+7. in the open Santa Rita level, places the landmarks of art/placements.json and hides the generated volumes they
+   replace;
+8. writes in the Output Log the size in metres and the number of UCX_ collision shapes of every mesh, to compare
    with art/ASSETS.md (milestone A0: the calibration arrow must be 1 x 1 x 2 m, front = +X, right = +Y).
 
 Run it with a double click on import_art.bat, or in the Unreal Editor (Tools > Execute Python Script... > this file),
@@ -30,6 +32,7 @@ SM_Calibration_Arrow"). The axis conversion in particular is to be confirmed by 
 import hashlib
 import importlib
 import json
+import math
 import os
 import shutil
 import sys
@@ -52,6 +55,7 @@ MATERIALS = DEST + '/Materials'
 TEXTURES = DEST + '/Textures'
 MASTER = 'M_ArtPBR'
 FOLIAGE = 'M_ArtFoliage'
+CITY_FOLDER, LANDMARK_FOLDER = 'SantaRita', 'Landmarks'  # outliner folders (CITY_FOLDER: build_level.py)
 CITY = '/Game/SantaRita'  # the city imported by build_level.py
 TAG = 'NeonTorinoArtSha1'  # metadata on every imported asset: SHA-1 of its source file and of the settings below
 VERSION_TAG = 'NeonTorinoArtMasterVersion'
@@ -335,6 +339,64 @@ def dress_city(instances, sets):
     return changed
 
 
+def place_landmarks():
+    """Puts the landmark models in the open level (created once, then only corrected) and hides the volumes of the
+    export they replace. The city lies with X = east, Y = south, in centimetres (glTF import)."""
+    path = os.path.join(ART, 'placements.json')
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding='utf-8') as f:
+        landmarks = json.load(f)['landmarks']
+    # World Partition keeps in memory only the actors near the camera: load the landmarks and their volumes first
+    partition = unreal.WorldPartitionBlueprintLibrary
+    wanted = tuple(landmarks) + tuple(info['hides'] + '_' for info in landmarks.values())
+    guids = [d.guid for d in partition.get_actor_descs() if any(w in str(d.label) for w in wanted)]
+    if guids:
+        partition.load_actors(guids)
+    subsystem = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    actors = [a for a in subsystem.get_all_level_actors() if isinstance(a, unreal.StaticMeshActor)]
+    if not any(str(a.get_folder_path()) == CITY_FOLDER for a in actors):
+        unreal.log_warning('Art: the Santa Rita level is not open, landmarks not placed')
+        return
+    changed = False
+    for name, info in landmarks.items():
+        found = '{}/Landmarks/{}'.format(DEST, name)
+        if not lib.does_asset_exist(found):
+            continue
+        (east, south), (fe, fs) = info['at'], info['front']
+        where = unreal.Vector(east * 100.0, south * 100.0, 0.0)
+        turn = unreal.Rotator(roll=0.0, pitch=0.0, yaw=math.degrees(math.atan2(fs, fe)))
+        actor = next((a for a in actors if a.get_actor_label() == name), None)
+        if actor is None:
+            actor = subsystem.spawn_actor_from_class(unreal.StaticMeshActor, where, turn)
+            actor.set_actor_label(name)
+            actor.set_folder_path(LANDMARK_FOLDER)
+            changed = True
+        mesh = lib.load_asset(found)
+        if actor.static_mesh_component.static_mesh != mesh:
+            actor.static_mesh_component.set_static_mesh(mesh)
+            changed = True
+        if (actor.get_actor_location() - where).length() > 1.0 or abs(actor.get_actor_rotation().yaw - turn.yaw) % 360.0 > 0.1:
+            actor.set_actor_location_and_rotation(where, turn, False, False)
+            changed = True
+        volumes = [a for a in actors if str(a.get_folder_path()) == CITY_FOLDER
+                   and (info['hides'] + '_') in a.get_actor_label()]
+        if not volumes:
+            unreal.log_warning('Art: generated volume "{}" not found: run build_level.py again'.format(info['hides']))
+        for volume in volumes:
+            centre, _half = volume.get_actor_bounds(False)
+            if abs(centre.x - where.x) > 6000.0 or abs(centre.y - where.y) > 6000.0:
+                unreal.log_warning('Art: {} is far from its volume {}: check the axes of the city'.format(name, centre))
+            if not volume.get_editor_property('hidden'):
+                volume.set_actor_hidden_in_game(True)
+                volume.set_actor_enable_collision(False)
+                volume.set_is_temporarily_hidden_in_editor(True)
+                changed = True
+    if changed:
+        unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+    unreal.log('Art: {} landmarks checked in the level'.format(len(landmarks)))
+
+
 def report_mesh(mesh):
     box = mesh.get_bounding_box()
     size = [(b - a) / 100.0 for a, b in ((box.min.x, box.max.x), (box.min.y, box.max.y), (box.min.z, box.max.z))]
@@ -399,6 +461,7 @@ def main():
                            'art/textures/<Set>/): ' + ', '.join(bare_slots))
     dressed = dress_city(instances, sets)
     facade_materials.ensure()
+    place_landmarks()
     stale = stale_assets(meshes, sets)
     if stale:
         unreal.log_warning('Art: assets whose file is no longer in art/ (delete them by hand if unused): '

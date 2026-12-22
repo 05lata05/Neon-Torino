@@ -1,0 +1,49 @@
+{
+  "comment": "Where unreal/scripts/import_art.py places the landmark models: at = [east, south] in metres from the city's origin, front = direction of the model's front (Blender -Y), hides = generated volume of the export it replaces.",
+  "landmarks": {
+    "SM_Santuario_SantaRita": {
+      "at": [
+        -2.4,
+        41
+      ],
+      "front": [
+        -0.362,
+        -0.932
+      ],
+      "hides": "Santuario"
+    },
+    "SM_Stadio_Grande_Torino_Details": {
+      "at": [
+        247.75,
+        532.0
+      ],
+      "front": [
+        0,
+        1
+      ],
+      "hides": "Stadio"
+    },
+    "SM_Torre_Maratona": {
+      "at": [
+        359.0,
+        444.5
+      ],
+      "front": [
+        0,
+        1
+      ],
+      "hides": "TorreMaratona"
+    },
+    "SM_Braciere_Olimpico": {
+      "at": [
+        245.5,
+        396.5
+      ],
+      "front": [
+        0,
+        1
+      ],
+      "hides": "Braciere"
+    }
+  }
+}

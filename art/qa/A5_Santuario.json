@@ -1,0 +1,25 @@
+[
+  {
+    "asset": "SM_Santuario_SantaRita",
+    "triangles": 30580,
+    "size_blender_m": [
+      26.6,
+      46.45,
+      42.25
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Stone_Ashlar",
+      "M_Stone_Light",
+      "M_Stone_Rustic",
+      "M_Rubber_Black",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Roof_Slates",
+      "M_Metal_Black",
+      "M_Clock_Face",
+      "M_Luserna_Stone"
+    ],
+    "collision_boxes": 4
+  }
+]
