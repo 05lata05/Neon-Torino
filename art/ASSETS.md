@@ -36,7 +36,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
-| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Skin` | glass, tyres, lamps lit and off, people |
+| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin` | glass, tyres, lamps lit and off, people |
 | `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Denim`, `M_Hair_Dark`, `M_Hair_Grey` | clothes and hair | people | model |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
@@ -59,7 +59,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `SM_Barrier_Turin` (green railing with crosses) | 2.0 long, 1.05 tall | base centre / long side | 1.5k | M | model | ~250 |
 | `SM_Bollard_Stone` | Ø 0.35, 0.94 tall | base centre | 0.8k | S | model | 4 |
 | `SM_Dumpster` | 1.4 × 1.1 × 1.3 | base centre / foot side | 2.5k | S | model | 39 |
-| `SM_TrafficLight_Turin` | 3.4 tall | base of the pole / side seen by the cars | 4k | M | model | ~400 |
+| `SM_TrafficLight_Turin` | 3.4 tall | base of the pole / side seen by the cars; lamps 0.30 m in front of the pole at 2.49 (green) and 3.04 m (red), lit by the code | 4k | M | model | ~400 |
 | `SM_Road_Stripe`, `SM_Road_Dash`, `SM_Road_Line_Blue` | 3 × 0.5, 3 × 0.12, 5.3 × 0.12, flat | centre / along the road | 20 | S | model | ~9300, ~6000, ~1900 |
 | `SM_Lamp_Turin_B` (five lanterns, squares) | 5.5 tall | base centre | 6k | S | model | not placed yet |
 

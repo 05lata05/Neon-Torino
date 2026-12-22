@@ -144,7 +144,7 @@ def dumpster():
 
 
 def traffic_light():
-    """Dark green pole with a three-light signal for cars (green on) and one for people on the side."""
+    """Dark green pole with a three-light signal for cars (all off: the code lights them) and one for people."""
     a = Asset('SM_TrafficLight_Turin', PROPS, 4000)
     g, b = 'M_Metal_DarkGreen', 'M_Metal_Black'
     a.lathe([(0.11, 0), (0.11, 0.04), (0.075, 0.08), (0.07, 0.9), (0.055, 0.95), (0.05, 3.35), (0.0, 3.4)], (0, 0, 0), g, seg=14)
@@ -167,8 +167,8 @@ def traffic_light():
             rows = [[at(size * 0.54 * math.cos(q), y, zc + size * 0.54 * math.sin(q)) for q in arc_] for y in (-0.285, -0.285 - size * 0.8)]
             a.grid(rows, b)
             a.grid([[p for p in r] for r in rows], b, flip=True)
-    signal(0, 2.35, ['M_Light_Green', 'M_Light_Amber', 'M_Light_Off_Red'], 0.21)
-    signal(90, 2.15, ['M_Light_Off_Red', 'M_Light_Red'], 0.20)
+    signal(0, 2.35, ['M_Light_Off_Green', 'M_Light_Amber', 'M_Light_Off_Red'], 0.21)
+    signal(90, 2.15, ['M_Light_Off_Green', 'M_Light_Off_Red'], 0.20)
     a.box((0.10, 0.09, 0.16), (0, 0.09, 1.05), 'M_GTT_Yellow', bevel=0.015, seg=2)  # button box for people
     return a.collide((0.18, 0.18, 3.4), (0, 0, 1.7))
 

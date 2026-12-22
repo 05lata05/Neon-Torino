@@ -100,7 +100,8 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [x] Speed limits (`maxspeed`) from OpenStreetMap in the gameplay data export (~1)
 - Traffic on the real road graph, with traffic lights at junctions (~2), in steps:
   - [x] C++ (`Transit/CityTraffic`): cars around the player, lanes, junctions, light phases, crashes (~1.5)
-  - [ ] Try it in Unreal and fix it; the lamps of the traffic light models follow the phases (local) (~0.5)
+  - [x] The lamps of the traffic lights follow the phases (~0.2)
+  - [ ] Try it in Unreal and fix it (local) (~0.5)
 - Pedestrians on the sidewalks (~1.5), in steps:
   - [x] C++ (`City/CityPeople`): passers-by around the player on the free strip of the sidewalks, they fall when hit (~1)
   - [ ] Try them in Unreal and fix them (local) (~0.5)

@@ -62,6 +62,7 @@ PAINT = {
     'Road_Paint_White': ('#c9c9c4', 0.7, 0.0, 0.45, 0.3),
     'Road_Paint_Blue': ('#2f7fc4', 0.7, 0.0, 0.45, 0.3),
     'Light_Green': ('#1fbf55', 0.2, 0.0, 0.0, 0.0),
+    'Light_Off_Green': ('#0c3a1c', 0.3, 0.0, 0.0, 0.0),
     'Light_Amber': ('#5a3a08', 0.3, 0.0, 0.0, 0.0),
     'Light_Off_Red': ('#4a0f0d', 0.3, 0.0, 0.0, 0.0),
     'Paint_Police': ('#3b86c8', 0.28, 0.0, 0.06, 0.05),

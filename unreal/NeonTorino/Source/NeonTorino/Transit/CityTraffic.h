@@ -18,7 +18,7 @@
 // Real data: the roads, their direction and speed limits, which junctions have traffic lights (the ones mapped, as
 // placed by tools/street_scene.py). Invented details: number and kind of cars, colours, speeds below the limit,
 // lane positions (derived from the width rule of tools/export_gltf.mjs, inside the parked cars), light phases (17 s
-// per direction, 3 of them all red; the lamps of the models do not follow them yet), who goes first at a junction.
+// per direction, 3 of them all red), who goes first at a junction.
 // Models: SM_Car_*_Body and SM_Car_Wheel of art/ASSETS.md (A6), found under /Game/Art; boxes when they are missing.
 #pragma once
 
@@ -30,6 +30,7 @@
 class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
+class UInstancedStaticMeshComponent;
 
 USTRUCT()
 struct FTrafficCar
@@ -151,6 +152,26 @@ private:
 	TArray<float> Way; // cm by road from every junction to the player
 	TArray<FEdge> Edges;
 	TArray<FNode> Nodes;
+
+	// a traffic light of the street scene, whose green or red lamp follows the phase of its junction
+	struct FSignal
+	{
+		FVector At;       // foot of the pole
+		FRotator Face;    // towards the cars that must look at it
+		int32 Node = INDEX_NONE;
+		int32 State = -1; // 1 red, 0 green, -1 not shown yet
+	};
+	TArray<FSignal> Signals;
+	float NextSignals = 0.f; // seconds
+
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> GreenLamps;
+
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> RedLamps;
+
+	void MakeSignals();
+	void UpdateSignals(float Dt);
 	FRandomStream Random;
 	static constexpr float RoadZ = 8.f; // height of the asphalt in tools/export_gltf.mjs (cm)
 

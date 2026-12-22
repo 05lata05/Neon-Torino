@@ -3,6 +3,7 @@
 #include "CarModels.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
@@ -73,6 +74,7 @@ void ACityTraffic::BeginPlay()
 		return;
 	}
 	FindArt();
+	MakeSignals();
 	Cars.SetNum(NumCars + PoliceCars[5]); // the last ones are the police, off the streets until needed
 	int32 Placed = 0;
 	for (int32 i = 0; i < Cars.Num(); ++i)
@@ -215,12 +217,29 @@ bool ACityTraffic::ReadRoads()
 				continue;
 			}
 			const FVector W = Data.ToWorld(E, S);
-			for (FNode& Node : Nodes)
+			FSignal Signal;
+			double Nearest = FMath::Square(2500.0);
+			for (int32 i = 0; i < Nodes.Num(); ++i)
 			{
-				if (Node.Degree > 2 && FVector2D::DistSquared(Node.P, FVector2D(W.X, W.Y)) < FMath::Square(2500.0))
+				const double D = FVector2D::DistSquared(Nodes[i].P, FVector2D(W.X, W.Y));
+				if (Nodes[i].Degree > 2 && D < FMath::Square(2500.0))
 				{
-					Node.bLights = true;
+					Nodes[i].bLights = true;
+					if (D < Nearest)
+					{
+						Nearest = D;
+						Signal.Node = i;
+					}
 				}
+			}
+			const TArray<TSharedPtr<FJsonValue>>& Row = L->AsArray();
+			if (Row.Num() > 2)
+			{
+				const double Angle = FMath::DegreesToRadians(Row[2]->AsNumber());
+				const FVector Front = Data.ToWorld(E + FMath::Cos(Angle), S + FMath::Sin(Angle)) - W;
+				Signal.At = FVector(W.X, W.Y, 5.0); // height of the sidewalks (tools/export_gltf.mjs)
+				Signal.Face = FRotator(0.f, Front.Rotation().Yaw, 0.f);
+				Signals.Add(Signal);
 			}
 		}
 	}
@@ -435,6 +454,68 @@ void ACityTraffic::LaneOf(int32 Index, float Lane, FVector2D& OutStart, FVector2
 	const FVector2D Side = Right * (Edge.Offset + Edge.Spread * Lane);
 	OutStart = Edge.A + Edge.Dir * Edge.Trim + Side;
 	OutEnd = Edge.B - Edge.Dir * Edge.Trim + Side;
+}
+
+void ACityTraffic::MakeSignals()
+{
+	auto Make = [this](const TCHAR* Material)
+	{
+		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(this);
+		C->SetupAttachment(Root);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCastShadow(false);
+		C->SetCullDistances(12000, 15000);
+		if (UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, Material))
+		{
+			C->SetMaterial(0, Paint);
+		}
+		C->RegisterComponent();
+		return C;
+	};
+	GreenLamps = Make(TEXT("/Game/Art/Materials/MI_Light_Green.MI_Light_Green"));
+	RedLamps = Make(TEXT("/Game/Art/Materials/MI_Light_Red.MI_Light_Red"));
+	for (const FSignal& Signal : Signals)
+	{
+		const FTransform Hidden(Signal.Face, Signal.At, FVector(0.001f));
+		GreenLamps->AddInstance(Hidden, true);
+		RedLamps->AddInstance(Hidden, true);
+	}
+}
+
+void ACityTraffic::UpdateSignals(float Dt)
+{
+	NextSignals -= Dt;
+	if (NextSignals > 0.f)
+	{
+		return;
+	}
+	NextSignals = 0.25f;
+	bool bChanged = false;
+	for (int32 i = 0; i < Signals.Num(); ++i)
+	{
+		FSignal& Signal = Signals[i];
+		const FVector Front = Signal.Face.Vector();
+		// the cars that see it drive the other way
+		const int32 State = Signal.Node != INDEX_NONE && RedLight(Nodes[Signal.Node], FVector2D(-Front.X, -Front.Y)) ? 1 : 0;
+		if (State == Signal.State)
+		{
+			continue;
+		}
+		Signal.State = State;
+		bChanged = true;
+		// a disc 21 cm wide in front of the lamp of the model (art/ASSETS.md): the basic cylinder is 1 m wide and tall, lying down
+		const FRotator Lying(90.f, Signal.Face.Yaw, 0.f);
+		const FVector Shown(0.2f, 0.2f, 0.01f), Hidden(0.001f);
+		GreenLamps->UpdateInstanceTransform(i, FTransform(Lying, Signal.At + Front * 29.8f + FVector(0.f, 0.f, 248.9f), State ? Hidden : Shown), true, false, true);
+		RedLamps->UpdateInstanceTransform(i, FTransform(Lying, Signal.At + Front * 29.8f + FVector(0.f, 0.f, 304.3f), State ? Shown : Hidden), true, false, true);
+	}
+	if (bChanged)
+	{
+		GreenLamps->MarkRenderStateDirty();
+		RedLamps->MarkRenderStateDirty();
+	}
 }
 
 bool ACityTraffic::RedLight(const FNode& Node, const FVector2D& Dir) const
@@ -753,6 +834,7 @@ void ACityTraffic::Tick(float DeltaSeconds)
 	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
 	const FVector Player = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
 	UpdatePolice(Dt, Pawn);
+	UpdateSignals(Dt);
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		if (Cars[i].Edge != INDEX_NONE)
