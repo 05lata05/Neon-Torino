@@ -51,10 +51,10 @@ Goal: the street feels like Turin. Each asset at detail **S/M** (`art/ASSETS.md`
 
 ## A3 · GTT tram, Hitachi series 8000 — the hero
 Goal: the tram on lines 4 and 10 as it is. Detail **L**. Photos from A0 are essential.
-- [ ] Blockout of the five modules at the contract lengths (7.0 / 4.4 / 5.6 / 4.4 / 6.2 m, 2.40 × 3.48 m) ⇄ code swaps the boxes, check proportions in game (~1)
-- [ ] Cab module: Giugiaro front, windscreen, lights, display face (~2)
-- [ ] Door modules with the door leaves as separate objects; middle module with the pantograph; rear module (~2)
-- [ ] Livery (yellow and blue) and materials: paint, glass, rubber, metal; bogie skirts (~1.5)
+- [x] Blockout of the five modules at the contract lengths (7.0 / 4.4 / 5.6 / 4.4 / 6.2 m, 2.40 × 3.48 m) ⇄ code swaps the boxes, check proportions in game (~1)
+- [x] Cab module: Giugiaro front, windscreen, lights, display face (~2)
+- [x] Door modules with the door leaves as separate objects; middle module with the pantograph; rear module (~2)
+- [x] Livery (yellow and blue) and materials: paint, glass, rubber, metal; bogie skirts (~1.5)
 - [ ] ⇄ Code uses the meshes in `GttTram`, doors open at stops (needs review)
 
 ## A4 · Facade kit — Santa Rita's buildings

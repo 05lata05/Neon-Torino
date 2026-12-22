@@ -1,0 +1,127 @@
+[
+  {
+    "asset": "SM_GTT8000_Module0",
+    "triangles": 5233,
+    "size_blender_m": [
+      2.559,
+      7.052,
+      3.475
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Rubber_Black",
+      "M_Metal_Black",
+      "M_Display",
+      "M_GTT_Blue",
+      "M_Metal_Grey",
+      "M_GTT_Yellow",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Light_White",
+      "M_Light_Red"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT8000_Module1",
+    "triangles": 1818,
+    "size_blender_m": [
+      2.401,
+      4.504,
+      3.275
+    ],
+    "bottom_m": 0.2,
+    "materials": [
+      "M_Rubber_Black",
+      "M_Metal_Grey",
+      "M_GTT_Yellow",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_GTT_Blue",
+      "M_Metal_Black",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT8000_Module2",
+    "triangles": 3602,
+    "size_blender_m": [
+      2.402,
+      5.704,
+      5.017
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_GTT_Blue",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_GTT_Yellow",
+      "M_Paint_Red",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT8000_Module3",
+    "triangles": 1818,
+    "size_blender_m": [
+      2.401,
+      4.504,
+      3.275
+    ],
+    "bottom_m": 0.2,
+    "materials": [
+      "M_Rubber_Black",
+      "M_Metal_Grey",
+      "M_GTT_Yellow",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_GTT_Blue",
+      "M_Metal_Black",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT8000_Module4",
+    "triangles": 3807,
+    "size_blender_m": [
+      2.402,
+      6.252,
+      3.475
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Display",
+      "M_Metal_Black",
+      "M_GTT_Blue",
+      "M_Metal_Grey",
+      "M_GTT_Yellow",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Rubber_Black",
+      "M_Light_Red"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT8000_DoorLeaf",
+    "triangles": 188,
+    "size_blender_m": [
+      0.648,
+      0.068,
+      2.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Rubber_Black",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 0
+  }
+]

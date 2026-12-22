@@ -59,6 +59,7 @@ PAINT = {
     'Calibration_Body': ('#35618c', 0.4, 0.0, 0.0, 0.0),
     'Calibration_Arrow': ('#f9be41', 0.3, 0.0, 0.0, 0.0),
     'Calibration_Letter': ('#f6fbff', 0.25, 0.0, 0.0, 0.0),
+    'Display': ('#0b0a08', 0.25, 0.0, 0.0, 0.0),
     'Skin': ('#c99a7c', 0.6, 0.0, 0.05, 0.05),
 }
 
