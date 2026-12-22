@@ -93,6 +93,8 @@ bottom-left corner, front = street side. One trim sheet for all pieces.
 |---|---|---|---|---|
 | `SM_Facade_Window_Shutter` (window + roller shutter, half down) | 1.5 | 2k | M | model |
 | `SM_Facade_FrenchWindow_Balcony` (door + slab + railing) | 3.0 | 5k | M | model |
+| `SM_Facade_Window_Closed`, `SM_Facade_Window_Low`, `SM_Facade_Window_Open` (the same window, shutter down, low, up) | 1.5 | 2k | M | model |
+| `SM_Facade_Balcony_Lattice` (white railing with diamonds), `SM_Facade_Balcony_Parapet` (concrete) | 3.0 | 5k | M | model |
 | `SM_Facade_Ground_Shop` (shop front with sign band 0.6 m) | 4.5 | 4k | L | model |
 | `SM_Facade_Ground_Entrance` (building entrance) | 3.0 | 3k | L | model |
 | `SM_Facade_Blank`, `SM_Facade_Corner`, `SM_Facade_Cornice` | 1.5 / – / per metre | 0.5k | S | not needed for now: the building's own wall shows there |

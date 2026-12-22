@@ -66,43 +66,83 @@ class Piece(Asset):
         return self
 
 
-def window():
-    p = Piece('SM_Facade_Window_Shutter', 2000)
-    return p.opening(0.23, 1.27, 0.95, 2.45, 0.62)
+def window(name='SM_Facade_Window_Shutter', shutter=0.62):
+    p = Piece(name, 2000)
+    return p.opening(0.23, 1.27, 0.95, 2.45, shutter)
 
 
-def balcony():
-    p = Piece('SM_Facade_FrenchWindow_Balcony', 5000)
-    p.opening(0.95, 2.05, 0.06, 2.45, 0.85, sill=False)
+def balcony(name='SM_Facade_FrenchWindow_Balcony', railing='bars', shutter=0.85):
+    """French window with a balcony; railing: 'bars' (dark, a row of diamonds on top), 'lattice' (white, big diamonds with
+    a ring, as in the street photo) or 'parapet' (concrete frame with upright slabs, as in via Tripoli)."""
+    p = Piece(name, 5000)
+    p.opening(0.95, 2.05, 0.06, 2.45, shutter, sill=False)
     depth, w = 1.10, 3.0
     p.b(0.06, w - 0.06, -0.12, 0.05, depth, 0, 'slab', bevel=0.012)
     p.b(0.06, w - 0.06, -0.16, -0.12, depth - 0.02, depth - 0.10, 'slab')  # drip edge
-    # railing: posts, two rails, vertical bars with a row of diamonds in the middle of the front
     x0, x1, y = 0.10, w - 0.10, depth - 0.05
+    if railing == 'parapet':
+        for z0, z1 in ((0.05, 0.17), (0.90, 1.02)):  # frame
+            p.b(x0 - 0.02, x1 + 0.02, z0, z1, y + 0.05, y - 0.05, 'slab', bevel=0.008)
+            for x in (x0, x1):
+                p.b(x - 0.02, x + 0.05 if x == x0 else x + 0.02, z0, z1, y, 0, 'slab')
+        for x in (x0 + 0.02, 1.5, x1 - 0.02):
+            p.b(x - 0.05, x + 0.05, 0.17, 0.90, y + 0.045, y - 0.045, 'slab')
+        for k in range(15):
+            x = x0 + 0.17 + (x1 - x0 - 0.34) * k / 14
+            if abs(x - 1.5) > 0.08:
+                p.b(x - 0.035, x + 0.035, 0.17, 0.90, y + 0.02, y - 0.02, 'slab')
+        for x in (x0, x1):
+            for k in range(5):
+                o = 0.10 + (y - 0.22) * k / 4
+                p.b(x - 0.018, x + 0.018, 0.17, 0.90, o + 0.035, o - 0.035, 'slab')
+        return p
+    strip = 'frame' if railing == 'lattice' else 'railing'
     for x in (x0, 1.5, x1):
-        p.b(x - 0.018, x + 0.018, 0.05, 1.04, y + 0.018, y - 0.018, 'railing')
+        p.b(x - 0.018, x + 0.018, 0.05, 1.04, y + 0.018, y - 0.018, strip)
     for z in (0.14, 0.86):
-        p.b(x0, x1, z, z + 0.022, y + 0.011, y - 0.011, 'railing')
-    p.b(x0 - 0.02, x1 + 0.02, 1.03, 1.065, y + 0.028, y - 0.028, 'railing', bevel=0.006)
-    n = 24
-    for k in range(1, n):
-        if k != n // 2:
-            x = x0 + (x1 - x0) * k / n
-            p.b(x - 0.007, x + 0.007, 0.16, 0.86, y + 0.007, y - 0.007, 'railing')
-    m = 12
-    for k in range(m):
-        xa, xb = x0 + (x1 - x0) * k / m, x0 + (x1 - x0) * (k + 1) / m
-        c, zc = (xa + xb) / 2, 0.945
-        ring = [(xa + 0.02, zc), (c, zc - 0.068), (xb - 0.02, zc), (c, zc + 0.068)]
-        p.tube([(a, -y, z) for a, z in ring], 0.008, M, seg=4, closed=True, uv='box', strip=TRIM['railing'])
+        p.b(x0, x1, z, z + 0.022, y + 0.011, y - 0.011, strip)
+    p.b(x0 - 0.02, x1 + 0.02, 1.03, 1.065, y + 0.028, y - 0.028, strip, bevel=0.006)
+
+    def diamond(xa, xb, z0, z1, r):
+        c, zc = (xa + xb) / 2, (z0 + z1) / 2
+        p.tube([(a, -y, z) for a, z in ((xa, zc), (c, z0), (xb, zc), (c, z1))], r, M, seg=4, closed=True, uv='box', strip=TRIM[strip])
+    if railing == 'lattice':
+        m = 16
+        for k in range(m):
+            xa, xb = x0 + (x1 - x0) * k / m, x0 + (x1 - x0) * (k + 1) / m
+            c = (xa + xb) / 2
+            diamond(xa + 0.012, xb - 0.012, 0.36, 0.66, 0.0085)
+            p.b(c - 0.007, c + 0.007, 0.16, 0.36, y + 0.007, y - 0.007, strip)
+            p.b(c - 0.007, c + 0.007, 0.66, 0.86, y + 0.007, y - 0.007, strip)
+            if k and k != m // 2:
+                p.b(xa - 0.006, xa + 0.006, 0.16, 0.86, y + 0.006, y - 0.006, strip)
+            p.b(xa - 0.005, xa + 0.005, 0.86, 1.03, y + 0.005, y - 0.005, strip)
+    else:
+        n = 24
+        for k in range(1, n):
+            if k != n // 2:
+                x = x0 + (x1 - x0) * k / n
+                p.b(x - 0.007, x + 0.007, 0.16, 0.86, y + 0.007, y - 0.007, strip)
+        m = 12
+        for k in range(m):
+            diamond(x0 + (x1 - x0) * k / m + 0.02, x0 + (x1 - x0) * (k + 1) / m - 0.02, 0.877, 1.013, 0.008)
     for x in (x0, x1):  # the sides
         for z in (0.14, 0.86):
-            p.b(x - 0.011, x + 0.011, z, z + 0.022, y, 0, 'railing')
-        p.b(x - 0.026, x + 0.026, 1.03, 1.065, y, 0, 'railing')
+            p.b(x - 0.011, x + 0.011, z, z + 0.022, y, 0, strip)
+        p.b(x - 0.026, x + 0.026, 1.03, 1.065, y, 0, strip)
         for k in range(1, 9):
             o = y * k / 9
-            p.b(x - 0.007, x + 0.007, 0.16, 1.03, o + 0.007, o - 0.007, 'railing')
+            p.b(x - 0.007, x + 0.007, 0.16, 1.03, o + 0.007, o - 0.007, strip)
     return p
+
+
+def variants():
+    """The same bays with other shutters and railings: the code mixes them (letters of City/FacadeKit)."""
+    return {
+        'W1': window('SM_Facade_Window_Closed', 1.42), 'W2': window('SM_Facade_Window_Open', 0.10),
+        'W3': window('SM_Facade_Window_Low', 1.05),
+        'B1': balcony('SM_Facade_Balcony_Lattice', 'lattice', 0.30), 'B2': balcony('SM_Facade_Balcony_Parapet', 'parapet', 1.40),
+    }
 
 
 def shop():
@@ -178,14 +218,17 @@ def preview(pieces):
         x += wide[c]
     for f in range(floors):
         x = 0
-        for c in 'WBWWBWWBW':
-            pieces[c].place((x, 0, 4.0 + 3.0 * f))
+        for k, c in enumerate('WBWWBWWBW'):
+            other = {'W': ('', '', '1', '2', '3'), 'B': ('', '1', '2')}[c]
+            pick = other[(f * 7 + k * 3) % 5] if c == 'W' else other[k // 3 % 3]
+            pieces[c + pick].place((x, 0, 4.0 + 3.0 * f))
             x += wide[c]
 
 
 def main():
     nt.reset()
     pieces = {k: f().export() for k, f in (('W', window), ('B', balcony), ('S', shop), ('E', entrance))}
+    pieces.update({k: v.export() for k, v in variants().items()})
     preview(pieces)
     nt.studio((9, 0, 7.6), (-4, -23, 3.0), 30)
     nt.render(nt.ART / 'renders' / 'A4_Facade.jpg', (1100, 950), 24)
