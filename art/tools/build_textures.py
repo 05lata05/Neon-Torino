@@ -72,6 +72,14 @@ PAINT = {
     'Calibration_Arrow': ('#f9be41', 0.3, 0.0, 0.0, 0.0),
     'Calibration_Letter': ('#f6fbff', 0.25, 0.0, 0.0, 0.0),
     'Display': ('#0b0a08', 0.25, 0.0, 0.0, 0.0),
+    'Cloth_Navy': ('#27314a', 0.85, 0.0, 0.25, 0.4),
+    'Cloth_Grey': ('#5e6167', 0.88, 0.0, 0.25, 0.4),
+    'Cloth_Beige': ('#b49d78', 0.88, 0.0, 0.22, 0.4),
+    'Cloth_Wine': ('#6b2230', 0.88, 0.0, 0.25, 0.4),
+    'Cloth_Green': ('#45573f', 0.88, 0.0, 0.25, 0.4),
+    'Denim': ('#3c5170', 0.9, 0.0, 0.35, 0.5),
+    'Hair_Dark': ('#2a2019', 0.6, 0.0, 0.3, 0.6),
+    'Hair_Grey': ('#8c8a86', 0.6, 0.0, 0.3, 0.6),
     'Skin': ('#c99a7c', 0.6, 0.0, 0.05, 0.05),
 }
 
@@ -264,23 +272,36 @@ def font(px):
 
 
 def sign(name):
-    """Stop sign panel, 0.5 x 0.35 m drawn on a 0.5 m square tile (generic lettering, no logo)."""
-    s = 512
-    img = Image.new('RGB', (s, s), '#f2b90f')
+    """Stop panel (0.72 x 1.10 m on a 1.2 m tile): dark frame, lines served, list of stops, name of the stop.
+    Generic text: the lines are those of the district (4 and 10), the stops of the list are bars, no logo."""
+    s = 1024
+    k = s / 1.2
+    w, h = int(0.72 * k), int(1.10 * k)
+    img = Image.new('RGB', (s, s), '#23282a')
     d = ImageDraw.Draw(img)
-    top = s - int(s * 0.7)
-    d.rectangle([0, top, s, s], fill='#f2b90f')
-    d.rectangle([0, top, s, top + 110], fill='#1b3f86')
-    d.text((s / 2, top + 56), 'FERMATA', font=font(72), fill='white', anchor='mm')
-    d.rounded_rectangle([40, top + 140, 196, top + 320], 22, fill='#1b3f86')
-    d.rounded_rectangle([58, top + 160, 178, top + 236], 8, fill='#dfe9f5')
-    for x in (84, 152):
-        d.ellipse([x - 16, top + 296, x + 16, top + 328], fill='#101418')
-    d.text((354, top + 200), 'BUS', font=font(92), fill='#1b3f86', anchor='mm')
-    d.text((354, top + 290), 'TRAM', font=font(76), fill='#1b3f86', anchor='mm')
+    top = s - h
+    d.rectangle([0, top, w, s], fill='#1f2527')
+    d.rectangle([26, top + 24, w - 26, s - 120], fill='#e6dfb4')
+    for i, line in enumerate(('4', '10')):
+        c = (105 + 120 * i, top + 92)
+        d.ellipse([c[0] - 50, c[1] - 50, c[0] + 50, c[1] + 50], fill='#f4f1e0', outline='#2a2a28', width=7)
+        d.text(c, line, font=font(58), fill='#1d1d1c', anchor='mm')
+    d.text((w - 50, top + 92), 'TRAM', font=font(46), fill='#2540a6', anchor='rm')
+    rng = np.random.default_rng(4)
+    for col in range(2):
+        x = 64 + col * (w // 2 - 24)
+        d.line([x, top + 178, x, s - 150], fill='#2540a6' if col == 0 else '#b8281f', width=7)
+        for r in range(17):
+            y = top + 184 + r * 34
+            if y > s - 150:
+                break
+            d.ellipse([x - 7, y - 7, x + 7, y + 7], fill='#1d1d1c')
+            d.rectangle([x + 20, y - 6, x + 20 + int(rng.integers(90, 200)), y + 5], fill='#4a4838')
+    d.rectangle([26, s - 104, w - 26, s - 26], fill='#2540a6')
+    d.text((w / 2, s - 65), 'FERMATA', font=font(56), fill='white', anchor='mm')
     write(name, 'BaseColor', img, 'png')
     one = np.ones((64, 64))
-    write(name, 'ORM', np.dstack([one, one * 0.35, one * 0]), 'png')
+    write(name, 'ORM', np.dstack([one, one * 0.3, one * 0]), 'png')
 
 
 def clock():
@@ -310,7 +331,7 @@ SPECIAL = {
     'Facade_Trim': (trim, 2.0),
     'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 300, 5), 1.0),
     'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 210, 8), 1.0),
-    'Stop_Sign': (lambda: sign('Stop_Sign'), 0.5),
+    'Stop_Sign': (lambda: sign('Stop_Sign'), 1.2),
 }
 
 

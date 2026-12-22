@@ -10,6 +10,7 @@ or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow
 | `build_props.py` | calibration arrow, street furniture, trees |
 | `build_tram.py` | the GTT tram |
 | `build_santuario.py`, `build_stadium.py` | the landmarks (the second also writes positions in `art/placements.json`) |
+| `build_people.py` | passers-by |
 | `build_vehicles.py` | cars and the GTT bus |
 | `build_facades.py` | the facade kit |
 | `preview_city.py` | renders a corner of the city with the data Unreal uses and the models in their place |

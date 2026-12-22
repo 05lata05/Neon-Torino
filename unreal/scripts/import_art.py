@@ -82,6 +82,24 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 TABLE = art_contract.material_table(os.path.join(ART, 'materials.json'))
 
 
+def set_optional(target, name, value):
+    """Sets a property that only improves the result: a name that this Unreal version does not know is only reported."""
+    try:
+        target.set_editor_property(name, value)
+    except Exception as error:
+        unreal.log_warning('Art: property {} not set: {}'.format(name, error))
+
+
+def use_classic_fbx_importer():
+    """The settings of fbx_options() belong to the classic FBX importer: recent versions prefer Interchange, which may
+    ignore them (scale, UCX_ collision). Returns to the default when the editor restarts."""
+    try:
+        world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+        unreal.SystemLibrary.execute_console_command(world, 'Interchange.FeatureFlags.Import.FBX 0')
+    except Exception as error:
+        unreal.log_warning('Art: classic FBX importer not selected: {}'.format(error))
+
+
 def file_sha1(path, settings):
     h = hashlib.sha1(json.dumps(settings, sort_keys=True).encode('utf-8'))
     with open(path, 'rb') as f:
@@ -157,8 +175,8 @@ SAMPLERS = {
 
 def build_master(defaults, name=MASTER, masked=False):
     """M_ArtPBR (and M_ArtFoliage, masked: two-sided, cut by the alpha of BaseColor, light through the leaves). UVs are
-    in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient occlusion, G -> roughness,
-    B -> metallic. Rebuilt only when this function's layout version changes."""
+    in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient
+    occlusion, G -> roughness, B -> metallic. Rebuilt only when this function's layout version changes."""
     path = MATERIALS + '/' + name
     version = '2'
     if lib.does_asset_exist(path):
@@ -169,8 +187,8 @@ def build_master(defaults, name=MASTER, masked=False):
     else:
         material = tools.create_asset(name, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
     # the game places the art as instances and Nanite meshes: without these flags the running game draws grey
-    material.set_editor_property('used_with_instanced_static_meshes', True)
-    material.set_editor_property('used_with_nanite', True)
+    set_optional(material, 'used_with_instanced_static_meshes', True)
+    set_optional(material, 'used_with_nanite', True)
     if masked:
         material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
         material.set_editor_property('two_sided', True)
@@ -189,7 +207,8 @@ def build_master(defaults, name=MASTER, masked=False):
         node.set_editor_property('parameter_name', map_name)
         node.set_editor_property('texture', defaults[map_name])
         node.set_editor_property('sampler_type', getattr(unreal.MaterialSamplerType, SAMPLERS[map_name]))
-        if not mel.connect_material_expressions(uv, '', node, 'UVs'):
+        if not (mel.connect_material_expressions(uv, '', node, 'UVs')
+                or mel.connect_material_expressions(uv, '', node, 'Coordinates')):
             unreal.log_error('Art: could not connect the UV scale to {} in {}'.format(map_name, name))
         nodes[map_name] = node
     mel.connect_material_property(nodes['BaseColor'], 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
@@ -271,17 +290,17 @@ def fbx_options(nanite):
     ui.set_editor_property('import_textures', False)
     ui.set_editor_property('mesh_type_to_import', unreal.FBXImportType.FBXIT_STATIC_MESH)
     data = ui.get_editor_property('static_mesh_import_data')
-    data.set_editor_property('import_uniform_scale', s['scale'])
-    data.set_editor_property('convert_scene', s['convert_scene'])
-    data.set_editor_property('force_front_x_axis', s['force_front_x_axis'])
-    data.set_editor_property('convert_scene_unit', s['convert_scene_unit'])
-    data.set_editor_property('combine_meshes', s['combine_meshes'])
-    data.set_editor_property('auto_generate_collision', s['auto_generate_collision'])
-    data.set_editor_property('one_convex_hull_per_ucx', s['one_convex_hull_per_ucx'])
-    data.set_editor_property('generate_lightmap_u_vs', s['generate_lightmap_uvs'])
-    data.set_editor_property('normal_import_method',
+    set_optional(data, 'import_uniform_scale', s['scale'])
+    set_optional(data, 'convert_scene', s['convert_scene'])
+    set_optional(data, 'force_front_x_axis', s['force_front_x_axis'])
+    set_optional(data, 'convert_scene_unit', s['convert_scene_unit'])
+    set_optional(data, 'combine_meshes', s['combine_meshes'])
+    set_optional(data, 'auto_generate_collision', s['auto_generate_collision'])
+    set_optional(data, 'one_convex_hull_per_ucx', s['one_convex_hull_per_ucx'])
+    set_optional(data, 'generate_lightmap_u_vs', s['generate_lightmap_uvs'])
+    set_optional(data, 'normal_import_method',
                              unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS)
-    data.set_editor_property('build_nanite', nanite)
+    set_optional(data, 'build_nanite', nanite)
     return ui
 
 
@@ -397,9 +416,25 @@ def place_landmarks():
     unreal.log('Art: {} landmarks checked in the level'.format(len(landmarks)))
 
 
-def report_mesh(mesh):
+def measured_sizes():
+    """{mesh name: size in metres along Unreal's X, Y, Z}, from the measurements written by art/tools (art/qa)."""
+    sizes = {}
+    folder = os.path.join(ART, 'qa')
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith('.json'):
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                for asset in json.load(f):
+                    width, depth, height = asset['size_blender_m']
+                    sizes[asset['asset']] = (depth, width, height)
+    return sizes
+
+
+def report_mesh(mesh, expected):
     box = mesh.get_bounding_box()
     size = [(b - a) / 100.0 for a, b in ((box.min.x, box.max.x), (box.min.y, box.max.y), (box.min.z, box.max.z))]
+    if expected and any(abs(a - b) > 0.02 + 0.02 * b for a, b in zip(size, expected)):
+        unreal.log_error('Art: {} came in with the wrong size or direction: {} m instead of {}'.format(
+            mesh.get_name(), [round(v, 2) for v in size], [round(v, 2) for v in expected]))
     collision = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).get_simple_collision_count(mesh)
     unreal.log('Art: {} size X {:.2f} x Y {:.2f} x Z {:.2f} m, bottom at Z {:.2f} m, {} UCX_ collision shapes, {} '
                'material slots'.format(mesh.get_name(), size[0], size[1], size[2], box.min.z / 100.0, collision,
@@ -431,6 +466,7 @@ def main():
     for where, problem, imported in mesh_problems + texture_problems:
         unreal.log_warning('Art: {}: {}{}'.format(where, problem, '' if imported else ' (not imported)'))
 
+    use_classic_fbx_importer()
     defaults = default_textures()
     master, master_rebuilt = build_master(defaults)
     foliage, _ = build_master(defaults, FOLIAGE, True)
@@ -446,6 +482,7 @@ def main():
             instances_changed += dirty
 
     meshes_imported, bare_slots = 0, []
+    sizes = measured_sizes()
     for entry in meshes:
         mesh, imported = import_mesh(entry)
         if mesh is None:
@@ -455,7 +492,7 @@ def main():
         bare_slots += ['{}.{}'.format(mesh.get_name(), s) for s in bare]
         if imported or changed:
             lib.save_loaded_asset(mesh, False)
-        report_mesh(mesh)
+        report_mesh(mesh, sizes.get(mesh.get_name()))
     if bare_slots:
         unreal.log_warning('Art: material slots without a texture set (name the Blender material M_<Set> with '
                            'art/textures/<Set>/): ' + ', '.join(bare_slots))

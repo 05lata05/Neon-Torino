@@ -246,67 +246,63 @@ def lamp():
     return a.collide((0.26, 0.26, 7.0), (0, 0, 3.5))
 
 
+def stop_panel(a, x, y, z, w=0.72, h=1.10):
+    """Both faces of the stop panel, centred in x, bottom at z."""
+    a.box((w + 0.06, 0.06, h + 0.06), (x, y, z + h / 2), 'M_Metal_Black', bevel=0.012)
+    for o, s in ((-0.0325, 1), (0.0325, -1)):
+        p = [(x - w / 2 * s, y + o, z), (x + w / 2 * s, y + o, z), (x + w / 2 * s, y + o, z + h), (x - w / 2 * s, y + o, z + h)]
+        a.quad(p, 'M_Stop_Sign', uvs=[(0, 0), (w, 0), (w, h), (0, h)])
+
+
 def stop_pole():
+    """After the stops of lines 15 and 64 (photo): dark post on one side, tall panel with lines and list of stops."""
     a = Asset('SM_GTT_StopPole', PROPS, 1500)
-    a.cyl(0.13, 0.02, (0, 0, 0.01), 'M_Metal_Grey', seg=16)
-    a.cyl(0.034, 2.78, (0, 0, 1.40), 'M_Metal_Grey', seg=14)
-    a.lathe([(0.036, 2.78), (0.03, 2.795), (0.0, 2.8)], (0, 0, 0), 'M_Metal_Grey', seg=14)
-    # the 0.5 x 0.35 m sign: printed on both faces
-    a.box((0.5, 0.03, 0.35), (0, -0.05, 2.55), 'M_Metal_Grey', bevel=0.006)
-    for y, s in ((-0.0665, 1), (-0.0335, -1)):
-        p = [(-0.24 * s, y, 2.382), (0.24 * s, y, 2.382), (0.24 * s, y, 2.718), (-0.24 * s, y, 2.718)]
-        a.quad(p, 'M_Stop_Sign', uvs=[(0.01, 0.005), (0.49, 0.005), (0.49, 0.345), (0.01, 0.345)])
-    for z in (2.45, 2.65, 1.25, 1.85):
-        a.cyl(0.04, 0.025, (0, 0, z), 'M_Metal_Black', seg=12)
-    a.box((0.32, 0.03, 0.74), (0, -0.05, 1.55), 'M_Metal_Grey', bevel=0.006)  # timetable case
-    a.box((0.28, 0.006, 0.7), (0, -0.067, 1.55), 'M_Paint_White')
-    for k in range(7):
-        a.box((0.23, 0.002, 0.012), (0, -0.071, 1.28 + 0.085 * k), 'M_GTT_Blue')
-    return a.collide((0.12, 0.12, 2.8), (0, 0, 1.4))
+    d = 'M_Metal_DarkGreen'
+    a.box((0.09, 0.07, 2.80), (-0.42, 0, 1.40), d, bevel=0.012)
+    a.box((0.20, 0.18, 0.03), (-0.42, 0, 0.015), d, bevel=0.006)
+    a.box((0.045, 0.045, 1.64), (-0.30, 0.0, 0.82), d, bevel=0.006)
+    for z in (1.72, 2.66):
+        a.box((0.10, 0.05, 0.05), (-0.36, 0, z), d)
+    stop_panel(a, 0.02, 0, 1.66)
+    a.box((0.80, 0.10, 0.03), (0.02, 0, 2.795), d, bevel=0.008)
+    return a.collide((0.16, 0.12, 2.8), (-0.42, 0, 1.4))
 
 
 def shelter():
+    """After GTT shelters (photos): black frame, dark roof with a yellow front, glass back, lit advert case."""
     a = Asset('SM_GTT_TramShelter', PROPS, 6000)
-    m, g = 'M_Metal_Grey', 'M_Glass_Dark'
+    m, g, y_ = 'M_Metal_Black', 'M_Glass_Dark', 'M_GTT_Yellow'
     for x in (-1.9, -0.633, 0.633, 1.9):
-        a.box((0.07, 0.07, 2.42), (x, 0.66, 1.21), m, bevel=0.008)
-    for x in (-1.9, 1.9):
-        a.box((0.07, 0.07, 2.42), (x, -0.3, 1.21), m, bevel=0.008)
-    # roof: a slightly arched shell with a blue edge
-    rows = []
-    for k in range(9):
-        y = -0.8 + 1.6 * k / 8
-        rows.append([(-2.0, y, 2.47 + 0.1 * math.sin(math.pi * k / 8)), (2.0, y, 2.47 + 0.1 * math.sin(math.pi * k / 8))])
-    a.grid(rows, m, flip=True)
-    a.grid([[(x, y, z - 0.03) for x, y, z in r] for r in rows], 'M_Paint_White')
-    a.box((4.0, 0.04, 0.13), (0, -0.785, 2.44), 'M_GTT_Blue', bevel=0.01)
-    a.box((4.0, 0.04, 0.13), (0, 0.785, 2.44), 'M_GTT_Blue', bevel=0.01)
-    for x in (-1.985, 1.985):
-        a.prism([(y, z) for y, z in [(-0.8, 2.38), (0.8, 2.38), (0.8, 2.47)] + [(-0.8 + 0.2 * k, 2.47 + 0.1 * math.sin(math.pi * k / 8)) for k in range(7, 0, -1)] + [(-0.8, 2.47)]],
-                0.03, 'M_GTT_Blue', axis='x', at=(x, 0, 0))
-    a.box((3.9, 0.03, 0.06), (0, -0.783, 2.6), 'M_Metal_Grey')
-    # glass: three back panes and the left side, each with a white safety band; the advert case on the right side
-    for x in (-1.267, 0, 1.267):
-        a.box((1.16, 0.012, 1.95), (x, 0.66, 1.27), g)
-        a.box((1.16, 0.016, 0.05), (x, 0.66, 1.45), 'M_Paint_White')
-        for z in (0.28, 2.26):
-            a.box((1.2, 0.04, 0.035), (x, 0.66, z), m)
-    a.box((0.012, 0.86, 1.95), (-1.9, 0.18, 1.27), g)
-    a.box((0.016, 0.86, 0.05), (-1.9, 0.18, 1.45), 'M_Paint_White')
-    a.box((0.14, 0.9, 1.95), (1.9, 0.18, 1.2), m, bevel=0.012)
-    for x in (1.826, 1.974):
-        a.box((0.006, 0.78, 1.75), (x, 0.18, 1.2), 'M_Light_White')
-    # bench
-    a.box((2.3, 0.34, 0.05), (-0.35, 0.40, 0.46), 'M_Wood_Bench', bevel=0.01)
+        a.box((0.09, 0.09, 2.36), (x, 0.62, 1.18), m, bevel=0.01)
+        # arms that carry the roof forwards
+        a.prism([(0.62, 2.20), (0.62, 2.36), (-0.70, 2.44), (-0.70, 2.38)], 0.06, m, axis='x', at=(x, 0, 0))
+    # roof: flat dark shell with a rounded yellow front and yellow sides
+    a.box((4.0, 1.50, 0.06), (0, 0.04, 2.47), m, bevel=0.012)
+    front = [(-0.80 + 0.13 * (1 - math.cos(t)) - 0.0, 2.40 + 0.17 * math.sin(t)) for t in [math.pi / 2 * k / 6 for k in range(7)]]
+    a.prism(front + [(-0.60, 2.57), (-0.60, 2.40)], 4.0, y_, axis='x')
+    for x in (-1.98, 1.98):
+        a.box((0.04, 1.36, 0.17), (x, 0.09, 2.485), y_, bevel=0.01)
+    a.box((3.9, 0.04, 0.17), (0, 0.77, 2.485), y_, bevel=0.01)
+    a.box((3.6, 1.20, 0.02), (0, 0.04, 2.43), 'M_Paint_White')
+    for x in (-1.0, 1.0):
+        a.box((1.2, 0.10, 0.03), (x, 0, 2.415), 'M_Light_White')
+    for x in (-1.267, 0, 1.267):  # back: glass with a white safety band
+        a.box((1.16, 0.012, 1.90), (x, 0.62, 1.25), g)
+        a.box((1.16, 0.016, 0.05), (x, 0.62, 1.40), 'M_Paint_White')
+        for z in (0.28, 2.21):
+            a.box((1.2, 0.05, 0.04), (x, 0.62, z), m)
+    # advert case across the right end, empty (white light), stop panel on the left
+    a.box((0.16, 1.20, 1.90), (1.88, -0.02, 1.22), m, bevel=0.015)
+    for x in (1.797, 1.963):
+        a.box((0.006, 1.02, 1.62), (x, -0.02, 1.24), 'M_Light_White')
+    a.box((2.3, 0.36, 0.05), (-0.35, 0.36, 0.46), 'M_Wood_Bench', bevel=0.01)
     for x in (-1.3, 0.6):
-        a.box((0.06, 0.28, 0.44), (x, 0.42, 0.22), m, bevel=0.008)
-    # the stop sign hanging from the front edge
-    a.box((0.52, 0.04, 0.37), (-1.55, -0.79, 2.18), m, bevel=0.006)
-    for y, s in ((-0.812, 1), (-0.768, -1)):
-        p = [(-1.55 - 0.25 * s, y, 2.005), (-1.55 + 0.25 * s, y, 2.005), (-1.55 + 0.25 * s, y, 2.355), (-1.55 - 0.25 * s, y, 2.355)]
-        a.quad(p, 'M_Stop_Sign', uvs=[(0, 0), (0.5, 0), (0.5, 0.35), (0, 0.35)])
-    a.collide((3.9, 0.12, 2.4), (0, 0.66, 1.2)).collide((0.12, 1.0, 2.4), (-1.9, 0.18, 1.2)).collide((0.16, 1.0, 2.4), (1.9, 0.18, 1.2))
-    return a.collide((2.3, 0.36, 0.48), (-0.35, 0.40, 0.24)).collide((4.0, 1.6, 0.2), (0, 0, 2.5))
+        a.box((0.06, 0.28, 0.44), (x, 0.38, 0.22), m, bevel=0.008)
+    stop_panel(a, -1.45, -0.62, 1.02)
+    for x in (-1.80, -1.10):
+        a.box((0.05, 0.05, 2.38), (x, -0.62, 1.19), m, bevel=0.006)
+    a.collide((3.9, 0.12, 2.4), (0, 0.62, 1.2)).collide((0.8, 0.1, 2.4), (-1.45, -0.62, 1.2)).collide((0.18, 1.2, 2.2), (1.88, -0.02, 1.1))
+    return a.collide((2.3, 0.36, 0.48), (-0.35, 0.36, 0.24)).collide((4.0, 1.6, 0.2), (0, 0, 2.5))
 
 
 def tree(name, seed, height, trunk, radius, crown_r, crown_z, bark, leaf, cards, card, openness):

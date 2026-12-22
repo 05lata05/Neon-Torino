@@ -6,8 +6,9 @@ Real data: outer and inner outlines of the stands, the pitch, the tower's outlin
 position and height (57 m) from OpenStreetMap (data/torino.json, landmarks). From the photos looked at (Wikimedia
 Commons, "StadioGrandeTorinoCurvaPrimavera", "Stadio Olimpico di Torino"): a continuous roof on steel trusses with the
 inner third see-through, three rings of stands, white seats, glass barrier around the pitch, floodlights on the inner
-edge; outside, the leaning concrete underside of the stands with its ribs, a glazed strip above it and white masts with
-cables that hold the roof ("Piazza d'Armi visioni", and a photo of the 2006 opening); the tower as a tall block with
+edge; outside, the leaning concrete underside of the stands with its ribs, a glazed strip and a red band below it and white masts with
+cables that hold the roof ("Piazza d'Armi visioni" and three more photos of
+the category, one from piazzale Grande Torino); the tower as a tall block with
 light corners and a dark ribbed middle over a base with an arched door ("Piazza d'Armi visioni").
 Invented details: every height of the stands and of the roof, stairs, gates, the cauldron as a bundle of leaning tubes.
 
@@ -106,26 +107,33 @@ def stadium():
     terrace(a, 0.40, 8.2, 0.72, 15.4, 13)
     band(a, 0.72, 15.4, 0.72, 17.4, 'M_Paint_Red', smooth=False)
     terrace(a, 0.735, 17.0, 0.93, 21.8, 8)
-    # outside: ground floor set back, leaning underside of the stands, glazed strip, white fascia
-    band(a, 0.90, 0, 0.90, 5.0, CONCRETE, flip=True, smooth=False)
-    band(a, 0.90, 5.0, 0.985, 12.4, CONCRETE, flip=True, smooth=False)
-    band(a, 0.985, 12.4, 1.0, 13.0, CONCRETE, flip=True, smooth=False)
-    band(a, 1.0, 13.0, 1.0, 13.9, 'M_Stone_Light', flip=True, smooth=False)
-    band(a, 0.985, 13.9, 0.985, 18.6, GLASS, flip=True, smooth=False)
-    band(a, 0.985, 13.9, 1.0, 13.9, CONCRETE, smooth=False)
-    band(a, 0.985, 18.6, 1.01, 18.6, STEEL, flip=True, smooth=False)
-    band(a, 1.01, 18.6, 1.01, 21.8, STEEL, flip=True, smooth=False)
-    for k in range(2 * N):  # window frames
-        x0, y0, _ = at(k // 2, 0.99, 0)
-        x1, y1, _ = at(k // 2 + 1, 0.99, 0)
-        m = (k % 2) / 2
-        a.box((0.12, 0.12, 4.7), (x0 + (x1 - x0) * m, y0 + (y1 - y0) * m, 16.25), STEEL)
-    band(a, 0.93, 21.8, 1.01, 21.8, CONCRETE, smooth=False)
+    # outside (photo from piazzale Grande Torino): gates and walls under a thin canopy, a strip of glass between the
+    # ribs, a red band, the leaning concrete underside of the top ring, an open gallery with a railing
+    band(a, 0.93, 0, 0.93, 4.4, 'M_Paint_White', flip=True, smooth=False)
+    band(a, 0.93, 4.4, 1.02, 4.4, CONCRETE, flip=True, smooth=False)
+    band(a, 1.02, 4.4, 1.02, 4.8, CONCRETE, flip=True, smooth=False)
+    band(a, 0.93, 4.8, 1.02, 4.8, CONCRETE, smooth=False)
+    band(a, 0.925, 4.8, 0.925, 8.6, GLASS, flip=True, smooth=False)
+    band(a, 0.925, 8.6, 0.93, 9.6, 'M_Paint_Red', flip=True, smooth=False)
+    band(a, 0.93, 9.6, 1.0, 17.2, CONCRETE, flip=True, smooth=False)
+    band(a, 1.0, 17.2, 1.0, 18.2, 'M_Stone_Light', flip=True, smooth=False)
+    band(a, 0.95, 18.2, 1.0, 18.2, CONCRETE, smooth=False)
+    band(a, 0.95, 18.2, 0.95, 21.8, CONCRETE, flip=True, smooth=False)
+    for z in (18.7, 19.1, 19.45):
+        a.tube([at(i, 0.995, z) for i in range(N)], 0.03, STEEL, seg=4, closed=True)
+    for k in range(3 * N):  # frames of the glass strip, posts of the railing
+        m = (k % 3) / 3
+        for f, z0, z1, w in ((0.927, 4.8, 8.6, 0.10), (0.995, 18.2, 19.45, 0.05)):
+            x0, y0, _ = at(k // 3, f, 0)
+            x1, y1, _ = at(k // 3 + 1, f, 0)
+            a.box((w, w, z1 - z0), (x0 + (x1 - x0) * m, y0 + (y1 - y0) * m, (z0 + z1) / 2), STEEL)
+    a.tube([at(i, 0.927, 6.7) for i in range(N)], 0.05, STEEL, seg=4, closed=True)
+    band(a, 0.93, 21.8, 0.95, 21.8, CONCRETE, smooth=False)
     # pillars, roof columns and trusses: one every two segments
     for i in range(0, N, 2):
         t = math.degrees(math.atan2(at(i, 1, 0)[1] - at(i, 0, 0)[1], at(i, 1, 0)[0] - at(i, 0, 0)[0]))
         # ribs under the stands: a leaning blade on every bay
-        q = [at(i, 0.895, 0), at(i, 0.955, 0), at(i, 1.004, 12.6), at(i, 0.985, 12.4), at(i, 0.895, 5.0)]
+        q = [at(i, 0.92, 4.8), at(i, 0.962, 4.8), at(i, 1.003, 17.0), at(i, 0.98, 17.0), at(i, 0.92, 9.6)]
         d = (-math.sin(math.radians(t)) * 0.35, math.cos(math.radians(t)) * 0.35)
         sides = [[(x + d[0] * k, y + d[1] * k, z) for x, y, z in q] for k in (-1, 1)]
         for side_, order in ((sides[0], 1), (sides[1], -1)):
@@ -134,7 +142,7 @@ def stadium():
             m = (k + 1) % 5
             a.quad([sides[0][m], sides[0][k], sides[1][k], sides[1][m]], CONCRETE)
         if i % 4 == 0:  # gates of the ground floor
-            p, q = at(i, 0.903, 0), at(i + 1, 0.903, 0)
+            p, q = at(i, 0.933, 0), at(i + 1, 0.933, 0)
             c = [(p[0] * (1 - m) + q[0] * m, p[1] * (1 - m) + q[1] * m) for m in (0.35, 0.95)]
             a.quad([(*c[0], 0), (*c[1], 0), (*c[1], 3.4), (*c[0], 3.4)], 'M_Metal_Black', both=True)
             # white mast with its cables
