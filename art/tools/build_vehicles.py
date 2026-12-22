@@ -32,9 +32,9 @@ class Car:
     the distance forward from the centre; kind: '' body, 'w' side window from here to the next station, 's' sloping
     glass (rear window, windscreen) from here to the next, 'ws' both."""
 
-    def __init__(self, name, paint, stations, axles, wheel_r, width, trim=False):
+    def __init__(self, name, paint, stations, axles, wheel_r, width, trim=False, police=False):
         self.name, self.paint, self.stations, self.axles, self.r = name, paint, stations, axles, wheel_r
-        self.w, self.trim = width, trim
+        self.w, self.trim, self.police = width, trim, police
 
     def section(self, st):
         f, sill, belt, top, w, wt, _ = st
@@ -204,6 +204,15 @@ class Car:
                 a.box((0.17, 0.09, 0.12), (p.x + s * 0.11, p.y - 0.02, p.z + 0.06), self.paint, bevel=0.03, seg=2)
                 a.box((0.14, 0.01, 0.09), (p.x + s * 0.11, p.y + 0.028, p.z + 0.06), GLASS)
                 a.box((0.08, 0.04, 0.03), (p.x + s * 0.02, p.y - 0.02, p.z + 0.02), BLACK)
+            if self.police:  # white band along the doors
+                self.patch(a, 'M_Light_White', span(self.axles[0] + self.r + 0.09, self.axles[1] - self.r - 0.09, 16), span(0.50, 0.66, 3), side, 0.008)
+        if self.police:  # light bar on the roof
+            z = max(st[3] for st in self.stations) + 0.015
+            y = -(mid + 0.02)
+            for s in (-1, 1):
+                a.box((0.05, 0.10, 0.06), (s * 0.36, y, z + 0.02), BLACK, bevel=0.01)
+                a.box((0.40, 0.20, 0.085), (s * 0.30, y, z + 0.085), 'M_Light_Blue', bevel=0.03, seg=2)
+            a.box((0.20, 0.20, 0.08), (0, y, z + 0.085), 'M_Light_White', bevel=0.02, seg=2)
         # wipers and aerial
         ws = [i for i, st in enumerate(self.stations) if 's' in st[6]][-1]
         base = self.stations[ws + 1]
@@ -270,6 +279,8 @@ CARS = [
         (1.20, 0.28, 0.96, 1.05, 0.895, 0.78, ''), (1.74, 0.30, 0.90, 0.98, 0.87, 0.76, ''), (2.02, 0.32, 0.78, 0.87, 0.80, 0.68, ''),
         (2.10, 0.40, 0.62, 0.70, 0.68, 0.58, '')], (-1.30, 1.32), 0.335, 0.905, trim=True),
 ]
+# generic police car: the hatchback in light blue with a white band and a light bar, no emblems or lettering
+CARS.append(Car('SM_Car_Police', 'M_Paint_Police', CARS[0].stations, CARS[0].axles, CARS[0].r, CARS[0].w, police=True))
 
 
 def bus():
@@ -386,7 +397,8 @@ def main():
     built[0][0].place((-3.1, 0, 0))
     built[1][0].place((0, 0, 0))
     built[2][0].place((3.2, 0, 0))
-    nt.studio((0.1, 0, 0.7), (-5.2, -8.2, 2.1), 42)
+    built[3][0].place((6.4, 0, 0))
+    nt.studio((1.7, 0, 0.7), (-4.6, -10.2, 2.3), 42)
     nt.render(nt.ART / 'renders' / 'A6_Cars.jpg', (1500, 750), 20)
     nt.camera((0.1, 0, 0.7), (6.2, 8.4, 2.3), 42)
     nt.render(nt.ART / 'renders' / 'A6_Cars_Back.jpg', (1300, 650), 16)
