@@ -268,6 +268,24 @@ def layout(scene):
     for s in game['busStops'] + game['tramStops']:
         blocked.add(s['position'], 9.0)
 
+    # where the game's traffic drives (Transit/CityTraffic): the lanes of its road graph, kept free of parked cars
+    lanes_ = Segments()
+    graph = game['roadGraph']
+    for i, j, k in graph['edges']:
+        a, b, street = graph['nodes'][i], graph['nodes'][j], graph['streets'][k]
+        length = math.dist(a, b)
+        if length < 0.1:
+            continue
+        w = road_width(street['class'], street['lanes'] or 0, street['oneway'])
+        usable = max(1.0, w / 2 - (2.1 if w >= 9 else 1.3))
+        if not street['oneway']:
+            offsets = [min(3.5, max(1.0, usable / 2))]
+        else:
+            offsets = [usable / 2, -usable / 2] if usable > 3 else [0]
+        for o in offsets:
+            sx, sy = -(b[1] - a[1]) / length * o, (b[0] - a[0]) / length * o
+            lanes_.add((a[0] + sx, a[1] + sy), (b[0] + sx, b[1] + sy), 0, None)
+
     def clear(p, n, reach):
         """Away from the tram tracks, the other roads and the houses."""
         if any(seg_dist(p, a, b) < reach + 1.5 for a, b, _w, _o in tracks.near(p)):
@@ -311,6 +329,8 @@ def layout(scene):
     def park(p, angle, n, length, front_free=None):
         ends = [(p[0] + math.cos(angle) * k, p[1] + math.sin(angle) * k) for k in (-1.35, 0, 1.35)]
         if not all(cars.free(e, 0.86) for e in ends) or not blocked.free(p, 1.5) or not all(clear(e, n, 1.0) for e in ends):
+            return False
+        if any(seg_dist(e, a, b) < 1.85 for e in ends for a, b, _w, _o in lanes_.near(e)):
             return False
         for e in ends:
             cars.add(e, 0.86)
