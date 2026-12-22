@@ -4,7 +4,8 @@ What the code expects from every model. The code builds against this table with 
 respects it replaces the placeholder without code changes. Change a row only in a pull request (see `docs/TEAM.md`).
 
 Conventions (details in `docs/ART_PIPELINE.md`): metres, real size; **pivot** as written; **front** = the side
-that faces Unreal's +X (Blender's −Y with the Neon Torino export preset, to be confirmed by A0).
+that faces Unreal's +X (Blender's −Y: `art/tools/nt_art.py` turns it while exporting). The asset's own right is
+Unreal's +Y (Blender's −X).
 Detail: **S** seen from a moving car (silhouette + material), **M** seen on foot, **L** seen up close (hero).
 Status: `placeholder` (code boxes) → `blockout` → `model` → `in game`.
 
@@ -12,37 +13,44 @@ Status: `placeholder` (code boxes) → `blockout` → `model` → `in game`.
 
 | Asset | Size (m) | Pivot / front | Budget | Detail | Status | Used by |
 |---|---|---|---|---|---|---|
-| `SM_Calibration_Arrow` | 1 × 1 × 2, arrow pointing front, letter "F" on the front, "R" on the right | base centre / arrow tip | 1k tris | S | model (Blender checked; Unreal pending) | import test |
+| `SM_Calibration_Arrow` | 1 × 1 × 2, arrow pointing front, letter "F" on the front, "R" on the asset's own right | base centre / arrow tip | 1k tris | S | model (FBX checked; Unreal pending) | import test |
 
-Calibration-only materials: `M_Calibration_Body`, `M_Calibration_Arrow`, `M_Calibration_Letter`. Their generated,
-solid-colour BaseColor textures are 16 × 16 px (a deliberate exception to the 2K default, not a photographic asset).
-The colours and bevel are invented test graphics, not references to real Turin objects.
+Calibration-only materials: `M_Calibration_Body`, `M_Calibration_Arrow`, `M_Calibration_Letter`. The colours and bevel are invented test graphics, not references to real Turin objects.
 
-## Materials (A1) — tileable, world-scale UVs (1 UV = 1 m)
+## Materials (A1) — tileable, UVs in metres
+
+How many metres each texture covers is in `art/materials.json`, written with the textures by
+`art/tools/build_textures.py`. The city slots each one goes on are in `unreal/scripts/art_contract.py` (`CITY_SLOTS`).
 
 | Material | What | Where in game | Status |
 |---|---|---|---|
-| `M_Plaster_Ochre`, `M_Plaster_Yellow`, `M_Plaster_Cream`, `M_Plaster_Grey`, `M_Plaster_White` | painted plaster, slightly dirty at the base | facades (exporter materials `Facade_*`) | placeholder |
-| `M_Brick_Turin` | exposed brick | facades `Facade_Brick`, industrial buildings | placeholder |
-| `M_RoofTiles_Coppi` | curved clay tiles | pitched roofs `Roof_Tiles` | placeholder |
-| `M_Roof_Flat` | bitumen / gravel flat roof | flat roofs `Roof` | placeholder |
-| `M_Asphalt_City`, `M_Asphalt_Sidewalk` | road and sidewalk asphalt with patches | `Asphalt`, `Sidewalk` | placeholder |
-| `M_Porphyry_Cobbles` | porphyry setts (tram stops, squares) | `Path`, squares | placeholder |
-| `M_Luserna_Stone` | Luserna stone kerbs and slabs | kerbs, bases | placeholder |
-| `M_Grass_Park`, `M_Gravel_Park` | park lawn, park paths | `Grass`, `Path` | placeholder |
-| `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | placeholder |
+| `M_Plaster_Ochre`, `M_Plaster_Yellow`, `M_Plaster_Cream`, `M_Plaster_Grey`, `M_Plaster_White` | painted plaster, slightly dirty at the base | facades (exporter materials `Facade_*`) | model |
+| `M_Brick_Turin` | exposed brick | facades `Facade_Brick`, industrial buildings | model |
+| `M_RoofTiles_Coppi` | curved clay tiles | pitched roofs `Roof_Tiles` | model |
+| `M_Roof_Flat` | bitumen / gravel flat roof | flat roofs `Roof` | model |
+| `M_Asphalt_City`, `M_Asphalt_Sidewalk` | road and sidewalk asphalt with patches | `Asphalt`, `Sidewalk` | model |
+| `M_Porphyry_Cobbles` | porphyry setts (tram stops, squares) | `Path`, squares | model |
+| `M_Luserna_Stone` | Luserna stone kerbs and slabs | kerbs, bases | model |
+| `M_Grass_Park`, `M_Gravel_Park` | park lawn, park paths | `Grass`, `Path` | model |
+| `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | model |
+| `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
+| `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
+| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal` | vehicle and sign paints | tram, stops, cars | model |
+| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Skin` | glass, tyres, lamps, people | vehicles, lamps, people | model |
+| `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
+| `M_Stop_Sign` | stop sign panel, generic lettering | GTT stops | model |
 
 ## Street furniture (A2) — placed by `City/CityProps` from OpenStreetMap
 
 | Asset | Size (m) | Pivot / front | Budget | Detail | Status | Count in game |
 |---|---|---|---|---|---|---|
-| `SM_Tree_Tilia_A`, `_B` (lime) | ~10 tall (code scales 0.7–1.2) | base of the trunk | 20k tris + leaf cards | S | placeholder | 666 (species from OSM `genus` when mapped) |
-| `SM_Tree_Platanus_A` (plane tree) | ~14 tall | base of the trunk | 20k | S | placeholder | boulevards |
-| `SM_Lamp_Turin_A` | pole 7.0, arm 1.3 towards front | base of the pole / arm side | 3k | S | placeholder | 34 |
-| `SM_Bench_Turin` | 1.8 long, 0.5 deep, seat 0.45 high | centre of the base / seat side | 2k | M | placeholder | 256 |
-| `SM_Bin_Street` | Ø 0.5, 0.9 tall | base centre / opening side | 1k | S | placeholder | 52 |
-| `SM_GTT_StopPole` | 2.8 tall, sign 0.5 × 0.35 | base / sign face | 1.5k | M | placeholder | 120 |
-| `SM_GTT_TramShelter` | 4.0 wide, 1.6 deep, 2.6 tall | centre of the base / open side | 6k | M | placeholder | 31 |
+| `SM_Tree_Tilia_A`, `_B` (lime) | ~10 tall (code scales 0.7–1.2) | base of the trunk | 20k tris + leaf cards | S | model | 666 (species from OSM `genus` when mapped) |
+| `SM_Tree_Platanus_A` (plane tree) | ~14 tall | base of the trunk | 20k | S | model | boulevards |
+| `SM_Lamp_Turin_A` | pole 7.0, arm 1.3 towards front | base of the pole / arm side | 3k | S | model | 34 |
+| `SM_Bench_Turin` | 1.8 long, 0.5 deep, seat 0.45 high | centre of the base / seat side | 2k | M | model | 256 |
+| `SM_Bin_Street` | Ø 0.5, 0.9 tall | base centre / opening side | 1k | S | model | 52 |
+| `SM_GTT_StopPole` | 2.8 tall, sign 0.5 × 0.35 | base / sign face | 1.5k | M | model | 120 |
+| `SM_GTT_TramShelter` | 4.0 wide, 1.6 deep, 2.6 tall | centre of the base / open side | 6k | M | model | 31 |
 
 ## GTT tram — Hitachi series 8000 (A3) — `Transit/GttTram`
 

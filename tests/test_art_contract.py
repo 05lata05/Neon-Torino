@@ -33,6 +33,34 @@ class ContractNamesTest(unittest.TestCase):
         self.assertEqual(names, {'SM_Tree_A', 'SM_Tree_B', 'SM_Tree_C'})
 
 
+class MaterialTableTest(unittest.TestCase):
+    def test_every_texture_set_is_in_the_table_and_in_the_contract(self):
+        table = art_contract.material_table(os.path.join(ROOT, 'art', 'materials.json'))
+        folders = {d for d in os.listdir(os.path.join(ROOT, 'art', 'textures')) if not d.startswith('.')}
+        self.assertEqual(folders, set(table))
+        self.assertTrue(all(info['tile_metres'] > 0 for info in table.values()))
+        with open(os.path.join(ROOT, 'art', 'ASSETS.md'), encoding='utf-8') as f:
+            names = art_contract.contract_names(f.read())
+        self.assertEqual({n for n in table if 'M_' + n not in names}, set())
+
+    def test_city_slots_use_existing_sets(self):
+        table = art_contract.material_table(os.path.join(ROOT, 'art', 'materials.json'))
+        self.assertLessEqual(set(art_contract.CITY_SLOTS.values()), set(table))
+        sets = {'Asphalt_City': {'BaseColor': 'x'}}
+        self.assertEqual(art_contract.city_set('Asphalt', sets), 'Asphalt_City')
+        self.assertEqual(art_contract.city_set('MI_Asphalt', sets), 'Asphalt_City')
+        self.assertIsNone(art_contract.city_set('Facade_Block_Ochre', sets))
+        self.assertIsNone(art_contract.city_set('Grass', sets))
+
+    def test_exports_are_in_the_contract(self):
+        with open(os.path.join(ROOT, 'art', 'ASSETS.md'), encoding='utf-8') as f:
+            names = art_contract.contract_names(f.read())
+        for _folder, _dirs, files in os.walk(os.path.join(ROOT, 'art', 'exports')):
+            for name in files:
+                if name.endswith('.fbx'):
+                    self.assertIn(name[:-4], names)
+
+
 class ScanTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

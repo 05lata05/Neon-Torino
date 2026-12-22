@@ -1,27 +1,17 @@
 # Blender tools
 
-Reproducible generators and checks for the art track. They run inside Blender, not with the system Python.
+Reproducible generators and checks for the art track. They run in Blender 5.3 (`blender --background --python <file>`)
+or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow numpy`).
 
-## A0 calibration arrow
+| Script | What it does |
+|---|---|
+| `build_textures.py` | every texture set and `art/materials.json` (only needs numpy and Pillow; downloads from Poly Haven) |
+| `nt_art.py` | the shared library: shapes with UVs in metres, collision boxes, export in Unreal's axes, preview renders |
+| `build_props.py` | calibration arrow, street furniture, trees |
+| `export_selected.py` | exports a model made by hand (run it from Blender's Scripting tab) |
+| `check_exports.py` | reads every FBX as Unreal does: units, axes, transforms, extent |
 
-Tested with **Blender 5.3.0** on Windows. From the repository root, with Blender 4.2+ on PATH:
+The generators overwrite their own `.fbx`, `.blend` and renders: to change a model by hand, save the `.blend` under
+another name, or remove the model from the generator, and say so in `art/ASSETS.md`.
 
-```bash
-blender --background --factory-startup --python art/tools/build_calibration_arrow.py
-blender --background --factory-startup --python art/tools/validate_calibration_arrow.py
-```
-
-If `blender` is not on PATH, use the full executable path. The first command:
-
-- builds the 1 × 1 × 2 m `SM_Calibration_Arrow` at real scale, with the pivot at base centre;
-- marks Blender front (`-Y`) with F and right (`+X`) with R, and puts an arrow on top;
-- generates the three 16 × 16 px solid BaseColor textures used by `unreal/scripts/import_art.py`;
-- saves `art/source/SM_Calibration_Arrow.blend`;
-- exports `art/exports/Test/SM_Calibration_Arrow.fbx` with the **Neon Torino** preset;
-- writes `art/renders/Test/SM_Calibration_Arrow.png` and the measurements in `art/qa/Test/`;
-- installs the operator preset in Blender's user presets and keeps a reproducible copy in `export_presets/`.
-
-The second command imports the FBX into an empty scene and checks dimensions, ground alignment, material names,
-and the arrow direction. These checks do **not** replace the A0 import and visual check in Unreal Engine.
-
-The calibration colours, typography and bevel are invented test graphics, not real-world Turin references.
+`art/source/*.blend` hold the finished models; `art/renders/` the previews; `art/qa/` the measurements.

@@ -5,17 +5,20 @@
 2. imports every texture art/textures/<Set>/T_<Set>_<Map>.png into /Game/Art/Textures/<Set>/: BaseColor in sRGB,
    Normal as a normal map with the green channel flipped (Blender writes OpenGL normals, Unreal uses DirectX),
    ORM (R occlusion, G roughness, B metallic) as linear masks;
-3. makes the master PBR material /Game/Art/Materials/M_ArtPBR (BaseColor, Normal and ORM texture parameters) and
-   one instance MI_<Set> per texture set with a BaseColor;
-4. imports every art/exports/<Category>/SM_<Asset>.fbx into /Game/Art/<Category>/: scale 1 (the Neon Torino FBX
-   preset already writes centimetres through "FBX Units Scale"), axes converted to Unreal's, no materials or
-   textures from the FBX, collision from the UCX_ meshes only (no automatic collision);
+3. makes the master PBR material /Game/Art/Materials/M_ArtPBR (BaseColor, Normal and ORM texture parameters, UVs in
+   metres divided by the texture's size: art/materials.json), its two-sided cut-out version M_ArtFoliage for leaves,
+   and one instance MI_<Set> per texture set with a BaseColor;
+4. imports every art/exports/<Category>/SM_<Asset>.fbx into /Game/Art/<Category>/: scale 1 (art/tools writes the
+   files in centimetres with the front at +X, see art/tools/nt_art.py), no materials or textures from the FBX,
+   collision from the UCX_ meshes only, Nanite for solid models, levels of detail for the trees;
 5. puts the instances on the mesh slots: a slot named after a material with textures (M_Plaster_Ochre ->
    MI_Plaster_Ochre), or the only slot of a mesh -> the mesh's own set (SM_Bench_Turin -> MI_Bench_Turin);
-6. writes in the Output Log the size in metres and the number of UCX_ collision shapes of every mesh, to compare
+6. puts the ground, road and roof materials on the city's meshes (art_contract.CITY_SLOTS);
+7. writes in the Output Log the size in metres and the number of UCX_ collision shapes of every mesh, to compare
    with art/ASSETS.md (milestone A0: the calibration arrow must be 1 x 1 x 2 m, front = +X, right = +Y).
 
-Run it in the Unreal Editor (Tools > Execute Python Script... > this file) after `git lfs pull`. It can be run again
+Run it with a double click on import_art.bat, or in the Unreal Editor (Tools > Execute Python Script... > this file),
+after `git lfs pull`. It can be run again
 at any time: a file is imported again only when it changed (SHA-1 of the file and of the import settings in the
 asset's metadata), so Git sees nothing to commit when the art did not change. Assets whose file was removed from
 art/ are not deleted: the log lists them.
@@ -45,13 +48,15 @@ DEST = '/Game/Art'
 MATERIALS = DEST + '/Materials'
 TEXTURES = DEST + '/Textures'
 MASTER = 'M_ArtPBR'
+FOLIAGE = 'M_ArtFoliage'
+CITY = '/Game/SantaRita'  # the city imported by build_level.py
 TAG = 'NeonTorinoArtSha1'  # metadata on every imported asset: SHA-1 of its source file and of the settings below
 VERSION_TAG = 'NeonTorinoArtMasterVersion'
 
 # fixed import settings; changing them re-imports everything (they are part of the SHA-1)
 MESH_SETTINGS = dict(scale=1.0, convert_scene=True, force_front_x_axis=False, convert_scene_unit=False,
                      combine_meshes=True, auto_generate_collision=False, one_convex_hull_per_ucx=True,
-                     generate_lightmap_uvs=True, normal_import='import_normals_and_tangents', nanite=False)
+                     generate_lightmap_uvs=True, normal_import='import_normals_and_tangents', nanite=True)
 TEXTURE_SETTINGS = {
     'BaseColor': dict(srgb=True, compression='TC_DEFAULT', flip_green=False),
     'Normal': dict(srgb=False, compression='TC_NORMALMAP', flip_green=True),
@@ -65,6 +70,9 @@ MAPS_ORDER = art_contract.MAPS
 lib = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
+
+
+TABLE = art_contract.material_table(os.path.join(ART, 'materials.json'))
 
 
 def file_sha1(path, settings):
@@ -132,6 +140,7 @@ def default_textures():
     return result
 
 
+UV_SCALE = 'UVScale'
 SAMPLERS = {
     'BaseColor': 'SAMPLERTYPE_COLOR',
     'Normal': 'SAMPLERTYPE_NORMAL',
@@ -139,18 +148,33 @@ SAMPLERS = {
 }
 
 
-def build_master(defaults):
-    """M_ArtPBR: BaseColor -> base colour; Normal -> normal; ORM: R -> ambient occlusion, G -> roughness,
+def build_master(defaults, name=MASTER, masked=False):
+    """M_ArtPBR (and M_ArtFoliage, masked: two-sided, cut by the alpha of BaseColor, light through the leaves). UVs are
+    in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient occlusion, G -> roughness,
     B -> metallic. Rebuilt only when this function's layout version changes."""
-    path = MATERIALS + '/' + MASTER
-    version = '1'
+    path = MATERIALS + '/' + name
+    version = '2'
     if lib.does_asset_exist(path):
         material = lib.load_asset(path)
         if lib.get_metadata_tag(material, VERSION_TAG) == version:
             return material, False
         mel.delete_all_material_expressions(material)
     else:
-        material = tools.create_asset(MASTER, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+        material = tools.create_asset(name, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+    # the game places the art as instances and Nanite meshes: without these flags the running game draws grey
+    material.set_editor_property('used_with_instanced_static_meshes', True)
+    material.set_editor_property('used_with_nanite', True)
+    if masked:
+        material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+        material.set_editor_property('two_sided', True)
+        material.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+    metres = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -1000, 0)
+    scale = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -1000, 150)
+    scale.set_editor_property('parameter_name', UV_SCALE)
+    scale.set_editor_property('default_value', 1.0)
+    uv = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -800, 50)
+    mel.connect_material_expressions(metres, '', uv, 'A')
+    mel.connect_material_expressions(scale, '', uv, 'B')
     nodes = {}
     for y, map_name in enumerate(MAPS_ORDER):
         node = mel.create_material_expression(material, unreal.MaterialExpressionTextureSampleParameter2D,
@@ -158,12 +182,17 @@ def build_master(defaults):
         node.set_editor_property('parameter_name', map_name)
         node.set_editor_property('texture', defaults[map_name])
         node.set_editor_property('sampler_type', getattr(unreal.MaterialSamplerType, SAMPLERS[map_name]))
+        if not mel.connect_material_expressions(uv, '', node, 'UVs'):
+            unreal.log_error('Art: could not connect the UV scale to {} in {}'.format(map_name, name))
         nodes[map_name] = node
     mel.connect_material_property(nodes['BaseColor'], 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(nodes['Normal'], 'RGB', unreal.MaterialProperty.MP_NORMAL)
     mel.connect_material_property(nodes['ORM'], 'R', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
     mel.connect_material_property(nodes['ORM'], 'G', unreal.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(nodes['ORM'], 'B', unreal.MaterialProperty.MP_METALLIC)
+    if masked:
+        mel.connect_material_property(nodes['BaseColor'], 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
+        mel.connect_material_property(nodes['BaseColor'], 'RGB', unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
     mel.recompile_material(material)
     lib.set_metadata_tag(material, VERSION_TAG, version)
     lib.save_loaded_asset(material, False)
@@ -189,6 +218,10 @@ def build_instance(set_name, textures, master, defaults):
         if mel.get_material_instance_texture_parameter_value(mi, map_name) != wanted:
             mel.set_material_instance_texture_parameter_value(mi, map_name, wanted)
             dirty = True
+    uv_scale = 1.0 / float(TABLE.get(set_name, {}).get('tile_metres', 1))
+    if abs(mel.get_material_instance_scalar_parameter_value(mi, UV_SCALE) - uv_scale) > 1e-4:
+        mel.set_material_instance_scalar_parameter_value(mi, UV_SCALE, uv_scale)
+        dirty = True
     if dirty:
         mel.update_material_instance(mi)
         lib.save_loaded_asset(mi, False)
@@ -197,7 +230,31 @@ def build_instance(set_name, textures, master, defaults):
 
 # ---- meshes ----
 
-def fbx_options():
+FOLIAGE_LODS = ((1.0, 1.0), (0.45, 0.35), (0.15, 0.12))  # (share of the triangles, screen size)
+
+
+def is_foliage(entry):
+    """Trees: leaf cards cut by alpha are cheaper with levels of detail than with Nanite."""
+    return entry['category'] == 'Trees'
+
+
+def add_lods(mesh):
+    try:
+        options = unreal.StaticMeshReductionOptions()
+        options.set_editor_property('auto_compute_lod_screen_size', False)
+        steps = []
+        for share, screen in FOLIAGE_LODS:
+            step = unreal.StaticMeshReductionSettings()
+            step.set_editor_property('percent_triangles', share)
+            step.set_editor_property('screen_size', screen)
+            steps.append(step)
+        options.set_editor_property('reduction_settings', steps)
+        unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).set_lods(mesh, options)
+    except Exception as error:  # the tree still works, only slower far away
+        unreal.log_warning('Art: no levels of detail on {}: {}'.format(mesh.get_name(), error))
+
+
+def fbx_options(nanite):
     s = MESH_SETTINGS
     ui = unreal.FbxImportUI()
     ui.set_editor_property('import_mesh', True)
@@ -217,20 +274,23 @@ def fbx_options():
     data.set_editor_property('generate_lightmap_u_vs', s['generate_lightmap_uvs'])
     data.set_editor_property('normal_import_method',
                              unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS)
-    data.set_editor_property('build_nanite', s['nanite'])
+    data.set_editor_property('build_nanite', nanite)
     return ui
 
 
 def import_mesh(entry):
     destination = DEST + '/' + entry['category']
-    sha1 = file_sha1(entry['path'], MESH_SETTINGS)
+    settings = dict(MESH_SETTINGS, lods=FOLIAGE_LODS, nanite=False) if is_foliage(entry) else MESH_SETTINGS
+    sha1 = file_sha1(entry['path'], settings)
     path = destination + '/' + entry['name']
     if is_current(path, sha1):
         return lib.load_asset(path), False
-    mesh = run_import(entry['path'], destination, entry['name'], fbx_options())
+    mesh = run_import(entry['path'], destination, entry['name'], fbx_options(settings['nanite']))
     if not isinstance(mesh, unreal.StaticMesh):
         unreal.log_error('Art: could not import {} as a static mesh'.format(entry['path']))
         return None, False
+    if is_foliage(entry):
+        add_lods(mesh)
     lib.set_metadata_tag(mesh, TAG, sha1)
     return mesh, True
 
@@ -249,6 +309,27 @@ def assign_materials(mesh, instances, sets):
             mesh.set_material(index, instances[set_name])
             changed = True
     return changed, bare
+
+
+def dress_city(instances, sets):
+    """Puts the art materials on the ground, road and roof slots of the imported city; returns the meshes changed."""
+    if not lib.does_directory_exist(CITY):
+        return 0
+    changed = 0
+    for path in lib.list_assets(CITY, recursive=True, include_folder=False):
+        mesh = lib.load_asset(path)
+        if not isinstance(mesh, unreal.StaticMesh):
+            continue
+        dirty = False
+        for index, slot in enumerate(mesh.static_materials):
+            set_name = art_contract.city_set(str(slot.material_slot_name), sets)
+            if set_name and slot.material_interface != instances[set_name]:
+                mesh.set_material(index, instances[set_name])
+                dirty = True
+        if dirty:
+            lib.save_loaded_asset(mesh, False)
+            changed += 1
+    return changed
 
 
 def report_mesh(mesh):
@@ -287,6 +368,7 @@ def main():
 
     defaults = default_textures()
     master, master_rebuilt = build_master(defaults)
+    foliage, _ = build_master(defaults, FOLIAGE, True)
     instances, textures_imported, instances_changed = {}, 0, 0
     for set_name, maps in sorted(sets.items()):
         textures = {}
@@ -294,7 +376,8 @@ def main():
             textures[map_name], imported = import_texture(path, set_name, map_name)
             textures_imported += imported
         if textures.get('BaseColor') is not None:
-            instances[set_name], dirty = build_instance(set_name, textures, master, defaults)
+            instances[set_name], dirty = build_instance(
+                set_name, textures, foliage if TABLE.get(set_name, {}).get('masked') else master, defaults)
             instances_changed += dirty
 
     meshes_imported, bare_slots = 0, []
@@ -311,15 +394,16 @@ def main():
     if bare_slots:
         unreal.log_warning('Art: material slots without a texture set (name the Blender material M_<Set> with '
                            'art/textures/<Set>/): ' + ', '.join(bare_slots))
+    dressed = dress_city(instances, sets)
     stale = stale_assets(meshes, sets)
     if stale:
         unreal.log_warning('Art: assets whose file is no longer in art/ (delete them by hand if unused): '
                            + ', '.join(stale))
     problems = len(mesh_problems) + len(texture_problems)
     unreal.log('Art imported: {} meshes ({} re-imported), {} texture sets ({} textures re-imported, {} material '
-               'instances updated){}, {} contract problems'.format(
+               'instances updated){}, {} city meshes dressed, {} contract problems'.format(
                    len(meshes), meshes_imported, len(sets), textures_imported, instances_changed,
-                   ', master material rebuilt' if master_rebuilt else '', problems))
+                   ', master material rebuilt' if master_rebuilt else '', dressed, problems))
 
 
 main()

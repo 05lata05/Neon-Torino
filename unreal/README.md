@@ -19,8 +19,8 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
   a garage door on the ground floor), one instance `MI_Facade_*` per facade type. `build_level.py` runs it and puts
   the instances on the facade slots of the city meshes. Change the look by editing the `TYPES` table and running
   `build_level.py` again. Tried in Unreal Engine 5.8.
-- `scripts/import_art.py`: editor script that imports the art track's Blender exports (`art/exports/<Category>/SM_*.fbx`
-  and `art/textures/<Set>/T_<Set>_<Map>.png`) into `/Game/Art/` with fixed settings: scale 1, axes converted,
+- `scripts/import_art.py` (double-click `import_art.bat` in the main folder to run it): editor script that imports the art track's Blender exports (`art/exports/<Category>/SM_*.fbx`
+  and `art/textures/<Set>/T_<Set>_<Map>.png`) into `/Game/Art/` with fixed settings: scale 1, files already in Unreal's axes,
   collision from the `UCX_` meshes, normal maps with the green channel flipped, ORM as linear masks, one material
   instance `MI_<Set>` per texture set from the master `/Game/Art/Materials/M_ArtPBR`, put on the matching mesh
   slots. The Output Log lists the names that break `art/ASSETS.md` and the size in metres of every mesh. Run it after

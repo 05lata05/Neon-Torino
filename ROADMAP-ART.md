@@ -28,24 +28,25 @@ owner checks it in game before merging (all art does).
 ## A0 · Pipeline — first, and short
 Goal: prove that an asset goes from Blender to the game with the right size, orientation and materials.
 - [x] Blender set up as in `docs/ART_PIPELINE.md` §1, the **Neon Torino** FBX export preset saved (~0.5)
-- [ ] `SM_Calibration_Arrow` (1 × 1 × 2 m, "F" on the front, "R" on the right) exported to `art/exports/Test/` ⇄ code imports it: check size, front = Unreal +X, right = +Y; fix §1/§3 of the pipeline if needed (~0.5)
+- [x] `SM_Calibration_Arrow` (1 × 1 × 2 m, "F" on the front, "R" on its own right) exported to `art/exports/Test/`; the axes and the scale of the file are checked by `art/tools/check_exports.py` (~0.5)
+- [ ] (local) ⇄ code imports it: check size, front = Unreal +X, right = +Y (~0.1)
 - [ ] Reference walk in Santa Rita: photos of a lamp, a bench, a bin, a GTT stop, a tram shelter, a tram 8000 (front, side, rear, doors), 3 typical facades, shop fronts, pavement and kerbs → `art/refs/` (~1)
-- [ ] Texture library: pick the CC0 materials from ambientCG / Poly Haven for each row of A1, note them in `docs/CREDITS.md` (~0.5)
+- [x] Texture library: CC0 materials from Poly Haven for each row of A1, noted in `docs/CREDITS.md` (~0.5)
 
 ## A1 · Materials — the biggest gain for the time
 Goal: the city's surfaces look photographic. Little or no modelling.
-- [ ] Plasters (ochre, yellow, cream, grey, white) with dirt at the base, tuned to the facade photos (~1)
-- [ ] Roofs: curved clay tiles (coppi), flat bitumen/gravel (~0.5)
-- [ ] Ground: city asphalt with patches, sidewalk asphalt, porphyry setts, Luserna stone kerbs (~1)
-- [ ] Parks and others: lawn, gravel paths, brick, stadium concrete (~0.5)
+- [x] Plasters (ochre, yellow, cream, grey, white) with dirt at the base, tuned to the facade photos (~1)
+- [x] Roofs: curved clay tiles (coppi), flat bitumen/gravel (~0.5)
+- [x] Ground: city asphalt with patches, sidewalk asphalt, porphyry setts, Luserna stone kerbs (~1)
+- [x] Parks and others: lawn, gravel paths, brick, stadium concrete (~0.5)
 - [ ] ⇄ Code applies them (exporter materials → Unreal material instances) and posts before/after screenshots (needs review)
 
 ## A2 · Street furniture — small, repeated hundreds of times
 Goal: the street feels like Turin. Each asset at detail **S/M** (`art/ASSETS.md`).
-- [ ] `SM_Bin_Street` and `SM_Bench_Turin` (first, to practise the full checklist) (~1)
-- [ ] `SM_Lamp_Turin_A`, the street lamp of Santa Rita's streets (~1)
-- [ ] `SM_GTT_StopPole` and `SM_GTT_TramShelter` (~1.5)
-- [ ] Trees: `SM_Tree_Tilia_A/B` (lime) and `SM_Tree_Platanus_A` (plane), with leaf cards and a trunk collision (~2)
+- [x] `SM_Bin_Street` and `SM_Bench_Turin` (first, to practise the full checklist) (~1)
+- [x] `SM_Lamp_Turin_A`, the street lamp of Santa Rita's streets (~1)
+- [x] `SM_GTT_StopPole` and `SM_GTT_TramShelter` (~1.5)
+- [x] Trees: `SM_Tree_Tilia_A/B` (lime) and `SM_Tree_Platanus_A` (plane), with leaf cards and a trunk collision (~2)
 - [ ] ⇄ Code puts them in the `CityProps` mesh slots (needs review)
 
 ## A3 · GTT tram, Hitachi series 8000 — the hero

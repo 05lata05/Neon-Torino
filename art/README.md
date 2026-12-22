@@ -9,11 +9,12 @@ Everything made in Blender lives here. Start with:
 ```
 refs/<Asset>/        reference photos (small JPEGs)
 source/<Asset>.blend Blender files, one per asset or kit
-textures/<Asset>/    T_<Asset>_BaseColor / _Normal / _ORM .png
+textures/<Set>/      T_<Set>_BaseColor / _Normal / _ORM (.png or .jpg)
+materials.json       metres covered by each texture set
 exports/<Category>/  SM_<Asset>.fbx: what the game imports
-renders/<Category>/  Blender screenshots for art pull requests
-qa/<Category>/       generated measurements and validation results
-tools/              reproducible Blender generators, checks and export presets
+renders/             Blender screenshots for art pull requests
+qa/                  generated measurements and validation results
+tools/              reproducible Blender generators, checks and the export
 ```
 
 Binary files (`.blend`, `.fbx`, textures) go through Git LFS: run `git lfs install` once (GitHub Desktop asks for it).
