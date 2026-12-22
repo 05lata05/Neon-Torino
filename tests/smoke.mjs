@@ -144,12 +144,14 @@ const toSpawn = () =>
     const n = window.__nr;
     n.teleport(n.SPAWN.x, n.SPAWN.y);
     n.cars.splice(0, n.cars.length);
+    n.player.stun = 0; // the traffic may have hit the player during the walk: stunned, they cannot get into a car
   });
 await toSpawn();
 await page.evaluate(() => window.__nr.spawnCar('sports'));
 await page.keyboard.press('KeyE');
 await until(() => !!window.__nr.player.car);
 check((await st()).car, 'E gets into a car');
+if (!(await st()).car) throw new Error('E did not get into the car: ' + JSON.stringify({ ...(await st()), errors }));
 const s2 = await st();
 await hold('KeyW', 2000);
 const s3 = await st();
