@@ -180,6 +180,13 @@ def stripe():
     return a
 
 
+def dash():
+    """Dash of the line between two lanes, 3 x 0.12 m along the road."""
+    a = Asset('SM_Road_Dash', PROPS, 20, collision=False)
+    a.quad([(-0.06, -1.5, 0.012), (0.06, -1.5, 0.012), (0.06, 1.5, 0.012), (-0.06, 1.5, 0.012)], 'M_Road_Paint_White')
+    return a
+
+
 def blue_line():
     """Line of a paid parking place, 5.3 x 0.12 m along the road, with the mark at its end."""
     a = Asset('SM_Road_Line_Blue', PROPS, 20, collision=False)
@@ -392,9 +399,9 @@ def main():
     nt.save('SM_Calibration_Arrow')
 
     nt.reset()
-    makers = (dumpster, bin_street, bench, lamp, stop_pole, shelter, lamp_square, toret, bollard, barrier, traffic_light, stripe, blue_line)
+    makers = (dumpster, bin_street, bench, lamp, stop_pole, shelter, lamp_square, toret, bollard, barrier, traffic_light, stripe, blue_line, dash)
     props = [f().export() for f in makers]
-    spots = ((-3.6, 0), (-1.9, 0), (0, 0), (1.7, 0.3), (2.7, 0), (5.6, 0.6), (8.7, 0.4), (9.7, 0), (10.6, 0), (12.1, 0), (-5.2, 0.3), (-5.6, -2.6), (-6.4, -2.0))
+    spots = ((-3.6, 0), (-1.9, 0), (0, 0), (1.7, 0.3), (2.7, 0), (5.6, 0.6), (8.7, 0.4), (9.7, 0), (10.6, 0), (12.1, 0), (-5.2, 0.3), (-5.6, -2.6), (-6.4, -2.0), (-7.0, -2.0))
     for p, (x, y) in zip(props, spots):
         p.place((x, y, 0))
     nt.studio((3.4, 0, 1.6), (3.4, -18.5, 2.0), 36)

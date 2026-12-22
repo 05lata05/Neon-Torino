@@ -7,14 +7,15 @@
 
 data/santa_rita_street_scene.json is the extract of the map: roads with their parking tags, crossings, signals,
 fountains, bollards, containers, in metres [east, south] from the export's origin. The scatter file says which model of
-art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees], ...]}, degrees = direction of the model's front, from
+art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale)], ...]}, degrees = direction of the model's front, from
 east towards south. Unreal draws it with City/StreetScene.
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
-(blue lines), position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
-Invented details: which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
+(blue lines), rows of trees and their genus when mapped, position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
+Invented details: trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
+model's size; rows without a genus are plane trees along the main roads (class P), limes elsewhere; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
 2.6 m side by side); the distance from the kerb (half on it in streets narrower than 9 m); cars in car parks in rows; crossings are zebras 3 m long as wide as the
-road of the export; two light poles per direction on wide roads; railings at the crossings with lights on wide roads.
+road of the export; two light poles per direction on wide roads; dashed lines between the lanes, 3 m every 7.5 m; railings at the crossings with lights on wide roads.
 """
 import json
 import math
@@ -93,7 +94,7 @@ def extract(folder):
 
     def inside(p):
         return x0 <= p[0] <= x1 and y0 <= p[1] <= y1
-    roads, lots = [], []
+    roads, lots, rows = [], [], []
     for wid, w in sorted(ways.items(), key=lambda kv: int(kv[0])):
         refs, t = (w[0], w[1]) if isinstance(w[1], dict) else (w[1], w[0])
         pts = [pos[r] for r in refs if r in pos]
@@ -115,6 +116,9 @@ def extract(folder):
                               bridge=1 if t.get('tunnel') or t.get('covered') == 'yes' else 0))
         elif t.get('amenity') == 'parking' and refs[0] == refs[-1] and t.get('parking', 'surface') in ('surface', 'street_side'):
             lots.append([list(p) for p in pts])
+        elif t.get('natural') == 'tree_row':
+            genus = (t.get('genus') or t.get('species') or '').split(' ')[0]
+            rows.append([genus, [list(p) for p in pts]])
     points = {'toret': [], 'bollard': [], 'container': []}
     for i, t in sorted(tags.items(), key=lambda kv: int(kv[0])):
         if not inside(pos[i]):
@@ -145,7 +149,7 @@ def extract(folder):
         del r['ends']
     assert ids
     out = dict(version=1, attribution='© OpenStreetMap contributors (ODbL)',
-               coordinates=dict(units='metres', axes=['east', 'south'], originMapMetres=[ox, oy]), roads=roads, carParks=lots, points=points)
+               coordinates=dict(units='metres', axes=['east', 'south'], originMapMetres=[ox, oy]), roads=roads, carParks=lots, treeRows=rows, points=points)
     text = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     SCENE.write_text(text.replace('{"osmId"', '\n{"osmId"') + '\n', encoding='utf-8')
     return out
@@ -232,8 +236,9 @@ def layout(scene):
     ox, oy = scene['coordinates']['originMapMetres']
     out = {}
 
-    def put(model, p, angle):
-        out.setdefault(model, []).append([round(p[0], 2), round(p[1], 2), round(math.degrees(angle) % 360, 1)])
+    def put(model, p, angle, scale=None):
+        row = [round(p[0], 2), round(p[1], 2), round(math.degrees(angle) % 360, 1)]
+        out.setdefault(model, []).append(row + ([round(scale, 2)] if scale else []))
     cars = Grid()
     blocked = Grid(16.0)  # junctions, crossings, stops
     tracks, streets = Segments(), Segments()
@@ -270,6 +275,38 @@ def layout(scene):
         if any(o != n and seg_dist(p, a, b) < w / 2 + 0.4 for a, b, w, o in streets.near(p)):
             return False
         return not built(p)
+
+    # rows of trees, before the cars: these must leave them free
+    trunks = Grid()
+    for t in game['streetFurniture']['trees']:
+        trunks.add(t['position'], 2.0)
+    for genus, pts in scene['treeRows']:
+        run = 1.0
+        for a, b in zip(pts, pts[1:]):
+            length = math.dist(a, b)
+            if length < 0.3:
+                continue
+            d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+            while run < length:
+                p = (a[0] + d[0] * run, a[1] + d[1] * run)
+                run += 8.0
+                main = any(roads[o]['cls'] == 'P' and seg_dist(p, u, v) < w / 2 + 12 for u, v, w, o in streets.near(p))
+                for u, v, w, _o in streets.near(p):  # the export's roads can be wider than the real ones
+                    gap = w / 2 + 0.7 - seg_dist(p, u, v)
+                    if gap > 0:
+                        k = math.dist(u, v) or 1
+                        nrm = (-(v[1] - u[1]) / k, (v[0] - u[0]) / k)
+                        side = 1 if (p[0] - u[0]) * nrm[0] + (p[1] - u[1]) * nrm[1] >= 0 else -1
+                        p = (p[0] + nrm[0] * side * gap, p[1] + nrm[1] * side * gap)
+                if (built(p) or not trunks.free(p, 1.5) or any(seg_dist(p, u, v) < w / 2 + 0.3 for u, v, w, _o in streets.near(p))
+                        or any(seg_dist(p, u, v) < 2.2 for u, v, _w, _o in tracks.near(p)) or not blocked.free(p, 0.3)):
+                    continue
+                trunks.add(p, 1.5)
+                cars.add(p, 0.35)
+                plane = genus == 'Platanus' or (not genus and main)
+                put('SM_Tree_Platanus_A' if plane else rnd.choice(['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B']), p, rnd.uniform(0, 6.283),
+                    rnd.uniform(0.75, 1.15))
+            run -= length
 
     def park(p, angle, n, length, front_free=None):
         ends = [(p[0] + math.cos(angle) * k, p[1] + math.sin(angle) * k) for k in (-1.35, 0, 1.35)]
@@ -331,6 +368,28 @@ def layout(scene):
                 u += 2.6
             v += 5.4 if row % 2 else 11.0
             row += 1
+    # dashed lines between the lanes of the main roads (mapped lanes; two-way roads: at least the middle one)
+    for n, r in enumerate(roads):
+        lanes = r['lanes'] or (1 if r['oneway'] else 2)
+        if lanes < 2 or r['cls'] == 'V' or (r['cls'] == 'R' and not r['lanes']):
+            continue
+        if sum(math.dist(a, b) for a, b in zip(r['pts'], r['pts'][1:])) < 40:
+            continue  # short links inside the junctions
+        w = min(r['w'], lanes * 3.3)
+        run = 2.0
+        for a, b in zip(r['pts'], r['pts'][1:]):
+            length = math.dist(a, b)
+            if length < 0.5:
+                continue
+            d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+            while run < length:
+                for i in range(1, lanes):
+                    o = (i / lanes - 0.5) * w
+                    p = (a[0] + d[0] * run - d[1] * o, a[1] + d[1] * run + d[0] * o)
+                    if blocked.free(p, 4.0) and clear(p, n, 0.2):
+                        put('SM_Road_Dash', p, math.atan2(d[1], d[0]))
+                run += 7.5
+            run -= length
     # crossings and traffic lights
     seen, lights = Grid(), Grid()
 

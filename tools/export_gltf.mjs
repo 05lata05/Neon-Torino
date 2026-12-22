@@ -6,7 +6,7 @@
 // real footprints, courtyards and heights (OSM levels or Arpa Piemonte), the Santa Rita landmarks.
 // Invented details (not from data): sidewalks are a fixed 3 m strip along every road; the stadium stands are a
 // single 28 m block; buildings without any height data get levels from their size (same rule as the browser game);
-// roof colours; the Parco Rignon trees are simple shapes; roof heights and the
+// roof colours; the cornice of the flat roofs (a 25 cm slab, 55 cm deep); the Parco Rignon trees are simple shapes; roof heights and the
 // roofs of small untagged buildings (see the comment at the top of tools/roofs.mjs); the period and colour of the
 // facades (see the comment at the top of tools/facades.mjs).
 //
@@ -423,6 +423,52 @@ for (const r of roads) {
 }
 
 // buildings: height rule of the browser game (ground floor 4 m, then 3 m per level)
+// the slab that runs along the top of a flat-roofed building: 25 cm thick, 55 cm out from the wall
+function cornice(group, ring, h) {
+  const [cx, cz] = centroid(ring);
+  const P = prim(group, cx, cz, 'Concrete');
+  const D = 0.55,
+    T = 0.25;
+  for (let i = 0; i < ring.length; i++) {
+    const p = W(ring[i]),
+      q = W(ring[(i + 1) % ring.length]),
+      len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (len < 1) continue;
+    const t = [(q[0] - p[0]) / len, (q[1] - p[1]) / len];
+    let n = [t[1], -t[0]];
+    const m = [(ring[i][0] + ring[(i + 1) % ring.length][0]) / 2, (ring[i][1] + ring[(i + 1) % ring.length][1]) / 2];
+    if (inRing([m[0] + n[0] * 0.05, m[1] + n[1] * 0.05], ring)) n = [-n[0], -n[1]];
+    // a little longer than the wall, so the corners are closed
+    const a = [p[0] - t[0] * D, p[1] - t[1] * D],
+      b = [q[0] + t[0] * D, q[1] + t[1] * D],
+      c = [b[0] + n[0] * D, b[1] + n[1] * D],
+      d = [a[0] + n[0] * D, a[1] + n[1] * D],
+      L = len + 2 * D;
+    const quad = (v, normal, w) =>
+      addTris(
+        P,
+        v,
+        [
+          [0, 1, 2],
+          [0, 2, 3],
+        ],
+        normal,
+        [
+          [0, 0],
+          [L, 0],
+          [L, w],
+          [0, w],
+        ],
+      );
+    const at = (s, y) => [s[0], y, s[1]];
+    quad([at(d, h - T), at(c, h - T), at(c, h + 0.02), at(d, h + 0.02)], [n[0], 0, n[1]], T);
+    quad([at(a, h - T), at(b, h - T), at(c, h - T), at(d, h - T)], [0, -1, 0], D);
+    quad([at(a, h + 0.02), at(b, h + 0.02), at(c, h + 0.02), at(d, h + 0.02)], [0, 1, 0], D);
+    quad([at(a, h - T), at(d, h - T), at(d, h + 0.02), at(a, h + 0.02)], [-t[0], 0, -t[1]], T);
+    quad([at(b, h - T), at(c, h - T), at(c, h + 0.02), at(b, h + 0.02)], [t[0], 0, t[1]], T);
+  }
+}
+
 const heightOf = (levels, kind) => {
   let h = levels >= 3 && kind === 0 ? 4 + (levels - 1) * 3 : levels * 3;
   if (kind === 3) h = Math.min(h, 3);
@@ -457,6 +503,7 @@ for (const [i, b] of DATA.B.entries()) {
   const group = i === santuario ? 'Santuario' : 'Buildings';
   extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h));
   const ring = clean(outer);
+  if (ring && !model && h >= 6 && type !== 'industrial') cornice(group, ring, h);
   if (ring)
     kitBuildings.push({
       index: i,

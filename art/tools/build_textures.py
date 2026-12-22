@@ -227,9 +227,9 @@ def leaves(name, kind, colour, count, seed):
     for i in range(count):
         a, b = twigs[i % len(twigs)]
         t = rng.uniform(0.25, 1.05)
-        spots.append((a[0] + (b[0] - a[0]) * t + rng.normal(0, 60), a[1] + (b[1] - a[1]) * t + rng.normal(0, 60)))
+        spots.append((a[0] + (b[0] - a[0]) * t + rng.normal(0, 70), a[1] + (b[1] - a[1]) * t + rng.normal(0, 60)))
     for i, (x, y) in enumerate(spots):
-        size = s * rng.uniform(0.085, 0.125) * (1.15 if kind != 'tilia' else 1)
+        size = s * rng.uniform(0.055, 0.085) * (1.15 if kind != 'tilia' else 1)
         x, y = np.clip([x, y], size * 0.62, s - size * 0.62)
         ang = np.arctan2(x - s / 2, -(y - s * 0.62)) + rng.normal(0, 0.5)
         c, q = np.cos(ang), np.sin(ang)
@@ -308,8 +308,8 @@ def clock():
 SPECIAL = {
     'Clock_Face': (clock, 2.7),
     'Facade_Trim': (trim, 2.0),
-    'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 120, 5), 1.0),
-    'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 105, 8), 1.0),
+    'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 300, 5), 1.0),
+    'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 210, 8), 1.0),
     'Stop_Sign': (lambda: sign('Stop_Sign'), 0.5),
 }
 

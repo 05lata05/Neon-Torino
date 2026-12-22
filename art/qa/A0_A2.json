@@ -229,6 +229,20 @@
     "collision_boxes": 0
   },
   {
+    "asset": "SM_Road_Dash",
+    "triangles": 2,
+    "size_blender_m": [
+      0.12,
+      3.0,
+      0.0
+    ],
+    "bottom_m": 0.012,
+    "materials": [
+      "M_Road_Paint_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
     "asset": "SM_Tree_Tilia_A",
     "triangles": 9098,
     "size_blender_m": [
