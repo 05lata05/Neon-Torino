@@ -18,9 +18,8 @@ checklist at the end is enough.
 
 - Blender 4.2 LTS or newer.
 - Scene → Units: **Metric**, Unit Scale **1.0**, Length **Meters**. Model at real size: a 28 m tram is 28 m.
-- Axes: Blender is Z up. **The front of an asset faces Blender's −Y** (the "Front" view looks at it), unless
-  `art/ASSETS.md` says otherwise. Milestone A0 checks that this front arrives as Unreal's +X with the export settings
-  below; if it does not, this page is corrected once for everybody.
+- Axes: Blender is Z up. **The front of an asset faces Blender's −Y** (the "Front" view looks at it), so its
+  own right is Blender's −X. The export scripts (§3.8) turn it to Unreal's +X (right = +Y).
 - Useful built-in/free add-ons: **Node Wrangler** (textures in one click), **Geometry Nodes** (variations of windows,
   balconies, railings), **Sapling Tree Gen** or a free tree generator, **TexTools** or the built-in UV tools.
 
@@ -31,7 +30,8 @@ art/
   ASSETS.md                 the contract: every asset, its size, pivot, parts, status
   refs/<Asset>/             reference photos (small JPEGs, max ~1600 px)
   source/<Asset>.blend      the Blender file (one per asset or kit)
-  textures/<Asset>/         T_<Asset>_BaseColor.png, _Normal.png, _ORM.png (Occlusion, Roughness, Metallic)
+  textures/<Asset>/         T_<Asset>_BaseColor, _Normal, _ORM (Occlusion, Roughness, Metallic), .png or .jpg
+  materials.json            metres covered by each texture, cut-out materials
   exports/<Category>/       SM_<Asset>.fbx (what Unreal imports)
 ```
 
@@ -49,7 +49,8 @@ art/
    contract; no hidden faces inside.
 4. **UVs**: unwrap with a consistent **texel density** (about 512 px per metre for props, 1024 for the tram and
    facades at street level). Tileable materials on big surfaces (walls, roofs, roads) use world-scale UVs:
-   1 UV unit = 1 metre, so the code's procedural UVs and yours match.
+   1 UV unit = 1 metre, so the code's procedural UVs and yours match. `art/materials.json` says how many metres a
+   texture covers (`tile_metres`); the import script divides the UVs by it.
 5. **Materials**: start from CC0 photographic materials (ambientCG, Poly Haven), adjust colour to your photos.
    For repeated details (window frames, railings, shutters) use a **trim sheet**: one texture strip shared by many
    pieces. Keep materials few (1–3 per asset).
@@ -58,16 +59,14 @@ art/
    does it), ORM packed (R occlusion, G roughness, B metallic).
 7. **Collision**: for things the car can hit, add simple `UCX_` boxes around the main volumes (not the visual mesh).
    Trees: a cylinder for the trunk only. Tram: one box per module.
-8. **Export** (File → Export → FBX), select only the asset's objects:
-   - Include: Selected Objects; Object Types: Mesh (and Empty for sockets)
-   - Transform: Scale 1.00, **Apply Scalings: FBX Units Scale**, Forward **−Y Forward**, Up **Z Up**,
-     Apply Unit on, Use Space Transform on
-   - Geometry: Smoothing **Face**, Apply Modifiers on, Tangent Space on
-   - Armature: Add Leaf Bones **off** (for animated assets later)
-   - Path: `art/exports/<Category>/SM_<Asset>.fbx`
-   Save these as an operator preset called **Neon Torino** and always use it.
+8. **Export** with a script, not with File → Export: Unreal mirrors one axis and reads centimetres, so the script turns
+   the mesh (front → Unreal's +X), scales it and writes the FBX with fixed settings.
+   - Models built by code use `art/tools/nt_art.py` (`Asset.export()`), as `art/tools/build_props.py` does.
+   - Models made by hand: Scripting tab → open `art/tools/export_selected.py` → select the parts and the `UCX_` boxes,
+     with the `SM_<Asset>` object active → Run.
+   - `python art/tools/check_exports.py` reads every FBX as Unreal does and prints its extent in Unreal's axes.
 9. **Check** with the list below, commit the `.blend`, textures and export in a pull request with a screenshot.
-   The code side runs the import script (`unreal/scripts/import_art.py`) and replies with an in-game screenshot.
+   The code side runs the import script (`import_art.bat`, or `unreal/scripts/import_art.py` in the editor) and replies with an in-game screenshot.
    The script takes the material of each mesh slot from the textures: name the Blender material `M_<Set>` with
    textures in `art/textures/<Set>/`; a mesh with a single material may instead use its own set
    (`SM_Bench_Turin` → `art/textures/Bench_Turin/`).
@@ -97,7 +96,7 @@ floors. Variety comes from combining pieces and colours, not from modelling more
 - [ ] Transforms applied (Ctrl+A → All Transforms), no negative scale, normals facing out
 - [ ] Triangles within the budget in the contract
 - [ ] UVs with the right texel density, no overlaps (except mirrored/tiling on purpose)
-- [ ] 1–3 materials, textures named `T_<Asset>_<Map>`, 2K by default
+- [ ] 1–3 materials, textures named `T_<Set>_<Map>`, 2K by default, the set in `art/materials.json`
 - [ ] `UCX_` collision if the car can hit it
-- [ ] Exported with the **Neon Torino** preset to `art/exports/<Category>/`
+- [ ] Exported with the scripts of §3.8 to `art/exports/<Category>/`, `check_exports.py` passes
 - [ ] Pull request with a Blender screenshot; status updated in `art/ASSETS.md`

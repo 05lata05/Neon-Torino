@@ -4,9 +4,11 @@ No `unreal` import: import_art.py uses it inside the editor and tests/test_art_c
 What it does:
 - reads the asset names of the contract (art/ASSETS.md);
 - walks art/exports/ and art/textures/ and lists what to import and the names that break the contract;
+- reads how many metres each texture covers (art/materials.json);
 - decides which texture set (material instance) goes on each material slot of a mesh;
 - writes tiny one-colour PNGs used as default textures of the master material.
 """
+import json
 import os
 import re
 import struct
@@ -38,6 +40,14 @@ def contract_names(text):
             else:
                 last = None
     return names
+
+
+def material_table(path):
+    """art/materials.json: {set name: {'tile_metres': metres covered by the texture, 'masked': cut by alpha}}."""
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)['sets']
 
 
 def is_lfs_pointer(path):
@@ -154,6 +164,21 @@ def material_for_slot(slot_name, mesh_name, slot_count, sets):
     if slot_count == 1 and set_of(mesh_name) in usable:
         return set_of(mesh_name)
     return None
+
+
+# slots of the exported city (tools/export_gltf.mjs) -> texture set of the art track (A1). The Facade_* slots keep the
+# procedural windows of facade_materials.py; water and tree placeholders keep their flat colour.
+CITY_SLOTS = {
+    'Asphalt': 'Asphalt_City', 'Parking': 'Asphalt_City', 'Sidewalk': 'Asphalt_Sidewalk', 'Ground': 'Concrete_Stadium',
+    'Grass': 'Grass_Park', 'Pitch': 'Grass_Park', 'Path': 'Gravel_Park', 'Rail': 'Gravel_Park',
+    'Concrete': 'Concrete_Stadium', 'Roof': 'Roof_Flat', 'Roof_Tiles': 'RoofTiles_Coppi', 'Tree_Trunk': 'Bark_Tilia',
+}
+
+
+def city_set(slot_name, sets):
+    """Texture set for a material slot of the city, or None. Importers may add a prefix to the slot name (MI_, M_)."""
+    wanted = CITY_SLOTS.get(set_of(slot_name))
+    return wanted if wanted in sets and 'BaseColor' in sets[wanted] else None
 
 
 def solid_png(path, rgb, size=4):

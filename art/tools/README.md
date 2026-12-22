@@ -1,0 +1,17 @@
+# Blender tools
+
+Reproducible generators and checks for the art track. They run in Blender 5.3 (`blender --background --python <file>`)
+or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow numpy`).
+
+| Script | What it does |
+|---|---|
+| `build_textures.py` | every texture set and `art/materials.json` (only needs numpy and Pillow; downloads from Poly Haven) |
+| `nt_art.py` | the shared library: shapes with UVs in metres, collision boxes, export in Unreal's axes, preview renders |
+| `build_props.py` | calibration arrow, street furniture, trees |
+| `export_selected.py` | exports a model made by hand (run it from Blender's Scripting tab) |
+| `check_exports.py` | reads every FBX as Unreal does: units, axes, transforms, extent |
+
+The generators overwrite their own `.fbx`, `.blend` and renders: to change a model by hand, save the `.blend` under
+another name, or remove the model from the generator, and say so in `art/ASSETS.md`.
+
+`art/source/*.blend` hold the finished models; `art/renders/` the previews; `art/qa/` the measurements.

@@ -1,0 +1,311 @@
+"""Builds every texture set of art/textures/ and the table art/materials.json (needs numpy and Pillow, not Blender).
+
+    python art/tools/build_textures.py            # all sets (downloads the photographic ones from Poly Haven)
+    python art/tools/build_textures.py GTT_Yellow # only these sets
+
+Photographic sets come from Poly Haven (CC0, credited in docs/CREDITS.md): colour toned to the target of the exporter's
+materials, OpenGL normal, ORM = Poly Haven's "arm" map (occlusion, roughness, metallic). Painted metal, glass, rubber,
+lights, leaves, the facade trim sheet and the signs are generated here (invented details: their colours, chosen by eye
+to look like Santa Rita, and every pattern in them).
+"""
+import io
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+TEX = ROOT / 'art' / 'textures'
+UA = {'User-Agent': 'neon-torino-art/1.0'}
+
+# set: (Poly Haven id, metres covered, target colour '#rrggbb' or None, strength of the toning, contrast, size)
+PHOTO = {
+    'Plaster_Ochre': ('painted_plaster_wall', 2.0, '#d9a66e', 1.0, 0.9, 1024),
+    'Plaster_Yellow': ('painted_plaster_wall', 2.0, '#e8cf8e', 1.0, 0.9, 1024),
+    'Plaster_Cream': ('painted_plaster_wall', 2.0, '#e8dabf', 1.0, 0.9, 1024),
+    'Plaster_Grey': ('painted_plaster_wall', 2.0, '#bdb8ae', 1.0, 0.9, 1024),
+    'Plaster_White': ('painted_plaster_wall', 2.0, '#e6e3dc', 1.0, 0.9, 1024),
+    'Brick_Turin': ('brick_wall_006', 3.0, '#a4634a', 0.6, 0.9, 2048),
+    'RoofTiles_Coppi': ('clay_roof_tiles_02', 2.5, '#a85c3e', 0.55, 0.8, 2048),
+    'Roof_Flat': ('tarred_gravel', 2.2, '#6f6c67', 1.0, 0.9, 1024),
+    'Asphalt_City': ('asphalt_04', 4.0, '#4b4b4d', 1.0, 0.8, 2048),
+    'Asphalt_Sidewalk': ('asphalt_06', 3.0, '#8a8782', 1.0, 0.9, 1024),
+    'Porphyry_Cobbles': ('patterned_cobblestone', 2.5, '#7d6763', 0.9, 1.0, 2048),
+    'Luserna_Stone': ('granite_tile_03', 1.8, '#8f948f', 0.9, 0.9, 1024),
+    'Grass_Park': ('grass_ground', 2.5, '#56702f', 0.8, 1.0, 1024),
+    'Gravel_Park': ('gravel_floor', 2.2, '#b3a68d', 0.8, 0.9, 1024),
+    'Concrete_Stadium': ('concrete_wall_008', 2.7, '#a9a8a2', 1.0, 0.9, 1024),
+    'Bark_Tilia': ('bark_brown_02', 1.0, '#5d5146', 0.85, 0.8, 1024),
+    'Bark_Platanus': ('bark_platanus', 1.5, '#8d8570', 0.75, 1.1, 1024),
+    'Wood_Bench': ('wood_planks', 1.5, '#7a5233', 0.6, 0.9, 1024),
+}
+# set: (colour, roughness, metallic, dirt, bump)
+PAINT = {
+    'Metal_DarkGreen': ('#23382c', 0.45, 0.0, 0.25, 0.25),
+    'Metal_Grey': ('#8d9194', 0.42, 0.6, 0.22, 0.2),
+    'Metal_Black': ('#1d1e20', 0.45, 0.2, 0.2, 0.25),
+    'GTT_Yellow': ('#f2b90f', 0.28, 0.0, 0.08, 0.05),
+    'GTT_Blue': ('#1b3f86', 0.28, 0.0, 0.08, 0.05),
+    'Paint_White': ('#dfe0dd', 0.32, 0.0, 0.1, 0.05),
+    'Paint_Red': ('#a3211f', 0.3, 0.0, 0.08, 0.05),
+    'Paint_Teal': ('#3f6f78', 0.3, 0.0, 0.08, 0.05),
+    'Glass_Dark': ('#10161b', 0.06, 0.0, 0.02, 0.0),
+    'Rubber_Black': ('#151515', 0.85, 0.0, 0.2, 0.3),
+    'Light_White': ('#fff6e0', 0.2, 0.0, 0.0, 0.0),
+    'Light_Red': ('#c0120e', 0.2, 0.0, 0.0, 0.0),
+    'Calibration_Body': ('#35618c', 0.4, 0.0, 0.0, 0.0),
+    'Calibration_Arrow': ('#f9be41', 0.3, 0.0, 0.0, 0.0),
+    'Calibration_Letter': ('#f6fbff', 0.25, 0.0, 0.0, 0.0),
+    'Skin': ('#c99a7c', 0.6, 0.0, 0.05, 0.05),
+}
+
+
+def rgb(h):
+    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
+
+
+def noise(size, beta, seed):
+    """Tileable 1/f^beta noise, 0-1."""
+    r = np.random.default_rng(seed)
+    f = np.hypot(*np.meshgrid(np.fft.fftfreq(size), np.fft.fftfreq(size)))
+    f[0, 0] = 1
+    a = np.fft.ifft2(np.fft.fft2(r.standard_normal((size, size))) / f ** (beta / 2)).real
+    a = (a - a.mean()) / (a.std() * 5) + 0.5
+    return np.clip(a, 0, 1)
+
+
+def normal_from(height, strength):
+    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * strength
+    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
+    n = np.dstack([-dx, dy, np.ones_like(height)])  # OpenGL: green up (image rows go down)
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return n * 0.5 + 0.5
+
+
+def write(set_name, map_name, a, ext):
+    folder = TEX / set_name
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob('T_{}_{}.*'.format(set_name, map_name)):
+        old.unlink()
+    img = a if isinstance(a, Image.Image) else Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
+    path = folder / 'T_{}_{}.{}'.format(set_name, map_name, ext)
+    img.save(path, **(dict(quality=93, subsampling=0) if ext == 'jpg' else dict(optimize=True)))
+
+
+_cache = {}
+
+
+def fetch(asset, name, size):
+    key = (asset, name)
+    if key not in _cache:
+        res = '2k' if size > 1024 else '1k'
+        url = 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/{0}/{1}/{1}_{2}_{0}.jpg'.format(res, asset, name)
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+            _cache[key] = Image.open(io.BytesIO(r.read())).convert('RGB')
+    return _cache[key]
+
+
+def photo(name):
+    asset, _m, target, tone, contrast, size = PHOTO[name]
+    a = np.asarray(fetch(asset, 'diff', size), float) / 255
+    mean = a.reshape(-1, 3).mean(0)
+    if target:
+        t = rgb(target)
+        lum = a.mean(2, keepdims=True) / mean.mean()
+        toned = t * (1 + (lum - 1) * contrast)
+        own = t.mean() * (1 + (a / mean.mean() - 1) * contrast)
+        a = toned * tone + own * (1 - tone)
+    write(name, 'BaseColor', a, 'jpg')
+    write(name, 'Normal', fetch(asset, 'nor_gl', size), 'jpg')
+    write(name, 'ORM', fetch(asset, 'arm', size), 'jpg')
+
+
+def paint(name):
+    colour, rough, metal, dirt, bump = PAINT[name]
+    s = 256
+    big, fine = noise(s, 2.2, sum(map(ord, name))), noise(s, 0.6, 7)
+    a = rgb(colour) * (1 - dirt * (0.55 * big[..., None] + 0.25 * fine[..., None]) + dirt * 0.4)
+    write(name, 'BaseColor', a, 'png')
+    write(name, 'Normal', normal_from(fine, bump), 'png')
+    write(name, 'ORM', np.dstack([np.ones((s, s)), np.clip(rough + (big - 0.5) * dirt, 0.03, 1), np.full((s, s), metal)]), 'png')
+
+
+# ---- the facade trim sheet ----
+# 2 m x 2 m at 1024 px. Strips (v in metres from the bottom), all of them tile along u.
+TRIM = {
+    'glass': (0.00, 0.40), 'shutter': (0.40, 0.90), 'frame': (0.90, 1.00), 'railing': (1.00, 1.10),
+    'slab': (1.10, 1.35), 'stone': (1.35, 1.65), 'door': (1.65, 1.85), 'dark': (1.85, 2.00),
+}
+
+
+def trim():
+    s, px = 1024, 512
+    base, height = np.zeros((s, s, 3)), np.zeros((s, s))
+    rough, metal = np.full((s, s), 0.8), np.zeros((s, s))
+    big, fine = noise(s, 2.0, 3), noise(s, 0.8, 4)
+    v = (s - 0.5 - np.arange(s))[:, None] / px * np.ones((1, s))  # metres from the bottom
+    u = np.ones((s, 1)) * (np.arange(s)[None, :] + 0.5) / px
+
+    def put(name, colour, r, m=0.0, dirt=0.2, bump=0.15, h=None):
+        lo, hi = TRIM[name]
+        k = (v >= lo) & (v < hi)
+        c = rgb(colour) * (1 - dirt * (big + fine * 0.5 - 0.6))[..., None]
+        base[k] = c[k]
+        rough[k] = np.clip(r + (big[k] - 0.5) * 0.15, 0.03, 1)
+        metal[k] = m
+        height[k] = (fine * bump + (h if h is not None else 0))[k]
+    put('glass', '#141d24', 0.07, dirt=0.35, bump=0.0)
+    slat = 0.05  # roller shutter: slats of 5 cm
+    f = np.mod(v, slat) / slat
+    put('shutter', '#b9ae98', 0.5, dirt=0.3, h=np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1)) * 3)
+    lo, hi = TRIM['shutter']
+    k = (v >= lo) & (v < hi) & (f < 0.12)
+    base[k] *= 0.45
+    put('frame', '#dcd9d0', 0.45, dirt=0.2)
+    put('railing', '#3b4046', 0.45, 0.4, dirt=0.25)
+    put('slab', '#aaa59b', 0.9, dirt=0.45, bump=0.6)
+    put('stone', '#8b8f8b', 0.6, dirt=0.35, bump=0.3, h=-3.0 * (np.mod(u, 0.5) < 0.006))
+    grain = noise(s, 1.2, 9)
+    grain = np.repeat(grain[:, ::16], 16, 1)[:, :s]
+    put('door', '#5a3a22', 0.4, dirt=0.3)
+    lo, hi = TRIM['door']
+    k = (v >= lo) & (v < hi)
+    base[k] *= (0.75 + 0.5 * grain[k])[:, None]
+    put('dark', '#26282b', 0.35, 0.5, dirt=0.2)
+    write('Facade_Trim', 'BaseColor', base, 'png')
+    write('Facade_Trim', 'Normal', normal_from(height, 1.0), 'png')
+    write('Facade_Trim', 'ORM', np.dstack([np.ones((s, s)), rough, metal]), 'png')
+
+
+# ---- leaves: a card with a small branch, alpha = leaf shape ----
+
+def leaf_outline(kind):
+    t = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+    if kind == 'tilia':  # heart-shaped, pointed tip
+        r = 0.5 * (1 - 0.18 * np.cos(t) + 0.16 * np.abs(np.sin(t)) - 0.05 * np.cos(2 * t))
+        x, y = r * np.sin(t) * 0.92, -r * np.cos(t)
+        tip = np.exp(-((t - np.pi) / 0.22) ** 2) * 0.22
+        return np.stack([x, y + tip], 1)
+    # plane tree: five pointed lobes
+    lobes = np.maximum(0, np.cos(2.5 * (t - np.pi))) ** 1.3
+    r = (0.24 + 0.36 * lobes) * (1 - 0.35 * np.exp(-(np.minimum(t, 2 * np.pi - t) / 0.5) ** 2))
+    return np.stack([r * np.sin(t), -r * np.cos(t)], 1)
+
+
+def leaves(name, kind, colour, count, seed):
+    s = 1024
+    rng = np.random.default_rng(seed)
+    img = Image.new('RGBA', (s, s), (*(int(c * 255) for c in rgb(colour) * 0.8), 0))
+    hgt = Image.new('L', (s, s), 128)
+    d, dh = ImageDraw.Draw(img), ImageDraw.Draw(hgt)
+    shape = leaf_outline(kind)
+    stem = (82, 66, 46, 255)
+    twigs = [((s / 2, s), (s / 2 + rng.uniform(-40, 40), s * 0.12))]
+    for k in range(7):
+        y = s * (0.82 - 0.1 * k)
+        side = 1 if k % 2 else -1
+        twigs.append(((s / 2, y), (s / 2 + side * s * rng.uniform(0.25, 0.4), y - s * rng.uniform(0.1, 0.2))))
+    for a, b in twigs:
+        d.line([a, b], fill=stem, width=7)
+    spots = []
+    for i in range(count):
+        a, b = twigs[i % len(twigs)]
+        t = rng.uniform(0.25, 1.05)
+        spots.append((a[0] + (b[0] - a[0]) * t + rng.normal(0, 60), a[1] + (b[1] - a[1]) * t + rng.normal(0, 60)))
+    for i, (x, y) in enumerate(spots):
+        size = s * rng.uniform(0.085, 0.125) * (1.15 if kind != 'tilia' else 1)
+        x, y = np.clip([x, y], size * 0.62, s - size * 0.62)
+        ang = np.arctan2(x - s / 2, -(y - s * 0.62)) + rng.normal(0, 0.5)
+        c, q = np.cos(ang), np.sin(ang)
+        pts = shape * size
+        poly = [(x + px * c - py * q * -1 * -1, y - (py * c + px * q)) for px, py in pts]
+        shade = rgb(colour) * rng.uniform(0.62, 1.3) * np.array([rng.uniform(0.9, 1.15), 1, rng.uniform(0.8, 1.1)])
+        d.polygon(poly, fill=(*(int(v) for v in np.clip(shade, 0, 1) * 255), 255))
+        dh.polygon(poly, fill=int(rng.uniform(90, 230)))
+        tip = (x - (0.45 * size) * -q * -1, y - 0.45 * size * c)
+        root = (x + (0.4 * size) * -q * -1, y + 0.4 * size * c)
+        vein = (*(int(v) for v in np.clip(shade * 1.35, 0, 1) * 255), 255)
+        d.line([root, tip], fill=vein, width=3)
+    # bleed the colour under the transparent pixels so mip-maps have no dark fringe
+    rgbim, alpha = img.convert('RGB'), img.getchannel('A')
+    fill = Image.new('RGB', (s, s), tuple(int(c * 255) for c in rgb(colour) * 0.85))
+    out = Image.composite(rgbim, fill, alpha)
+    out.putalpha(alpha)
+    write(name, 'BaseColor', out, 'png')
+    h = np.asarray(hgt.filter(ImageFilter.GaussianBlur(3)), float) / 255
+    write(name, 'Normal', normal_from(h, 3.0), 'jpg')
+    one = np.ones((s // 4, s // 4))
+    write(name, 'ORM', np.dstack([one, one * 0.62, one * 0]), 'png')
+
+
+def font(px):
+    for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 'C:/Windows/Fonts/arialbd.ttf', 'DejaVuSans-Bold.ttf'):
+        try:
+            return ImageFont.truetype(f, px)
+        except OSError:
+            pass
+    return ImageFont.load_default(px)
+
+
+def sign(name):
+    """Stop sign panel, 0.5 x 0.35 m drawn on a 0.5 m square tile (generic lettering, no logo)."""
+    s = 512
+    img = Image.new('RGB', (s, s), '#f2b90f')
+    d = ImageDraw.Draw(img)
+    top = s - int(s * 0.7)
+    d.rectangle([0, top, s, s], fill='#f2b90f')
+    d.rectangle([0, top, s, top + 110], fill='#1b3f86')
+    d.text((s / 2, top + 56), 'FERMATA', font=font(72), fill='white', anchor='mm')
+    d.rounded_rectangle([40, top + 140, 196, top + 320], 22, fill='#1b3f86')
+    d.rounded_rectangle([58, top + 160, 178, top + 236], 8, fill='#dfe9f5')
+    for x in (84, 152):
+        d.ellipse([x - 16, top + 296, x + 16, top + 328], fill='#101418')
+    d.text((354, top + 200), 'BUS', font=font(92), fill='#1b3f86', anchor='mm')
+    d.text((354, top + 290), 'TRAM', font=font(76), fill='#1b3f86', anchor='mm')
+    write(name, 'BaseColor', img, 'png')
+    one = np.ones((64, 64))
+    write(name, 'ORM', np.dstack([one, one * 0.35, one * 0]), 'png')
+
+
+SPECIAL = {
+    'Facade_Trim': (trim, 2.0),
+    'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 120, 5), 1.0),
+    'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 105, 8), 1.0),
+    'Stop_Sign': (lambda: sign('Stop_Sign'), 0.5),
+}
+
+
+def table():
+    sets = {}
+    for n, (asset, metres, *_rest) in PHOTO.items():
+        sets[n] = dict(tile_metres=metres, source='Poly Haven, {} (CC0)'.format(asset))
+    for n in PAINT:
+        sets[n] = dict(tile_metres=1.0, source='generated by art/tools/build_textures.py')
+    for n, (_f, metres) in SPECIAL.items():
+        sets[n] = dict(tile_metres=metres, source='generated by art/tools/build_textures.py')
+        if n.startswith('Leaves_'):
+            sets[n]['masked'] = True
+    text = {'comment': 'Written by art/tools/build_textures.py. UVs are in metres: tile_metres is how much a texture '
+                       'covers; masked: alpha of BaseColor cuts the shape (two-sided foliage).', 'sets': sets}
+    (ROOT / 'art' / 'materials.json').write_text(json.dumps(text, indent=2) + '\n', encoding='utf-8')
+
+
+def main():
+    wanted = sys.argv[1:]
+    table()
+    for n in PHOTO:
+        if not wanted or n in wanted:
+            photo(n)
+    for n in PAINT:
+        if not wanted or n in wanted:
+            paint(n)
+    for n, (f, _m) in SPECIAL.items():
+        if not wanted or n in wanted:
+            f()
+
+
+if __name__ == '__main__':
+    main()
