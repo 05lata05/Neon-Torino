@@ -6,3 +6,6 @@ DerivedDataCache/
 .vs/
 *.sln
 *.slnx
+
+# imported by unreal/scripts/import_art.py from art/ (import_art.bat): every PC makes its own copy
+/NeonTorino/Content/Art/
