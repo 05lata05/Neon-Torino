@@ -177,7 +177,7 @@ assert.equal(groundFloor(3, 'party', [0], true).pieces, 'XXX', 'nothing opens on
   ];
   const { layout, stats } = buildFacadeLayout(
     [
-      { index: 0, outer: block, holes: [], levels: 5, height: 16, material: 'Facade_Block_Ochre', block: true },
+      { index: 0, outer: block, holes: [], levels: 5, height: 16, material: 'Facade_Block_Ochre', block: true, floors: { g: 4, f: 3 } },
       { index: 1, outer: neighbour, holes: [], levels: 2, height: 6, material: 'Facade_Historic_Ochre', block: false },
     ],
     [
@@ -208,6 +208,23 @@ assert.equal(groundFloor(3, 'party', [0], true).pieces, 'XXX', 'nothing opens on
   assert.deepEqual(front.shops, [{ piece: 3, osmId: 'n1', name: 'Panetteria', category: 'shop=bakery' }], 'shop front near its point');
   assert.ok(front.ground.includes('E'), 'the entrance on the street wall');
   assert.equal(stats.shops, 1, 'a shop above the ground floor gets no shop front');
+  const low = buildFacadeLayout(
+    [{ index: 0, outer: block, holes: [], levels: 2, height: 6, material: 'Facade_Block_Ochre', block: true, floors: { g: 3, f: 3 } }],
+    [
+      {
+        pts: [
+          [-50, 20],
+          [80, 20],
+        ],
+        reach: 6.5,
+      },
+    ],
+    [['n1', 'Panetteria', 'shop=bakery', null, [24, 14]]],
+    [0, 0],
+    point => point,
+  ).layout.buildings[0];
+  assert.equal(low.groundFloorHeight, 3);
+  assert.ok(!/[SE]/.test(low.walls.map(w => w.ground).join('')), 'no 4 m tall pieces on a 3 m ground floor');
 }
 
 const root = fileURLToPath(new URL('../', import.meta.url));

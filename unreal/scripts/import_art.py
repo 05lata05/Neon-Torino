@@ -13,7 +13,8 @@
    collision from the UCX_ meshes only, Nanite for solid models, levels of detail for the trees;
 5. puts the instances on the mesh slots: a slot named after a material with textures (M_Plaster_Ochre ->
    MI_Plaster_Ochre), or the only slot of a mesh -> the mesh's own set (SM_Bench_Turin -> MI_Bench_Turin);
-6. puts the ground, road and roof materials on the city's meshes (art_contract.CITY_SLOTS);
+6. puts the ground, road and roof materials on the city's meshes (art_contract.CITY_SLOTS) and updates the facade
+   materials (facade_materials.py: photographic plaster, painted windows hidden where the facade kit is drawn);
 7. writes in the Output Log the size in metres and the number of UCX_ collision shapes of every mesh, to compare
    with art/ASSETS.md (milestone A0: the calibration arrow must be 1 x 1 x 2 m, front = +X, right = +Y).
 
@@ -40,8 +41,10 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.append(SCRIPT_DIR)
 import art_contract  # noqa: E402 (needs SCRIPT_DIR on the path)
+import facade_materials  # noqa: E402
 
 importlib.reload(art_contract)  # the editor keeps modules between runs: pick up changes to the file
+importlib.reload(facade_materials)
 
 ART = os.path.normpath(os.path.join(SCRIPT_DIR, '..', '..', 'art'))
 DEST = '/Game/Art'
@@ -395,6 +398,7 @@ def main():
         unreal.log_warning('Art: material slots without a texture set (name the Blender material M_<Set> with '
                            'art/textures/<Set>/): ' + ', '.join(bare_slots))
     dressed = dress_city(instances, sets)
+    facade_materials.ensure()
     stale = stale_assets(meshes, sets)
     if stale:
         unreal.log_warning('Art: assets whose file is no longer in art/ (delete them by hand if unused): '

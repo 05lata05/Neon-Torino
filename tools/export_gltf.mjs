@@ -461,7 +461,8 @@ for (const [i, b] of DATA.B.entries()) {
       levels,
       height: h,
       material: wall,
-      block: type === 'block' && levels >= 3 && kind === 0,
+      block: type === 'block' && kind === 0,
+      floors: floorsOf(levels, kind, h),
     });
   nb++;
 }

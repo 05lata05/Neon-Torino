@@ -59,9 +59,10 @@ Goal: the tram on lines 4 and 10 as it is. Detail **L**. Photos from A0 are esse
 
 ## A4 · Facade kit — Santa Rita's buildings
 Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fronts at street level.
-- [ ] Trim sheet for frames, sills, shutters, railings (~1)
-- [ ] Window with roller shutter, French window with balcony and railing (Geometry Nodes for variations) (~2)
-- [ ] Ground floor: shop front with sign band, entrance door, blank and corner pieces, cornice (~2)
+- [x] Trim sheet for frames, sills, shutters, railings (~1)
+- [x] Window with roller shutter, French window with balcony and railing (~2)
+- [x] Ground floor: shop front with sign band, entrance door (~2)
+- [ ] Variations: other railings (diamond lattice, solid parapet), shutters at other heights, corner pieces, cornice; the layout must then choose between them (~1)
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks
