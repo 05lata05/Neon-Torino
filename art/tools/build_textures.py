@@ -59,6 +59,11 @@ PAINT = {
     'Paint_Silver': ('#a9adb0', 0.3, 0.5, 0.06, 0.05),
     'Paint_Black': ('#17191c', 0.25, 0.0, 0.08, 0.05),
     'Paint_Blue': ('#1f3a63', 0.28, 0.1, 0.08, 0.05),
+    'Road_Paint_White': ('#c9c9c4', 0.7, 0.0, 0.45, 0.3),
+    'Road_Paint_Blue': ('#2f7fc4', 0.7, 0.0, 0.45, 0.3),
+    'Light_Green': ('#1fbf55', 0.2, 0.0, 0.0, 0.0),
+    'Light_Amber': ('#5a3a08', 0.3, 0.0, 0.0, 0.0),
+    'Light_Off_Red': ('#4a0f0d', 0.3, 0.0, 0.0, 0.0),
     'Glass_Dark': ('#10161b', 0.06, 0.0, 0.02, 0.0),
     'Rubber_Black': ('#151515', 0.85, 0.0, 0.2, 0.3),
     'Light_White': ('#fff6e0', 0.2, 0.0, 0.0, 0.0),
@@ -222,9 +227,9 @@ def leaves(name, kind, colour, count, seed):
     for i in range(count):
         a, b = twigs[i % len(twigs)]
         t = rng.uniform(0.25, 1.05)
-        spots.append((a[0] + (b[0] - a[0]) * t + rng.normal(0, 60), a[1] + (b[1] - a[1]) * t + rng.normal(0, 60)))
+        spots.append((a[0] + (b[0] - a[0]) * t + rng.normal(0, 70), a[1] + (b[1] - a[1]) * t + rng.normal(0, 60)))
     for i, (x, y) in enumerate(spots):
-        size = s * rng.uniform(0.085, 0.125) * (1.15 if kind != 'tilia' else 1)
+        size = s * rng.uniform(0.055, 0.085) * (1.15 if kind != 'tilia' else 1)
         x, y = np.clip([x, y], size * 0.62, s - size * 0.62)
         ang = np.arctan2(x - s / 2, -(y - s * 0.62)) + rng.normal(0, 0.5)
         c, q = np.cos(ang), np.sin(ang)
@@ -303,8 +308,8 @@ def clock():
 SPECIAL = {
     'Clock_Face': (clock, 2.7),
     'Facade_Trim': (trim, 2.0),
-    'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 120, 5), 1.0),
-    'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 105, 8), 1.0),
+    'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 300, 5), 1.0),
+    'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 210, 8), 1.0),
     'Stop_Sign': (lambda: sign('Stop_Sign'), 0.5),
 }
 

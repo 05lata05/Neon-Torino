@@ -36,7 +36,8 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue` | vehicle and sign paints | tram, stops, cars | model |
-| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Skin` | glass, tyres, lamps, people | vehicles, lamps, people | model |
+| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Off_Red`, `M_Skin` | glass, tyres, lamps lit and off, people |
+| `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
 | `M_Display` | dark LED panel, the code writes the line on it | tram | model |
@@ -46,18 +47,23 @@ How many metres each texture covers is in `art/materials.json`, written with the
 
 | Asset | Size (m) | Pivot / front | Budget | Detail | Status | Count in game |
 |---|---|---|---|---|---|---|
-| `SM_Tree_Tilia_A`, `_B` (lime) | ~10 tall (code scales 0.7–1.2) | base of the trunk | 20k tris + leaf cards | S | model | 666 (species from OSM `genus` when mapped) |
+| `SM_Tree_Tilia_A`, `_B` (lime) | ~10 tall (code scales 0.7–1.2) | base of the trunk | 20k tris + leaf cards | S | model | 666 single trees, ~5000 along the mapped rows |
 | `SM_Tree_Platanus_A` (plane tree) | ~14 tall | base of the trunk | 20k | S | model | boulevards |
 | `SM_Lamp_Turin_A` | pole 7.0, arm 1.3 towards front | base of the pole / arm side | 3k | S | model | 34 |
 | `SM_Bench_Turin` | 1.8 long, 0.5 deep, seat 0.45 high | centre of the base / seat side | 2k | M | model | 256 |
 | `SM_Bin_Street` | Ø 0.5, 0.9 tall | base centre / opening side | 1k | S | model | 52 |
 | `SM_GTT_StopPole` | 2.8 tall, sign 0.5 × 0.35 | base / sign face | 1.5k | M | model | 120 |
 | `SM_GTT_TramShelter` | 4.0 wide, 1.6 deep, 2.6 tall | centre of the base / open side | 6k | M | model | 31 |
-| `SM_Toret` (Turin's bull's-head fountain) | 1.1 tall | base centre / spout | 6k | M | model | not placed yet |
-| `SM_Barrier_Turin` (green railing with crosses) | 2.0 long, 1.05 tall | base centre | 1.5k | M | model | not placed yet |
-| `SM_Bollard_Stone` | Ø 0.35, 0.94 tall | base centre | 0.8k | S | model | not placed yet |
-| `SM_Dumpster` | 1.4 × 1.1 × 1.3 | base centre / foot side | 2.5k | S | model | not placed yet |
+| `SM_Toret` (Turin's bull's-head fountain) | 1.1 tall | base centre / spout | 6k | M | model | 49 |
+| `SM_Barrier_Turin` (green railing with crosses) | 2.0 long, 1.05 tall | base centre / long side | 1.5k | M | model | ~250 |
+| `SM_Bollard_Stone` | Ø 0.35, 0.94 tall | base centre | 0.8k | S | model | 4 |
+| `SM_Dumpster` | 1.4 × 1.1 × 1.3 | base centre / foot side | 2.5k | S | model | 39 |
+| `SM_TrafficLight_Turin` | 3.4 tall | base of the pole / side seen by the cars | 4k | M | model | ~400 |
+| `SM_Road_Stripe`, `SM_Road_Dash`, `SM_Road_Line_Blue` | 3 × 0.5, 3 × 0.12, 5.3 × 0.12, flat | centre / along the road | 20 | S | model | ~9300, ~6000, ~1900 |
 | `SM_Lamp_Turin_B` (five lanterns, squares) | 5.5 tall | base centre | 6k | S | model | not placed yet |
+
+The last seven rows and the parked cars are placed by `City/StreetScene` from `unreal/import/santa_rita_scatter.json`
+(`tools/street_scene.py`); the others by `City/CityProps`.
 
 ## GTT tram — Hitachi series 8000 (A3) — `Transit/GttTram`
 

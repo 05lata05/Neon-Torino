@@ -159,15 +159,19 @@ class Car:
             return [p + (q - p) * i / n for i in range(n + 1)]
         # front: lights, grille, lower intake, plate
         for s in (-1, 1):
-            self.patch(a, GREY, span(s * w * 0.50, s * w * 0.88, 5), span(hood - 0.23, hood - 0.08, 3), front, 0.004)
-            self.patch(a, WHITE, span(s * w * 0.55, s * w * 0.83, 5), span(hood - 0.21, hood - 0.10, 3), front, 0.010)
+            # headlight: dark housing flush with the body, a bright lens inside it
+            self.patch(a, BLACK, span(s * w * 0.50, s * w * 0.86, 8), span(hood - 0.20, hood - 0.09, 4), front, 0.005)
+            self.patch(a, WHITE, span(s * w * 0.54, s * w * 0.68, 4), span(hood - 0.185, hood - 0.105, 3), front, 0.009)
+            self.patch(a, GREY, span(s * w * 0.71, s * w * 0.83, 4), span(hood - 0.185, hood - 0.105, 3), front, 0.009)
             self.patch(a, WHITE, span(s * w * 0.62, s * w * 0.76, 3), span(0.30, 0.36, 2), front, 0.012)
             self.patch(a, RED, span(s * w * 0.60, s * w * 0.82, 5), span(belt - 0.20, belt - 0.03, 4), rear, 0.016)
             self.patch(a, WHITE, span(s * w * 0.62, s * w * 0.76, 3), span(belt - 0.255, belt - 0.21, 2), rear, 0.016)
         self.patch(a, BLACK, span(-w * 0.44, w * 0.44, 8), span(hood - 0.21, hood - 0.13, 2), front, 0.006)
         self.patch(a, BLACK, span(-w * 0.58, w * 0.58, 8), span(0.27, 0.43, 3), front, 0.007)
-        self.patch(a, 'M_Paint_White', span(-0.26, 0.26, 4), span(0.45, 0.56, 2), front, 0.018)
-        self.patch(a, 'M_Paint_White', span(-0.26, 0.26, 4), span(0.62, 0.73, 2), rear, 0.016)
+        self.patch(a, 'M_Light_White',  # plate: not a paint, those change with the car
+                    span(-0.26, 0.26, 4), span(0.45, 0.56, 2), front, 0.018)
+        self.patch(a, 'M_Light_White',  # plate: not a paint, those change with the car
+                    span(-0.26, 0.26, 4), span(0.62, 0.73, 2), rear, 0.016)
         self.patch(a, BLACK, span(-w * 0.72, w * 0.72, 8), span(0.33, 0.46, 3), rear, 0.020)
         # sides: door joints, handles, sills, mirrors
         cab = [st[0] for st in self.stations if 'w' in st[6]]

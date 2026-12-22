@@ -1,7 +1,7 @@
 [
   {
     "asset": "SM_Car_Hatchback",
-    "triangles": 13376,
+    "triangles": 13480,
     "size_blender_m": [
       1.937,
       3.968,
@@ -12,17 +12,16 @@
       "M_Paint_Silver",
       "M_Glass_Dark",
       "M_Metal_Black",
-      "M_Metal_Grey",
       "M_Light_White",
+      "M_Metal_Grey",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2
   },
   {
     "asset": "SM_Car_Hatchback_Body",
-    "triangles": 8992,
+    "triangles": 9096,
     "size_blender_m": [
       1.937,
       3.968,
@@ -33,17 +32,16 @@
       "M_Paint_Silver",
       "M_Glass_Dark",
       "M_Metal_Black",
-      "M_Metal_Grey",
       "M_Light_White",
+      "M_Metal_Grey",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2
   },
   {
     "asset": "SM_Car_City_Tall",
-    "triangles": 13482,
+    "triangles": 13586,
     "size_blender_m": [
       1.877,
       3.682,
@@ -54,8 +52,8 @@
       "M_Paint_White",
       "M_Glass_Dark",
       "M_Metal_Black",
-      "M_Metal_Grey",
       "M_Light_White",
+      "M_Metal_Grey",
       "M_Light_Red",
       "M_Rubber_Black"
     ],
@@ -63,7 +61,7 @@
   },
   {
     "asset": "SM_Car_City_Tall_Body",
-    "triangles": 9098,
+    "triangles": 9202,
     "size_blender_m": [
       1.877,
       3.682,
@@ -74,8 +72,8 @@
       "M_Paint_White",
       "M_Glass_Dark",
       "M_Metal_Black",
-      "M_Metal_Grey",
       "M_Light_White",
+      "M_Metal_Grey",
       "M_Light_Red",
       "M_Rubber_Black"
     ],
@@ -83,7 +81,7 @@
   },
   {
     "asset": "SM_Car_SUV",
-    "triangles": 14284,
+    "triangles": 14388,
     "size_blender_m": [
       2.065,
       4.229,
@@ -94,17 +92,16 @@
       "M_Paint_Blue",
       "M_Glass_Dark",
       "M_Metal_Black",
-      "M_Metal_Grey",
       "M_Light_White",
+      "M_Metal_Grey",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2
   },
   {
     "asset": "SM_Car_SUV_Body",
-    "triangles": 9900,
+    "triangles": 10004,
     "size_blender_m": [
       2.065,
       4.229,
@@ -115,10 +112,9 @@
       "M_Paint_Blue",
       "M_Glass_Dark",
       "M_Metal_Black",
-      "M_Metal_Grey",
       "M_Light_White",
+      "M_Metal_Grey",
       "M_Light_Red",
-      "M_Paint_White",
       "M_Rubber_Black"
     ],
     "collision_boxes": 2

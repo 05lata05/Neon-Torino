@@ -112,8 +112,10 @@ def shop():
     for a, c in ((0, 0.28), (w - 0.28, w)):  # stone pillars
         p.b(a, c, 0, 3.36, 0.12, 0, 'stone', bevel=0.01)
     p.b(0.28, w - 0.28, 0, 0.40, 0.09, 0, 'stone', bevel=0.008)  # plinth under the windows
-    # sign band 3.4-4.0 m: the code hangs the shop's board on it
-    p.b(0, w, 3.40, 3.98, 0.14, 0, 'dark', bevel=0.012)
+    # sign band 3.4-4.0 m: flat, because the code hangs the shop's board 4-12 cm in front of the wall
+    p.b(0, w, 3.40, 3.98, 0.036, 0, 'dark')
+    for z0, z1 in ((3.36, 3.42), (3.94, 4.0)):
+        p.b(0, w, z0, z1, 0.14, 0, 'dark', bevel=0.01)
     p.b(0.28, w - 0.28, 3.02, 3.40, 0.10, 0, 'frame')  # box of the roller shutter
     p.pane(0.30, w - 0.30, 2.80, 3.02, 0.075, 'shutter')
     p.b(0.30, w - 0.30, 2.76, 2.80, 0.085, 0.03, 'dark')

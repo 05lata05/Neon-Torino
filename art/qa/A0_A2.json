@@ -181,6 +181,68 @@
     "collision_boxes": 1
   },
   {
+    "asset": "SM_TrafficLight_Turin",
+    "triangles": 820,
+    "size_blender_m": [
+      0.587,
+      0.588,
+      3.4
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_DarkGreen",
+      "M_Light_Green",
+      "M_Metal_Black",
+      "M_Light_Amber",
+      "M_Light_Off_Red",
+      "M_Light_Red",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Road_Stripe",
+    "triangles": 2,
+    "size_blender_m": [
+      0.5,
+      3.0,
+      0.0
+    ],
+    "bottom_m": 0.012,
+    "materials": [
+      "M_Road_Paint_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Road_Line_Blue",
+    "triangles": 2,
+    "size_blender_m": [
+      0.12,
+      5.3,
+      0.0
+    ],
+    "bottom_m": 0.012,
+    "materials": [
+      "M_Road_Paint_Blue"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Road_Dash",
+    "triangles": 2,
+    "size_blender_m": [
+      0.12,
+      3.0,
+      0.0
+    ],
+    "bottom_m": 0.012,
+    "materials": [
+      "M_Road_Paint_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
     "asset": "SM_Tree_Tilia_A",
     "triangles": 9098,
     "size_blender_m": [

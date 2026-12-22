@@ -1,0 +1,226 @@
+"""Renders a corner of the city in Blender, with the same data Unreal uses: a check of the models in their place.
+
+    blender --background --python art/tools/preview_city.py -- [view ...]      (or plain Python with bpy)
+
+Takes unreal/import/santa_rita.glb (streets, buildings), santa_rita_facades.json (facade kit), santa_rita_scatter.json
+(parked cars, crossings, lights), santa_rita_data.json (trees, benches, stops) and art/placements.json (landmarks), and
+the models from art/source/*.blend. Writes art/renders/City_<view>.jpg. It is only a preview: light and materials in
+Unreal are different. Trees, stops and benches are placed as City/CityProps does, without its corrections.
+"""
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bpy  # noqa: E402
+import bmesh  # noqa: E402
+from mathutils import Matrix  # noqa: E402
+
+import nt_art as nt  # noqa: E402
+
+ROOT = nt.ART.parent
+sys.path.insert(0, str(ROOT / 'unreal' / 'scripts'))
+from art_contract import CITY_SLOTS  # noqa: E402
+
+DATA = ROOT / 'unreal' / 'import'
+# view: (camera [east, south, up], target, lens, radius of the pieces drawn)
+VIEWS = {
+    'Santuario': ((-44, -6, 1.7), (2, 52, 13), 26, 150),
+    'Piazza': ((-62, -62, 24), (0, 30, 8), 30, 190),
+    'Via_Tripoli': ((-100, 188, 1.75), (-141, 293, 7), 26, 170),
+    'Tram': ((312, 128, 1.8), (268, 196, 2.6), 32, 170),
+    'Stadio': ((395, 372, 30), (290, 500, 12), 30, 150),
+}
+TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
+WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',
+         'Church': 'Plaster_Cream', 'Public': 'Plaster_Cream', 'Garage': 'Plaster_Grey', 'Industrial': 'Plaster_Grey',
+         'Commercial': 'Plaster_White'}
+
+
+def load(name):
+    return json.loads((DATA / name).read_text(encoding='utf-8'))
+
+
+def meshes():
+    """Every SM_ mesh of art/source, by name (as authored: metres, front -Y)."""
+    out = {}
+    for blend in sorted((nt.ART / 'source').glob('*.blend')):
+        with bpy.data.libraries.load(str(blend), link=False) as (src, dst):
+            dst.meshes = [m for m in src.meshes if m.startswith('SM_') and '.' not in m and m not in out]
+        for m in dst.meshes:
+            if m:
+                out[m.name.split('.')[0]] = m
+    return out
+
+
+def wall_material(slot):
+    """Photographic plaster on the facade UVs, which count bays and floors of about 3 m."""
+    name = next((v for k, v in WALLS.items() if slot.endswith(k)), 'Plaster_Cream')
+    m = nt.material('M_' + name).copy()
+    m.name = 'Wall_' + slot
+    for n in m.node_tree.nodes:
+        if n.type == 'MAPPING':
+            k = 3.0 / nt.MATERIALS[name]['tile_metres']
+            n.inputs['Scale'].default_value = (k, k, k)
+    return m
+
+
+def city(hidden):
+    bpy.ops.import_scene.gltf(filepath=str(DATA / 'santa_rita.glb'))
+    for o in list(bpy.context.scene.objects):
+        if o.type == 'MESH' and any(o.name.startswith(h + '_') for h in hidden):
+            bpy.data.objects.remove(o)
+    for m in list(bpy.data.materials):
+        base = m.name.split('.')[0]
+        if base in CITY_SLOTS:
+            m.user_remap(nt.material('M_' + CITY_SLOTS[base]))
+        elif base.startswith('Facade_'):
+            m.user_remap(wall_material(base))
+
+
+def lift_islands():
+    """Roads overlap at the same height at the junctions: harmless in Unreal, black in Cycles. Millimetres apart here."""
+    rnd = random.Random(3)
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH' and o.name.split('_')[0] in ('Roads', 'Sidewalks', 'Areas'):
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+            seen = set()
+            for v in bm.verts:
+                if v in seen:
+                    continue
+                stack, dz = [v], rnd.uniform(0, 0.006)
+                seen.add(v)
+                while stack:
+                    a = stack.pop()
+                    a.co.z += dz
+                    for e in a.link_edges:
+                        b = e.other_vert(a)
+                        if b not in seen:
+                            seen.add(b)
+                            stack.append(b)
+            bm.to_mesh(o.data)
+            bm.free()
+
+
+def sky():
+    w = bpy.context.scene.world
+    t = w.node_tree
+    n = t.nodes.new('ShaderNodeTexSky')
+    n.sun_elevation, n.sun_rotation, n.sun_disc = math.radians(38), math.radians(200), False
+    bg = next(x for x in t.nodes if x.type == 'BACKGROUND')
+    t.links.new(n.outputs['Color'], bg.inputs['Color'])
+    bg.inputs['Strength'].default_value = 0.16
+
+
+def put(mesh, east, south, front, scale=(1, 1, 1), up=0.0, paint=None):
+    """front: direction of the model's front in radians, from east towards south."""
+    o = bpy.data.objects.new(mesh.name, mesh)
+    o.matrix_world = (Matrix.Translation((east, -south, up)) @ Matrix.Rotation(math.pi / 2 - front, 4, 'Z')
+                      @ Matrix.Diagonal((*scale, 1)))
+    bpy.context.scene.collection.objects.link(o)
+    if paint:
+        o.material_slots[0].link = 'OBJECT'
+        o.material_slots[0].material = nt.material('M_' + paint)
+    return o
+
+
+def fill(art, centre, radius):
+    def near(p, r=radius):
+        return math.hypot(p[0] - centre[0], p[1] - centre[1]) < r
+    count = 0
+    pieces = load('santa_rita_facades.json')
+    for b in pieces['buildings']:
+        for w in b['walls']:
+            mid = [(w['from'][0] + w['to'][0]) / 2, (w['from'][1] + w['to'][1]) / 2]
+            if w['kind'] == 'party' or not near(mid):
+                continue
+            nx, ny = w['normal']
+            front = math.atan2(ny, nx)
+            along = (ny, -nx)  # towards the right for someone in the street: the model's +X (east, south)
+            d = (w['to'][0] - w['from'][0], w['to'][1] - w['from'][1])
+            start, order = (w['from'], 1) if d[0] * along[0] + d[1] * along[1] > 0 else (w['to'], -1)
+            for level in range(b['levels']):
+                row = w['upper'] if level else w['ground']
+                z = 0 if not level else b['groundFloorHeight'] + (level - 1) * b['floorHeight']
+                at = 0.0
+                for c in row[::order]:
+                    info = pieces['pieces'][c]
+                    width = info['units'] * pieces['unit'] * w['scale']
+                    if info['asset'] in art:
+                        put(art[info['asset']], start[0] + along[0] * at, start[1] + along[1] * at, front, (w['scale'], 1, 1), z)
+                        count += 1
+                    at += width
+    for key, rows in load('santa_rita_scatter.json')['instances'].items():
+        name, _, paint = key.partition('|')
+        for e, s, a, *k in rows:
+            if near((e, s)):
+                k = k[0] if k else 1.0
+                put(art[name], e, s, math.radians(a), (k, k, k), paint=paint or None, up=0.09 if 'Road' in name or 'Car' in name else 0.05)
+                count += 1
+    data = load('santa_rita_data.json')
+    g = data['roadGraph']
+    segs = [(g['nodes'][e[0]], g['nodes'][e[1]]) for e in g['edges']]
+
+    def street(p):
+        best = None
+        for a, b in segs:
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+            q = (a[0] + t * dx, a[1] + t * dy)
+            r = math.dist(p, q)
+            if best is None or r < best[0]:
+                best = (r, q)
+        return math.atan2(best[1][1] - p[1], best[1][0] - p[0])
+    rnd = random.Random(1774)
+    for t in data['streetFurniture']['trees']:
+        p = t['position']
+        k = rnd.uniform(0.7, 1.2)
+        if near(p, radius * 1.4):
+            kind = 'SM_Tree_Platanus_A' if t.get('genus') == 'Platanus' else rnd.choice(['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B'])
+            put(art[kind], *p, rnd.uniform(0, 6.28), (k, k, k))
+    for group, name in (('streetLamps', 'SM_Lamp_Turin_A'), ('benches', 'SM_Bench_Turin'), ('wasteBins', 'SM_Bin_Street')):
+        for t in data['streetFurniture'][group]:
+            if near(t['position']):
+                put(art[name], *t['position'], street(t['position']), up=0.05)
+    for t in data['busStops']:
+        if near(t['position']):
+            put(art['SM_GTT_StopPole'], *t['position'], street(t['position']), up=0.05)
+    for name, info in json.loads((nt.ART / 'placements.json').read_text(encoding='utf-8'))['landmarks'].items():
+        put(art[name], *info['at'], math.atan2(info['front'][1], info['front'][0]))
+    return count
+
+
+def tram(art, at, direction):
+    """A tram standing at `at`, heading `direction` (radians from east towards south)."""
+    s = 14.0
+    for i, length in enumerate((7.0, 4.4, 5.6, 4.4, 6.2)):
+        c = s - length / 2
+        put(art['SM_GTT8000_Module%d' % i], at[0] + math.cos(direction) * c, at[1] + math.sin(direction) * c, direction, up=0.02)
+        s -= length + 0.1
+
+
+def main():
+    args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+    names = [a for a in args if a in VIEWS] or list(VIEWS)
+    for name in names:
+        eye, target, lens, radius = VIEWS[name]
+        nt.reset()
+        landmarks = json.loads((nt.ART / 'placements.json').read_text(encoding='utf-8'))['landmarks']
+        city([i['hides'] for i in landmarks.values()])
+        lift_islands()
+        art = meshes()
+        centre = ((eye[0] + target[0]) / 2, (eye[1] + target[1]) / 2)
+        print(name, fill(art, centre, radius), 'pieces')
+        nt.studio((target[0], -target[1], target[2]), (eye[0], -eye[1], eye[2]), lens, sun=(48, 0, 150), ground=False, strength=1.0)
+        sky()
+        if name == 'Tram':
+            tram(art, *TRAM)
+        nt.render(nt.ART / 'renders' / 'City_{}.jpg'.format(name), (1600, 900), 24)
+
+
+if __name__ == '__main__':
+    main()

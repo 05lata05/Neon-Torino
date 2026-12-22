@@ -19,6 +19,8 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
   a garage door on the ground floor), one instance `MI_Facade_*` per facade type. `build_level.py` runs it and puts
   the instances on the facade slots of the city meshes. Change the look by editing the `TYPES` table and running
   `build_level.py` again. Tried in Unreal Engine 5.8.
+- `import/santa_rita_scatter.json`: parked cars, crossings, blue lines, traffic lights, fountains and containers, written
+  by `tools/street_scene.py` from OpenStreetMap (run it again after `npm run unreal` changes the roads).
 - `scripts/update_all.py` (double-click `import_art.bat` in the main folder): `build_level.py`, then `import_art.py`.
   Not tried in the editor yet.
 - `scripts/import_art.py`: editor script that imports the art track's Blender exports (`art/exports/<Category>/SM_*.fbx`
