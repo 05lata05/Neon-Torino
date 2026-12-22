@@ -197,12 +197,6 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 		Person.P = P;
 		Person.FallenAt = -1.f;
 		Person.Yaw = FMath::RadiansToDegrees(FMath::Atan2(float(Path.Dir.Y), float(Path.Dir.X)));
-		// the sidewalk may be a few centimetres higher than the ground
-		FHitResult Hit;
-		if (GetWorld()->LineTraceSingleByObjectType(Hit, FVector(P.X, P.Y, 200.f), FVector(P.X, P.Y, -300.f), FCollisionObjectQueryParams(ECC_WorldStatic)))
-		{
-			GroundZ = FMath::Clamp(float(Hit.ImpactPoint.Z), 0.f, 30.f);
-		}
 		Person.Capsule->SetVisibility(true, true);
 		Person.Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		Pose(Person);
@@ -289,7 +283,7 @@ void ACityPeople::OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherAc
 	}
 	for (FCityPerson& Person : People)
 	{
-		if (Person.Capsule == HitComponent && Person.FallenAt < 0.f)
+		if (Person.Capsule.Get() == HitComponent && Person.FallenAt < 0.f)
 		{
 			Person.FallenAt = float(GetWorld()->GetTimeSeconds());
 			Person.Capsule->SetSimulatePhysics(true);

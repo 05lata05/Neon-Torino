@@ -5,7 +5,8 @@
 #include "CoreMinimal.h"
 #include "WalkingBody.generated.h"
 
-class UPrimitiveComponent;
+class AActor;
+class USceneComponent;
 class UStaticMeshComponent;
 
 USTRUCT()

@@ -2,7 +2,6 @@
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
-#include "CollisionQueryParams.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Dom/JsonObject.h"
@@ -12,6 +11,13 @@
 #include "Math/RandomStream.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogStreetScene, Log, All);
+
+namespace
+{
+	// heights of tools/export_gltf.mjs (cm). Not measured with a trace: World Partition has not loaded the far streets yet
+	constexpr float RoadZ = 8.f, SidewalkZ = 5.f;
+	constexpr float KerbZ = 6.5f; // parked cars: many have two wheels on the sidewalk
+}
 
 AStreetScene::AStreetScene()
 {
@@ -52,18 +58,6 @@ UHierarchicalInstancedStaticMeshComponent* AStreetScene::MakeInstances(UStaticMe
 	return C;
 }
 
-float AStreetScene::GroundZ(const FVector& Point) const
-{
-	FHitResult Hit;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(StreetSceneGround), false, this);
-	const FVector Start(Point.X, Point.Y, 250.f), End(Point.X, Point.Y, -1000.f);
-	if (GetWorld()->LineTraceSingleByObjectType(Hit, Start, End, FCollisionObjectQueryParams(ECC_WorldStatic), Params))
-	{
-		return Hit.ImpactPoint.Z;
-	}
-	return 0.f;
-}
-
 void AStreetScene::BeginPlay()
 {
 	Super::BeginPlay();
@@ -83,7 +77,6 @@ void AStreetScene::BeginPlay()
 	ListArt(UStaticMesh::StaticClass(), Meshes);
 	ListArt(UMaterialInstanceConstant::StaticClass(), Paints);
 
-	// first every position, then the components: a car must not land on top of one already placed
 	struct FBatch
 	{
 		FString Model;
@@ -98,10 +91,11 @@ void AStreetScene::BeginPlay()
 	FRandomStream Random(1982);
 	TArray<FString> Missing;
 	int32 Count = 0;
-	for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Models)->Values)
+	for (const auto& Entry : (*Models)->Values) // auto: the type of the key is not the same in every Unreal version
 	{
-		FString Model = Entry.Key, Paint;
-		Entry.Key.Split(TEXT("|"), &Model, &Paint);
+		const FString Key(*Entry.Key);
+		FString Model = Key, Paint;
+		Key.Split(TEXT("|"), &Model, &Paint);
 		const FSoftObjectPath* MeshPath = Meshes.Find(FName(*Model));
 		FBatch Batch;
 		Batch.Mesh = MeshPath ? Cast<UStaticMesh>(MeshPath->TryLoad()) : nullptr;
@@ -141,7 +135,7 @@ void AStreetScene::BeginPlay()
 			FVector P = Data.ToWorld(East, South);
 			// the front through the same axis mapping as the position
 			const FVector Front = Data.ToWorld(East + FMath::Cos(Angle), South + FMath::Sin(Angle)) - P;
-			P.Z = GroundZ(P);
+			P.Z = Batch.bFlat ? RoadZ : Batch.bCar ? KerbZ : SidewalkZ;
 			const double Scale = Row->Num() > 3 ? (*Row)[3]->AsNumber() : 1.0;
 			Batch.At.Emplace(FRotator(0.f, Front.Rotation().Yaw, 0.f), P, FVector(Scale));
 		}

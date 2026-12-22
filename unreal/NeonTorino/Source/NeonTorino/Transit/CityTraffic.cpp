@@ -75,7 +75,7 @@ void ACityTraffic::BeginPlay()
 		Placed += Spawn(i, true);
 	}
 	UE_LOG(LogCityTraffic, Log, TEXT("Traffic: %d cars on %d edges and %d junctions, %s"), Placed, Edges.Num(), Nodes.Num(),
-		BodyMeshes.Contains(nullptr) ? TEXT("some models missing (boxes)") : TEXT("art models in use"));
+		BodyMeshes.ContainsByPredicate([](const TObjectPtr<UStaticMesh>& Mesh) { return !Mesh; }) ? TEXT("some models missing (boxes)") : TEXT("art models in use"));
 }
 
 bool ACityTraffic::ReadRoads()
@@ -226,14 +226,6 @@ bool ACityTraffic::ReadRoads()
 				break;
 			}
 		}
-	}
-
-	// height of the asphalt: the same everywhere in Santa Rita, read once in the middle of the first edge
-	FHitResult Hit;
-	const FVector2D M = (Edges[0].A + Edges[0].B) / 2;
-	if (GetWorld()->LineTraceSingleByObjectType(Hit, FVector(M.X, M.Y, 200.f), FVector(M.X, M.Y, -500.f), FCollisionObjectQueryParams(ECC_WorldStatic)))
-	{
-		RoadZ = FMath::Clamp(float(Hit.ImpactPoint.Z), 0.f, 30.f);
 	}
 	return true;
 }
@@ -678,7 +670,7 @@ void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActo
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		FTrafficCar& Car = Cars[i];
-		if (Car.Body != HitComponent || Car.WreckedAt >= 0.f)
+		if (Car.Body.Get() != HitComponent || Car.WreckedAt >= 0.f)
 		{
 			continue;
 		}

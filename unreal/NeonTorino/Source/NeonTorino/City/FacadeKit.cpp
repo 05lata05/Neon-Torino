@@ -124,13 +124,14 @@ void AFacadeKit::ReadPieces()
 	{
 		return;
 	}
-	for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Table)->Values)
+	for (const auto& Entry : (*Table)->Values) // auto: the type of the key is not the same in every Unreal version
 	{
+		const FString Key(*Entry.Key);
 		const TSharedPtr<FJsonObject> Piece = Entry.Value->AsObject();
-		FFacadePieceType* Type = Entry.Key.Len() == 1 ? Pieces.Find(Entry.Key[0]) : nullptr;
+		FFacadePieceType* Type = Key.Len() == 1 ? Pieces.Find(Key[0]) : nullptr;
 		if (!Type || !Piece.IsValid())
 		{
-			UE_LOG(LogFacadeKit, Warning, TEXT("Facade kit: unknown piece '%s' in the layout file"), *Entry.Key);
+			UE_LOG(LogFacadeKit, Warning, TEXT("Facade kit: unknown piece '%s' in the layout file"), *Key);
 			continue;
 		}
 		FString Asset;

@@ -92,7 +92,7 @@ private:
 	TArray<FPath> Paths;
 	TArray<TArray<int32>> Leaving; // paths by the node they start from
 	FRandomStream Random;
-	float GroundZ = 6.f;
+	static constexpr float GroundZ = 5.f; // height of the sidewalks in tools/export_gltf.mjs (cm)
 
 	bool ReadStreets();
 	bool MakePerson(FCityPerson& Person);

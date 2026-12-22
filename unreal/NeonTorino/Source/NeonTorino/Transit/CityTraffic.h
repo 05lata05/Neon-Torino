@@ -137,7 +137,7 @@ private:
 	TArray<FEdge> Edges;
 	TArray<FNode> Nodes;
 	FRandomStream Random;
-	float RoadZ = 8.f;
+	static constexpr float RoadZ = 8.f; // height of the asphalt in tools/export_gltf.mjs (cm)
 
 	bool ReadRoads();
 	void FindArt();

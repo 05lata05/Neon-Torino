@@ -8,8 +8,8 @@
 // in degrees from east towards south, and for the trees a scale. A key "SM_Car_SUV|Paint_Red" puts the material MI_Paint_Red on the first slot.
 // Models and materials are the ones imported by unreal/scripts/import_art.py under /Game/Art; a model that is not
 // there is skipped (no placeholders: the streets are simply emptier).
-// Invented details here: the distances beyond which things are not drawn, the height search (from 2.5 m up, so that
-// nothing lands on a roof or a tree).
+// Santa Rita is flat: everything stands at the heights of tools/export_gltf.mjs (roads 8 cm, sidewalks 5 cm).
+// Invented details here: the distances beyond which things are not drawn.
 // The models are static, like the city: cars and people hit them, the trams' look-ahead ignores them.
 #pragma once
 
@@ -72,5 +72,4 @@ private:
 	// the models and materials imported under /Game/Art, by asset name
 	static void ListArt(UClass* Class, TMap<FName, FSoftObjectPath>& Out);
 	UHierarchicalInstancedStaticMeshComponent* MakeInstances(UStaticMesh* Mesh, bool bCollision, float CullDistance);
-	float GroundZ(const FVector& Point) const;
 };
