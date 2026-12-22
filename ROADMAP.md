@@ -95,9 +95,11 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
 ## U3 · Driving and chases
 Goal: driving around Santa Rita must be fun on its own. Numbers from the browser game's `src/config.js` as a start.
 - [ ] Vehicle types (sedan, compact, sports, van, taxi, police, bus) with their own handling (local) (~2)
-- [ ] Traffic: compare City Sample's MassTraffic with a simpler traffic of our own on `santa_rita_data.json`, write down the choice (see `docs/REFERENCES.md`) (local) (~1)
+- [x] Traffic: a simpler traffic of our own on `santa_rita_data.json` rather than City Sample's MassTraffic (it needs lanes drawn by hand or a ZoneGraph, and gigabytes of assets); written from scratch (~1)
 - [x] Speed limits (`maxspeed`) from OpenStreetMap in the gameplay data export (~1)
-- [ ] Traffic on the real road graph, with traffic lights at junctions (local) (~2)
+- Traffic on the real road graph, with traffic lights at junctions (~2), in steps:
+  - [x] C++ (`Transit/CityTraffic`): cars around the player, lanes, junctions, light phases, crashes (~1.5)
+  - [ ] Try it in Unreal and fix it; the lamps of the traffic light models follow the phases (local) (~0.5)
 - [ ] Pedestrians on the sidewalks (MassCrowd from City Sample or our own, see `docs/REFERENCES.md`) (local) (~1)
 - [ ] Police and wanted level, chases, helicopter: port the browser game's rules (`src/entities/police.js`, `POLICE` in `src/config.js`) to C++ (local) (~2)
 - [x] Mesh slots in `GttTram` (one per module, door leaves that open at stops), boxes when empty (~1)
