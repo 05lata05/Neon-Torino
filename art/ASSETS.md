@@ -41,7 +41,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
 | `M_Display` | dark LED panel, the code writes the line on it | tram | model |
-| `M_Stop_Sign` | stop sign panel, generic lettering | GTT stops | model |
+| `M_Stop_Sign` | stop panel: lines, list of stops, generic text | GTT stops | model |
 
 ## Street furniture (A2) — placed by `City/CityProps` from OpenStreetMap
 
@@ -52,7 +52,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `SM_Lamp_Turin_A` | pole 7.0, arm 1.3 towards front | base of the pole / arm side | 3k | S | model | 34 |
 | `SM_Bench_Turin` | 1.8 long, 0.5 deep, seat 0.45 high | centre of the base / seat side | 2k | M | model | 256 |
 | `SM_Bin_Street` | Ø 0.5, 0.9 tall | base centre / opening side | 1k | S | model | 52 |
-| `SM_GTT_StopPole` | 2.8 tall, sign 0.5 × 0.35 | base / sign face | 1.5k | M | model | 120 |
+| `SM_GTT_StopPole` | 2.8 tall, panel 0.72 × 1.10 | base / sign face | 1.5k | M | model | 120 |
 | `SM_GTT_TramShelter` | 4.0 wide, 1.6 deep, 2.6 tall | centre of the base / open side | 6k | M | model | 31 |
 | `SM_Toret` (Turin's bull's-head fountain) | 1.1 tall | base centre / spout | 6k | M | model | 49 |
 | `SM_Barrier_Turin` (green railing with crosses) | 2.0 long, 1.05 tall | base centre / long side | 1.5k | M | model | ~250 |

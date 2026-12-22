@@ -83,37 +83,35 @@
   },
   {
     "asset": "SM_GTT_StopPole",
-    "triangles": 532,
+    "triangles": 248,
     "size_blender_m": [
-      0.5,
-      0.26,
-      2.8
+      0.94,
+      0.18,
+      2.81
     ],
     "bottom_m": 0.0,
     "materials": [
-      "M_Metal_Grey",
-      "M_Stop_Sign",
+      "M_Metal_DarkGreen",
       "M_Metal_Black",
-      "M_Paint_White",
-      "M_GTT_Blue"
+      "M_Stop_Sign"
     ],
     "collision_boxes": 1
   },
   {
     "asset": "SM_GTT_TramShelter",
-    "triangles": 892,
+    "triangles": 948,
     "size_blender_m": [
       4.0,
-      1.617,
-      2.63
+      1.59,
+      2.57
     ],
     "bottom_m": 0.0,
     "materials": [
-      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_GTT_Yellow",
       "M_Paint_White",
-      "M_GTT_Blue",
-      "M_Glass_Dark",
       "M_Light_White",
+      "M_Glass_Dark",
       "M_Wood_Bench",
       "M_Stop_Sign"
     ],
