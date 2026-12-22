@@ -7,6 +7,10 @@ window, a thin line at every floor; on the ground floor, depending on the type, 
 garage roller door. One material instance per Facade_* type sets the plaster colour and the shape of the windows.
 build_level.py assigns the instances to the facade slots of the city meshes (also after every re-import).
 
+Facade kit: once the pieces of art/ASSETS.md (A4) are imported, City/FacadeKit draws real windows and balconies on the
+Facade_Block_* walls up to 400 m from the camera. There the painted windows are hidden (KitRange) and the wall shows the
+photographic plaster or brick of the art track (/Game/Art/Textures); farther away the painted windows stay.
+
 Invented details (not in the data): window size and position, frames, shutters, shop windows on the ground floor of
 commercial buildings, roller doors on garages, the high strip windows of industrial buildings, the tall narrow windows
 of churches. The plaster colours are the export's ones (FACADE_MATERIALS in tools/facades.mjs).
@@ -44,8 +48,10 @@ float shutter = win * step(t - (t - b) * h * Shutters, f.y);
 float door = 0.0;
 if (mode > 1.5 && mode < 2.5) { door = step(hx, 0.42) * step(f.y, 0.78); win = 0.0; frame = 0.0; sill = 0.0; shutter = 0.0; }
 if (mode > 2.5) { win = 0.0; frame = 0.0; sill = 0.0; shutter = 0.0; }
-float3 c = Wall * (1.0 - Dirt * 0.25 * (1.0 - f.y) * (1.0 - f.y));
-c = lerp(c, Wall * 0.82, band);
+if (Dist < KitRange) { win = 0.0; frame = 0.0; sill = 0.0; shutter = 0.0; }
+float3 plaster = lerp(Wall, Photo, UsePhoto);
+float3 c = plaster * (1.0 - Dirt * 0.25 * (1.0 - f.y) * (1.0 - f.y));
+c = lerp(c, plaster * 0.82, band);
 c = lerp(c, Frame, saturate(frame + sill));
 c = lerp(c, Glass * (0.55 + 0.45 * h), win);
 float slats = 0.82 + 0.18 * step(0.5, frac(f.y * 28.0));
@@ -57,8 +63,23 @@ return c;
 '''
 
 SCALARS = ['WinWidth', 'WinBottom', 'WinTop', 'GroundWidth', 'GroundBottom', 'GroundTop', 'GroundMode', 'Shutters',
-           'Dirt', 'Seed']
+           'Dirt', 'Seed', 'KitRange', 'UsePhoto']
 VECTORS = ['Wall', 'Frame', 'Glass']
+ART = '/Game/Art'
+KIT_PIECE = 'SM_Facade_Window_Shutter'
+KIT_DISTANCE = 39500.0  # cm: just inside CullDistance of City/FacadeKit
+PHOTO = 'Photo'  # texture parameter
+NO_PHOTO = '/Engine/EngineResources/WhiteSquareTexture'
+# wall material -> (texture set of the art track, metres it covers: art/materials.json)
+WALL_SETS = {
+    'Facade_Block_Ochre': ('Plaster_Ochre', 2.0), 'Facade_Block_Yellow': ('Plaster_Yellow', 2.0),
+    'Facade_Block_Cream': ('Plaster_Cream', 2.0), 'Facade_Block_Grey': ('Plaster_Grey', 2.0),
+    'Facade_Block_Brick': ('Brick_Turin', 3.0), 'Facade_Historic_Yellow': ('Plaster_Yellow', 2.0),
+    'Facade_Historic_Ochre': ('Plaster_Ochre', 2.0), 'Facade_Historic_Cream': ('Plaster_Cream', 2.0),
+    'Facade_Public': ('Plaster_Cream', 2.0), 'Facade_Church': ('Plaster_Cream', 2.0),
+    'Facade_Garage': ('Plaster_Grey', 2.0), 'Facade_Industrial': ('Plaster_Grey', 2.0),
+    'Facade_Commercial': ('Plaster_White', 2.0),
+}
 
 WHITE_FRAME = (0.86, 0.85, 0.82)
 GREEN_SHUTTER = (0.30, 0.36, 0.27)  # Turin's green persiane on older houses
@@ -103,7 +124,7 @@ lib = unreal.EditorAssetLibrary
 
 
 def _code_version():
-    return hashlib.sha1(json.dumps([CODE, SCALARS, VECTORS]).encode('utf-8')).hexdigest()
+    return hashlib.sha1(json.dumps([CODE, SCALARS, VECTORS, PHOTO, 2]).encode('utf-8')).hexdigest()
 
 
 def _build_master():
@@ -123,7 +144,7 @@ def _build_master():
     custom.set_editor_property('description', 'Facade windows')
     custom.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     inputs = []
-    for n in ['UV'] + VECTORS + SCALARS:
+    for n in ['UV', 'Dist', PHOTO] + VECTORS + SCALARS:
         item = unreal.CustomInput()
         item.set_editor_property('input_name', n)
         inputs.append(item)
@@ -135,6 +156,20 @@ def _build_master():
 
     uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -800, -200)
     mel.connect_material_expressions(uv, '', custom, 'UV')
+    dist = mel.create_material_expression(material, unreal.MaterialExpressionPixelDepth, -800, -350)
+    mel.connect_material_expressions(dist, '', custom, 'Dist')
+    # the facade UVs count bays and floors, about 3 m each: PhotoScale = 3 / metres covered by the texture
+    scale = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -1300, -400)
+    scale.set_editor_property('parameter_name', 'PhotoScale')
+    scale.set_editor_property('default_value', 1.5)
+    tiled = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -1100, -400)
+    mel.connect_material_expressions(uv, '', tiled, 'A')
+    mel.connect_material_expressions(scale, '', tiled, 'B')
+    photo = mel.create_material_expression(material, unreal.MaterialExpressionTextureSampleParameter2D, -800, -550)
+    photo.set_editor_property('parameter_name', PHOTO)
+    photo.set_editor_property('texture', lib.load_asset(NO_PHOTO))
+    mel.connect_material_expressions(tiled, '', photo, 'UVs')
+    mel.connect_material_expressions(photo, 'RGB', custom, PHOTO)
     y = -100
     for name in VECTORS:
         node = mel.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -800, y)
@@ -159,7 +194,17 @@ def _close(a, b):
     return abs(a - b) < 1e-4
 
 
+def _photo(name):
+    """The art track's wall texture for a facade material (None until import_art.py has imported it) and its scale."""
+    set_name, metres = WALL_SETS.get(name, (None, 1.0))
+    path = '{0}/Textures/{1}/T_{1}_BaseColor'.format(ART, set_name)
+    return (lib.load_asset(path) if set_name and lib.does_asset_exist(path) else None), 3.0 / metres
+
+
 def _build_instance(name, params, master, master_changed):
+    photo, photo_scale = _photo(name)
+    kit = name.startswith('Facade_Block_') and lib.does_asset_exist('{}/Facades/{}'.format(ART, KIT_PIECE))
+    params = dict(params, KitRange=KIT_DISTANCE if kit else 0.0, UsePhoto=1.0 if photo else 0.0)
     path = FOLDER + '/MI_' + name
     if lib.does_asset_exist(path):
         mi = lib.load_asset(path)
@@ -182,6 +227,12 @@ def _build_instance(name, params, master, master_changed):
         if not (_close(old.r, r) and _close(old.g, g) and _close(old.b, b)):
             mel.set_material_instance_vector_parameter_value(mi, key, unreal.LinearColor(r, g, b, 1.0))
             dirty = True
+    if photo and mel.get_material_instance_texture_parameter_value(mi, PHOTO) != photo:
+        mel.set_material_instance_texture_parameter_value(mi, PHOTO, photo)
+        dirty = True
+    if photo and not _close(mel.get_material_instance_scalar_parameter_value(mi, 'PhotoScale'), photo_scale):
+        mel.set_material_instance_scalar_parameter_value(mi, 'PhotoScale', photo_scale)
+        dirty = True
     if dirty:
         mel.update_material_instance(mi)
         lib.save_loaded_asset(mi, False)

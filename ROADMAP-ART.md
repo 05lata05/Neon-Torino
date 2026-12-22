@@ -51,17 +51,18 @@ Goal: the street feels like Turin. Each asset at detail **S/M** (`art/ASSETS.md`
 
 ## A3 · GTT tram, Hitachi series 8000 — the hero
 Goal: the tram on lines 4 and 10 as it is. Detail **L**. Photos from A0 are essential.
-- [ ] Blockout of the five modules at the contract lengths (7.0 / 4.4 / 5.6 / 4.4 / 6.2 m, 2.40 × 3.48 m) ⇄ code swaps the boxes, check proportions in game (~1)
-- [ ] Cab module: Giugiaro front, windscreen, lights, display face (~2)
-- [ ] Door modules with the door leaves as separate objects; middle module with the pantograph; rear module (~2)
-- [ ] Livery (yellow and blue) and materials: paint, glass, rubber, metal; bogie skirts (~1.5)
+- [x] Blockout of the five modules at the contract lengths (7.0 / 4.4 / 5.6 / 4.4 / 6.2 m, 2.40 × 3.48 m) ⇄ code swaps the boxes, check proportions in game (~1)
+- [x] Cab module: Giugiaro front, windscreen, lights, display face (~2)
+- [x] Door modules with the door leaves as separate objects; middle module with the pantograph; rear module (~2)
+- [x] Livery (yellow and blue) and materials: paint, glass, rubber, metal; bogie skirts (~1.5)
 - [ ] ⇄ Code uses the meshes in `GttTram`, doors open at stops (needs review)
 
 ## A4 · Facade kit — Santa Rita's buildings
 Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fronts at street level.
-- [ ] Trim sheet for frames, sills, shutters, railings (~1)
-- [ ] Window with roller shutter, French window with balcony and railing (Geometry Nodes for variations) (~2)
-- [ ] Ground floor: shop front with sign band, entrance door, blank and corner pieces, cornice (~2)
+- [x] Trim sheet for frames, sills, shutters, railings (~1)
+- [x] Window with roller shutter, French window with balcony and railing (~2)
+- [x] Ground floor: shop front with sign band, entrance door (~2)
+- [ ] Variations: other railings (diamond lattice, solid parapet), shutters at other heights, corner pieces, cornice; the layout must then choose between them (~1)
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks

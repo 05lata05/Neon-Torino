@@ -38,6 +38,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Skin` | glass, tyres, lamps, people | vehicles, lamps, people | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
+| `M_Display` | dark LED panel, the code writes the line on it | tram | model |
 | `M_Stop_Sign` | stop sign panel, generic lettering | GTT stops | model |
 
 ## Street furniture (A2) — placed by `City/CityProps` from OpenStreetMap
@@ -55,18 +56,20 @@ How many metres each texture covers is in `art/materials.json`, written with the
 ## GTT tram — Hitachi series 8000 (A3) — `Transit/GttTram`
 
 Real: 28 m, 2.40 wide, 3.48 tall, five modules on three bogies, single-ended, two double doors (1.30 m) on the
-**right side** of each suspended module, yellow and blue livery (design Giugiaro). One mesh per module:
+**right side** of each suspended module, blue cab and roof, yellow lower sides,
+black band of windows and doors (design Giugiaro). One mesh per module:
 
 | Asset | Length (m) | Pivot / front | Budget | Detail | Status |
 |---|---|---|---|---|---|
-| `SM_GTT8000_Module0` (cab, on bogie) | 7.0 | centre of the module at rail-top height / cab end | 60k | L | placeholder |
-| `SM_GTT8000_Module1` (suspended, 2 doors) | 4.4 | same | 30k | L | placeholder |
-| `SM_GTT8000_Module2` (on bogie, pantograph) | 5.6 | same | 40k | L | placeholder |
-| `SM_GTT8000_Module3` (suspended, 2 doors) | 4.4 | same | 30k | L | placeholder |
-| `SM_GTT8000_Module4` (rear, lounge, on bogie) | 6.2 | same | 50k | L | placeholder |
+| `SM_GTT8000_Module0` (cab, on bogie) | 7.0 | centre of the module at rail-top height / cab end | 60k | L | model |
+| `SM_GTT8000_Module1` (suspended, 2 doors) | 4.4 | same | 30k | L | model |
+| `SM_GTT8000_Module2` (on bogie, pantograph) | 5.6 | same | 40k | L | model |
+| `SM_GTT8000_Module3` (suspended, 2 doors) | 4.4 | same | 30k | L | model |
+| `SM_GTT8000_Module4` (rear, lounge, on bogie) | 6.2 | same | 50k | L | model |
 
-Doors as separate objects named `SM_GTT8000_DoorLeaf` (one leaf, 0.65 × 2.1 m, pivot at its hinge side) so the code
-can open them later. The line-number display is a flat face named `Display` with its own material slot.
+Doors as separate objects named `SM_GTT8000_DoorLeaf` (one leaf, 0.65 × 2.1 m, pivot at its hinge side, the leaf going
+from the pivot towards Unreal's −Y; the code mirrors it for the other half of the door). The line-number display at
+the top of the windscreen has its own slot, `M_Display`; its centre is 2.58 m up.
 
 ## Facade kit (A4) — 1950s–70s blocks of Santa Rita
 
@@ -75,11 +78,14 @@ bottom-left corner, front = street side. One trim sheet for all pieces.
 
 | Asset | Bay (m) | Budget | Detail | Status |
 |---|---|---|---|---|
-| `SM_Facade_Window_Shutter` (window + roller shutter, half down) | 1.5 | 2k | M | placeholder (procedural material today) |
-| `SM_Facade_FrenchWindow_Balcony` (door + slab + railing) | 3.0 | 5k | M | placeholder |
-| `SM_Facade_Ground_Shop` (shop front with sign band 0.6 m) | 4.5 | 4k | L | placeholder |
-| `SM_Facade_Ground_Entrance` (building entrance) | 3.0 | 3k | L | placeholder |
-| `SM_Facade_Blank`, `SM_Facade_Corner`, `SM_Facade_Cornice` | 1.5 / – / per metre | 0.5k | S | placeholder |
+| `SM_Facade_Window_Shutter` (window + roller shutter, half down) | 1.5 | 2k | M | model |
+| `SM_Facade_FrenchWindow_Balcony` (door + slab + railing) | 3.0 | 5k | M | model |
+| `SM_Facade_Ground_Shop` (shop front with sign band 0.6 m) | 4.5 | 4k | L | model |
+| `SM_Facade_Ground_Entrance` (building entrance) | 3.0 | 3k | L | model |
+| `SM_Facade_Blank`, `SM_Facade_Corner`, `SM_Facade_Cornice` | 1.5 / – / per metre | 0.5k | S | not needed for now: the building's own wall shows there |
+
+The pieces have no wall of their own: the city's facade material hides its painted windows near the camera, where the
+kit is drawn (`unreal/scripts/facade_materials.py`).
 
 ## Landmarks (A5)
 

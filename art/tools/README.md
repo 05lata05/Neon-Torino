@@ -8,6 +8,8 @@ or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow
 | `build_textures.py` | every texture set and `art/materials.json` (only needs numpy and Pillow; downloads from Poly Haven) |
 | `nt_art.py` | the shared library: shapes with UVs in metres, collision boxes, export in Unreal's axes, preview renders |
 | `build_props.py` | calibration arrow, street furniture, trees |
+| `build_tram.py` | the GTT tram |
+| `build_facades.py` | the facade kit |
 | `export_selected.py` | exports a model made by hand (run it from Blender's Scripting tab) |
 | `check_exports.py` | reads every FBX as Unreal does: units, axes, transforms, extent |
 

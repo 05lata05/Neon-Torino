@@ -3,7 +3,7 @@
     blender --background --python art/tools/build_props.py      (or: python art/tools/build_props.py, with bpy)
 
 Real data: the sizes in the contract (art/ASSETS.md). Invented details: the shapes, drawn from memory of what stands
-on Turin's streets (green cast-iron-like benches with wooden slats, green waste bins, grey poles with an LED head,
+on Turin's streets (green cast-iron-like benches with wooden slats, green waste bins, dark green poles with an LED head,
 glass shelters, yellow and blue stop signs with generic lettering, no logos); the trees are grown by a seeded script
 with the proportions of a street lime (dense egg-shaped crown) and of a plane tree (tall trunk, wide open crown).
 """
@@ -76,7 +76,7 @@ def bench():
 
 def lamp():
     a = Asset('SM_Lamp_Turin_A', PROPS, 3000)
-    m = 'M_Metal_Grey'
+    m = 'M_Metal_DarkGreen'  # the dark green of Turin's poles
     a.lathe([(0.15, 0), (0.15, 0.05), (0.105, 0.09), (0.1, 0.95), (0.075, 1.02), (0.07, 1.05), (0.045, 6.7)], (0, 0, 0), m, seg=18)
     a.lathe([(0.052, 6.55), (0.062, 6.6), (0.062, 6.9), (0.045, 6.97), (0.0, 7.0)], (0, 0, 0), m, seg=16)
     a.box((0.09, 0.012, 0.3), (0, -0.1, 0.55), 'M_Metal_Black', bevel=0.004)  # inspection hatch

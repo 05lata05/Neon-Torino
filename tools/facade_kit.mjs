@@ -4,7 +4,8 @@
 //
 // From the data: the footprints, levels and heights of the export (same walls as the GLB), the facade material,
 // the mapped shops and venues (data/santa_rita_shop_signs.json) and the roads.
-// Rules: only buildings of facade type `block` with at least 3 levels (ground floor 4 m, then 3 m, the kit grid);
+// Rules: only buildings of facade type `block` (ground floor 4 m, then 3 m, the kit grid; the low ones with one
+// or two levels have a 3 m ground floor and plain windows only: no shop front or entrance, which are 4 m tall);
 // a wall is split in units of 1.5 m (the narrowest kit bay) and every piece is stretched along the wall by the same
 // `scale` so the wall is filled exactly; a wall is a party wall when another building's footprint is right in front
 // of it, a street wall when the first thing in front of it (within 30 m) is a road or its sidewalk.
@@ -115,7 +116,7 @@ const bboxOf = r => [
   Math.max(...r.map(p => p[1])),
 ];
 
-// buildings: [{ index, outer, holes, levels, height, material, block }] in map metres, every building of the export
+// buildings: [{ index, outer, holes, levels, height, material, block, floors }] in map metres, every building of the export
 // (block = gets the kit); roads: [{ pts, reach }] with reach = half the road plus its sidewalk;
 // shops: rows of data/santa_rita_shop_signs.json; toLocal: map metres → the export's local metres
 export function buildFacadeLayout(buildings, roads, shops, origin, toLocal) {
@@ -168,7 +169,7 @@ export function buildFacadeLayout(buildings, roads, shops, origin, toLocal) {
             break;
           }
         }
-      const w = { p, q, len, normal: [nx, ny], kind, shops: [], ...units(len) };
+      const w = { p, q, len, normal: [nx, ny], kind, tall: b.floors.g >= 4, shops: [], ...units(len) };
       ws.push(w);
       walls.push(w);
     }
@@ -176,7 +177,7 @@ export function buildFacadeLayout(buildings, roads, shops, origin, toLocal) {
   }
 
   // each mapped shop on the ground floor (or of unknown floor) to its nearest street wall within reach
-  const streetWalls = walls.filter(w => w.kind === 'street');
+  const streetWalls = walls.filter(w => w.kind === 'street' && w.tall);
   const nearWalls = grid(streetWalls, w => {
     const [x0, y0, x1, y1] = bboxOf([w.p, w.q]);
     return [x0 - SHOP_REACH, y0 - SHOP_REACH, x1 + SHOP_REACH, y1 + SHOP_REACH];
@@ -198,7 +199,7 @@ export function buildFacadeLayout(buildings, roads, shops, origin, toLocal) {
   const result = [];
   for (const { b, walls: ws } of out) {
     // the entrance: in the middle of the longest street wall that still has room after its shops
-    const street = ws.filter(w => w.kind === 'street').sort((a, c) => c.len - a.len);
+    const street = ws.filter(w => w.kind === 'street' && w.tall).sort((a, c) => c.len - a.len);
     const door = street.find(w => w.n - 3 * w.shops.length >= 2);
     const json = [];
     for (const w of ws) {
@@ -237,8 +238,8 @@ export function buildFacadeLayout(buildings, roads, shops, origin, toLocal) {
       building: b.index,
       material: b.material,
       levels: b.levels,
-      groundFloorHeight: 4,
-      floorHeight: 3,
+      groundFloorHeight: b.floors.g,
+      floorHeight: b.floors.f,
       height: b.height,
       walls: json,
     });

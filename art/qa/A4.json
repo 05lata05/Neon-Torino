@@ -1,0 +1,58 @@
+[
+  {
+    "asset": "SM_Facade_Window_Shutter",
+    "triangles": 146,
+    "size_blender_m": [
+      1.24,
+      0.11,
+      1.6
+    ],
+    "bottom_m": 0.9,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_FrenchWindow_Balcony",
+    "triangles": 1174,
+    "size_blender_m": [
+      2.88,
+      1.1,
+      2.66
+    ],
+    "bottom_m": -0.16,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_Ground_Shop",
+    "triangles": 410,
+    "size_blender_m": [
+      4.5,
+      0.16,
+      4.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Facade_Ground_Entrance",
+    "triangles": 582,
+    "size_blender_m": [
+      3.0,
+      0.75,
+      4.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Facade_Trim"
+    ],
+    "collision_boxes": 0
+  }
+]
