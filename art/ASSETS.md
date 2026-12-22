@@ -35,8 +35,8 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | model |
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
-| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue` | vehicle and sign paints | tram, stops, cars | model |
-| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Off_Red`, `M_Skin` | glass, tyres, lamps lit and off, people |
+| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
+| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Skin` | glass, tyres, lamps lit and off, people |
 | `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Denim`, `M_Hair_Dark`, `M_Hair_Grey` | clothes and hair | people | model |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
@@ -124,6 +124,7 @@ simple low-poly people. Pivot: centre on the ground, front = the car's nose.
 |---|---|---|---|---|
 | `SM_Car_Hatchback`, `SM_Car_City_Tall`, `SM_Car_SUV` (complete, for parked cars and simple traffic) | 3.95 / 3.65 / 4.2 long | 25k | M | model |
 | `SM_Car_Hatchback_Body`, `SM_Car_City_Tall_Body`, `SM_Car_SUV_Body` (no wheels) | same | 25k | M | model |
+| `SM_Car_Police`, `SM_Car_Police_Body` (light blue and white, light bar, no emblems) | 3.95 long | 25k | M | model |
 | `SM_Car_Wheel` | Ø 0.60, 0.20 wide, pivot at its centre, outside = the car's right side | 3k | M | model |
 | `SM_GTT_Bus` | 12 × 2.55 × 3.25, three double doors on the right | 40k | M | model |
 

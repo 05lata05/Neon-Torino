@@ -120,6 +120,48 @@
     "collision_boxes": 2
   },
   {
+    "asset": "SM_Car_Police",
+    "triangles": 14084,
+    "size_blender_m": [
+      1.937,
+      3.968,
+      1.639
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_Police",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Light_Red",
+      "M_Rubber_Black",
+      "M_Light_Blue"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_Police_Body",
+    "triangles": 9700,
+    "size_blender_m": [
+      1.937,
+      3.968,
+      1.449
+    ],
+    "bottom_m": 0.19,
+    "materials": [
+      "M_Paint_Police",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Light_Red",
+      "M_Rubber_Black",
+      "M_Light_Blue"
+    ],
+    "collision_boxes": 2
+  },
+  {
     "asset": "SM_GTT_Bus",
     "triangles": 8076,
     "size_blender_m": [
