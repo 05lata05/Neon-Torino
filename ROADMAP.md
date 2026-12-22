@@ -100,7 +100,9 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - Traffic on the real road graph, with traffic lights at junctions (~2), in steps:
   - [x] C++ (`Transit/CityTraffic`): cars around the player, lanes, junctions, light phases, crashes (~1.5)
   - [ ] Try it in Unreal and fix it; the lamps of the traffic light models follow the phases (local) (~0.5)
-- [ ] Pedestrians on the sidewalks (MassCrowd from City Sample or our own, see `docs/REFERENCES.md`) (local) (~1)
+- Pedestrians on the sidewalks (~1.5), in steps:
+  - [x] C++ (`City/CityPeople`): passers-by around the player on the free strip of the sidewalks, they fall when hit (~1)
+  - [ ] Try them in Unreal and fix them (local) (~0.5)
 - [ ] Police and wanted level, chases, helicopter: port the browser game's rules (`src/entities/police.js`, `POLICE` in `src/config.js`) to C++ (local) (~2)
 - [x] Mesh slots in `GttTram` (one per module, door leaves that open at stops), boxes when empty (~1)
 - [ ] ⇄ A3: the art tram 8000 in the slots (local) (needs review) (~0.5)
