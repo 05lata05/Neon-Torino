@@ -13,7 +13,9 @@
 // Mesh slots: one per kit piece. A slot left empty is filled at BeginPlay with the asset named in the layout file
 // (SM_Facade_Window_Shutter…) imported by unreal/scripts/import_art.py anywhere under /Game/Art; if that is missing
 // too, a placeholder is drawn.
-// Invented details (not in the data): the placeholder shapes (balcony slab 1.1 m deep with a 1 m railing, dark shop
+// Variety: a plain window is one of WindowVariants (shutter down, low, half, up), chosen from its position, and all the
+// balconies of a building are one of BalconyVariants, chosen from the building's index; the same at every start.
+// Invented details (not in the data): which variant goes where; the placeholder shapes (balcony slab 1.1 m deep with a 1 m railing, dark shop
 // window and entrance door slightly in front of the wall; plain windows and blank bays draw nothing by default,
 // since the procedural facade material already draws the windows); the sign band of the shop front from 3.4 to 4.0 m
 // up, the board's width (the shop front less 0.3 m) and its colour by category (the same as the street signs).
@@ -95,6 +97,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit|Meshes")
 	TObjectPtr<UStaticMesh> BlankMesh;
 
+	// other models for the W and B bays, mixed with WindowMesh and BalconyMesh; empty: the ones of art/ASSETS.md
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit|Meshes")
+	TArray<TObjectPtr<UStaticMesh>> WindowVariants;
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit|Meshes")
+	TArray<TObjectPtr<UStaticMesh>> BalconyVariants;
+
 	// the OSM ids of the shops whose sign goes on a shop front (read from the layout file); used by ACityProps
 	static TSet<FString> ShopsOnShopFronts(UWorld* World);
 
@@ -121,7 +130,12 @@ private:
 	UHierarchicalInstancedStaticMeshComponent* Panes = nullptr;
 	TMap<int32, UHierarchicalInstancedStaticMeshComponent*> Boards; // sign boards by colour index
 
+	int32 BalconyStyle = 0; // of the building being placed: 0 BalconyMesh, then BalconyVariants
+	TMap<UStaticMesh*, UHierarchicalInstancedStaticMeshComponent*> GroundVariants, UpperVariants;
+
 	void ReadPieces();
+	// the model of a bay: the slot's or one of its variants
+	UStaticMesh* PickMesh(TCHAR Letter, UStaticMesh* Mesh, const FVector& Left) const;
 	void FindArtMeshes();
 	UHierarchicalInstancedStaticMeshComponent* MakeInstances(UStaticMesh* Mesh, bool bCollision);
 	UHierarchicalInstancedStaticMeshComponent* MakePlaceholder(const FLinearColor& Colour, bool bCollision);
