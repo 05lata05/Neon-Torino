@@ -84,18 +84,18 @@
   },
   {
     "asset": "SM_GTT8000_Module4",
-    "triangles": 4687,
+    "triangles": 5665,
     "size_blender_m": [
       2.417,
-      6.252,
+      6.25,
       3.335
     ],
     "bottom_m": 0.0,
     "materials": [
+      "M_Metal_Grey",
       "M_Display",
       "M_Metal_Black",
       "M_GTT_Blue",
-      "M_Metal_Grey",
       "M_GTT_Yellow",
       "M_Glass_Dark",
       "M_Rubber_Black",

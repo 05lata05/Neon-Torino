@@ -38,6 +38,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Skin` | glass, tyres, lamps, people | vehicles, lamps, people | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
+| `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
 | `M_Display` | dark LED panel, the code writes the line on it | tram | model |
 | `M_Stop_Sign` | stop sign panel, generic lettering | GTT stops | model |
 
@@ -52,6 +53,11 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `SM_Bin_Street` | Ø 0.5, 0.9 tall | base centre / opening side | 1k | S | model | 52 |
 | `SM_GTT_StopPole` | 2.8 tall, sign 0.5 × 0.35 | base / sign face | 1.5k | M | model | 120 |
 | `SM_GTT_TramShelter` | 4.0 wide, 1.6 deep, 2.6 tall | centre of the base / open side | 6k | M | model | 31 |
+| `SM_Toret` (Turin's bull's-head fountain) | 1.1 tall | base centre / spout | 6k | M | model | not placed yet |
+| `SM_Barrier_Turin` (green railing with crosses) | 2.0 long, 1.05 tall | base centre | 1.5k | M | model | not placed yet |
+| `SM_Bollard_Stone` | Ø 0.35, 0.94 tall | base centre | 0.8k | S | model | not placed yet |
+| `SM_Dumpster` | 1.4 × 1.1 × 1.3 | base centre / foot side | 2.5k | S | model | not placed yet |
+| `SM_Lamp_Turin_B` (five lanterns, squares) | 5.5 tall | base centre | 6k | S | model | not placed yet |
 
 ## GTT tram — Hitachi series 8000 (A3) — `Transit/GttTram`
 
@@ -91,8 +97,14 @@ kit is drawn (`unreal/scripts/facade_materials.py`).
 
 | Asset | Based on | Detail | Status |
 |---|---|---|---|
-| `SM_Santuario_SantaRita` | OSM footprint (exported for the artist to `art/refs/Santuario/`), photos | L | placeholder (generated volume) |
-| `SM_Stadio_Grande_Torino_Details` (stands, roof, Maratona tower) | OSM shapes, photos | M | generated volumes |
+| `SM_Santuario_SantaRita` | OSM footprint (`art/refs/Santuario/`), 40 m bell tower, photos | L | model |
+| `SM_Stadio_Grande_Torino_Details` (stands, roof) | OSM outlines, photos of the inside | M | model |
+| `SM_Torre_Maratona` | OSM outline, 40 m | M | model |
+| `SM_Braciere_Olimpico` (2006 Olympic cauldron) | OSM position, 57 m | M | model |
+
+Pivot of the Santuario: middle of the front, front = Blender's −Y. The others lie along the city's axes (Blender +X =
+east, +Y = north). Where each one goes and which generated volume it replaces: `art/placements.json`, read by
+`unreal/scripts/import_art.py`.
 
 ## Vehicles and people (A6)
 

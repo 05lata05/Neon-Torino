@@ -38,6 +38,10 @@ PHOTO = {
     'Grass_Park': ('grass_ground', 2.5, '#56702f', 0.8, 1.0, 1024),
     'Gravel_Park': ('gravel_floor', 2.2, '#b3a68d', 0.8, 0.9, 1024),
     'Concrete_Stadium': ('concrete_wall_008', 2.7, '#a9a8a2', 1.0, 0.9, 1024),
+    'Stone_Rustic': ('rough_block_wall', 3.0, '#b7a27a', 0.75, 0.75, 2048),
+    'Stone_Ashlar': ('sandstone_blocks_08', 3.0, '#b9a884', 0.9, 1.0, 1024),
+    'Stone_Light': ('sandstone_blocks_08', 3.0, '#cbc6b8', 1.0, 1.0, 1024),
+    'Roof_Slates': ('roof_slates_03', 3.0, '#756c60', 0.9, 0.9, 1024),
     'Bark_Tilia': ('bark_brown_02', 1.0, '#5d5146', 0.85, 0.8, 1024),
     'Bark_Platanus': ('bark_platanus', 1.5, '#8d8570', 0.75, 1.1, 1024),
     'Wood_Bench': ('wood_planks', 1.5, '#7a5233', 0.6, 0.9, 1024),
@@ -271,7 +275,30 @@ def sign(name):
     write(name, 'ORM', np.dstack([one, one * 0.35, one * 0]), 'png')
 
 
+def clock():
+    """Clock dial (2.7 m): white face, dark Arabic numerals and hands, ten past ten."""
+    s = 512
+    img = Image.new('RGB', (s, s), '#e4e3dc')
+    d = ImageDraw.Draw(img)
+    c = s / 2
+    d.ellipse([10, 10, s - 10, s - 10], outline='#3a3a38', width=6)
+    for m in range(60):
+        a = np.pi * m / 30
+        r0 = c - (34 if m % 5 == 0 else 26)
+        d.line([c + r0 * np.sin(a), c - r0 * np.cos(a), c + (c - 18) * np.sin(a), c - (c - 18) * np.cos(a)], fill='#2b2b2a', width=6 if m % 5 == 0 else 2)
+    for h in range(1, 13):
+        a = np.pi * h / 6
+        d.text((c + 178 * np.sin(a), c - 178 * np.cos(a)), str(h), font=font(50), fill='#2b2b2a', anchor='mm')
+    for a, length, w in ((np.pi * (10 + 1 / 6) / 6, 110, 15), (np.pi / 3, 165, 10)):
+        d.line([c - 24 * np.sin(a), c + 24 * np.cos(a), c + length * np.sin(a), c - length * np.cos(a)], fill='#1d1d1c', width=w)
+    d.ellipse([c - 14, c - 14, c + 14, c + 14], fill='#1d1d1c')
+    write('Clock_Face', 'BaseColor', img, 'png')
+    one = np.ones((64, 64))
+    write('Clock_Face', 'ORM', np.dstack([one, one * 0.35, one * 0]), 'png')
+
+
 SPECIAL = {
+    'Clock_Face': (clock, 2.7),
     'Facade_Trim': (trim, 2.0),
     'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 120, 5), 1.0),
     'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 105, 8), 1.0),

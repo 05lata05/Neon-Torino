@@ -1,6 +1,6 @@
 @echo off
 rem Neon Torino: double-click to bring the Blender models and materials (art/) into Unreal. Close the editor first.
-rem Downloads the latest files, opens the Unreal editor, runs unreal/scripts/import_art.py and closes it.
+rem Downloads the latest files, opens the Unreal editor, runs unreal/scripts/update_all.py and closes it.
 rem Not tried on Windows from the cloud session that wrote it: if a step fails, the window stays open with the error.
 setlocal
 cd /d "%~dp0"
@@ -23,7 +23,7 @@ if errorlevel 1 (
 )
 
 echo [2/2] Importing the art ^(10-20 minutes the first time: Unreal compresses the textures and builds the models^)...
-"%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%PROJECT%" -ExecutePythonScript="%~dp0unreal\scripts\import_art.py"
+"%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%PROJECT%" -ExecutePythonScript="%~dp0unreal\scripts\update_all.py"
 echo Done. What was imported is in unreal\NeonTorino\Saved\Logs\NeonTorino.log ^(lines starting with "Art"^).
 echo Now double-click play.bat.
 pause

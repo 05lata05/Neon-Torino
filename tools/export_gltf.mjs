@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { ShapeUtils, Vector2 } from 'three';
 import { buildGameplayData } from './gameplay_data.mjs';
 import { buildFacadeLayout } from './facade_kit.mjs';
+import { findSantuario } from './landmark_refs.mjs';
 import { bays, FACADE_MATERIALS, facadeMaterial, facadeType, floorsOf, floorV } from './facades.mjs';
 import { clipConvex, roofModel, splitEdge } from './roofs.mjs';
 
@@ -432,6 +433,7 @@ const heightOf = (levels, kind) => {
 let nb = 0;
 const roofStats = { tagged: 0, small: 0, flat: 0 };
 const facadeStats = {};
+const santuario = findSantuario(DATA).index;
 const kitBuildings = []; // every building, for the facade kit layout
 for (const [i, b] of DATA.B.entries()) {
   const outer = decPoly(b[2], DATA.qb),
@@ -451,7 +453,9 @@ for (const [i, b] of DATA.B.entries()) {
   roofStats[model ? (info ? 'tagged' : 'small') : 'flat']++;
   facadeStats[type] = (facadeStats[type] || 0) + 1;
   const wall = facadeMaterial(type, use !== use.toLowerCase(), centroid(outer));
-  extrude('Buildings', wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h));
+  // the church that art/placements.json replaces with its Blender model is a mesh of its own, so it can be hidden
+  const group = i === santuario ? 'Santuario' : 'Buildings';
+  extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h));
   const ring = clean(outer);
   if (ring)
     kitBuildings.push({
@@ -474,9 +478,9 @@ const tagH = (t = {}, fallback) =>
 for (const [id, o] of Object.entries(L)) {
   const t = o.tags || {};
   if (id === 'stadium') {
-    extrude('Landmarks', 'Concrete', 'Roof', o.outer, o.holes || [], 28);
+    extrude('Stadio', 'Concrete', 'Roof', o.outer, o.holes || [], 28);
     if (o.pitch) flat('Landmarks', 'Pitch', o.pitch, [], 0.04);
-  } else if (id === 'cauldron') box('Landmarks', 'Concrete', o.pos, 4, o.h, 4, 0);
+  } else if (id === 'cauldron') box('Braciere', 'Concrete', o.pos, 4, o.h, 4, 0);
   else if (t.leisure === 'swimming_pool' && !t.building) flat('Landmarks', 'Water', o.outer, o.holes || [], 0.06);
   else if (o.buildings) {
     if (id === 'rignon') {
@@ -519,7 +523,7 @@ for (const [id, o] of Object.entries(L)) {
     const h = o.h || (o.levels ? heightOf(o.levels, 0) : tagH(t, 7)),
       villa = id === 'villaAmoretti';
     extrude(
-      'Landmarks',
+      id === 'maratonaTower' ? 'TorreMaratona' : 'Landmarks',
       villa ? 'Facade_Historic_Yellow' : 'Concrete',
       villa ? 'Roof_Tiles' : 'Roof',
       o.outer,

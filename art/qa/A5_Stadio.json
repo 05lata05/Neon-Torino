@@ -1,0 +1,57 @@
+[
+  {
+    "asset": "SM_Stadio_Grande_Torino_Details",
+    "triangles": 34224,
+    "size_blender_m": [
+      166.452,
+      246.157,
+      31.535
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Concrete_Stadium",
+      "M_Paint_White",
+      "M_Paint_Red",
+      "M_Luserna_Stone",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 24
+  },
+  {
+    "asset": "SM_Torre_Maratona",
+    "triangles": 1000,
+    "size_blender_m": [
+      13.288,
+      12.122,
+      40.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Stone_Ashlar",
+      "M_Concrete_Stadium",
+      "M_Stone_Light",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Braciere_Olimpico",
+    "triangles": 2442,
+    "size_blender_m": [
+      6.4,
+      6.4,
+      57.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Concrete_Stadium",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 1
+  }
+]

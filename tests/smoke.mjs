@@ -130,6 +130,8 @@ const check = (ok, msg) => {
   if (!ok) errors.push('play: ' + msg);
   else console.log('  ✓ ' + msg);
 };
+// a key press is read by the game's next frame, which can take seconds on a busy runner: wait for its effect
+const until = (what, arg) => page.waitForFunction(what, arg, { timeout: 20000 }).catch(() => {});
 console.log('simulated play:');
 await page.locator('#gl').focus();
 const s0 = await st();
@@ -146,7 +148,7 @@ const toSpawn = () =>
 await toSpawn();
 await page.evaluate(() => window.__nr.spawnCar('sports'));
 await page.keyboard.press('KeyE');
-await page.waitForTimeout(200);
+await until(() => !!window.__nr.player.car);
 check((await st()).car, 'E gets into a car');
 const s2 = await st();
 await hold('KeyW', 2000);
@@ -158,14 +160,14 @@ await page.evaluate(() => {
   for (let i = 0; i < 20 && Math.hypot(window.__nr.player.car.vx, window.__nr.player.car.vy) > 40; i++) window.__nr.step(0.5);
 }); // stop before getting out
 await page.keyboard.press('KeyE');
-await page.waitForTimeout(200);
+await until(() => !window.__nr.player.car);
 check(!(await st()).car, 'E gets out of the car');
 await page.keyboard.press('KeyM');
-await page.waitForTimeout(300);
+await until(() => window.__nr.state === 'map');
 check((await st()).state === 'map', 'M opens the map');
 await page.keyboard.press('KeyM');
 await page.keyboard.press('KeyP');
-await page.waitForTimeout(200);
+await until(() => window.__nr.state === 'pause');
 check((await st()).state === 'pause', 'P pauses the game');
 await page.keyboard.press('KeyP');
 await toSpawn();
