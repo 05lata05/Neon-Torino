@@ -69,7 +69,6 @@ ART = '/Game/Art'
 KIT_PIECE = 'SM_Facade_Window_Shutter'
 KIT_DISTANCE = 39500.0  # cm: just inside CullDistance of City/FacadeKit
 PHOTO = 'Photo'  # texture parameter
-NO_PHOTO = '/Engine/EngineResources/WhiteSquareTexture'
 # wall material -> (texture set of the art track, metres it covers: art/materials.json)
 WALL_SETS = {
     'Facade_Block_Ochre': ('Plaster_Ochre', 2.0), 'Facade_Block_Yellow': ('Plaster_Yellow', 2.0),
@@ -124,7 +123,7 @@ lib = unreal.EditorAssetLibrary
 
 
 def _code_version():
-    return hashlib.sha1(json.dumps([CODE, SCALARS, VECTORS, PHOTO, 2]).encode('utf-8')).hexdigest()
+    return hashlib.sha1(json.dumps([CODE, SCALARS, VECTORS, PHOTO, 3]).encode('utf-8')).hexdigest()
 
 
 def _build_master():
@@ -167,8 +166,9 @@ def _build_master():
     mel.connect_material_expressions(scale, '', tiled, 'B')
     photo = mel.create_material_expression(material, unreal.MaterialExpressionTextureSampleParameter2D, -800, -550)
     photo.set_editor_property('parameter_name', PHOTO)
-    photo.set_editor_property('texture', lib.load_asset(NO_PHOTO))
-    mel.connect_material_expressions(tiled, '', photo, 'UVs')
+    # its default texture stays (never seen: UsePhoto is 0 without a texture): its sampler type is surely the right one
+    if not mel.connect_material_expressions(tiled, '', photo, 'UVs'):
+        mel.connect_material_expressions(tiled, '', photo, 'Coordinates')
     mel.connect_material_expressions(photo, 'RGB', custom, PHOTO)
     y = -100
     for name in VECTORS:
