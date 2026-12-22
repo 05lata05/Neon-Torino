@@ -29,7 +29,7 @@ DATA = ROOT / 'unreal' / 'import'
 VIEWS = {
     'Santuario': ((-44, -6, 1.7), (2, 52, 13), 26, 150),
     'Piazza': ((-62, -62, 24), (0, 30, 8), 30, 190),
-    'Via_Tripoli': ((-100, 188, 1.75), (-141, 293, 7), 26, 170),
+    'Via_Tripoli': ((-93.5, 176, 1.7), (-141, 293, 6.5), 26, 170),
     'Tram': ((312, 128, 1.8), (268, 196, 2.6), 32, 170),
     'Stadio': ((395, 372, 30), (290, 500, 12), 30, 150),
 }
@@ -133,7 +133,12 @@ def fill(art, centre, radius):
         return math.hypot(p[0] - centre[0], p[1] - centre[1]) < r
     count = 0
     pieces = load('santa_rita_facades.json')
+    mix = random.Random(5)
+    half = 'SM_Facade_Window_Shutter'
+    windows = [half, half, 'SM_Facade_Window_Closed', 'SM_Facade_Window_Low', 'SM_Facade_Window_Open']
+    balconies = ['SM_Facade_FrenchWindow_Balcony', 'SM_Facade_Balcony_Lattice', 'SM_Facade_Balcony_Parapet']
     for b in pieces['buildings']:
+        style = balconies[(b['building'] * 7919 + 13) % 3]  # one per building, as City/FacadeKit
         for w in b['walls']:
             mid = [(w['from'][0] + w['to'][0]) / 2, (w['from'][1] + w['to'][1]) / 2]
             if w['kind'] == 'party' or not near(mid):
@@ -150,8 +155,9 @@ def fill(art, centre, radius):
                 for c in row[::order]:
                     info = pieces['pieces'][c]
                     width = info['units'] * pieces['unit'] * w['scale']
-                    if info['asset'] in art:
-                        put(art[info['asset']], start[0] + along[0] * at, start[1] + along[1] * at, front, (w['scale'], 1, 1), z)
+                    asset = mix.choice(windows) if c == 'W' else style if c == 'B' else info['asset']
+                    if asset in art:
+                        put(art[asset], start[0] + along[0] * at, start[1] + along[1] * at, front, (w['scale'], 1, 1), z)
                         count += 1
                     at += width
     for key, rows in load('santa_rita_scatter.json')['instances'].items():
@@ -189,9 +195,39 @@ def fill(art, centre, radius):
     for t in data['busStops']:
         if near(t['position']):
             put(art['SM_GTT_StopPole'], *t['position'], street(t['position']), up=0.05)
+    # people on the free strip of the sidewalks, some cars on the road
+    k = 0
+    for i, j, right, left in load('santa_rita_scatter.json')['walks']:
+        a, b = g['nodes'][i], g['nodes'][j]
+        length = math.dist(a, b)
+        d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        for off, s in ((right, 1), (left, -1)):
+            u = rnd.uniform(3, 25)
+            while off and u < length - 3:
+                p = (a[0] + d[0] * u - d[1] * s * off, a[1] + d[1] * u + d[0] * s * off)
+                if near(p):
+                    person(art, 'ABCD'[k % 4], p, math.atan2(d[1], d[0]) + (math.pi if rnd.random() < 0.5 else 0), rnd.uniform(-22, 22))
+                    k += 1
+                u += rnd.uniform(8, 40)
     for name, info in json.loads((nt.ART / 'placements.json').read_text(encoding='utf-8'))['landmarks'].items():
         put(art[name], *info['at'], math.atan2(info['front'][1], info['front'][0]))
     return count
+
+
+def person(art, look, p, front, swing):
+    """Someone mid-step, put together as City/WalkingBody does."""
+    name = 'SM_Person_' + look
+    k = {'A': 1.78, 'B': 1.68, 'C': 1.72, 'D': 1.66}[look] / 1.75
+    base = Matrix.Translation((p[0], -p[1], 0.06)) @ Matrix.Rotation(math.pi / 2 - front, 4, 'Z')
+    parts = [(name, Matrix.Identity(4))]
+    for s in (1, -1):
+        mirror = Matrix.Scale(-1, 4, (1, 0, 0)) if s < 0 else Matrix.Identity(4)
+        for part, x, z, a in (('_Leg', 0.095, 0.90, swing * s), ('_Arm', 0.198, 1.40, -0.8 * swing * s)):
+            parts.append((name + part, Matrix.Translation((s * x * k, 0, z * k)) @ Matrix.Rotation(math.radians(a), 4, 'X') @ mirror))
+    for mesh, m in parts:
+        o = bpy.data.objects.new(mesh, art[mesh])
+        o.matrix_world = base @ m
+        bpy.context.scene.collection.objects.link(o)
 
 
 def tram(art, at, direction):
