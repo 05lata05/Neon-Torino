@@ -1,10 +1,12 @@
 #include "StreetHud.h"
 
 #include "City/SantaRitaData.h"
+#include "DeliverySystem.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Internationalization/Culture.h"
@@ -137,6 +139,24 @@ void AStreetHud::DrawHUD()
 			DrawLine(U.X, U.Y, V.X, V.Y, Line.Street == INDEX_NONE ? FLinearColor(0.95f, 0.8f, 0.1f) : FLinearColor(0.75f, 0.77f, 0.8f), Line.Width * Scale);
 		}
 	}
+	if (!Deliveries)
+	{
+		if (TActorIterator<ADeliverySystem> It(GetWorld()); It)
+		{
+			Deliveries = *It;
+		}
+	}
+	if (Deliveries && Deliveries->HasMarker())
+	{
+		// the marker, kept on the edge of the map when it is farther
+		FVector2D D = OnMap(Deliveries->GetMarker());
+		const double Far = FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y));
+		if (Far > R - 6.f * Scale)
+		{
+			D = D * ((R - 6.f * Scale) / Far);
+		}
+		DrawRect(FLinearColor(1.f, 0.75f, 0.05f), C.X + D.X - 6.f * Scale, C.Y + D.Y - 6.f * Scale, 12.f * Scale, 12.f * Scale);
+	}
 	// the player: an arrow pointing the way the pawn faces
 	const float Turn = FMath::DegreesToRadians(float(Pawn->GetActorRotation().Yaw)) - Yaw;
 	const FVector2D N(FMath::Sin(Turn), -FMath::Cos(Turn)), M(-N.Y, N.X);
@@ -151,6 +171,28 @@ void AStreetHud::DrawHUD()
 	if (Names.IsValidIndex(Street) && !Names[Street].IsEmpty())
 	{
 		DrawText(Names[Street], FLinearColor::White, C.X + R + 18.f * Scale, C.Y + R - 34.f * Scale, Font, 1.5f * Scale);
+	}
+	if (Deliveries)
+	{
+		const float Left = 28.f * Scale;
+		DrawText(FString::Printf(TEXT("\u20AC %d"), Deliveries->GetMoney()), FLinearColor(0.55f, 0.95f, 0.5f), Left, 24.f * Scale, Font, 2.f * Scale);
+		FString Job;
+		const int32 Result = Deliveries->GetLastResult();
+		if (Deliveries->IsUnderWay())
+		{
+			const int32 T = FMath::Max(0, int32(Deliveries->GetTimeLeft()));
+			Job = FString::Printf(TEXT("%s %s   %d:%02d   \u20AC %d"), bItalian ? TEXT("Consegna in") : TEXT("Deliver to"), *Deliveries->GetStreet(), T / 60, T % 60, Deliveries->GetReward());
+		}
+		else if (Result != 0)
+		{
+			Job = Result > 0 ? FString::Printf(TEXT("%s +\u20AC %d"), bItalian ? TEXT("Consegna fatta!") : TEXT("Delivered!"), Deliveries->GetReward())
+							 : FString(bItalian ? TEXT("Troppo tardi") : TEXT("Too late"));
+		}
+		else if (Deliveries->HasMarker())
+		{
+			Job = FString::Printf(TEXT("%s %s"), bItalian ? TEXT("C'\u00E8 un pacco da ritirare in") : TEXT("There is a parcel to pick up in"), *Deliveries->GetStreet());
+		}
+		DrawText(Job, FLinearColor(1.f, 0.85f, 0.35f), Left, 64.f * Scale, Font, 1.4f * Scale);
 	}
 	const bool bOnFoot = Pawn->IsA(AOnFootPlayer::StaticClass());
 	const FString Hint = bOnFoot

@@ -1,5 +1,5 @@
 // What the player sees over the game in Santa Rita: a round-the-player map with the real streets and tram tracks, the name
-// of the street, and what the E key would do. Drawn with the canvas: no widgets to make in the editor.
+// of the street, the delivery under way (Player/DeliverySystem) with time and money, and what the E key would do. Drawn with the canvas: no widgets to make in the editor.
 // Text in Italian or English, following the language of the system; street names are always the real Italian ones.
 #pragma once
 
@@ -33,4 +33,7 @@ private:
 	TArray<FStreetLine> Lines;
 	TArray<FString> Names;
 	bool bItalian = false;
+
+	UPROPERTY()
+	TObjectPtr<class ADeliverySystem> Deliveries;
 };

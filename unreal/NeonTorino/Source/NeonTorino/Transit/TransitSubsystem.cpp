@@ -6,6 +6,7 @@
 #include "FacadeKit.h"
 #include "StreetScene.h"
 #include "CityPeople.h"
+#include "Player/DeliverySystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
@@ -44,6 +45,10 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (!TActorIterator<ACityPeople>(&InWorld))
 	{
 		InWorld.SpawnActor<ACityPeople>(ACityPeople::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<ADeliverySystem>(&InWorld))
+	{
+		InWorld.SpawnActor<ADeliverySystem>(ADeliverySystem::StaticClass(), FTransform::Identity);
 	}
 	if (!TActorIterator<AStreetScene>(&InWorld))
 	{
