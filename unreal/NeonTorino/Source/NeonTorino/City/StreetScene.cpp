@@ -89,6 +89,7 @@ void AStreetScene::BeginPlay()
 		UStaticMesh* Mesh = nullptr;
 		UMaterialInterface* Paint = nullptr;
 		bool bCar = false;
+		bool bTree = false;
 		bool bFlat = false; // lines painted on the road
 		TArray<FTransform> At;
 	};
@@ -114,6 +115,7 @@ void AStreetScene::BeginPlay()
 			Batch.Paint = PaintPath ? Cast<UMaterialInterface>(PaintPath->TryLoad()) : nullptr;
 		}
 		Batch.bCar = Model.StartsWith(TEXT("SM_Car"));
+		Batch.bTree = Model.StartsWith(TEXT("SM_Tree"));
 		Batch.bFlat = Model.StartsWith(TEXT("SM_Road"));
 		const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
 		if (!Entry.Value.IsValid() || !Entry.Value->TryGetArray(Rows))
@@ -138,7 +140,8 @@ void AStreetScene::BeginPlay()
 			// the front through the same axis mapping as the position
 			const FVector Front = Data.ToWorld(East + FMath::Cos(Angle), South + FMath::Sin(Angle)) - P;
 			P.Z = GroundZ(P);
-			Batch.At.Emplace(FRotator(0.f, Front.Rotation().Yaw, 0.f), P);
+			const double Scale = Row->Num() > 3 ? (*Row)[3]->AsNumber() : 1.0;
+			Batch.At.Emplace(FRotator(0.f, Front.Rotation().Yaw, 0.f), P, FVector(Scale));
 		}
 		Count += Batch.At.Num();
 		Batches.Add(MoveTemp(Batch));
@@ -146,7 +149,7 @@ void AStreetScene::BeginPlay()
 	for (const FBatch& Batch : Batches)
 	{
 		UHierarchicalInstancedStaticMeshComponent* C =
-			MakeInstances(Batch.Mesh, !Batch.bFlat, Batch.bCar ? CarCullDistance : PropCullDistance);
+			MakeInstances(Batch.Mesh, !Batch.bFlat, Batch.bCar ? CarCullDistance : Batch.bTree ? TreeCullDistance : PropCullDistance);
 		if (Batch.Paint)
 		{
 			C->SetMaterial(0, Batch.Paint); // art/ASSETS.md: the paint is the first slot of the cars

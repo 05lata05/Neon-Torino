@@ -1,11 +1,11 @@
-// What fills the streets: parked cars, zebra crossings, blue parking lines, traffic lights, toret fountains, waste
+// What fills the streets: parked cars, rows of trees, zebra crossings, lane lines, blue parking lines, traffic lights, toret fountains, waste
 // containers, railings and bollards, from unreal/import/santa_rita_scatter.json (tools/street_scene.py, which holds
 // the rules and says what is real and what is invented).
 //
 // Spawned automatically in the SantaRita level by UTransitSubsystem; it can also be placed by hand.
 //
 // The file lists, for every model of art/ASSETS.md, positions in metres [east, south] and the direction of its front
-// in degrees from east towards south. A key "SM_Car_SUV|Paint_Red" puts the material MI_Paint_Red on the first slot.
+// in degrees from east towards south, and for the trees a scale. A key "SM_Car_SUV|Paint_Red" puts the material MI_Paint_Red on the first slot.
 // Models and materials are the ones imported by unreal/scripts/import_art.py under /Game/Art; a model that is not
 // there is skipped (no placeholders: the streets are simply emptier).
 // Invented details here: the distances beyond which things are not drawn, the height search (from 2.5 m up, so that
@@ -51,6 +51,9 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
 	float PropCullDistance = 20000.f;
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
+	float TreeCullDistance = 80000.f;
 
 protected:
 	virtual void BeginPlay() override;
