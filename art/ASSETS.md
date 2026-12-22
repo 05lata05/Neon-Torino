@@ -56,8 +56,8 @@ How many metres each texture covers is in `art/materials.json`, written with the
 ## GTT tram — Hitachi series 8000 (A3) — `Transit/GttTram`
 
 Real: 28 m, 2.40 wide, 3.48 tall, five modules on three bogies, single-ended, two double doors (1.30 m) on the
-**right side** of each suspended module, blue cab and roof, white sides, yellow
-panels between the black doors (design Giugiaro). One mesh per module:
+**right side** of each suspended module, blue cab and roof, yellow lower sides,
+black band of windows and doors (design Giugiaro). One mesh per module:
 
 | Asset | Length (m) | Pivot / front | Budget | Detail | Status |
 |---|---|---|---|---|---|

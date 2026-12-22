@@ -3,11 +3,11 @@
     blender --background --python art/tools/build_tram.py      (or plain Python with bpy)
 
 Real data: 28 m, 2.40 m wide, 3.48 m tall, five modules, doors on the right side only (contract). Livery and shape from
-a photo of the presentation in piazza Vittorio Veneto (Wikimedia Commons, "Hitachi Rail Nuovo Tram Torino 8000"): blue
-cab, roof and window frame, white lower sides, yellow panel between the black glass doors, black windscreen and mask,
-slanted front. That tram had anniversary films over some windows and lettering on the sides: left out here.
-Invented details: every measure not in the contract (window heights, slope of the front, roof boxes, pantograph), the
-rear end, the left side, the dark door recess. No logos.
+photos of trams 8035, 8020, 8015 and 8017 in service (Wikimedia Commons, category "GTT 8000"): blue cab and roof, lemon
+yellow lower side that ends in a curve on the blue cab, black band of windows up to the shoulder, grey ribbed bellows,
+large rounded windscreen with the display behind its top, black beak with round LED lights, smooth roof.
+Invented details: every measure not in the contract (window heights, slope of the front, roof units, pantograph), the
+rear end, the dark door recess. The GTT logo and the car numbers are left out.
 """
 import math
 import sys
@@ -22,6 +22,7 @@ import nt_art as nt  # noqa: E402
 from nt_art import Asset  # noqa: E402
 
 BLUE, WHITE, YELLOW = 'M_GTT_Blue', 'M_Paint_White', 'M_GTT_Yellow'
+WAIST, TOP = 1.02, 2.80  # the band of windows
 GLASS, RUBBER, GREY, BLACK = 'M_Glass_Dark', 'M_Rubber_Black', 'M_Metal_Grey', 'M_Metal_Black'
 LENGTHS = (7.0, 4.4, 5.6, 4.4, 6.2)
 # half width of the body at each height (m): slightly tucked skirt, straight side, rounded shoulders, roof
@@ -89,21 +90,24 @@ class Module(Asset):
         c = put((s0 + s1) / 2, (r0 + r1) / 2, (z0 + z1) / 2)
         return self.box((abs(r1 - r0), abs(s1 - s0), abs(z1 - z0)), c, mat, bevel=bevel, rot=rot, seg=2 if bevel > 0.02 else 1)
 
-    def straight(self, s0, s1, lower=WHITE, right=True, left=True):
+    def straight(self, s0, s1, lower=YELLOW, right=True, left=True):
         """A stretch of body: painted lower side, band of windows, blue frame above, roof."""
         for k, wanted in ((True, right), (False, left)):
             if wanted:
                 self.side(k, s0, s1, 0.22, 1.02, lower)
                 self.windows(k, s0, s1)
-            self.side(k, s0, s1, 2.50, 3.14, BLUE)
+            self.side(k, s0, s1, TOP, 3.14, BLUE)
 
     def windows(self, right, s0, s1):
-        self.side(right, s0, s1, 1.02, 2.50, GLASS, out=0.0)
+        self.side(right, s0, s1, WAIST, TOP, GLASS)
         n = max(1, round((s1 - s0) / 1.5))
         for i in range(1, n):  # thin joints between the panes
             s = s0 + (s1 - s0) * i / n
-            self.side(right, s - 0.012, s + 0.012, 1.02, 2.50, RUBBER, out=0.004)
-        self.side(right, s0, s1, 2.14, 2.155, RUBBER, out=0.004)  # opening top light
+            self.side(right, s - 0.012, s + 0.012, WAIST, 2.50, RUBBER, out=0.004)
+        self.side(right, s0, s1, 2.49, 2.51, RUBBER, out=0.004)  # joint with the curved upper glass
+        for i in range(n):  # opening top lights
+            s = s0 + (s1 - s0) * i / n
+            self.side(right, s + 0.12, s + (s1 - s0) / n - 0.12, 2.10, 2.12, RUBBER, out=0.004)
         self.side(right, s0, s1, 1.005, 1.03, RUBBER, out=0.003)
 
     def end(self, s, sign):
@@ -113,10 +117,10 @@ class Module(Asset):
         c = (s, 0, 1.6)
         for a, b in zip(pts, pts[1:] + pts[:1]):
             self.poly(RUBBER, c, a, b)
-        for i in range(2):
+        for i in range(2):  # two grey ribs on each side of the joint
             a = s + sign * 0.026 * i
-            self.poly_ring(a, a + sign * 0.013, 0.07, 0.035)
-            self.poly_ring(a + sign * 0.013, a + sign * 0.026, 0.035, 0.07)
+            self.poly_ring(a, a + sign * 0.013, 0.05, 0.0)
+            self.poly_ring(a + sign * 0.013, a + sign * 0.026, 0.0, 0.05)
 
     def poly_ring(self, a, b, ia, ib):
         ring = [(half(z), z) for z, _ in PROFILE]
@@ -124,23 +128,37 @@ class Module(Asset):
         for (w0, z0), (w1, z1) in zip(loop, loop[1:] + loop[:1]):
             f = lambda w, z, i: (w * (1 - i / 1.2), 1.7 + (z - 1.7) * (1 - i / 1.5))  # noqa: E731
             (p0, q0), (p1, q1), (p2, q2), (p3, q3) = f(w0, z0, ia), f(w1, z1, ia), f(w1, z1, ib), f(w0, z0, ib)
-            self.poly(RUBBER, (a, p0, q0), (a, p1, q1), (b, p2, q2), (b, p3, q3))
+            self.poly(GREY, (a, p0, q0), (a, p1, q1), (b, p2, q2), (b, p3, q3))
 
     def roof(self, s0, s1, vents=2):
-        """Equipment on the roof behind blue fairings (3.12-3.48 m)."""
+        """Low units along the middle of the smooth roof, grilles on the shoulders."""
+        self.slab(s0, s1, -0.62, 0.62, 3.08, 3.24, BLUE, bevel=0.05)
+        for i in range(vents):
+            c = s0 + (s1 - s0) * (i + 0.5) / vents
+            self.slab(c - 0.55, c + 0.55, -0.48, 0.48, 3.20, 3.32, BLUE, bevel=0.03)
+            for d in (-0.27, 0.27):
+                self.cyl(0.2, 0.02, put(c + d, 0, 3.325), BLACK, seg=20)
+        c = (s0 + s1) / 2
+        for k in (True, False):
+            for j in range(9):
+                if j != 4:
+                    self.side(k, c - 0.50 + 0.11 * j, c - 0.42 + 0.11 * j, 2.95, 3.06, BLACK, out=0.006)
+
+    def bogie_panel(self, s):
+        """The raised yellow panel with a grille in front of a bogie."""
         for k in (-1, 1):
-            self.prism([(k * 1.02, 3.02), (k * 0.86, 3.40), (k * 0.80, 3.43), (k * 0.78, 3.05)], s1 - s0, BLUE, axis='y',
-                       at=put((s0 + s1) / 2, 0, 0), bevel=0.012)
-            for i in range(vents):
-                c = s0 + (s1 - s0) * (i + 0.5) / vents
-                for j in range(5):  # slanted grilles
-                    self.box((0.02, 0.05, 0.26), put(c - 0.24 + 0.12 * j, k * 0.945, 3.225), BLACK, rot=(0, k * 23, 0))
-        self.slab(s0 + 0.05, s1 - 0.05, -0.76, 0.76, 3.10, 3.40, GREY, bevel=0.03)
-        n = max(1, round((s1 - s0) / 1.3))
-        for i in range(n):
-            c = s0 + (s1 - s0) * (i + 0.5) / n
-            self.slab(c - 0.45, c + 0.45, -0.55, 0.55, 3.38, 3.46, GREY, bevel=0.02)
-            self.cyl(0.27, 0.02, put(c, 0, 3.465), BLACK, seg=20)
+            q = [(s - 0.95, 0.24), (s + 0.95, 0.24), (s + 0.80, 0.74), (s - 0.80, 0.74)]
+            for out, mat in ((0.022, YELLOW),):
+                f = [(a, k * (half(z) + out), z) for a, z in q]
+                b = [(a, k * (half(z) - 0.01), z) for a, z in q]
+                self.poly(mat, *f)
+                for i in range(4):
+                    self.poly(mat, f[i], f[(i + 1) % 4], b[(i + 1) % 4], b[i])
+            for i in range(7):
+                for j in range(4):
+                    a, z = s - 0.24 + 0.075 * i, 0.40 + 0.06 * j
+                    self.poly(BLACK, *[(x, k * (half(y) + 0.026), y) for x, y in
+                                       ((a, z), (a + 0.05, z), (a + 0.05, z + 0.03), (a, z + 0.03))])
 
     def bogie(self, s):
         for a in (-0.9, 0.9):
@@ -148,6 +166,7 @@ class Module(Asset):
                 self.cyl(0.29, 0.12, put(s + a, r, 0.29), BLACK, axis='x', seg=24)
                 self.cyl(0.17, 0.02, put(s + a, r * 1.09, 0.29), GREY, axis='x', seg=16)
         self.slab(s - 1.3, s + 1.3, -0.72, 0.72, 0.16, 0.42, BLACK, bevel=0.03)
+        self.bogie_panel(s)
 
     def floor(self, back=0.05, front=0.05):
         self.slab(-self.L / 2 + back, self.L / 2 - front, -1.08, 1.08, 0.20, 0.26, BLACK)
@@ -159,8 +178,9 @@ class Module(Asset):
             r = half(z) * math.copysign(abs(c) ** (2 / n), c)
             return (sign * (s0 + (tip(z) - s0) * abs(q) ** (2 / n)), r, z)
         for i, (za, zb) in enumerate(zip(zs, zs[1:])):
-            for j, (ta, tb) in enumerate(zip(cols, cols[1:])):
-                self.poly(paint(i, j, (za + zb) / 2, (ta + tb) / 2), p(ta, za), p(tb, za), p(tb, zb), p(ta, zb))
+            ca, cb = cols(za), cols(zb)  # the columns follow the edges of the glass, so its borders are clean
+            for j in range(len(ca) - 1):
+                self.poly(paint(j, (za + zb) / 2), p(ca[j], za), p(ca[j + 1], za), p(cb[j + 1], zb), p(cb[j], zb))
         return p
 
 
@@ -168,18 +188,46 @@ def spread(a, b, n):
     return [a + (b - a) * i / n for i in range(n + 1)]
 
 
+NS, NB, NG = 6, 4, 34  # columns of the nose on each side: side window, blue pillar, windscreen
+
+
+def columns(inner, edge):
+    """Columns of the nose at one height: angle where the side window ends, angle where the windscreen starts."""
+    half_ = spread(0.0, inner, NS) + spread(inner, edge, NB)[1:]
+    return half_ + spread(edge, math.pi - edge, NG)[1:] + [math.pi - a for a in reversed(half_)][1:]
+
+
+def zone(j):
+    last = 2 * (NS + NB) + NG - 1
+    k = min(j, last - j)
+    return 'side' if k < NS else 'pillar' if k < NS + NB else 'front'
+
+
 def cab():
     m = Module(0, 60000)
     back, front = -m.L / 2, m.L / 2
     s0 = 1.0  # the nose starts here
     m.straight(back, s0 - 0.9)
-    m.side(True, s0 - 0.9, s0, 0.22, 3.14, BLUE)  # the blue wraps the cab
-    m.side(False, s0 - 0.9, s0, 0.22, 3.14, BLUE)
+    for k in (True, False):
+        m.side(k, s0 - 0.9, s0, WAIST, 3.14, BLUE)
+        # the yellow ends in a curve, longer at the bottom, on the blue of the cab
+        g = 1 if k else -1
+        rows = spread(0.22, WAIST, 10)
+        for za, zb in zip(rows, rows[1:]):
+            ea, eb = [s0 - 0.9 + 0.88 * (1 - ((z - 0.22) / 0.8) ** 1.7) for z in (za, zb)]
+            wa, wb = g * half(za), g * half(zb)
+            m.poly(YELLOW, (s0 - 0.9, wa, za), (ea, wa, za), (eb, wb, zb), (s0 - 0.9, wb, zb))
+            m.poly(BLUE, (ea, wa, za), (s0, wa, za), (s0, wb, zb), (eb, wb, zb))
     for r in (True, False):  # cab door glass, cut on a slant like the blue band
         k = 1 if r else -1
-        for za, zb in zip(spread(1.02, 2.5, 6), spread(1.02, 2.5, 6)[1:]):
+        for za, zb in zip(spread(WAIST, 2.5, 6), spread(WAIST, 2.5, 6)[1:]):
             wa, wb = k * (half(za) + 0.005), k * (half(zb) + 0.005)
-            m.poly(GLASS, (s0 - 0.75, wa, za), (s0, wa, za), (s0, wb, zb), (s0 - 0.75, wb, zb))
+            m.poly(GLASS, (s0 - 0.9, wa, za), (s0, wa, za), (s0, wb, zb), (s0 - 0.9, wb, zb))
+        rows = spread(2.5, TOP, 5)
+        for za, zb in zip(rows, rows[1:]):  # the upper glass ends on a slant
+            wa, wb = k * (half(za) + 0.005), k * (half(zb) + 0.005)
+            ea, eb = [s0 - 0.9 * ((z - 2.5) / (TOP - 2.5)) ** 0.6 for z in (za, zb)]
+            m.poly(GLASS, (s0 - 0.9, wa, za), (ea, wa, za), (eb, wb, zb), (s0 - 0.9, wb, zb))
 
     def tip(z):
         if z < 0.95:
@@ -187,19 +235,18 @@ def cab():
         # slanted windscreen, softer at the top
         t = (z - 0.95) / (3.14 - 0.95)
         return front - 0.03 - 1.05 * t ** 1.15 - 0.75 * max(0, t - 0.82) / 0.18
-    zs = [0.22, 0.34, 0.45] + spread(0.56, 1.02, 4) + spread(1.02, 2.72, 14)[1:] + [2.82, 2.92, 3.0, 3.06, 3.10, 3.125, 3.14]
-    side = spread(0.0, 0.62, 8)
-    cols = side + spread(0.62, math.pi - 0.62, 26)[1:] + [math.pi - c for c in reversed(side)][1:]
+    zs = [0.22, 0.30, 0.38, 0.46, 0.54] + spread(0.62, 1.02, 4) + spread(1.02, 2.72, 14)[1:] + [2.82, 2.92, 3.0, 3.06, 3.10, 3.125, 3.14]
 
-    def paint(_i, _j, z, t):
-        a = min(t, math.pi - t)
-        if 1.02 < z < 2.95 and a > 0.62:
-            return GLASS
-        if 0.56 < z < 1.02 and a > 0.62:
-            return BLACK  # the mask with the lights
-        if 1.02 < z < 2.36 and a < 0.31:
-            return GLASS  # side window of the cab
-        return BLUE
+    def cols(z):
+        # one black shape: beak, lights, windscreen, with rounded top corners and a narrower foot
+        edge = 0.62 + 0.55 * max(0, (0.62 - z) / 0.24) ** 1.5 * 0.6 + 1.5 * max(0, z - 2.72) ** 1.5
+        return columns(0.44 - 0.13 * max(0, min(z, 2.5) - WAIST), edge)
+
+    def paint(j, z):
+        where = zone(j)
+        if where == 'front' and 0.38 < z < 3.0:
+            return GLASS if z > WAIST else BLACK
+        return GLASS if where == 'side' and WAIST < z < 2.50 else BLUE
     p = m.nose(s0, tip, zs, cols, paint)
 
     def at(t, z, out=0.0):
@@ -211,14 +258,17 @@ def cab():
     for side_ in (1, -1):
         def q(t, z, out=0.012, side_=side_):
             return at(t if side_ > 0 else math.pi - t, z, out)
-        for k in range(3):  # LED lights: three pieces that follow the curve
-            for j in range(3):
-                t0 = 0.67 + 0.105 * k + 0.03 * j
-                m.poly('M_Light_White', q(t0, 0.83 - 0.012 * k), q(t0 + 0.028, 0.83 - 0.012 * k),
-                       q(t0 + 0.028, 0.93 - 0.012 * k), q(t0, 0.93 - 0.012 * k))
-        for j in range(6):
-            t0 = 0.70 + 0.05 * j
-            m.poly('M_Light_Red' if j < 2 else 'M_Light_White', q(t0, 0.66), q(t0 + 0.05, 0.66), q(t0 + 0.05, 0.685), q(t0, 0.685))
+        for t0, z0, rad in ((0.70, 0.90, 0.055), (0.80, 0.86, 0.045), (0.885, 0.83, 0.038)):  # round LED lights
+            c = Vector(q(t0, z0, 0.012))
+            e1 = (Vector(q(t0 + 0.02, z0, 0.012)) - c).normalized()
+            e2 = (Vector(q(t0, z0 + 0.02, 0.012)) - c).normalized()
+            ring = [tuple(c + e1 * rad * math.cos(x) + e2 * rad * math.sin(x)) for x in spread(0, 2 * math.pi, 16)[:-1]]
+            m.poly('M_Light_White', *ring)
+            m.tube([put(*v) for v in ring], 0.008, GREY, seg=5, closed=True)
+        for j in range(6):  # indicator under the lights
+            t0 = 0.68 + 0.04 * j
+            m.poly('M_Light_White', q(t0, 0.755 - 0.008 * j), q(t0 + 0.04, 0.747 - 0.008 * j),
+                   q(t0 + 0.04, 0.765 - 0.008 * j), q(t0, 0.773 - 0.008 * j))
         arm = [q(0.80 + 0.26 * k, 1.08 + 0.16 * k, 0.03) for k in range(4)]  # wiper
         m.tube([put(*v) for v in arm], 0.011, RUBBER, seg=5)
         m.tube([put(*q(1.02 + 0.03 * k, 1.2 + 0.2 * k, 0.022)) for k in range(5)], 0.009, RUBBER, seg=4)
@@ -227,7 +277,7 @@ def cab():
         m.tube([put(*a), put(a[0] + 0.10, a[1] + side_ * 0.10, 2.46)], 0.018, BLACK, seg=6)
         m.slab(a[0] + 0.02, a[0] + 0.24, a[1] + side_ * 0.07, a[1] + side_ * 0.15, 2.22, 2.52, BLACK, bevel=0.025)
     # destination display at the top of the windscreen, with its own slot
-    ts = spread(math.pi / 2 - 0.62, math.pi / 2 + 0.62, 10)
+    ts = spread(math.pi / 2 - 0.55, math.pi / 2 + 0.55, 10)
     for k, (ta, tb) in enumerate(zip(ts, ts[1:])):
         for za, zb in ((2.44, 2.58), (2.58, 2.72)):
             q = [at(ta, za, 0.012), at(tb, za, 0.012), at(tb, zb, 0.012), at(ta, zb, 0.012)]
@@ -236,10 +286,8 @@ def cab():
     print('display centre (forward, right, up):', [round(v, 3) for v in at(math.pi / 2, 2.58, 0.02)])
     m.slab(front - 0.6, front - 0.16, -0.62, 0.62, 0.12, 0.30, BLACK, bevel=0.03)
     m.end(back, -1)
-    m.roof(back + 0.25, s0 + 0.2, vents=3)
+    m.roof(back + 0.25, s0 - 0.3, vents=2)
     m.bogie(-1.0)
-    m.slab(-1.3, -0.7, 1.185, 1.20, 0.45, 0.72, YELLOW)
-    m.slab(-1.3, -0.7, -1.20, -1.185, 0.45, 0.72, YELLOW)
     m.floor(front=2.0)
     m.flush()
     return m.collide((2.4, m.L, 3.2), (0, 0, 1.75))
@@ -258,7 +306,7 @@ def doors(index):
     top = 2.20
     for c in DOORS:
         s0, s1 = c - DOOR, c + DOOR
-        m.side(True, s0, s1, top, 2.50, BLACK)
+        m.side(True, s0, s1, top, TOP, BLACK)
         # recess seen when the doors are open
         for s in (s0, s1):
             m.slab(s - 0.01, s + 0.01, 0.70, 1.165, 0.22, top, RUBBER)
@@ -284,11 +332,9 @@ def middle():
     m.end(a, -1)
     m.end(b, 1)
     m.roof(a + 0.25, -0.55, vents=1)
-    m.roof(1.75, b - 0.25, vents=1)
+    m.roof(1.80, b - 0.2, vents=1)
     m.bogie(0)
     m.floor()
-    for k in (-1, 1):
-        m.slab(-0.3, 0.3, k * 1.185, k * 1.20, 0.45, 0.72, YELLOW)
     # pantograph: base, lower and upper arm, two contact strips with horns (raised to 5.0 m)
     m.slab(-0.45, 1.65, -0.55, 0.55, 3.12, 3.2, GREY, bevel=0.02)
     for s in (-0.30, 1.45):
@@ -323,17 +369,18 @@ def rear():
     def tip(z):
         t = max(0.0, (z - 1.0) / 2.14)
         return m.L / 2 - 0.05 + 0.05 * math.sin(math.pi * min(1, z / 1.2)) - 0.22 * t ** 1.5 - 0.6 * max(0, t - 0.86) / 0.14
-    zs = [0.22, 0.34, 0.45, 0.56, 0.78, 1.02] + spread(1.02, 2.5, 8)[1:] + [2.62, 2.75, 2.84, 2.92, 3.0, 3.06, 3.10, 3.125, 3.14]
-    side = spread(0.0, 0.62, 6)
-    cols = side + spread(0.62, math.pi - 0.62, 16)[1:] + [math.pi - c for c in reversed(side)][1:]
+    zs = [0.22, 0.34, 0.45, 0.56, 0.78, 1.02] + spread(1.02, 2.8, 9)[1:] + [2.86, 2.92, 3.0, 3.06, 3.10, 3.125, 3.14]
 
-    def paint(_i, _j, z, t):
-        a = min(t, math.pi - t)
-        if 1.02 < z < 2.5:
-            return GLASS if a > 0.62 or a < 0.42 else BLUE
-        if 0.56 < z < 1.02 and a > 0.62:
-            return BLACK
-        return BLUE
+    def cols(_z):
+        return columns(0.42, 0.62)
+
+    def paint(j, z):
+        where = zone(j)
+        if WAIST < z < TOP:
+            return BLUE if where == 'pillar' else GLASS
+        if z < WAIST and where == 'side':
+            return YELLOW
+        return BLACK if where == 'front' and 0.56 < z < WAIST else BLUE
     p = m.nose(-s0, tip, zs, cols, paint, n=3.4, sign=-1)
     for k in (1, -1):
         for j in range(4):
@@ -345,10 +392,8 @@ def rear():
     m.quad([put(lo[0] - 0.02, -0.4, lo[2]), put(lo[0] - 0.02, 0.4, lo[2]), put(hi[0] - 0.02, 0.4, hi[2]), put(hi[0] - 0.02, -0.4, hi[2])],
            'M_Display', uvs=[(0, 0), (0.8, 0), (0.8, 0.22), (0, 0.22)])
     m.slab(back + 0.16, back + 0.6, -0.62, 0.62, 0.12, 0.30, BLACK, bevel=0.03)
-    m.roof(s0 + 0.3, front - 0.25, vents=3)
+    m.roof(s0 + 0.3, front - 0.25, vents=2)
     m.bogie(0.4)
-    for k in (-1, 1):
-        m.slab(0.1, 0.7, k * 1.185, k * 1.20, 0.45, 0.72, YELLOW)
     m.floor(back=0.9)
     m.flush()
     return m.collide((2.4, m.L, 3.2), (0, 0, 1.75))
