@@ -130,6 +130,12 @@ The first time, and whenever something changed in `art/` or in the map, double-c
 the Blender models and materials into `Content/Art` (not in Git: every PC imports its own) and puts the landmarks in the
 level. It saves changes to the level and to the city's materials: commit those only on purpose.
 
+## A version for friends without Unreal
+
+Double-click `package.bat` (after `import_art.bat`): it makes `unreal/Packaged/NeonTorino-Windows.zip`, to be put in the
+GitHub Releases. Whoever plays unzips it and starts `NeonTorino.exe`; Windows may warn that the program is not signed.
+Not tried on Windows yet.
+
 ## Opening the project (Unreal Engine 5.8)
 
 Needs Visual Studio 2022 with the "Game development with C++" workload, Git LFS (`git lfs install` before cloning,
