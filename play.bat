@@ -30,6 +30,12 @@ if errorlevel 1 (
   exit /b 1
 )
 
+if not exist "%~dp0unreal\NeonTorino\Content\Art\Materials" (
+  echo.
+  echo The Blender models are not in the game yet: double-click import_art.bat once, then play.bat again.
+  echo Press a key to play without them.
+  pause >nul
+)
 echo [3/3] Starting Neon Torino...
 start "" "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%PROJECT%" -game -windowed -ResX=1600 -ResY=900
 endlocal

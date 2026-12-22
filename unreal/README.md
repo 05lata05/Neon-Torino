@@ -126,6 +126,10 @@ the logic of traffic, people and street scene was run on the real data with a st
 Double-click `play.bat` at the repository root: it pulls the latest changes (Git and Git LFS), builds the C++ module
 if it changed and starts the game in a window (`UnrealEditor.exe … -game`), without opening the editor.
 
+The first time, and whenever something changed in `art/` or in the map, double-click `import_art.bat` before it: it brings
+the Blender models and materials into `Content/Art` (not in Git: every PC imports its own) and puts the landmarks in the
+level. It saves changes to the level and to the city's materials: commit those only on purpose.
+
 ## Opening the project (Unreal Engine 5.8)
 
 Needs Visual Studio 2022 with the "Game development with C++" workload, Git LFS (`git lfs install` before cloning,
