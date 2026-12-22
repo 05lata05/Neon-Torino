@@ -26,13 +26,6 @@ class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
 
-// a car model: its body and where its wheels go (cm)
-struct FTrafficModel
-{
-	const TCHAR* Body = nullptr;
-	float FrontAxle = 0.f, RearAxle = 0.f, HalfTrack = 0.f, WheelRadius = 30.f, HalfLength = 200.f;
-};
-
 USTRUCT()
 struct FTrafficCar
 {
@@ -92,6 +85,9 @@ public:
 	float Braking = 350.f; // cm/s²
 
 	virtual void Tick(float DeltaSeconds) override;
+
+	// the player steals the nearest slow car within Reach (cm): it leaves the traffic, the caller puts a vehicle in its place
+	bool TakeCar(const FVector& At, float Reach, FTransform& OutPlace, int32& OutModel, UMaterialInterface*& OutPaint);
 
 protected:
 	virtual void BeginPlay() override;

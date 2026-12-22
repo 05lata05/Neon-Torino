@@ -84,6 +84,16 @@ protected:
 	/** Pawn setup */
 	virtual void OnPossess(APawn* InPawn) override;
 
+	/** E: gets out of the vehicle, or into the nearest one (own, parked or in the traffic) */
+	void UseVehicle();
+
+	/** Puts a vehicle dressed as a city car at a place of the street; null if there is no room */
+	ANeonTorinoPawn* SpawnCityCar(const FTransform& Place, int32 Model, class UMaterialInterface* Paint);
+
+	/** Vehicles left on the street by the player, oldest first: only the last few are kept */
+	UPROPERTY()
+	TArray<TObjectPtr<ANeonTorinoPawn>> LeftVehicles;
+
 	/** Handles pawn destruction and respawning */
 	UFUNCTION()
 	void OnPawnDestroyed(AActor* DestroyedPawn);

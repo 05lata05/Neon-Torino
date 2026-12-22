@@ -112,12 +112,17 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 
 ## U4 · Game, money and empire
 Goal: a reason to drive around and a district to conquer.
-- [ ] HUD, minimap, money; text in Italian and English (Unreal localisation) (local) (~2)
+- HUD, minimap, money; text in Italian and English (~2), in steps:
+  - [x] C++ (`Player/StreetHud`): map around the player with streets and tram tracks, street name, keys (~0.5)
+  - [ ] Money and missions on the HUD, moved to Unreal localisation (local) (~1.5)
 - [ ] Missions from the browser game: delivery, race, taxi, heist (local) (~2)
 - [ ] Garage, businesses to buy (invented), saving (local) (~2)
 
 ## U5 · GTA-style crime
-- [ ] Player health and armour, getting out of the car, on foot (local) (~2)
+- Player health and armour, getting out of the car, on foot (~2), in steps:
+  - [x] C++ (`Player/OnFootPlayer`, `Player/CarSkin`): E gets out, walk, run, jump, E takes any parked or slow car, which keeps its model and colour (~1)
+  - [ ] Try it in Unreal and fix it (local) (~0.5)
+  - [ ] Health and armour (local) (~0.5)
 - [ ] Punches, weapons, gun shop (local) (~2)
 - [ ] Hospital and police station, rival gangs and racket (local) (~2)
 

@@ -86,6 +86,7 @@ void AStreetScene::BeginPlay()
 	// first every position, then the components: a car must not land on top of one already placed
 	struct FBatch
 	{
+		FString Model;
 		UStaticMesh* Mesh = nullptr;
 		UMaterialInterface* Paint = nullptr;
 		bool bCar = false;
@@ -114,6 +115,7 @@ void AStreetScene::BeginPlay()
 			const FSoftObjectPath* PaintPath = Paints.Find(FName(*(TEXT("MI_") + Paint)));
 			Batch.Paint = PaintPath ? Cast<UMaterialInterface>(PaintPath->TryLoad()) : nullptr;
 		}
+		Batch.Model = Model;
 		Batch.bCar = Model.StartsWith(TEXT("SM_Car"));
 		Batch.bTree = Model.StartsWith(TEXT("SM_Tree"));
 		Batch.bFlat = Model.StartsWith(TEXT("SM_Road"));
@@ -159,7 +161,42 @@ void AStreetScene::BeginPlay()
 			C->SetCastShadow(false);
 		}
 		C->AddInstances(Batch.At, false, true);
+		if (Batch.bCar)
+		{
+			CarComponents.Add(C, Batch.Model);
+		}
 	}
 	UE_LOG(LogStreetScene, Log, TEXT("Street scene: %d things placed%s%s"), Count,
 		Missing.IsEmpty() ? TEXT("") : TEXT("; models not imported yet: "), *FString::Join(Missing, TEXT(", ")));
+}
+
+bool AStreetScene::TakeCar(const FVector& At, float Reach, FTransform& OutPlace, FString& OutModel, UMaterialInterface*& OutPaint)
+{
+	UHierarchicalInstancedStaticMeshComponent* Best = nullptr;
+	int32 BestIndex = INDEX_NONE;
+	double BestD = Reach;
+	for (const TPair<UHierarchicalInstancedStaticMeshComponent*, FString>& Entry : CarComponents)
+	{
+		for (const int32 Index : Entry.Key->GetInstancesOverlappingSphere(At, Reach, true))
+		{
+			FTransform Place;
+			Entry.Key->GetInstanceTransform(Index, Place, true);
+			const double D = FVector::Dist2D(Place.GetLocation(), At);
+			if (D < BestD)
+			{
+				Best = Entry.Key;
+				BestIndex = Index;
+				BestD = D;
+				OutPlace = Place;
+				OutModel = Entry.Value;
+				OutPaint = Entry.Key->GetMaterial(0);
+			}
+		}
+	}
+	if (!Best)
+	{
+		return false;
+	}
+	Best->RemoveInstance(BestIndex);
+	return true;
 }

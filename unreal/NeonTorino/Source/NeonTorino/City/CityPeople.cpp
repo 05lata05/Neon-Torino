@@ -1,11 +1,7 @@
 #include "CityPeople.h"
 
-#include "AssetRegistry/AssetRegistryModule.h"
-#include "AssetRegistry/IAssetRegistry.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -14,13 +10,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCityPeople, Log, All);
 
 namespace
 {
-	// art/ASSETS.md, A6: names and heights; hips and shoulders for someone 1.75 m tall
-	const TCHAR* const PersonNames[] = {TEXT("SM_Person_A"), TEXT("SM_Person_B"), TEXT("SM_Person_C"), TEXT("SM_Person_D")};
-	constexpr float PersonHeights[] = {178.f, 168.f, 172.f, 166.f};
-	constexpr int32 NumLooks = UE_ARRAY_COUNT(PersonNames);
-	constexpr float HipSide = 9.5f, HipUp = 90.f, ShoulderSide = 19.8f, ShoulderUp = 140.f;
 	constexpr float CapsuleRadius = 28.f, CapsuleHalfHeight = 86.f;
-	constexpr float StepCycle = 145.f; // cm walked in two steps
 	constexpr float FallTime = 25.f;   // seconds someone stays on the ground
 }
 
@@ -35,7 +25,7 @@ void ACityPeople::BeginPlay()
 {
 	Super::BeginPlay();
 	Random.Initialize(FMath::Rand());
-	if (!FindArt() || !ReadStreets())
+	if (!ReadStreets())
 	{
 		SetActorTickEnabled(false);
 		return;
@@ -44,41 +34,18 @@ void ACityPeople::BeginPlay()
 	int32 Placed = 0;
 	for (int32 i = 0; i < People.Num(); ++i)
 	{
-		People[i].Look = Random.RandRange(0, NumLooks - 1);
-		People[i].Speed = Random.FRandRange(105.f, 155.f) * (People[i].Look == NumLooks - 1 ? 0.7f : 1.f);
-		MakePerson(People[i]);
+		People[i].Look = Random.RandRange(0, FWalkingBody::NumLooks - 1);
+		People[i].Speed = Random.FRandRange(105.f, 155.f) * (People[i].Look == FWalkingBody::NumLooks - 1 ? 0.7f : 1.f);
+		if (!MakePerson(People[i]))
+		{
+			UE_LOG(LogCityPeople, Log, TEXT("People: the models are not imported yet, nobody on the streets"));
+			People.Reset();
+			SetActorTickEnabled(false);
+			return;
+		}
 		Placed += Spawn(i, true);
 	}
 	UE_LOG(LogCityPeople, Log, TEXT("People: %d on %d sides of streets"), Placed, Paths.Num() / 2);
-}
-
-bool ACityPeople::FindArt()
-{
-	IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
-	FARFilter Filter;
-	Filter.PackagePaths.Add(TEXT("/Game/Art"));
-	Filter.bRecursivePaths = true;
-	Filter.ClassPaths.Add(UStaticMesh::StaticClass()->GetClassPathName());
-	Registry.ScanPathsSynchronous({TEXT("/Game/Art")});
-	TArray<FAssetData> Assets;
-	Registry.GetAssets(Filter, Assets);
-	auto Find = [&Assets](const FString& Name) -> UStaticMesh*
-	{
-		const FAssetData* Asset = Assets.FindByPredicate([&Name](const FAssetData& A) { return A.AssetName == FName(*Name); });
-		return Asset ? Cast<UStaticMesh>(Asset->GetSoftObjectPath().TryLoad()) : nullptr;
-	};
-	for (const TCHAR* Name : PersonNames)
-	{
-		Trunks.Add(Find(Name));
-		Legs.Add(Find(FString(Name) + TEXT("_Leg")));
-		Arms.Add(Find(FString(Name) + TEXT("_Arm")));
-		if (!Trunks[Trunks.Num() - 1] || !Legs[Legs.Num() - 1] || !Arms[Arms.Num() - 1])
-		{
-			UE_LOG(LogCityPeople, Log, TEXT("People: %s not imported yet, nobody on the streets"), Name);
-			return false;
-		}
-	}
-	return true;
 }
 
 bool ACityPeople::ReadStreets()
@@ -136,9 +103,8 @@ bool ACityPeople::ReadStreets()
 	return !Paths.IsEmpty();
 }
 
-void ACityPeople::MakePerson(FCityPerson& Person)
+bool ACityPeople::MakePerson(FCityPerson& Person)
 {
-	const float K = PersonHeights[Person.Look] / 175.f;
 	Person.Capsule = NewObject<UCapsuleComponent>(this);
 	Person.Capsule->SetupAttachment(Root);
 	Person.Capsule->SetUsingAbsoluteLocation(true);
@@ -150,26 +116,7 @@ void ACityPeople::MakePerson(FCityPerson& Person)
 	Person.Capsule->SetNotifyRigidBodyCollision(true);
 	Person.Capsule->OnComponentHit.AddDynamic(this, &ACityPeople::OnPersonHit);
 	Person.Capsule->RegisterComponent();
-	auto Part = [&](UStaticMesh* Mesh, const FVector& At, bool bMirror)
-	{
-		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-		C->SetupAttachment(Person.Capsule);
-		C->SetMobility(EComponentMobility::Movable);
-		C->SetStaticMesh(Mesh);
-		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		C->SetRelativeLocation(At - FVector(0.f, 0.f, CapsuleHalfHeight)); // the capsule's origin is its middle
-		C->SetRelativeScale3D(FVector(1.f, bMirror ? -1.f : 1.f, 1.f));
-		C->RegisterComponent();
-		return C;
-	};
-	Person.Trunk = Part(Trunks[Person.Look], FVector::ZeroVector, false);
-	for (int32 i = 0; i < 4; ++i)
-	{
-		const bool bLeg = i < 2, bLeft = i % 2 == 1;
-		const FVector At(0.f, (bLeg ? HipSide : ShoulderSide) * (bLeft ? -K : K), (bLeg ? HipUp : ShoulderUp) * K);
-		// the models are the left ones as seen in Blender (+X): mirrored on the right
-		Person.Limbs.Add(Part(bLeg ? Legs[Person.Look] : Arms[Person.Look], At, !bLeft));
-	}
+	return Person.Body.Build(this, Person.Capsule, Person.Look, -CapsuleHalfHeight);
 }
 
 int32 ACityPeople::NextPath(int32 Index) const
@@ -269,18 +216,9 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 
 void ACityPeople::Pose(FCityPerson& Person)
 {
-	const float Phase = Person.Walked / StepCycle * 2.f * PI;
-	const float Swing = FMath::Sin(Phase);
-	const float Bob = 1.5f * FMath::Abs(FMath::Cos(Phase));
-	Person.Capsule->SetWorldLocationAndRotation(FVector(Person.P.X, Person.P.Y, GroundZ + CapsuleHalfHeight + Bob), FRotator(0.f, Person.Yaw, 0.f),
+	Person.Capsule->SetWorldLocationAndRotation(FVector(Person.P.X, Person.P.Y, GroundZ + CapsuleHalfHeight), FRotator(0.f, Person.Yaw, 0.f),
 		false, nullptr, ETeleportType::None);
-	for (int32 i = 0; i < Person.Limbs.Num(); ++i)
-	{
-		// opposite leg and arm go forward together
-		const bool bLeg = i < 2, bLeft = i % 2 == 1;
-		const float Angle = Swing * (bLeg ? 24.f : 18.f) * (bLeft == bLeg ? 1.f : -1.f);
-		Person.Limbs[i]->SetRelativeRotation(FRotator(Angle, 0.f, 0.f));
-	}
+	Person.Body.Swing(Person.Walked, 1.f);
 }
 
 void ACityPeople::Tick(float DeltaSeconds)

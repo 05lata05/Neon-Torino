@@ -1,7 +1,6 @@
 #include "CityTraffic.h"
 
-#include "AssetRegistry/AssetRegistryModule.h"
-#include "AssetRegistry/IAssetRegistry.h"
+#include "CarModels.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
 #include "Components/StaticMeshComponent.h"
@@ -10,20 +9,13 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "Materials/MaterialInstanceConstant.h"
+#include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCityTraffic, Log, All);
 
 namespace
 {
-	// wheel positions of art/ASSETS.md, A6
-	const FTrafficModel Models[] = {
-		{TEXT("SM_Car_Hatchback_Body"), 124.f, -124.f, 72.5f, 30.f, 198.f},
-		{TEXT("SM_Car_City_Tall_Body"), 117.f, -115.f, 68.5f, 29.f, 183.f},
-		{TEXT("SM_Car_SUV_Body"), 132.f, -130.f, 79.f, 33.5f, 210.f},
-	};
-	constexpr int32 NumModels = UE_ARRAY_COUNT(Models);
 	constexpr float LightCycle = 34.f, LightGreen = 14.f; // seconds
 	constexpr float CurveSpeed = 480.f;                   // cm/s in the junctions
 	constexpr float WreckTime = 20.f;                     // seconds a wreck stays
@@ -78,7 +70,7 @@ void ACityTraffic::BeginPlay()
 	int32 Placed = 0;
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
-		Cars[i].Model = Random.RandRange(0, NumModels - 1);
+		Cars[i].Model = Random.RandRange(0, CarModels::Num - 1);
 		MakeCar(Cars[i]);
 		Placed += Spawn(i, true);
 	}
@@ -248,37 +240,20 @@ bool ACityTraffic::ReadRoads()
 
 void ACityTraffic::FindArt()
 {
-	IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
-	FARFilter Filter;
-	Filter.PackagePaths.Add(TEXT("/Game/Art"));
-	Filter.bRecursivePaths = true;
-	Filter.ClassPaths.Add(UStaticMesh::StaticClass()->GetClassPathName());
-	Filter.ClassPaths.Add(UMaterialInstanceConstant::StaticClass()->GetClassPathName());
-	Registry.ScanPathsSynchronous({TEXT("/Game/Art")});
-	TArray<FAssetData> Assets;
-	Registry.GetAssets(Filter, Assets);
-	auto Find = [&Assets](const TCHAR* Name) -> UObject*
+	for (int32 i = 0; i < CarModels::Num; ++i)
 	{
-		const FAssetData* Asset = Assets.FindByPredicate([Name](const FAssetData& A) { return A.AssetName == FName(Name); });
-		return Asset ? Asset->GetSoftObjectPath().TryLoad() : nullptr;
-	};
-	for (const FTrafficModel& Model : Models)
-	{
-		BodyMeshes.Add(Cast<UStaticMesh>(Find(Model.Body)));
+		BodyMeshes.Add(CarModels::LoadBody(i));
 	}
-	WheelMesh = Cast<UStaticMesh>(Find(TEXT("SM_Car_Wheel")));
-	for (const TCHAR* Name : {TEXT("MI_Paint_White"), TEXT("MI_Paint_Silver"), TEXT("MI_Paint_Black"), TEXT("MI_Paint_Blue"), TEXT("MI_Paint_Red"), TEXT("MI_Paint_Teal")})
+	WheelMesh = CarModels::LoadWheel();
+	for (UMaterialInterface* Paint : CarModels::LoadPaints())
 	{
-		if (UMaterialInterface* Paint = Cast<UMaterialInterface>(Find(Name)))
-		{
-			Paints.Add(Paint);
-		}
+		Paints.Add(Paint);
 	}
 }
 
 void ACityTraffic::MakeCar(FTrafficCar& Car)
 {
-	const FTrafficModel& Model = Models[Car.Model];
+	const FCarModel& Model = CarModels::Get(Car.Model);
 	UStaticMesh* Mesh = BodyMeshes[Car.Model];
 	Car.Body = NewObject<UStaticMeshComponent>(this);
 	Car.Body->SetupAttachment(Root);
@@ -443,7 +418,7 @@ float ACityTraffic::SweepAhead(const FTrafficCar& Car) const
 {
 	const float Reach = 600.f + Car.Speed * 2.f;
 	const FVector Dir(Car.Dir.X, Car.Dir.Y, 0.f);
-	const FVector Start = FVector(Car.P.X, Car.P.Y, RoadZ + 80.f) + Dir * (Models[Car.Model].HalfLength + 40.f);
+	const FVector Start = FVector(Car.P.X, Car.P.Y, RoadZ + 80.f) + Dir * (CarModels::Get(Car.Model).HalfLength + 40.f);
 	FCollisionObjectQueryParams Objects;
 	Objects.AddObjectTypesToQuery(ECC_Pawn);
 	Objects.AddObjectTypesToQuery(ECC_Vehicle);
@@ -467,7 +442,7 @@ void ACityTraffic::Pose(FTrafficCar& Car, float Dt)
 	const FVector At(Car.P.X, Car.P.Y, RoadZ + (bModel ? 0.f : 75.f)); // the models have their pivot on the ground
 	const float Before = float(Car.Body->GetComponentRotation().Yaw);
 	Car.Body->SetWorldLocationAndRotation(At, FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::None);
-	const FTrafficModel& Model = Models[Car.Model];
+	const FCarModel& Model = CarModels::Get(Car.Model);
 	Car.Spin = FMath::Fmod(Car.Spin + FMath::RadiansToDegrees(Car.Speed * Dt / Model.WheelRadius), 360.f);
 	// front wheels: the angle that makes the car turn as it does (bicycle model)
 	const float Turn = Dt > 0.f && Car.Speed > 30.f ? FMath::DegreesToRadians(FMath::FindDeltaAngleDegrees(Before, Yaw)) / (Car.Speed * Dt) : 0.f;
@@ -510,7 +485,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 	const FEdge& NextEdge = Edges[Car.Next];
 	FNode& Node = Nodes[Edge.To];
 	const float LaneLength = FMath::Max(1.f, float(FVector2D::Distance(A, B)));
-	const float HalfLength = Models[Car.Model].HalfLength;
+	const float HalfLength = CarModels::Get(Car.Model).HalfLength;
 	const float Bend = float(FVector2D::DotProduct(Edge.Dir, NextEdge.Dir));
 
 	float Target = Car.bTurning ? (Bend > 0.9f ? Edge.Limit : CurveSpeed) : Edge.Limit;
@@ -583,7 +558,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 		{
 			continue;
 		}
-		StopWithin(float(Ahead) - HalfLength - Models[Other.Model].HalfLength - 180.f);
+		StopWithin(float(Ahead) - HalfLength - CarModels::Get(Other.Model).HalfLength - 180.f);
 	}
 	// everything else: the player, people, trams, wrecks of others
 	if (Now >= Car.NextSweep)
@@ -666,6 +641,31 @@ void ACityTraffic::Tick(float DeltaSeconds)
 			Spawn(i, false); // about once a second
 		}
 	}
+}
+
+bool ACityTraffic::TakeCar(const FVector& At, float Reach, FTransform& OutPlace, int32& OutModel, UMaterialInterface*& OutPaint)
+{
+	int32 Best = INDEX_NONE;
+	double BestD = Reach;
+	for (int32 i = 0; i < Cars.Num(); ++i)
+	{
+		const double D = FVector2D::Distance(Cars[i].P, FVector2D(At.X, At.Y));
+		if (Cars[i].Edge != INDEX_NONE && Cars[i].WreckedAt < 0.f && Cars[i].Speed < 300.f && D < BestD)
+		{
+			Best = i;
+			BestD = D;
+		}
+	}
+	if (Best == INDEX_NONE)
+	{
+		return false;
+	}
+	UStaticMeshComponent* Body = Cars[Best].Body;
+	OutPlace = FTransform(Body->GetComponentRotation(), Body->GetComponentLocation());
+	OutModel = Cars[Best].Model;
+	OutPaint = Body->GetMaterial(0);
+	Spawn(Best, false); // its place in the traffic goes to another car, out of sight
+	return true;
 }
 
 void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)

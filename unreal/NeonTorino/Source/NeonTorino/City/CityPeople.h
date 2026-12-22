@@ -17,11 +17,10 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "SantaRitaData.h"
+#include "WalkingBody.h"
 #include "CityPeople.generated.h"
 
 class UCapsuleComponent;
-class UStaticMesh;
-class UStaticMeshComponent;
 
 USTRUCT()
 struct FCityPerson
@@ -32,10 +31,7 @@ struct FCityPerson
 	TObjectPtr<UCapsuleComponent> Capsule = nullptr;
 
 	UPROPERTY()
-	TObjectPtr<UStaticMeshComponent> Trunk = nullptr;
-
-	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> Limbs; // right leg, left leg, right arm, left arm
+	FWalkingBody Body;
 
 	int32 Look = 0;
 	int32 Path = INDEX_NONE, Next = INDEX_NONE;
@@ -93,23 +89,13 @@ private:
 	UPROPERTY()
 	TArray<FCityPerson> People;
 
-	UPROPERTY()
-	TArray<TObjectPtr<UStaticMesh>> Trunks;
-
-	UPROPERTY()
-	TArray<TObjectPtr<UStaticMesh>> Legs;
-
-	UPROPERTY()
-	TArray<TObjectPtr<UStaticMesh>> Arms;
-
 	TArray<FPath> Paths;
 	TArray<TArray<int32>> Leaving; // paths by the node they start from
 	FRandomStream Random;
 	float GroundZ = 6.f;
 
 	bool ReadStreets();
-	bool FindArt();
-	void MakePerson(FCityPerson& Person);
+	bool MakePerson(FCityPerson& Person);
 	bool Spawn(int32 Index, bool bAnywhere);
 	int32 NextPath(int32 Path) const;
 	// where a strip meets the next one

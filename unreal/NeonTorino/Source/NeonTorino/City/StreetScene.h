@@ -19,6 +19,7 @@
 #include "StreetScene.generated.h"
 
 class UHierarchicalInstancedStaticMeshComponent;
+class UMaterialInterface;
 class UStaticMesh;
 
 UCLASS()
@@ -55,6 +56,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
 	float TreeCullDistance = 80000.f;
 
+	// the player steals the nearest parked car within Reach (cm): it disappears, the caller puts a vehicle in its place
+	bool TakeCar(const FVector& At, float Reach, FTransform& OutPlace, FString& OutModel, UMaterialInterface*& OutPaint);
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -63,6 +67,7 @@ private:
 	TObjectPtr<USceneComponent> Root;
 
 	FSantaRitaData Data;
+	TMap<UHierarchicalInstancedStaticMeshComponent*, FString> CarComponents; // parked cars: component -> model name
 
 	// the models and materials imported under /Game/Art, by asset name
 	static void ListArt(UClass* Class, TMap<FName, FSoftObjectPath>& Out);
