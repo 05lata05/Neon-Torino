@@ -33,6 +33,7 @@ SCENE = ROOT / 'data' / 'santa_rita_street_scene.json'
 SCATTER = ROOT / 'unreal' / 'import' / 'santa_rita_scatter.json'
 GAMEPLAY = ROOT / 'unreal' / 'import' / 'santa_rita_data.json'
 WIDTH = {'P': 15, 'S': 11, 'T': 9, 'V': 5, 'X': 8, 'R': 7.5}  # RW of tools/export_gltf.mjs
+MIN_STREET = 7.5  # the same as in tools/export_gltf.mjs
 TAKEN = 0.82
 CARS = (['SM_Car_Hatchback'] * 9 + ['SM_Car_City_Tall'] * 7 + ['SM_Car_SUV'] * 6)
 PAINTS = ['Paint_White'] * 6 + ['Paint_Silver'] * 6 + ['Paint_Black'] * 5 + ['Paint_Blue'] * 3 + ['Paint_Red'] * 2 + ['Paint_Teal']
@@ -42,11 +43,12 @@ def gameplay():
     return json.loads(GAMEPLAY.read_text(encoding='utf-8'))
 
 
-def road_width(cls, lanes, oneway):
+def road_width(cls, lanes):
     """The same rule as tools/export_gltf.mjs."""
+    w = WIDTH[cls]
     if lanes > 0 and cls not in 'XV':
-        return min(18, max(WIDTH[cls] * 0.6, lanes * 3.3 + 1.5))
-    return 6 if cls == 'R' and oneway else WIDTH[cls]
+        w = min(18, max(w * 0.6, lanes * 3.3 + 1.5))
+    return max(w, MIN_STREET) if cls in 'RT' else w
 
 
 def number(text):
@@ -259,7 +261,7 @@ def layout(scene):
         return any(in_ring(p, r) for r in houses.get((int(p[0] // 40), int(p[1] // 40)), ()))
     roads = [r for r in scene['roads'] if not r['bridge']]
     for n, r in enumerate(roads):
-        r['w'] = road_width(r['cls'], r['lanes'], r['oneway'])
+        r['w'] = road_width(r['cls'], r['lanes'])
         for a, b in zip(r['pts'], r['pts'][1:]):
             streets.add(a, b, r['w'], n)
         for k in r['junctions']:
@@ -277,7 +279,7 @@ def layout(scene):
         length = math.dist(a, b)
         if length < 0.1:
             continue
-        w = road_width(street['class'], street['lanes'] or 0, street['oneway'])
+        w = road_width(street['class'], street['lanes'] or 0)
         usable = max(1.0, w / 2 - (2.1 if w >= 9 else 1.3))
         if not street['oneway']:
             offsets = [min(3.5, max(1.0, usable / 2))]
@@ -490,7 +492,7 @@ def layout(scene):
         if length < 1:
             continue
         d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
-        w = road_width(street['class'], street['lanes'] or 0, street['oneway'])
+        w = road_width(street['class'], street['lanes'] or 0)
         sides = []
         for s in (1, -1):
             best = (0.12, 0)  # at most 12% of the way in trouble

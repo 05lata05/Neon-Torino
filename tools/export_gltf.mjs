@@ -412,11 +412,13 @@ for (const a of DATA.A) {
 }
 
 const RW = { P: 15, S: 11, T: 9, R: 7.5, V: 5, X: 8 };
+// OSM's `lanes` leaves out the parked cars: a one-lane street is still wide enough for them and for a car passing
+const MIN_STREET = 7.5;
 const roadReach = []; // half the road plus its sidewalk, for the facade kit's street walls
 for (const r of roads) {
   let w = RW[r.cls] || 7;
   if (r.lanes > 0 && r.cls !== 'X' && r.cls !== 'V') w = Math.min(18, Math.max(RW[r.cls] * 0.6, r.lanes * 3.3 + 1.5));
-  else if (r.cls === 'R' && r.oneway !== 0) w = 6;
+  if (r.cls === 'R' || r.cls === 'T') w = Math.max(w, MIN_STREET);
   if (r.cls !== 'V') ribbon('Sidewalks', 'Sidewalk', r.pts, w + 6, 0.05);
   roadReach.push({ pts: r.pts, reach: r.cls === 'V' ? w / 2 : w / 2 + 3 });
   ribbon('Roads', r.cls === 'V' ? 'Path' : 'Asphalt', r.pts, w, 0.08);

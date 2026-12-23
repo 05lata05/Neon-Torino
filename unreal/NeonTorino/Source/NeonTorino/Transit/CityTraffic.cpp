@@ -139,9 +139,9 @@ bool ACityTraffic::ReadRoads()
 		{
 			Street.Width = FMath::Min(18.f, FMath::Max(Base * 0.6f, float(Lanes) * 3.3f + 1.5f));
 		}
-		else if (Class == TEXT("R") && Street.bOneWay)
+		if (Class == TEXT("R") || Class == TEXT("T"))
 		{
-			Street.Width = 6.f;
+			Street.Width = FMath::Max(Street.Width, 7.5f); // room for the parked cars, which OSM's lanes leave out
 		}
 		Street.Limit = float(Limit) * 27.78f; // km/h -> cm/s
 		Streets.Add(Street);

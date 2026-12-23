@@ -164,12 +164,11 @@ void ACityProps::LoadStreets()
 	{
 		const TSharedPtr<FJsonObject> Street = V->AsObject();
 		FString Class = TEXT("R");
-		double Lanes = 0, OneWay = 0;
+		double Lanes = 0;
 		if (Street.IsValid())
 		{
 			Street->TryGetStringField(TEXT("class"), Class);
 			Street->TryGetNumberField(TEXT("lanes"), Lanes);
-			Street->TryGetNumberField(TEXT("oneway"), OneWay);
 		}
 		const float Base = Class == TEXT("P") ? 15.f : Class == TEXT("S") ? 11.f : Class == TEXT("T") ? 9.f : Class == TEXT("V") ? 5.f : Class == TEXT("X") ? 8.f : 7.5f;
 		float W = Base;
@@ -177,9 +176,9 @@ void ACityProps::LoadStreets()
 		{
 			W = FMath::Min(18.f, FMath::Max(Base * 0.6f, float(Lanes) * 3.3f + 1.5f));
 		}
-		else if (Class == TEXT("R") && OneWay != 0)
+		if (Class == TEXT("R") || Class == TEXT("T"))
 		{
-			W = 6.f;
+			W = FMath::Max(W, 7.5f); // room for the parked cars, which OSM's lanes leave out
 		}
 		StreetHalfWidth.Add(W * 50.f); // half, in cm
 	}
