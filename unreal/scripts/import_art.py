@@ -368,7 +368,7 @@ def place_landmarks():
         landmarks = json.load(f)['landmarks']
     # World Partition keeps in memory only the actors near the camera: load the landmarks and their volumes first
     partition = unreal.WorldPartitionBlueprintLibrary
-    wanted = tuple(landmarks) + tuple(info['hides'] + '_' for info in landmarks.values())
+    wanted = tuple(landmarks) + tuple(info['hides'] + '_' for info in landmarks.values() if info.get('hides'))
     guids = [d.guid for d in partition.get_actor_descs() if any(w in str(d.label) for w in wanted)]
     if guids:
         partition.load_actors(guids)
@@ -398,6 +398,8 @@ def place_landmarks():
         if (actor.get_actor_location() - where).length() > 1.0 or abs(actor.get_actor_rotation().yaw - turn.yaw) % 360.0 > 0.1:
             actor.set_actor_location_and_rotation(where, turn, False, False)
             changed = True
+        if not info.get('hides'):
+            continue  # it stands on open ground: no generated volume to replace
         volumes = [a for a in actors if str(a.get_folder_path()) == CITY_FOLDER
                    and (info['hides'] + '_') in a.get_actor_label()]
         if not volumes:

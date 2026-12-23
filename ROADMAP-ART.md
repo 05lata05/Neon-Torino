@@ -87,7 +87,7 @@ The owner's places:
 - [ ] Piazza Santa Rita (needs review): paving, flower beds, churchyard and steps, benches, lamps, light on the facade of the Santuario; no tree in front of the main door (~2)
 - [ ] Parco Rignon and Villa Amoretti (needs review): the villa (public library), Arancera, Sala dei Centomila, Centro d'incontro, gates, paths, rows of limes, playground, carousel (~4)
 - [ ] Circolo della Stampa Sporting, corso Agnelli 45 (needs review): club house, tennis stadium and its stand, clay and hard courts with fences and nets, outdoor pool, entrance (OSM `w106227756`, 5.5 ha) (~4)
-- [ ] Giardino Tina Anselmi (needs review): paths, rows of trees, playground, fenced and lit basketball court, drinking fountain (OSM `w787876930`, 0.6 ha) (~1.5)
+- [x] Giardino Tina Anselmi (needs review): paths, rows of trees, playground, fenced and lit basketball court, drinking fountain (OSM `w787876930`, 0.6 ha) (~1.5)
 - [ ] Via San Marino 11 and its inner garden (needs review): the 8-storey block with staircases A, B, C (OSM `w287706745`), balconies, entrances, garden. No names on the doorbells; the garden is not described in OSM: photos needed (~2)
 - [ ] Romo, the kebab shop in via San Marino (needs review): shop front, sign, counter seen through the window (OSM `n1913734830`). A real shop: scenery only, never the target of a crime mission (`docs/REALISM.md`) (~1)
 

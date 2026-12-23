@@ -29,6 +29,8 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_RoofTiles_Coppi` | curved clay tiles | pitched roofs `Roof_Tiles` | model |
 | `M_Roof_Flat` | bitumen / gravel flat roof | flat roofs `Roof` | model |
 | `M_Asphalt_City`, `M_Asphalt_Sidewalk` | road and sidewalk asphalt with patches | `Asphalt`, `Sidewalk` | model |
+| `M_Paving_Blocks`, `M_Ground_Planes` | interlocking concrete blocks; bare earth with dry grass and plane leaves | gardens (A7) | model |
+| `M_Marble_White`, `M_Rubber_Play` | name plates; soft floor of the playgrounds | gardens (A7) | model |
 | `M_Porphyry_Cobbles` | porphyry setts (tram stops, squares) | `Path`, squares | model |
 | `M_Luserna_Stone` | Luserna stone kerbs and slabs | kerbs, bases | model |
 | `M_Grass_Park`, `M_Gravel_Park` | park lawn, park paths | `Grass`, `Path` | model |
@@ -50,6 +52,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 |---|---|---|---|---|---|---|
 | `SM_Tree_Tilia_A`, `_B` (lime) | ~10 tall (code scales 0.7–1.2) | base of the trunk | 20k tris + leaf cards | S | model | 666 single trees, ~5000 along the mapped rows |
 | `SM_Tree_Platanus_A` (plane tree) | ~14 tall | base of the trunk | 20k | S | model | boulevards |
+| `SM_Hedge_Park` (evergreen bush, in rows it is a hedge) | 2.0 long, 1.1 deep, 2.0 tall | base centre / long side | 6k | S | model | 9 |
 | `SM_Lamp_Turin_A` | pole 7.0, arm 1.3 towards front | base of the pole / arm side | 3k | S | model | 34 |
 | `SM_Bench_Turin` | 1.8 long, 0.5 deep, seat 0.45 high | centre of the base / seat side | 2k | M | model | 256 |
 | `SM_Bin_Street` | Ø 0.5, 0.9 tall | base centre / opening side | 1k | S | model | 52 |
@@ -114,6 +117,16 @@ kit is drawn (`unreal/scripts/facade_materials.py`).
 Pivot of the Santuario: middle of the front, front = Blender's −Y. The others lie along the city's axes (Blender +X =
 east, +Y = north). Where each one goes and which generated volume it replaces: `art/placements.json`, read by
 `unreal/scripts/import_art.py`.
+
+## Places of Santa Rita (A7)
+
+| Asset | Based on | Budget | Detail | Status |
+|---|---|---|---|---|
+| `SM_Giardino_Tina_Anselmi` (ground, paths, kerbs, basketball court, playground, marble plate) | OSM outline, paths and court; aerial and press photos | 60k | M | model |
+
+Folder `art/exports/Landmarks/`. Pivot and front are in `art/placements.json`; a place on open ground has no `hides`.
+Trees, benches, bins, lamps and hedges of a place are not in its mesh: its script lists them under `props` in the same
+file and `python tools/street_scene.py --layout` puts them in the game.
 
 ## Vehicles and people (A6)
 

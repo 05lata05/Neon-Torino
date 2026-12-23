@@ -5,7 +5,7 @@
 
 Photographic sets come from Poly Haven (CC0, credited in docs/CREDITS.md): colour toned to the target of the exporter's
 materials, OpenGL normal, ORM = Poly Haven's "arm" map (occlusion, roughness, metallic). Painted metal, glass, rubber,
-lights, leaves, the facade trim sheet and the signs are generated here (invented details: their colours, chosen by eye
+lights, leaves, the facade trim sheet, the signs, the garden paving, its earth and the marble are generated here (invented details: their colours, chosen by eye
 to look like Santa Rita, and every pattern in them).
 """
 import io
@@ -71,6 +71,7 @@ PAINT = {
     'Rubber_Black': ('#151515', 0.85, 0.0, 0.2, 0.3),
     'Light_White': ('#fff6e0', 0.2, 0.0, 0.0, 0.0),
     'Light_Red': ('#c0120e', 0.2, 0.0, 0.0, 0.0),
+    'Rubber_Play': ('#8a3f33', 0.92, 0.0, 0.35, 0.6),
     'Calibration_Body': ('#35618c', 0.4, 0.0, 0.0, 0.0),
     'Calibration_Arrow': ('#f9be41', 0.3, 0.0, 0.0, 0.0),
     'Calibration_Letter': ('#f6fbff', 0.25, 0.0, 0.0, 0.0),
@@ -329,7 +330,60 @@ def clock():
     write('Clock_Face', 'ORM', np.dstack([one, one * 0.35, one * 0]), 'png')
 
 
+def paving():
+    """Interlocking concrete blocks, 20 x 10 cm in staggered rows, grey-brown and worn (paths of the gardens)."""
+    s, metres = 1024, 2.0
+    y, x = np.mgrid[0:s, 0:s] * (metres / s)
+    row = np.floor(y / 0.1).astype(int)
+    u = np.mod(x + 0.1 * (row % 2) + 0.012 * np.sin(y * 2 * np.pi / 0.1), metres)  # the wavy side of the blocks
+    col = np.floor(u / 0.2).astype(int)
+    gap = np.minimum(np.minimum(np.mod(u, 0.2), 0.2 - np.mod(u, 0.2)), np.minimum(np.mod(y, 0.1), 0.1 - np.mod(y, 0.1)))
+    top = np.clip(gap / 0.008, 0, 1)
+    tone = np.random.default_rng(21).uniform(0.86, 1.12, (20, 10))[row % 20, col % 10]
+    big, fine = noise(s, 2.2, 22), noise(s, 0.5, 23)
+    a = rgb('#8f8376') * (tone * (0.72 + 0.3 * big + 0.25 * fine) * (0.5 + 0.5 * top))[..., None]
+    write('Paving_Blocks', 'BaseColor', a, 'jpg')
+    write('Paving_Blocks', 'Normal', normal_from(top * 2.2 + fine * 0.5, 1.0), 'jpg')
+    write('Paving_Blocks', 'ORM', np.dstack([0.6 + 0.4 * top, np.clip(0.8 + 0.2 * fine, 0, 1), 0 * top]), 'jpg')
+
+
+def ground():
+    """Bare earth under the plane trees: thin dry grass, pebbles and some fallen leaves."""
+    s, metres = 1024, 3.0
+    rng = np.random.default_rng(31)
+    big, mid, fine = noise(s, 2.4, 32), noise(s, 1.3, 33), noise(s, 0.2, 34)
+    grass = np.clip((big - 0.5) * 4 + 0.35 + (fine - 0.5) * 1.5, 0, 1)[..., None]
+    a = (rgb('#8d7657') * (1 - grass) + rgb('#77784a') * grass) * (0.62 + 0.45 * mid + 0.3 * fine)[..., None]
+    height = mid * 1.5 + fine * 0.8
+    t = np.linspace(-np.pi, np.pi, 181)  # five pointed lobes and a stalk
+    outline = 0.34 + sum(k * np.exp(-np.abs(t - c) / 0.2) for c, k in ((0, 0.66), (0.95, 0.56), (-0.95, 0.56), (1.9, 0.34), (-1.9, 0.34)))
+    outline += 0.75 * (np.abs(t) > 3.08)
+    yy, xx = np.mgrid[0:s, 0:s]
+    for _ in range(70):
+        cx, cy, size, turn = rng.uniform(0, s), rng.uniform(0, s), rng.uniform(0.06, 0.11) * s / metres, rng.uniform(0, 2 * np.pi)
+        dx, dy = np.mod(xx - cx + s / 2, s) - s / 2, np.mod(yy - cy + s / 2, s) - s / 2
+        k = np.hypot(dx, dy) < size * np.interp(np.mod(np.arctan2(dx, -dy) + turn, 2 * np.pi) - np.pi, t, outline)
+        colour = rgb(['#9a6a38', '#7d5430', '#b08a4c'][int(rng.integers(3))]) * rng.uniform(0.8, 1.15)
+        a[k] = (colour * (0.8 + 0.4 * mid[..., None]))[k]
+        height[k] = 2.6 + 0.4 * mid[k]
+    write('Ground_Planes', 'BaseColor', a, 'jpg')
+    write('Ground_Planes', 'Normal', normal_from(height, 1.0), 'jpg')
+    write('Ground_Planes', 'ORM', np.dstack([0.75 + 0.25 * mid, 0.88 + 0.1 * fine, 0 * mid]), 'jpg')
+
+
+def marble():
+    """White marble with soft grey veins (name plates of the gardens)."""
+    s = 512
+    a, b = noise(s, 2.6, 41), noise(s, 2.0, 42)
+    vein = np.exp(-np.abs(a - 0.5) * 38) * 0.6 + np.exp(-np.abs(b - 0.47) * 60) * 0.4
+    write('Marble_White', 'BaseColor', rgb('#e3e3e1') * (1 - 0.34 * vein * (0.4 + b) - 0.05 * a)[..., None], 'jpg')
+    write('Marble_White', 'ORM', np.dstack([0 * a + 1, 0.35 + 0.15 * b, 0 * a]), 'jpg')
+
+
 SPECIAL = {
+    'Paving_Blocks': (paving, 2.0),
+    'Ground_Planes': (ground, 3.0),
+    'Marble_White': (marble, 1.0),
     'Clock_Face': (clock, 2.7),
     'Facade_Trim': (trim, 2.0),
     'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 300, 5), 1.0),

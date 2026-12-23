@@ -13,6 +13,7 @@ distance from the axis (metres) on the right, on the left (0: no room)], nodes o
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
 (blue lines), rows of trees and their genus when mapped, position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
+From art/placements.json: what the art track puts in the places it models (`props`), instead of the generated trees.
 Invented details: trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
 model's size; rows without a genus are plane trees along the main roads (class P), limes elsewhere; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
 2.6 m side by side); the distance from the kerb (half on it in streets narrower than 9 m); cars in car parks in rows; crossings are zebras 3 m long as wide as the
@@ -30,6 +31,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from build_map import ROAD_CLS, load_osm, to_xy  # noqa: E402
 
 SCENE = ROOT / 'data' / 'santa_rita_street_scene.json'
+PLACES = ROOT / 'art' / 'placements.json'
 SCATTER = ROOT / 'unreal' / 'import' / 'santa_rita_scatter.json'
 GAMEPLAY = ROOT / 'unreal' / 'import' / 'santa_rita_data.json'
 WIDTH = {'P': 15, 'S': 11, 'T': 9, 'V': 5, 'X': 8, 'R': 7.5}  # RW of tools/export_gltf.mjs
@@ -297,6 +299,11 @@ def layout(scene):
             return False
         return not built(p)
 
+    # places of the art track with their own trees, benches, lamps (art/placements.json)
+    places = json.loads(PLACES.read_text(encoding='utf-8')).get('props', {}).values()
+
+    def dressed(p):
+        return any(in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0 for r in (i['instead'] for i in places))
     # rows of trees, before the cars: these must leave them free
     trunks = Grid()
     for t in game['streetFurniture']['trees']:
@@ -325,8 +332,10 @@ def layout(scene):
                 trunks.add(p, 1.5)
                 cars.add(p, 0.35)
                 plane = genus == 'Platanus' or (not genus and main)
-                put('SM_Tree_Platanus_A' if plane else rnd.choice(['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B']), p, rnd.uniform(0, 6.283),
-                    rnd.uniform(0.75, 1.15))
+                tree = ('SM_Tree_Platanus_A' if plane else rnd.choice(['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B']), p, rnd.uniform(0, 6.283),
+                        rnd.uniform(0.75, 1.15))
+                if not dressed(p):
+                    put(*tree)
             run -= length
 
     def park(p, angle, n, length, front_free=None):
@@ -468,6 +477,9 @@ def layout(scene):
             if kind == 'container':  # they stand in rows of three
                 for k in (-1, 1):
                     put(model, (p[0] - math.sin(angle) * 1.6 * k, p[1] + math.cos(angle) * 1.6 * k), angle)
+    for place in places:
+        for model, rows_ in place['instances'].items():
+            out.setdefault(model, []).extend(rows_)
     # where people walk: on each side of every street, the free strip nearest to the kerb
     things = Grid()
     for key, rows_ in out.items():

@@ -25,7 +25,7 @@ class StreetSceneTest(unittest.TestCase):
     def test_every_model_and_paint_exists(self):
         for key in self.result['instances']:
             model, _, paint = key.partition('|')
-            folder = 'Vehicles' if model.startswith('SM_Car') else 'Trees' if model.startswith('SM_Tree') else 'Props'
+            folder = 'Vehicles' if model.startswith('SM_Car') else 'Trees' if model.startswith(('SM_Tree', 'SM_Hedge')) else 'Props'
             self.assertTrue((ROOT / 'art/exports' / folder / (model + '.fbx')).is_file(), model)
             if paint:
                 self.assertTrue((ROOT / 'art/textures' / paint).is_dir(), paint)

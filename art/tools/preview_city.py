@@ -32,6 +32,9 @@ VIEWS = {
     'Via_Tripoli': ((-93.5, 176, 1.7), (-141, 293, 6.5), 26, 170),
     'Tram': ((312, 128, 1.8), (268, 196, 2.6), 32, 170),
     'Stadio': ((395, 372, 30), (290, 500, 12), 30, 150),
+    'Tina_Anselmi': ((-809.2, 777.6, 1.75), (-845, 759, 1.3), 26, 110),
+    'Tina_Anselmi_Court': ((-826, 727.5, 1.75), (-858, 733, 2.0), 22, 110),
+    'Tina_Anselmi_Above': ((-775, 835, 62), (-822, 754, 0), 30, 110),
 }
 TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
 WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',
@@ -246,7 +249,7 @@ def main():
         eye, target, lens, radius = VIEWS[name]
         nt.reset()
         landmarks = json.loads((nt.ART / 'placements.json').read_text(encoding='utf-8'))['landmarks']
-        city([i['hides'] for i in landmarks.values()])
+        city([i['hides'] for i in landmarks.values() if i.get('hides')])
         lift_islands()
         art = meshes()
         centre = ((eye[0] + target[0]) / 2, (eye[1] + target[1]) / 2)

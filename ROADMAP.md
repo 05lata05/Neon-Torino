@@ -98,7 +98,8 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
 
 ## U3 · Driving and chases
 Goal: driving around Santa Rita must be fun on its own. Numbers from the browser game's `src/config.js` as a start.
-- [ ] Streets wide enough to drive (first of all): one-lane streets are 4.8 m wide with cars parked on both sides, often less than 2.5 m free, and a car does not pass. Carriageway of at least 7.5 m for classes R and T in the four places with the width rule (`tools/export_gltf.mjs`, `tools/street_scene.py`, `Transit/CityTraffic`, `City/CityProps`), city and street scene exported again, a test on the free width, then driven in Unreal (local) (needs review) (~0.5)
+- [x] Streets wide enough to drive (first of all): one-lane streets were 4.8 m wide with cars parked on both sides, often less than 2.5 m free, and a car did not pass. Carriageway of at least 7.5 m for classes R and T in the four places with the width rule (`tools/export_gltf.mjs`, `tools/street_scene.py`, `Transit/CityTraffic`, `City/CityProps`), city and street scene exported again, a test on the free width (~0.5)
+- [ ] Drive the wider streets in Unreal: one-way side streets with cars on both sides, diagonal parking (local) (needs review) (~0.1)
 - Driving physics (Chaos Vehicles; today the car is the one of Unreal's template), in steps:
   - [ ] The player's car: weight, grip, suspension, brakes, handbrake and steering that softens with speed, tuned in Santa Rita's streets; numbers in one data file (local) (~1.5)
   - [ ] Surfaces: asphalt, porphyry setts, grass, tram rails and wet road with their own grip and sound; kerbs one can climb slowly (local) (~1)
