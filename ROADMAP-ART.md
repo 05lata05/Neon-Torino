@@ -85,7 +85,7 @@ What no photo shows is invented and declared. Order: the owner's six places firs
 
 The owner's places:
 - [ ] Piazza Santa Rita (needs review): paving, flower beds, churchyard and steps, benches, lamps, light on the facade of the Santuario; no tree in front of the main door (~2)
-- [x] Parco Rignon and Villa Amoretti (needs review): the villa (public library), Arancera, Sala dei Centomila, Centro d'incontro, gates, paths, rows of limes, playground, carousel. Not yet seen in Unreal; back of the villa, Sala dei Centomila, kiosks and play equipment are invented: photos welcome (~4)
+- [x] Parco Rignon and Villa Amoretti (needs review): the villa (public library), Arancera, Sala dei Centomila, Centro d'incontro, gates, paths, rows of limes, playground, carousel. Walked through in Unreal; back of the villa, Sala dei Centomila, kiosks and play equipment are invented: photos welcome (~4)
 - [x] Circolo della Stampa Sporting, corso Agnelli 45 (needs review): club house with its hall, indoor courts, brick tennis stadium, clay courts with fences and nets, pool to wade through, changing rooms, pitches, both gates (OSM `w106227756`, 5.5 ha), all to walk through. Heights and the inside of the club house are invented: photos welcome (~4)
 - [x] Giardino Tina Anselmi (needs review): paths, rows of trees, playground, fenced and lit basketball court, drinking fountain (OSM `w787876930`, 0.6 ha) (~1.5)
 - [x] Via San Marino 11 and its inner garden (needs review): the 8-storey block with staircases A, B, C (OSM `w287706745`), balconies, entrance, open ground floor, garden with cedars, ramp and garage, all to walk (and drive) through. No names on the doorbells; the garage is invented: photos welcome (~2)
