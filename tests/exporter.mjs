@@ -339,6 +339,16 @@ try {
       const at = l.replaces && !Array.isArray(l.replaces[0]) ? l.replaces : middle;
       assert.ok(!covered(n => n === 'Ground' || n.startsWith('Areas') || n.startsWith('Landmarks'), at), name + ': the ground is not open');
     }
+    for (const id of l.replacesLandmarks || []) {
+      const o = data.coordinates.originMapMetres,
+        ring = map.L[id].outer,
+        mid = [0, 1].map(i => ring.reduce((sum, p) => sum + p[i], 0) / ring.length - o[i]);
+      assert.ok(!covered(n => /^(Landmarks_\d|Trees_)/.test(n), mid), `${name}: ${id} stays in the common meshes`);
+      assert.ok(
+        covered(n => n.startsWith(l.hides + '_'), mid),
+        `${name}: no generated ${id} to hide`,
+      );
+    }
   }
   assert.ok(
     covered(n => n === 'Ground', [0, 0]),

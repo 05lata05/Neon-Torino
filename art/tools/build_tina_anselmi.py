@@ -235,8 +235,8 @@ def court(a):
             a.collide((0.2, 0.2, 8), (x, y, 4))
 
 
-def playground(a):
-    x, y = xy(PLAY)
+def playground(a, at=None):
+    x, y = at or xy(PLAY)
     w, d = PLAY_SIZE
     a.box((w, d, 0.10), (x, y, 0.05), 'M_Rubber_Play')
     for size, at in (((w + 0.2, 0.1, 0.13), (0, d / 2 + 0.05)), ((w + 0.2, 0.1, 0.13), (0, -d / 2 - 0.05)),

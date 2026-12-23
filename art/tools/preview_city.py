@@ -41,6 +41,9 @@ VIEWS = {
     'Circolo_Stampa_Entrance': ((23.0, 753.4, 1.8), (43.6, 763.6, 2.8), 26, 90),
     'Circolo_Stampa_Pool': ((91.3, 750.7, 4.5), (97.7, 800.7, 1.5), 22, 110),
     'Circolo_Stampa_Stadium': ((-55.8, 936.7, 7.0), (-48.5, 971.5, -1), 20, 100),
+    'Parco_Rignon_Villa': ((-733.5, 356.5, 1.75), (-764, 332, 5.5), 24, 120),
+    'Parco_Rignon_Viale': ((-617, 429, 1.75), (-700, 373.5, 3.2), 26, 130),
+    'Parco_Rignon_Above': ((-560, 500, 115), (-735, 345, 0), 26, 230),
 }
 TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
 WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',

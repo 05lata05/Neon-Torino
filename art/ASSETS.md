@@ -47,7 +47,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | model |
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
-| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
+| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Maroon`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin` | glass, tyres, lamps lit and off, people |
 | `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Denim`, `M_Hair_Dark`, `M_Hair_Grey` | clothes and hair | people | model |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
@@ -140,12 +140,18 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Circolo_Stampa_Club` (club house with its hall, five indoor courts) | OSM outlines; aerial photos, photos | 150k | M | model |
 | `SM_Circolo_Stampa_Grounds` (clay courts, pool, changing rooms, air dome, pitches, paths, walls and gates) | OSM, aerial photos, photos | 260k | M | model |
 | `SM_Circolo_Stampa_Stadium` (brick tennis stadium, partly below the street) | OSM outline; aerial photos, photos | 60k | M | model |
+| `SM_Parco_Rignon` (ground, paths, wall of the court, gates, railings, playgrounds, carousel, kiosks) | OSM outline, paths, areas; aerial photos, photos | 160k | M | model |
+| `SM_Villa_Amoretti` (villa with its stairs, modern library behind it) | OSM outline, photos | 150k | M | model |
+| `SM_Arancera_Rignon` (half circle of glazed arches, court) | OSM outline, photos | 60k | M | model |
+| `SM_Centomila_Rignon` (Sala dei Centomila, Centro d'incontro, garage) | OSM outlines, one photo of the Centro d'incontro | 60k | S | model |
 
 Folder `art/exports/Landmarks/`. Pivot and front are in `art/placements.json`; a place on open ground has no `hides`.
 A model that takes the place of a generated building has `replaces` (a point inside it, [east, south], or a list
 of points when it stands for several buildings): the exporter gives
 that building a mesh of its own, called as `hides`. If it goes below the street, `opening` is the outline cut out of the
 ground (the pitch or pool of the map that lies in it goes too): inside it the model must have its own floor, with `UCX_` shapes (`collide_hull` in `nt_art.py` for ramps and stairs).
+`replacesLandmarks` does the same for the shapes under `L` in `data/torino.json` (ids: `rignon`, `villaAmoretti`...). The four models of
+Parco Rignon share pivot and front.
 Trees, benches, bins, lamps and hedges of a place are not in its mesh: its script lists them under `props` in the same
 file and `python tools/street_scene.py --layout` puts them in the game. A fifth number is the height above or below the
 street (cars in the garage); `lights` are lamps that really light covered places, `keepClear` spots without parked cars.

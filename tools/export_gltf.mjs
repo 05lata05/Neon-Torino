@@ -374,10 +374,10 @@ function box(group, mat, c, sx, sy, sz, y0) {
   ];
   extrude(group, mat, mat, r, [], sy, y0);
 }
-function tree(c, h = 9) {
-  box('Trees', 'Tree_Trunk', c, 0.5, h * 0.4, 0.5, 0);
+function tree(c, h = 9, group = 'Trees') {
+  box(group, 'Tree_Trunk', c, 0.5, h * 0.4, 0.5, 0);
   const r = h * 0.3;
-  box('Trees', 'Tree_Leaves', c, r * 2, h * 0.65, r * 2, h * 0.35);
+  box(group, 'Tree_Leaves', c, r * 2, h * 0.65, r * 2, h * 0.35);
 }
 
 // ---------------------------------------------------------------- the city
@@ -550,6 +550,9 @@ const tagH = (t = {}, fallback) =>
 for (const [id, o] of Object.entries(L)) {
   const t = o.tags || {};
   if (o.outer && inOpening(o.outer)) continue;
+  // `replacesLandmarks` of art/placements.json: these shapes go in meshes of their own, so the art track's model can hide them
+  const swap = LANDMARKS.find(l => l.replacesLandmarks?.includes(id)),
+    group = swap ? swap.hides : 'Landmarks';
   if (id === 'stadium') {
     extrude('Stadio', 'Concrete', 'Roof', o.outer, o.holes || [], 28);
     if (o.pitch) flat('Landmarks', 'Pitch', o.pitch, [], 0.04);
@@ -557,16 +560,16 @@ for (const [id, o] of Object.entries(L)) {
   else if (t.leisure === 'swimming_pool' && !t.building) flat('Landmarks', 'Water', o.outer, o.holes || [], 0.06);
   else if (o.buildings) {
     if (id === 'rignon') {
-      flat('Landmarks', 'Grass', o.outer, o.holes || [], 0.03);
-      for (const p of o.paths || []) ribbon('Landmarks', 'Path', p.pts, 3, 0.05);
+      flat(group, 'Grass', o.outer, o.holes || [], 0.03);
+      for (const p of o.paths || []) ribbon(group, 'Path', p.pts, 3, 0.05);
       for (const r of o.treeRows || [])
         for (let i = 0; i + 1 < r.pts.length; i++) {
           const p = r.pts[i],
             q = r.pts[i + 1],
             n = Math.max(1, Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 8));
-          for (let k = 0; k <= n; k++) tree([p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n], 11);
+          for (let k = 0; k <= n; k++) tree([p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n], 11, swap ? group : 'Trees');
         }
-      for (const p of o.trees || []) tree(p, 9);
+      for (const p of o.trees || []) tree(p, 9, swap ? group : 'Trees');
     }
     for (const b of o.buildings) {
       const bt = b.tags || {},
@@ -581,7 +584,7 @@ for (const [id, o] of Object.entries(L)) {
         model = roofModel(b.outer, b.holes || [], info),
         h = tagH(bt, 7);
       extrude(
-        'Landmarks',
+        group,
         bt['roof:shape'] === 'gabled' ? 'Facade_Historic_Ochre' : 'Facade_Block_Cream',
         model ? 'Roof_Tiles' : 'Roof',
         b.outer,
@@ -596,7 +599,7 @@ for (const [id, o] of Object.entries(L)) {
     const h = o.h || (o.levels ? heightOf(o.levels, 0) : tagH(t, 7)),
       villa = id === 'villaAmoretti';
     extrude(
-      id === 'maratonaTower' ? 'TorreMaratona' : 'Landmarks',
+      id === 'maratonaTower' ? 'TorreMaratona' : group,
       villa ? 'Facade_Historic_Yellow' : 'Concrete',
       villa ? 'Roof_Tiles' : 'Roof',
       o.outer,
