@@ -7,12 +7,14 @@
 
 data/santa_rita_street_scene.json is the extract of the map: roads with their parking tags, crossings, signals,
 fountains, bollards, containers, in metres [east, south] from the export's origin. The scatter file says which model of
-art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale)], ...]}, degrees = direction of the model's front, from
-east towards south. Unreal draws it with City/StreetScene. `walks` are the sides of the streets where people walk: [node, node,
+art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale(, height))], ...]}, degrees = direction of the model's
+front, from east towards south; height = metres above (below) the street. `lights` are lamps that really light the covered
+places: [east, south, height, candelas, reach in metres]. Unreal draws it with City/StreetScene. `walks` are the sides of the streets where people walk: [node, node,
 distance from the axis (metres) on the right, on the left (0: no room)], nodes of santa_rita_data.json's road graph.
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
 (blue lines), rows of trees and their genus when mapped, position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
+From art/placements.json: what the art track puts in the places it models (`props`), instead of the generated trees.
 Invented details: trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
 model's size; rows without a genus are plane trees along the main roads (class P), limes elsewhere; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
 2.6 m side by side); the distance from the kerb (half on it in streets narrower than 9 m); cars in car parks in rows; crossings are zebras 3 m long as wide as the
@@ -30,9 +32,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from build_map import ROAD_CLS, load_osm, to_xy  # noqa: E402
 
 SCENE = ROOT / 'data' / 'santa_rita_street_scene.json'
+REMOVED = ROOT / 'data' / 'removed_buildings.json'
+PLACES = ROOT / 'art' / 'placements.json'
 SCATTER = ROOT / 'unreal' / 'import' / 'santa_rita_scatter.json'
 GAMEPLAY = ROOT / 'unreal' / 'import' / 'santa_rita_data.json'
 WIDTH = {'P': 15, 'S': 11, 'T': 9, 'V': 5, 'X': 8, 'R': 7.5}  # RW of tools/export_gltf.mjs
+MIN_STREET = 7.5  # the same as in tools/export_gltf.mjs
 TAKEN = 0.82
 CARS = (['SM_Car_Hatchback'] * 9 + ['SM_Car_City_Tall'] * 7 + ['SM_Car_SUV'] * 6)
 PAINTS = ['Paint_White'] * 6 + ['Paint_Silver'] * 6 + ['Paint_Black'] * 5 + ['Paint_Blue'] * 3 + ['Paint_Red'] * 2 + ['Paint_Teal']
@@ -42,11 +47,12 @@ def gameplay():
     return json.loads(GAMEPLAY.read_text(encoding='utf-8'))
 
 
-def road_width(cls, lanes, oneway):
+def road_width(cls, lanes):
     """The same rule as tools/export_gltf.mjs."""
+    w = WIDTH[cls]
     if lanes > 0 and cls not in 'XV':
-        return min(18, max(WIDTH[cls] * 0.6, lanes * 3.3 + 1.5))
-    return 6 if cls == 'R' and oneway else WIDTH[cls]
+        w = min(18, max(w * 0.6, lanes * 3.3 + 1.5))
+    return max(w, MIN_STREET) if cls in 'RT' else w
 
 
 def number(text):
@@ -247,9 +253,12 @@ def layout(scene):
         for a, b in zip(line, line[1:]):
             tracks.add(a, b, 0, None)
     town = json.loads((ROOT / 'data' / 'torino.json').read_text(encoding='utf-8'))
+    gone = [b['at'] for b in json.loads(REMOVED.read_text(encoding='utf-8'))['buildings']]
     houses = {}
     for b in town['B']:
         ring = [(x - ox, y - oy) for x, y in decode(b[2], town['qb'])]
+        if any(in_ring(p, ring) for p in gone):
+            continue
         xs, ys = [p[0] for p in ring], [p[1] for p in ring]
         for i in range(int(min(xs) // 40), int(max(xs) // 40) + 1):
             for j in range(int(min(ys) // 40), int(max(ys) // 40) + 1):
@@ -259,7 +268,7 @@ def layout(scene):
         return any(in_ring(p, r) for r in houses.get((int(p[0] // 40), int(p[1] // 40)), ()))
     roads = [r for r in scene['roads'] if not r['bridge']]
     for n, r in enumerate(roads):
-        r['w'] = road_width(r['cls'], r['lanes'], r['oneway'])
+        r['w'] = road_width(r['cls'], r['lanes'])
         for a, b in zip(r['pts'], r['pts'][1:]):
             streets.add(a, b, r['w'], n)
         for k in r['junctions']:
@@ -277,7 +286,7 @@ def layout(scene):
         length = math.dist(a, b)
         if length < 0.1:
             continue
-        w = road_width(street['class'], street['lanes'] or 0, street['oneway'])
+        w = road_width(street['class'], street['lanes'] or 0)
         usable = max(1.0, w / 2 - (2.1 if w >= 9 else 1.3))
         if not street['oneway']:
             offsets = [min(3.5, max(1.0, usable / 2))]
@@ -295,6 +304,14 @@ def layout(scene):
             return False
         return not built(p)
 
+    # places of the art track with their own trees, benches, lamps (art/placements.json)
+    places = json.loads(PLACES.read_text(encoding='utf-8')).get('props', {}).values()
+
+    def dressed(p):
+        return any(in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0 for r in (i['instead'] for i in places))
+    for place in places:  # driveways and entrances: no parked cars in front of them
+        for x, y, r in place.get('keepClear', ()):
+            blocked.add((x, y), r)
     # rows of trees, before the cars: these must leave them free
     trunks = Grid()
     for t in game['streetFurniture']['trees']:
@@ -323,8 +340,10 @@ def layout(scene):
                 trunks.add(p, 1.5)
                 cars.add(p, 0.35)
                 plane = genus == 'Platanus' or (not genus and main)
-                put('SM_Tree_Platanus_A' if plane else rnd.choice(['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B']), p, rnd.uniform(0, 6.283),
-                    rnd.uniform(0.75, 1.15))
+                tree = ('SM_Tree_Platanus_A' if plane else rnd.choice(['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B']), p, rnd.uniform(0, 6.283),
+                        rnd.uniform(0.75, 1.15))
+                if not dressed(p):
+                    put(*tree)
             run -= length
 
     def park(p, angle, n, length, front_free=None):
@@ -466,13 +485,16 @@ def layout(scene):
             if kind == 'container':  # they stand in rows of three
                 for k in (-1, 1):
                     put(model, (p[0] - math.sin(angle) * 1.6 * k, p[1] + math.cos(angle) * 1.6 * k), angle)
+    for place in places:
+        for model, rows_ in place['instances'].items():
+            out.setdefault(model, []).extend(rows_)
     # where people walk: on each side of every street, the free strip nearest to the kerb
     things = Grid()
     for key, rows_ in out.items():
         model = key.split('|')[0]
         if model.startswith('SM_Car'):
-            for x, y, a, *_s in rows_:
-                for k in (-1.3, 0, 1.3):
+            for x, y, a, *more in rows_:
+                for k in (-1.3, 0, 1.3) if len(more) < 2 or more[1] > -1 else ():  # not the ones underground
                     things.add((x + math.cos(math.radians(a)) * k, y + math.sin(math.radians(a)) * k), 0.9)
         elif not model.startswith('SM_Road'):
             for x, y, *_r in rows_:
@@ -490,7 +512,7 @@ def layout(scene):
         if length < 1:
             continue
         d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
-        w = road_width(street['class'], street['lanes'] or 0, street['oneway'])
+        w = road_width(street['class'], street['lanes'] or 0)
         sides = []
         for s in (1, -1):
             best = (0.12, 0)  # at most 12% of the way in trouble
@@ -508,7 +530,7 @@ def layout(scene):
             walks.append([i, j, *sides])
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],
                   angle='degrees from east towards south: direction of the front of the model',
-                  walks=walks,
+                  walks=walks, lights=[row for place in places for row in place.get('lights', ())],
                   instances={k: sorted(v) for k, v in sorted(out.items())})
     SCATTER.write_text(json.dumps(result, separators=(',', ':'), ensure_ascii=False).replace('"SM_', '\n"SM_') + '\n', encoding='utf-8')
     return result

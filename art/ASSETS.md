@@ -29,14 +29,28 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_RoofTiles_Coppi` | curved clay tiles | pitched roofs `Roof_Tiles` | model |
 | `M_Roof_Flat` | bitumen / gravel flat roof | flat roofs `Roof` | model |
 | `M_Asphalt_City`, `M_Asphalt_Sidewalk` | road and sidewalk asphalt with patches | `Asphalt`, `Sidewalk` | model |
+| `M_Paving_Blocks`, `M_Ground_Planes` | interlocking concrete blocks; bare earth with dry grass and plane leaves | gardens (A7) | model |
+| `M_Travertine` | upright slabs of travertine, 40 cm wide | via San Marino 11 (A7) | model |
+| `M_Leaves_Cedrus` | flat spray of cedar needles (cut by alpha) | cedars (A7) | model |
+| `M_Clay_Court` | red clay with the marks of the drag net | tennis courts (A7) | model |
+| `M_Turf_Sport` | artificial grass | pitches, padel (A7) | model |
+| `M_Hard_Court_Blue`, `M_Hard_Court_Grey` | acrylic court, plain colours | indoor courts (A7) | model |
+| `M_Steel_Embossed` | stainless steel sheets pressed in relief, a joint every metre | Inalpi Arena (A7) | model |
+| `M_Seat_Grey`, `M_Metal_Bronze`, `M_Floor_Resin`, `M_Panel_Dark` | plastic seat, bronze-coloured metal, polished floor, dark wall panel | Inalpi Arena (A7) | model |
+| `M_Water_Pool`, `M_Water_Deep` | pool water seen from above, opaque: colour of the bottom, net of light, waves | pool (A7) | model |
+| `M_Polycarbonate` | translucent multiwall sheet (masked set: light passes, nothing is cut) | indoor courts, canopy, air dome (A7) | model |
+| `M_Chain_Link` | green wire mesh (cut by alpha) | court fences, nets (A7) | model |
+| `M_Windscreen_Green`, `M_Paint_Sky` | plain colours: windscreen cloth, light blue paint | courts, pool (A7) | model |
+| `M_Leaves_Fagus` | spray of copper beech leaves (cut by alpha) | copper beeches (A7) | model |
+| `M_Marble_White`, `M_Rubber_Play` | name plates; soft floor of the playgrounds | gardens (A7) | model |
 | `M_Porphyry_Cobbles` | porphyry setts (tram stops, squares) | `Path`, squares | model |
 | `M_Luserna_Stone` | Luserna stone kerbs and slabs | kerbs, bases | model |
 | `M_Grass_Park`, `M_Gravel_Park` | park lawn, park paths | `Grass`, `Path` | model |
 | `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | model |
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
-| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
-| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Skin` | glass, tyres, lamps lit and off, people |
+| `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Maroon`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
+| `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin` | glass, tyres, lamps lit and off, people |
 | `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Denim`, `M_Hair_Dark`, `M_Hair_Grey` | clothes and hair | people | model |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
@@ -50,6 +64,10 @@ How many metres each texture covers is in `art/materials.json`, written with the
 |---|---|---|---|---|---|---|
 | `SM_Tree_Tilia_A`, `_B` (lime) | ~10 tall (code scales 0.7–1.2) | base of the trunk | 20k tris + leaf cards | S | model | 666 single trees, ~5000 along the mapped rows |
 | `SM_Tree_Platanus_A` (plane tree) | ~14 tall | base of the trunk | 20k | S | model | boulevards |
+| `SM_Tree_Cedrus_A` (cedar) | ~17 tall, 12 wide | base of the trunk | 20k | S | model | 6 |
+| `SM_Tree_Fagus_A` (copper beech) | ~15 tall, 10 wide | base of the trunk | 20k | S | model | 28 |
+| `SM_Tree_Populus_A` (Lombardy poplar) | ~20 tall, 5 wide | base of the trunk | 20k | S | model | 10 |
+| `SM_Hedge_Park` (evergreen bush, in rows it is a hedge) | 2.0 long, 1.1 deep, 2.0 tall | base centre / long side | 6k | S | model | 9 |
 | `SM_Lamp_Turin_A` | pole 7.0, arm 1.3 towards front | base of the pole / arm side | 3k | S | model | 34 |
 | `SM_Bench_Turin` | 1.8 long, 0.5 deep, seat 0.45 high | centre of the base / seat side | 2k | M | model | 256 |
 | `SM_Bin_Street` | Ø 0.5, 0.9 tall | base centre / opening side | 1k | S | model | 52 |
@@ -59,7 +77,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `SM_Barrier_Turin` (green railing with crosses) | 2.0 long, 1.05 tall | base centre / long side | 1.5k | M | model | ~250 |
 | `SM_Bollard_Stone` | Ø 0.35, 0.94 tall | base centre | 0.8k | S | model | 4 |
 | `SM_Dumpster` | 1.4 × 1.1 × 1.3 | base centre / foot side | 2.5k | S | model | 39 |
-| `SM_TrafficLight_Turin` | 3.4 tall | base of the pole / side seen by the cars | 4k | M | model | ~400 |
+| `SM_TrafficLight_Turin` | 3.4 tall | base of the pole / side seen by the cars; lamps 0.30 m in front of the pole at 2.49 (green) and 3.04 m (red), lit by the code | 4k | M | model | ~400 |
 | `SM_Road_Stripe`, `SM_Road_Dash`, `SM_Road_Line_Blue` | 3 × 0.5, 3 × 0.12, 5.3 × 0.12, flat | centre / along the road | 20 | S | model | ~9300, ~6000, ~1900 |
 | `SM_Lamp_Turin_B` (five lanterns, squares) | 5.5 tall | base centre | 6k | S | model | not placed yet |
 
@@ -114,6 +132,34 @@ kit is drawn (`unreal/scripts/facade_materials.py`).
 Pivot of the Santuario: middle of the front, front = Blender's −Y. The others lie along the city's axes (Blender +X =
 east, +Y = north). Where each one goes and which generated volume it replaces: `art/placements.json`, read by
 `unreal/scripts/import_art.py`.
+
+## Places of Santa Rita (A7)
+
+| Asset | Based on | Budget | Detail | Status |
+|---|---|---|---|---|
+| `SM_Giardino_Tina_Anselmi` (ground, paths, kerbs, basketball court, playground, marble plate) | OSM outline, paths and court; aerial and press photos | 60k | M | model |
+| `SM_Via_San_Marino_11` (block of flats, open ground floor, garden, ramp, garage) | OSM outline and entrances; aerial photos, photos of a sale notice | 190k | M | model |
+| `SM_Circolo_Stampa_Club` (club house with its hall, five indoor courts) | OSM outlines; aerial photos, photos | 150k | M | model |
+| `SM_Circolo_Stampa_Grounds` (clay courts, pool, changing rooms, air dome, pitches, paths, walls and gates) | OSM, aerial photos, photos | 260k | M | model |
+| `SM_Circolo_Stampa_Stadium` (brick tennis stadium, partly below the street) | OSM outline; aerial photos, photos | 60k | M | model |
+| `SM_Parco_Rignon` (ground, paths, wall of the court, gates, railings, playgrounds, carousel, kiosks) | OSM outline, paths, areas; aerial photos, photos | 160k | M | model |
+| `SM_Villa_Amoretti` (villa with its stairs, modern library behind it) | OSM outline, photos | 150k | M | model |
+| `SM_Arancera_Rignon` (half circle of glazed arches, court) | OSM outline, photos | 60k | M | model |
+| `SM_Centomila_Rignon` (Sala dei Centomila, Centro d'incontro, garage) | OSM outlines, one photo of the Centro d'incontro | 60k | S | model |
+| `SM_Pala_Inalpi` (Inalpi Arena: steel box, glazed ground floor with foyers, bars and stairs, fence) | OSM outline; aerial photos, photos | 120k | M | model |
+| `SM_Pala_Inalpi_Bowl` (court 7.5 m below the street, stands, gallery, ceiling, scoreboard) | depth from Archweb; photos | 90k | M | model |
+| `SM_Pala_Inalpi_Seats` (11,774 seats, no collision: the bowl has it) | photos | 140k | S | model |
+
+Folder `art/exports/Landmarks/`. Pivot and front are in `art/placements.json`; a place on open ground has no `hides`.
+A model that takes the place of a generated building has `replaces` (a point inside it, [east, south], or a list
+of points when it stands for several buildings): the exporter gives
+that building a mesh of its own, called as `hides`. If it goes below the street, `opening` is the outline cut out of the
+ground (the pitch or pool of the map that lies in it goes too): inside it the model must have its own floor, with `UCX_` shapes (`collide_hull` in `nt_art.py` for ramps and stairs).
+`replacesLandmarks` does the same for the shapes under `L` in `data/torino.json` (ids: `rignon`, `villaAmoretti`...). The four models of
+Parco Rignon share pivot and front.
+Trees, benches, bins, lamps and hedges of a place are not in its mesh: its script lists them under `props` in the same
+file and `python tools/street_scene.py --layout` puts them in the game. A fifth number is the height above or below the
+street (cars in the garage); `lights` are lamps that really light covered places, `keepClear` spots without parked cars.
 
 ## Vehicles and people (A6)
 

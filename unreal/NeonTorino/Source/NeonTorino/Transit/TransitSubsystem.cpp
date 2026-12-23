@@ -1,8 +1,12 @@
 #include "TransitSubsystem.h"
 
 #include "TramNetwork.h"
+#include "CityTraffic.h"
 #include "CityProps.h"
 #include "FacadeKit.h"
+#include "StreetScene.h"
+#include "CityPeople.h"
+#include "Player/DeliverySystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
@@ -33,5 +37,21 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (!TActorIterator<ACityProps>(&InWorld))
 	{
 		InWorld.SpawnActor<ACityProps>(ACityProps::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<ACityTraffic>(&InWorld))
+	{
+		InWorld.SpawnActor<ACityTraffic>(ACityTraffic::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<ACityPeople>(&InWorld))
+	{
+		InWorld.SpawnActor<ACityPeople>(ACityPeople::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<ADeliverySystem>(&InWorld))
+	{
+		InWorld.SpawnActor<ADeliverySystem>(ADeliverySystem::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<AStreetScene>(&InWorld))
+	{
+		InWorld.SpawnActor<AStreetScene>(AStreetScene::StaticClass(), FTransform::Identity);
 	}
 }

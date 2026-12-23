@@ -296,6 +296,65 @@ try {
   const storedFacades = readFileSync(path.join(root, 'unreal/import/santa_rita_facades.json'), 'utf8');
   assert.ok(storedFacades === facades, 'Facade layout export is stale. Run npm run unreal.');
 
+  // Buildings that no longer stand are left out; the ground is open where a landmark goes below the street.
+  const { document: city, remainingChunks } = await readExport(path.join(root, 'unreal/import/santa_rita.glb'));
+  const bin = remainingChunks.subarray(8);
+  // is there a triangle of these meshes over the point [east, south]?
+  const covered = (pick, [px, pz]) =>
+    city.meshes
+      .filter(m => pick(m.name))
+      .some(m =>
+        m.primitives.some(({ attributes, indices }) => {
+          const read = (accessor, width, Type) => {
+            const a = city.accessors[accessor],
+              v = city.bufferViews[a.bufferView],
+              at = (v.byteOffset || 0) + (a.byteOffset || 0);
+            return new Type(new Uint8Array(bin.subarray(at, at + a.count * width * Type.BYTES_PER_ELEMENT)).buffer);
+          };
+          const pos = read(attributes.POSITION, 3, Float32Array),
+            idx = read(indices, 1, city.accessors[indices].componentType === 5125 ? Uint32Array : Uint16Array);
+          for (let i = 0; i < idx.length; i += 3) {
+            const t = [0, 1, 2].map(k => [pos[idx[i + k] * 3], pos[idx[i + k] * 3 + 2]]);
+            const side = t.map((p, k) => (t[(k + 1) % 3][0] - p[0]) * (pz - p[1]) - (t[(k + 1) % 3][1] - p[1]) * (px - p[0]));
+            if (side.every(v => v > 1e-6) || side.every(v => v < -1e-6)) return true;
+          }
+          return false;
+        }),
+      );
+  const removed = JSON.parse(readFileSync(path.join(root, 'data/removed_buildings.json'), 'utf8')).buildings;
+  assert.ok(removed.length > 0);
+  for (const b of removed) assert.ok(!covered(n => n.startsWith('Buildings_'), b.at), b.place + ': a building that no longer stands');
+  const { landmarks } = JSON.parse(readFileSync(path.join(root, 'art/placements.json'), 'utf8'));
+  for (const [name, l] of Object.entries(landmarks)) {
+    // one point, or one for each generated building the model stands for
+    for (const at of l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []) {
+      assert.ok(!covered(n => n.startsWith('Buildings_'), at), name + ': stands inside a generated building');
+      assert.ok(
+        covered(n => n.startsWith(l.hides + '_'), at),
+        name + ': no generated volume to hide',
+      );
+    }
+    if (l.opening) {
+      const middle = [0, 1].map(k => l.opening.reduce((sum, p) => sum + p[k], 0) / l.opening.length);
+      const at = l.replaces && !Array.isArray(l.replaces[0]) ? l.replaces : middle;
+      assert.ok(!covered(n => n === 'Ground' || n.startsWith('Areas') || n.startsWith('Landmarks'), at), name + ': the ground is not open');
+    }
+    for (const id of l.replacesLandmarks || []) {
+      const o = data.coordinates.originMapMetres,
+        ring = map.L[id].outer,
+        mid = [0, 1].map(i => ring.reduce((sum, p) => sum + p[i], 0) / ring.length - o[i]);
+      assert.ok(!covered(n => /^(Landmarks_\d|Trees_)/.test(n), mid), `${name}: ${id} stays in the common meshes`);
+      assert.ok(
+        covered(n => n.startsWith(l.hides + '_'), mid),
+        `${name}: no generated ${id} to hide`,
+      );
+    }
+  }
+  assert.ok(
+    covered(n => n === 'Ground', [0, 0]),
+    'ground at the start of the game',
+  );
+
   // Landmark footprints for the art track (art/refs/, Git LFS): the Santuario is the church on piazza Santa Rita.
   const santuario = findSantuario(map);
   assert.equal(map.B[santuario.index][1], 1, 'the Santuario is a church');

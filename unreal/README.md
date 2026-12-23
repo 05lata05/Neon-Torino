@@ -102,6 +102,25 @@ without Unreal: not tried in the editor yet.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 
+## What the C++ adds when play starts
+
+`Transit/TransitSubsystem` spawns these actors in the SantaRita level, unless one was already placed by hand (to change its
+settings in the Details panel):
+
+| Class | What it does | To lighten it |
+|---|---|---|
+| `Transit/TramNetwork` | trams on lines 4 and 10 | |
+| `Transit/CityTraffic` | cars driving on the road graph around the player | `NumCars` |
+| `City/FacadeKit` | windows, balconies, shop fronts on the apartment blocks | `CullDistance` |
+| `City/CityProps` | single trees, lamps, benches, bins, stops, shop signs | |
+| `City/StreetScene` | parked cars, rows of trees, crossings, traffic lights, toret | `ParkedCars`, cull distances |
+| `City/CityPeople` | people on the sidewalks | `NumPeople` |
+| `Player/DeliverySystem` | deliveries and money | |
+
+`Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot, the look of a stolen car and the HUD.
+The models come from `/Game/Art`: run `import_art.bat` first. Everything from `CityTraffic` on was written without Unreal:
+the logic of traffic, people and street scene was run on the real data with a stand-in for the engine, not in the editor.
+
 ## Playing
 
 Double-click `play.bat` at the repository root: it pulls the latest changes (Git and Git LFS), builds the C++ module
@@ -111,12 +130,20 @@ The first time, and whenever something changed in `art/` or in the map, double-c
 the Blender models and materials into `Content/Art` (not in Git: every PC imports its own) and puts the landmarks in the
 level. It saves changes to the level and to the city's materials: commit those only on purpose.
 
+## A version for friends without Unreal
+
+Double-click `package.bat` (after `import_art.bat`): it makes `unreal/Packaged/NeonTorino-Windows.zip`, to be put in the
+GitHub Releases. Whoever plays unzips it and starts `NeonTorino.exe`; Windows may warn that the program is not signed.
+Not tried on Windows yet.
+
 ## Opening the project (Unreal Engine 5.8)
 
 Needs Visual Studio 2022 with the "Game development with C++" workload, Git LFS (`git lfs install` before cloning,
 or `git lfs pull` after) and Unreal Engine 5.8. Double-click `NeonTorino/NeonTorino.uproject`; the first time Unreal
 asks to build the `NeonTorino` module: answer yes (a few minutes), then it opens the SantaRita level.
-Alt+P (or the ▶ button) to play: WASD to drive, mouse to look around, Esc to stop.
+Alt+P (or the ▶ button) to play: WASD to drive, mouse to look around, Esc to stop. **E** gets out of the car (when it
+stands still); on foot WASD walks, Shift runs, Space jumps, **E** takes the nearest car, parked or stopped in the traffic.
+The yellow beam is a parcel to pick up: drive into it and follow the yellow square on the map.
 
 ## How the level was built
 

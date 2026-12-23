@@ -368,7 +368,7 @@ def place_landmarks():
         landmarks = json.load(f)['landmarks']
     # World Partition keeps in memory only the actors near the camera: load the landmarks and their volumes first
     partition = unreal.WorldPartitionBlueprintLibrary
-    wanted = tuple(landmarks) + tuple(info['hides'] + '_' for info in landmarks.values())
+    wanted = tuple(landmarks) + tuple(info['hides'] + '_' for info in landmarks.values() if info.get('hides'))
     guids = [d.guid for d in partition.get_actor_descs() if any(w in str(d.label) for w in wanted)]
     if guids:
         partition.load_actors(guids)
@@ -398,15 +398,21 @@ def place_landmarks():
         if (actor.get_actor_location() - where).length() > 1.0 or abs(actor.get_actor_rotation().yaw - turn.yaw) % 360.0 > 0.1:
             actor.set_actor_location_and_rotation(where, turn, False, False)
             changed = True
+        if not info.get('hides'):
+            continue  # it stands on open ground: no generated volume to replace
         volumes = [a for a in actors if str(a.get_folder_path()) == CITY_FOLDER
                    and (info['hides'] + '_') in a.get_actor_label()]
         if not volumes:
             unreal.log_warning('Art: generated volume "{}" not found: run build_level.py again'.format(info['hides']))
+        # one model may stand for several buildings: each volume must be near one of them
+        points = info.get('replaces') or [info['at']]
+        points = points if isinstance(points[0], list) else [points]
         for volume in volumes:
-            centre, _half = volume.get_actor_bounds(False)
-            if abs(centre.x - where.x) > 6000.0 or abs(centre.y - where.y) > 6000.0:
+            centre, half = volume.get_actor_bounds(False)
+            if not any(abs(centre.x - e * 100.0) < half.x + 6000.0 and abs(centre.y - s * 100.0) < half.y + 6000.0 for e, s in points):
                 unreal.log_warning('Art: {} is far from its volume {}: check the axes of the city'.format(name, centre))
             if not volume.get_editor_property('hidden'):
+                volume.modify()  # the setters below do not mark the actor as changed: without this it is not saved
                 volume.set_actor_hidden_in_game(True)
                 volume.set_actor_enable_collision(False)
                 volume.set_is_temporarily_hidden_in_editor(True)
@@ -435,7 +441,9 @@ def report_mesh(mesh, expected):
     if expected and any(abs(a - b) > 0.02 + 0.02 * b for a, b in zip(size, expected)):
         unreal.log_error('Art: {} came in with the wrong size or direction: {} m instead of {}'.format(
             mesh.get_name(), [round(v, 2) for v in size], [round(v, 2) for v in expected]))
-    collision = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).get_simple_collision_count(mesh)
+    # boxes and spheres are counted apart from convex hulls, which is what UCX_ meshes become
+    counter = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    collision = counter.get_simple_collision_count(mesh) + counter.get_convex_collision_count(mesh)
     unreal.log('Art: {} size X {:.2f} x Y {:.2f} x Z {:.2f} m, bottom at Z {:.2f} m, {} UCX_ collision shapes, {} '
                'material slots'.format(mesh.get_name(), size[0], size[1], size[2], box.min.z / 100.0, collision,
                                        len(mesh.static_materials)))

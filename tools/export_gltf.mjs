@@ -27,6 +27,11 @@ const OUT = process.argv[2] || path.join(ROOT, 'unreal', 'import', 'santa_rita.g
 const DATA_OUT = process.argv[3] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_data.json'));
 const FACADES_OUT = process.argv[4] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_facades.json'));
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 'utf8'));
+// Buildings that no longer stand (data/removed_buildings.json), and the landmarks of the art track: `replaces` is a point
+// inside the generated building the model takes the place of (or a list of them, when it stands for several), `opening`
+// the outline of what it digs below the street
+const REMOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'removed_buildings.json'), 'utf8')).buildings;
+const LANDMARKS = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'art', 'placements.json'), 'utf8')).landmarks);
 const TILE = 250; // metres: meshes are split in tiles, so Unreal can cull and stream them
 
 // ---------------------------------------------------------------- data decoding (same format as src/world/map.js)
@@ -369,10 +374,10 @@ function box(group, mat, c, sx, sy, sz, y0) {
   ];
   extrude(group, mat, mat, r, [], sy, y0);
 }
-function tree(c, h = 9) {
-  box('Trees', 'Tree_Trunk', c, 0.5, h * 0.4, 0.5, 0);
+function tree(c, h = 9, group = 'Trees') {
+  box(group, 'Tree_Trunk', c, 0.5, h * 0.4, 0.5, 0);
   const r = h * 0.3;
-  box('Trees', 'Tree_Leaves', c, r * 2, h * 0.65, r * 2, h * 0.35);
+  box(group, 'Tree_Leaves', c, r * 2, h * 0.65, r * 2, h * 0.35);
 }
 
 // ---------------------------------------------------------------- the city
@@ -385,6 +390,9 @@ for (const r of roads)
     G[2] = Math.max(G[2], p[0]);
     G[3] = Math.max(G[3], p[1]);
   }
+const OPENINGS = LANDMARKS.filter(l => l.opening).map(l => l.opening.map(([e, s]) => [e + O[0], s + O[1]]));
+// a pitch or a pool that lies in an opening is part of the model too
+const inOpening = ring => OPENINGS.some(o => inPoly(centroid(ring), o, []) && Math.abs(area(ring)) < 1.3 * Math.abs(area(o)));
 flat(
   'Ground',
   'Ground',
@@ -394,13 +402,15 @@ flat(
     [G[2] + 80, G[3] + 80],
     [G[0] - 80, G[3] + 80],
   ],
-  [],
+  // open where a landmark goes below the street (ramp, sunken garden): its model has the floor
+  OPENINGS,
   0,
 );
 
 // each kind at its own height, so overlapping areas (a pitch inside a park) do not flicker
 const AREA_MAT = { g: ['Grass', 0.02], k: ['Parking', 0.024], r: ['Rail', 0.028], p: ['Pitch', 0.032], w: ['Water', 0.036] };
 for (const a of DATA.A) {
+  if (inOpening(decPoly(a[1], DATA.qb))) continue;
   const [mat, y] = AREA_MAT[a[0]] || AREA_MAT.g;
   flat(
     'Areas',
@@ -412,11 +422,13 @@ for (const a of DATA.A) {
 }
 
 const RW = { P: 15, S: 11, T: 9, R: 7.5, V: 5, X: 8 };
+// OSM's `lanes` leaves out the parked cars: a one-lane street is still wide enough for them and for a car passing
+const MIN_STREET = 7.5;
 const roadReach = []; // half the road plus its sidewalk, for the facade kit's street walls
 for (const r of roads) {
   let w = RW[r.cls] || 7;
   if (r.lanes > 0 && r.cls !== 'X' && r.cls !== 'V') w = Math.min(18, Math.max(RW[r.cls] * 0.6, r.lanes * 3.3 + 1.5));
-  else if (r.cls === 'R' && r.oneway !== 0) w = 6;
+  if (r.cls === 'R' || r.cls === 'T') w = Math.max(w, MIN_STREET);
   if (r.cls !== 'V') ribbon('Sidewalks', 'Sidewalk', r.pts, w + 6, 0.05);
   roadReach.push({ pts: r.pts, reach: r.cls === 'V' ? w / 2 : w / 2 + 3 });
   ribbon('Roads', r.cls === 'V' ? 'Path' : 'Asphalt', r.pts, w, 0.08);
@@ -480,6 +492,11 @@ let nb = 0;
 const roofStats = { tagged: 0, small: 0, flat: 0 };
 const facadeStats = {};
 const santuario = findSantuario(DATA).index;
+const holds = (ring, holes, [e, s]) => inPoly([e + O[0], s + O[1]], ring, holes);
+const replaced = LANDMARKS.flatMap(l =>
+  (l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []).map(at => ({ at, hides: l.hides })),
+);
+const found = new Set();
 const kitBuildings = []; // every building, for the facade kit layout
 for (const [i, b] of DATA.B.entries()) {
   const outer = decPoly(b[2], DATA.qb),
@@ -489,6 +506,11 @@ for (const [i, b] of DATA.B.entries()) {
   let levels = b[0];
   if (!levels)
     levels = b[1] === 3 ? 1 : am < 60 ? 1 + Math.floor(rnd() * 2) : am < 220 ? 2 + Math.floor(rnd() * 4) : 5 + Math.floor(rnd() * 5);
+  const gone = REMOVED.find(r => holds(outer, holes, r.at));
+  if (gone) {
+    found.add(gone);
+    continue;
+  }
   const kind = b[1],
     info = DATA.BR ? DATA.BR[i] : 0,
     small = !info && kind === 0 && levels <= 3 && am < 300,
@@ -499,8 +521,10 @@ for (const [i, b] of DATA.B.entries()) {
   roofStats[model ? (info ? 'tagged' : 'small') : 'flat']++;
   facadeStats[type] = (facadeStats[type] || 0) + 1;
   const wall = facadeMaterial(type, use !== use.toLowerCase(), centroid(outer));
-  // the church that art/placements.json replaces with its Blender model is a mesh of its own, so it can be hidden
-  const group = i === santuario ? 'Santuario' : 'Buildings';
+  // what art/placements.json replaces with a Blender model is a mesh of its own, so it can be hidden
+  const model3d = replaced.find(l => holds(outer, holes, l.at));
+  if (model3d) found.add(model3d);
+  const group = i === santuario ? 'Santuario' : model3d ? model3d.hides : 'Buildings';
   extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h));
   const ring = clean(outer);
   if (ring && !model && h >= 6 && type !== 'industrial') cornice(group, ring, h);
@@ -512,11 +536,12 @@ for (const [i, b] of DATA.B.entries()) {
       levels,
       height: h,
       material: wall,
-      block: type === 'block' && kind === 0,
+      block: type === 'block' && kind === 0 && !model3d,
       floors: floorsOf(levels, kind, h),
     });
   nb++;
 }
+for (const l of [...REMOVED, ...replaced]) if (!found.has(l)) throw new Error(`No building of data/torino.json at ${l.at}`);
 
 // landmarks: real shapes from OSM (see LANDMARKS in tools/build_map.py)
 const L = DATA.L;
@@ -524,6 +549,10 @@ const tagH = (t = {}, fallback) =>
   parseFloat(t.height) || (parseInt(t['building:levels'] || '0', 10) ? heightOf(parseInt(t['building:levels'], 10), 0) : fallback);
 for (const [id, o] of Object.entries(L)) {
   const t = o.tags || {};
+  if (o.outer && inOpening(o.outer)) continue;
+  // `replacesLandmarks` of art/placements.json: these shapes go in meshes of their own, so the art track's model can hide them
+  const swap = LANDMARKS.find(l => l.replacesLandmarks?.includes(id)),
+    group = swap ? swap.hides : 'Landmarks';
   if (id === 'stadium') {
     extrude('Stadio', 'Concrete', 'Roof', o.outer, o.holes || [], 28);
     if (o.pitch) flat('Landmarks', 'Pitch', o.pitch, [], 0.04);
@@ -531,16 +560,16 @@ for (const [id, o] of Object.entries(L)) {
   else if (t.leisure === 'swimming_pool' && !t.building) flat('Landmarks', 'Water', o.outer, o.holes || [], 0.06);
   else if (o.buildings) {
     if (id === 'rignon') {
-      flat('Landmarks', 'Grass', o.outer, o.holes || [], 0.03);
-      for (const p of o.paths || []) ribbon('Landmarks', 'Path', p.pts, 3, 0.05);
+      flat(group, 'Grass', o.outer, o.holes || [], 0.03);
+      for (const p of o.paths || []) ribbon(group, 'Path', p.pts, 3, 0.05);
       for (const r of o.treeRows || [])
         for (let i = 0; i + 1 < r.pts.length; i++) {
           const p = r.pts[i],
             q = r.pts[i + 1],
             n = Math.max(1, Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 8));
-          for (let k = 0; k <= n; k++) tree([p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n], 11);
+          for (let k = 0; k <= n; k++) tree([p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n], 11, swap ? group : 'Trees');
         }
-      for (const p of o.trees || []) tree(p, 9);
+      for (const p of o.trees || []) tree(p, 9, swap ? group : 'Trees');
     }
     for (const b of o.buildings) {
       const bt = b.tags || {},
@@ -555,7 +584,7 @@ for (const [id, o] of Object.entries(L)) {
         model = roofModel(b.outer, b.holes || [], info),
         h = tagH(bt, 7);
       extrude(
-        'Landmarks',
+        group,
         bt['roof:shape'] === 'gabled' ? 'Facade_Historic_Ochre' : 'Facade_Block_Cream',
         model ? 'Roof_Tiles' : 'Roof',
         b.outer,
@@ -570,7 +599,7 @@ for (const [id, o] of Object.entries(L)) {
     const h = o.h || (o.levels ? heightOf(o.levels, 0) : tagH(t, 7)),
       villa = id === 'villaAmoretti';
     extrude(
-      id === 'maratonaTower' ? 'TorreMaratona' : 'Landmarks',
+      id === 'maratonaTower' ? 'TorreMaratona' : group,
       villa ? 'Facade_Historic_Yellow' : 'Concrete',
       villa ? 'Roof_Tiles' : 'Roof',
       o.outer,

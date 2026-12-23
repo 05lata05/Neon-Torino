@@ -124,13 +124,14 @@ void AFacadeKit::ReadPieces()
 	{
 		return;
 	}
-	for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : (*Table)->Values)
+	for (const auto& Entry : (*Table)->Values) // auto: the type of the key is not the same in every Unreal version
 	{
+		const FString Key(*Entry.Key);
 		const TSharedPtr<FJsonObject> Piece = Entry.Value->AsObject();
-		FFacadePieceType* Type = Entry.Key.Len() == 1 ? Pieces.Find(Entry.Key[0]) : nullptr;
+		FFacadePieceType* Type = Key.Len() == 1 ? Pieces.Find(Key[0]) : nullptr;
 		if (!Type || !Piece.IsValid())
 		{
-			UE_LOG(LogFacadeKit, Warning, TEXT("Facade kit: unknown piece '%s' in the layout file"), *Entry.Key);
+			UE_LOG(LogFacadeKit, Warning, TEXT("Facade kit: unknown piece '%s' in the layout file"), *Key);
 			continue;
 		}
 		FString Asset;
@@ -174,6 +175,29 @@ void AFacadeKit::FindArtMeshes()
 			Found.Add(Slot->GetName());
 		}
 	}
+	auto Fill = [&Assets, &Found](TArray<TObjectPtr<UStaticMesh>>& Variants, std::initializer_list<const TCHAR*> Names)
+	{
+		if (!Variants.IsEmpty())
+		{
+			return;
+		}
+		for (const TCHAR* Name : Names)
+		{
+			for (const FAssetData& Asset : Assets)
+			{
+				if (Asset.AssetName == FName(Name))
+				{
+					if (UStaticMesh* Mesh = Cast<UStaticMesh>(Asset.GetSoftObjectPath().TryLoad()))
+					{
+						Variants.Add(Mesh);
+						Found.Add(Mesh->GetName());
+					}
+				}
+			}
+		}
+	};
+	Fill(WindowVariants, {TEXT("SM_Facade_Window_Closed"), TEXT("SM_Facade_Window_Low"), TEXT("SM_Facade_Window_Open")});
+	Fill(BalconyVariants, {TEXT("SM_Facade_Balcony_Lattice"), TEXT("SM_Facade_Balcony_Parapet")});
 	UE_LOG(LogFacadeKit, Log, TEXT("Facade kit: art pieces in use: %s"), Found.IsEmpty() ? TEXT("none (placeholders)") : *FString::Join(Found, TEXT(", ")));
 }
 
@@ -204,6 +228,22 @@ UHierarchicalInstancedStaticMeshComponent* AFacadeKit::MakePlaceholder(const FLi
 	return C;
 }
 
+UStaticMesh* AFacadeKit::PickMesh(TCHAR Letter, UStaticMesh* Mesh, const FVector& Left) const
+{
+	if (Letter == TEXT('W') && !WindowVariants.IsEmpty())
+	{
+		// half down is the most common: two chances, one for each of the others
+		const uint32 Hash = uint32(int32(Left.X)) * 73856093u ^ uint32(int32(Left.Y)) * 19349663u ^ uint32(int32(Left.Z)) * 83492791u;
+		const int32 Pick = int32((Hash >> 8) % uint32(WindowVariants.Num() + 2)) - 2;
+		return Pick < 0 || !WindowVariants[Pick] ? Mesh : WindowVariants[Pick].Get();
+	}
+	if (Letter == TEXT('B') && BalconyStyle > 0 && BalconyVariants.IsValidIndex(BalconyStyle - 1) && BalconyVariants[BalconyStyle - 1])
+	{
+		return BalconyVariants[BalconyStyle - 1].Get();
+	}
+	return Mesh;
+}
+
 void AFacadeKit::PlacePiece(TCHAR Letter, bool bGround, const FVector& Left, const FVector& Along, const FVector& Out, float Width, float Height)
 {
 	FFacadePieceType* Type = Pieces.Find(Letter);
@@ -213,11 +253,14 @@ void AFacadeKit::PlacePiece(TCHAR Letter, bool bGround, const FVector& Left, con
 		PlacePlaceholder(Letter, Left, Along, Out, Width, Height);
 		return;
 	}
-	UHierarchicalInstancedStaticMeshComponent*& Instances = bGround ? Type->GroundInstances : Type->UpperInstances;
+	UStaticMesh* const Chosen = PickMesh(Letter, Mesh, Left);
+	UHierarchicalInstancedStaticMeshComponent*& Instances = Chosen != Mesh
+		? (bGround ? GroundVariants : UpperVariants).FindOrAdd(Chosen)
+		: bGround ? Type->GroundInstances : Type->UpperInstances;
 	if (!Instances)
 	{
 		// only the ground floor can be reached by cars and people: the upper floors' pieces need no collision
-		Instances = MakeInstances(Mesh, bGround);
+		Instances = MakeInstances(Chosen, bGround);
 	}
 	// contract pivot: bottom-left corner seen from the street, front +X, the bay going to the model's −Y; stretched
 	// along the wall so that the bay (Units × 1.5 m) fills the slot
@@ -323,6 +366,9 @@ void AFacadeKit::PlaceBuildings()
 		Building->TryGetNumberField(TEXT("groundFloorHeight"), Ground);
 		Building->TryGetNumberField(TEXT("floorHeight"), Floor);
 		++Buildings;
+		double Index = Buildings;
+		Building->TryGetNumberField(TEXT("building"), Index);
+		BalconyStyle = int32(uint32(int32(Index) * 7919 + 13) % uint32(BalconyVariants.Num() + 1));
 
 		for (const TSharedPtr<FJsonValue>& WV : *WallList)
 		{

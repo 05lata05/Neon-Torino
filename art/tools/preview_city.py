@@ -32,6 +32,20 @@ VIEWS = {
     'Via_Tripoli': ((-93.5, 176, 1.7), (-141, 293, 6.5), 26, 170),
     'Tram': ((312, 128, 1.8), (268, 196, 2.6), 32, 170),
     'Stadio': ((395, 372, 30), (290, 500, 12), 30, 150),
+    'Tina_Anselmi': ((-809.2, 777.6, 1.75), (-845, 759, 1.3), 26, 110),
+    'Tina_Anselmi_Court': ((-826, 727.5, 1.75), (-858, 733, 2.0), 22, 110),
+    'Tina_Anselmi_Above': ((-775, 835, 62), (-822, 754, 0), 30, 110),
+    'San_Marino_11': ((118, 1150, 3.2), (88, 1172, 9), 22, 95),
+    'San_Marino_11_Garden': ((62, 1213, 5.5), (92, 1183, 5), 24, 95),
+    'Circolo_Stampa': ((-71.8, 811.5, 60), (55.8, 835.7, 0), 24, 230),
+    'Circolo_Stampa_Entrance': ((23.0, 753.4, 1.8), (43.6, 763.6, 2.8), 26, 90),
+    'Circolo_Stampa_Pool': ((91.3, 750.7, 4.5), (97.7, 800.7, 1.5), 22, 110),
+    'Circolo_Stampa_Stadium': ((-55.8, 936.7, 7.0), (-48.5, 971.5, -1), 20, 100),
+    'Pala_Inalpi': ((478, 405, 1.8), (425, 490, 6), 22, 230),
+    'Pala_Inalpi_Above': ((560, 330, 110), (425, 540, 0), 26, 330),
+    'Parco_Rignon_Villa': ((-733.5, 356.5, 1.75), (-764, 332, 5.5), 24, 120),
+    'Parco_Rignon_Viale': ((-617, 429, 1.75), (-700, 373.5, 3.2), 26, 130),
+    'Parco_Rignon_Above': ((-560, 500, 115), (-735, 345, 0), 26, 230),
 }
 TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
 WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',
@@ -162,10 +176,10 @@ def fill(art, centre, radius):
                     at += width
     for key, rows in load('santa_rita_scatter.json')['instances'].items():
         name, _, paint = key.partition('|')
-        for e, s, a, *k in rows:
+        for e, s, a, *more in rows:
             if near((e, s)):
-                k = k[0] if k else 1.0
-                put(art[name], e, s, math.radians(a), (k, k, k), paint=paint or None, up=0.09 if 'Road' in name or 'Car' in name else 0.05)
+                k, up = (more + [1.0, 0.0][len(more):])[:2]
+                put(art[name], e, s, math.radians(a), (k, k, k), paint=paint or None, up=(0.09 if 'Road' in name or 'Car' in name else 0.05) + up)
                 count += 1
     data = load('santa_rita_data.json')
     g = data['roadGraph']
@@ -246,7 +260,7 @@ def main():
         eye, target, lens, radius = VIEWS[name]
         nt.reset()
         landmarks = json.loads((nt.ART / 'placements.json').read_text(encoding='utf-8'))['landmarks']
-        city([i['hides'] for i in landmarks.values()])
+        city([i['hides'] for i in landmarks.values() if i.get('hides')])
         lift_islands()
         art = meshes()
         centre = ((eye[0] + target[0]) / 2, (eye[1] + target[1]) / 2)

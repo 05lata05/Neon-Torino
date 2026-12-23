@@ -20,7 +20,12 @@ namespace
 
 bool FSantaRitaData::Load(UWorld* World, const FString& RelativeFile, int32 ForcedAxis)
 {
-	const FString Path = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), RelativeFile));
+	FString Path = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), RelativeFile));
+	if (!FPaths::FileExists(Path))
+	{
+		// in the packaged game (package.bat) the files travel inside the project's content
+		Path = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("ImportData"), FPaths::GetCleanFilename(RelativeFile));
+	}
 	FString Text;
 	if (!FFileHelper::LoadFileToString(Text, *Path))
 	{

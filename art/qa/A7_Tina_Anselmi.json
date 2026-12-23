@@ -1,0 +1,47 @@
+[
+  {
+    "asset": "SM_Giardino_Tina_Anselmi",
+    "triangles": 13488,
+    "size_blender_m": [
+      116.476,
+      64.054,
+      8.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Ground_Planes",
+      "M_Paving_Blocks",
+      "M_Concrete_Stadium",
+      "M_Road_Paint_White",
+      "M_Metal_Grey",
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Paint_Red",
+      "M_Metal_DarkGreen",
+      "M_Light_White",
+      "M_Rubber_Play",
+      "M_Paint_Blue",
+      "M_Wood_Bench",
+      "M_Paint_Teal",
+      "M_Rubber_Black",
+      "M_Marble_White",
+      "M_Paint_Black"
+    ],
+    "collision_boxes": 41
+  },
+  {
+    "asset": "SM_Hedge_Park",
+    "triangles": 1908,
+    "size_blender_m": [
+      2.571,
+      1.495,
+      2.31
+    ],
+    "bottom_m": -0.155,
+    "materials": [
+      "M_Metal_DarkGreen",
+      "M_Leaves_Tilia"
+    ],
+    "collision_boxes": 1
+  }
+]

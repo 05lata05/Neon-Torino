@@ -10,6 +10,11 @@ or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow
 | `build_props.py` | calibration arrow, street furniture, trees |
 | `build_tram.py` | the GTT tram |
 | `build_santuario.py`, `build_stadium.py` | the landmarks (the second also writes positions in `art/placements.json`) |
+| `build_san_marino_11.py` | via San Marino 11 (A7): building, garden, garage, and the cedar; checks that every way in is open to people and cars (`ROUTES`). After it: `npm run unreal`, `python tools/street_scene.py --layout`. `-- none`: only the files, no pictures; `-- Street Ramp`: only those pictures |
+| `build_circolo_stampa.py` | Circolo della Stampa Sporting (A7): club house and indoor courts, grounds with pool and courts, brick stadium, copper beech and poplar; checks that every way in is open (`ROUTES`). After it: `npm run unreal`, `python tools/street_scene.py --layout`. `-- none`: only the files; `-- Pool Stadium`: only those pictures |
+| `build_pala_inalpi.py` | Inalpi Arena (A7): outside, foyers, stands, court; checks that every way in is open (`ROUTES`). After it: `npm run unreal`, `python tools/street_scene.py --layout`. `-- none`: only the files; `-- Hall Court`: only those pictures |
+| `build_parco_rignon.py` | Parco Rignon (A7): park, Villa Amoretti, Arancera, Sala dei Centomila; checks that every path of the map and the villa's stairs are open. After it: `npm run unreal`, `python tools/street_scene.py --layout`. `-- none`: only the files; `-- Villa Gate`: only those pictures |
+| `build_tina_anselmi.py` | Giardino Tina Anselmi (A7) and the hedge; writes its trees and benches in `art/placements.json` |
 | `build_people.py` | passers-by |
 | `build_vehicles.py` | cars and the GTT bus |
 | `build_facades.py` | the facade kit |

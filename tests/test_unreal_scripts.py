@@ -20,12 +20,22 @@ class UpdateAllTest(unittest.TestCase):
         if not pointers:
             self.assertEqual(problems, [])
             placed = {a.label for a in fake.ACT if getattr(a, 'folder', '') == 'Landmarks'}
-            self.assertEqual(len(placed), 4)
+            self.assertEqual(len(placed), 16)
             hidden = [a.label for a in fake.ACT if a._props.get('hidden')]
-            self.assertEqual(len(hidden), 4, hidden)
+            self.assertEqual(len(hidden), 13, hidden)
         assets, actors = len(fake.A), len(fake.ACT)
+        # a mesh that the city no longer has, on an actor that World Partition has not loaded: it must go
+        old = fake.StaticMesh('Trees_0_0')
+        fake.A['/Game/SantaRita/santa_rita/StaticMeshes/Trees_0_0'] = old
+        ghost = fake.SMA('actor')
+        ghost.set_actor_label('Trees_0_0')
+        ghost.set_folder_path('SantaRita')
+        ghost.set_editor_property('unloaded', True)
+        fake.ACT.append(ghost)
+        assets += 1
         fake.LOG.clear()
         runpy.run_path(script, run_name='__main__')
+        self.assertNotIn(ghost, fake.ACT)
         self.assertEqual((len(fake.A), len(fake.ACT)), (assets, actors))
         summary = [m for _l, m in fake.LOG if m.startswith('Art imported')]
         self.assertIn('(0 re-imported)', summary[0])

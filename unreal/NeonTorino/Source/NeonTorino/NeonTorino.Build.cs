@@ -30,7 +30,8 @@ public class NeonTorino : ModuleRules
 			"NeonTorino/Variant_TimeTrial",
 			"NeonTorino/Variant_TimeTrial/UI",
 			"NeonTorino/Transit",
-			"NeonTorino/City"
+			"NeonTorino/City",
+			"NeonTorino/Player"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });

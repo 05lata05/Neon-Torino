@@ -189,11 +189,10 @@
     "bottom_m": 0.0,
     "materials": [
       "M_Metal_DarkGreen",
-      "M_Light_Green",
+      "M_Light_Off_Green",
       "M_Metal_Black",
       "M_Light_Amber",
       "M_Light_Off_Red",
-      "M_Light_Red",
       "M_GTT_Yellow"
     ],
     "collision_boxes": 1

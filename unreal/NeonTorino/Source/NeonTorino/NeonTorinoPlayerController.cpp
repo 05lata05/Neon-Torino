@@ -11,6 +11,14 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerStart.h"
 #include "Widgets/Input/SVirtualJoystick.h"
+#include "City/StreetScene.h"
+#include "EngineUtils.h"
+#include "InputCoreTypes.h"
+#include "Player/CarSkin.h"
+#include "Player/OnFootPlayer.h"
+#include "Player/StreetHud.h"
+#include "Transit/CarModels.h"
+#include "Transit/CityTraffic.h"
 
 void ANeonTorinoPlayerController::BeginPlay()
 {
@@ -18,6 +26,11 @@ void ANeonTorinoPlayerController::BeginPlay()
 	
 	// ensure we're attached to the vehicle pawn so that World Partition streaming works correctly
 	bAttachToPawn = true;
+
+	if (IsLocalPlayerController() && GetWorld()->GetMapName().Contains(TEXT("SantaRita")))
+	{
+		ClientSetHUD(AStreetHud::StaticClass()); // map, street name, what E does
+	}
 }
 
 void ANeonTorinoPlayerController::SetupInputComponent()
@@ -91,7 +104,12 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 {
 	Super::Tick(Delta);
 
-	if (IsValid(VehiclePawn) && IsValid(VehicleUI))
+	if (WasInputKeyJustPressed(EKeys::E))
+	{
+		UseVehicle();
+	}
+
+	if (IsValid(VehiclePawn) && IsValid(VehicleUI) && GetPawn() == VehiclePawn)
 	{
 		VehicleUI->UpdateSpeed(VehiclePawn->GetChaosVehicleMovement()->GetForwardSpeed());
 		VehicleUI->UpdateGear(VehiclePawn->GetChaosVehicleMovement()->GetCurrentGear());
@@ -103,10 +121,125 @@ void ANeonTorinoPlayerController::OnPossess(APawn* InPawn)
 	Super::OnPossess(InPawn);
 
 	// get a pointer to the controlled pawn
-	VehiclePawn = CastChecked<ANeonTorinoPawn>(InPawn);
+	ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(InPawn);
+	if (IsValid(VehicleUI))
+	{
+		VehicleUI->SetVisibility(Vehicle ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+	}
+	if (!Vehicle)
+	{
+		return; // on foot
+	}
+	VehiclePawn = Vehicle;
 
 	// subscribe to the pawn's OnDestroyed delegate
-	VehiclePawn->OnDestroyed.AddDynamic(this, &ANeonTorinoPlayerController::OnPawnDestroyed);
+	VehiclePawn->OnDestroyed.AddUniqueDynamic(this, &ANeonTorinoPlayerController::OnPawnDestroyed);
+}
+
+ANeonTorinoPawn* ANeonTorinoPlayerController::SpawnCityCar(const FTransform& Place, int32 Model, UMaterialInterface* Paint)
+{
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+	const FTransform At(FRotator(0.f, Place.Rotator().Yaw, 0.f), Place.GetLocation() + FVector(0.f, 0.f, 30.f)); // drops onto its wheels
+	ANeonTorinoPawn* Vehicle = GetWorld()->SpawnActor<ANeonTorinoPawn>(VehiclePawnClass, At, Params);
+	if (Vehicle)
+	{
+		UCarSkin* Skin = NewObject<UCarSkin>(Vehicle);
+		Skin->RegisterComponent();
+		Skin->Wear(Model, Paint);
+	}
+	return Vehicle;
+}
+
+void ANeonTorinoPlayerController::UseVehicle()
+{
+	APawn* Current = GetPawn();
+	if (!Current)
+	{
+		return;
+	}
+	if (ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(Current))
+	{
+		if (Vehicle->GetVelocity().Size() > 350.f)
+		{
+			return; // not while it moves
+		}
+		// out of the left door, or of the right one if there is something in the way
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+		const FRotator Face(0.f, Vehicle->GetActorRotation().Yaw, 0.f);
+		const FVector Side = FRotationMatrix(Face).GetUnitAxis(EAxis::Y);
+		AOnFootPlayer* Person = nullptr;
+		for (const float Way : {-170.f, 170.f})
+		{
+			Person = GetWorld()->SpawnActor<AOnFootPlayer>(AOnFootPlayer::StaticClass(), Vehicle->GetActorLocation() + Side * Way + FVector(0.f, 0.f, 100.f), Face, Params);
+			if (Person)
+			{
+				break;
+			}
+		}
+		if (!Person)
+		{
+			return;
+		}
+		Vehicle->DoThrottle(0.f);
+		Vehicle->DoSteering(0.f);
+		Vehicle->DoHandbrakeStart();
+		Vehicle->OnDestroyed.RemoveDynamic(this, &ANeonTorinoPlayerController::OnPawnDestroyed); // losing it no longer respawns the player
+		LeftVehicles.Remove(nullptr);
+		LeftVehicles.AddUnique(Vehicle);
+		if (LeftVehicles.Num() > 4)
+		{
+			ANeonTorinoPawn* Oldest = LeftVehicles[0];
+			LeftVehicles.RemoveAt(0);
+			if (Oldest && Oldest != Vehicle)
+			{
+				Oldest->Destroy();
+			}
+		}
+		Possess(Person);
+		SetControlRotation(Face);
+		return;
+	}
+
+	// on foot: first a vehicle already there, then the traffic, then the parked cars
+	const FVector At = Current->GetActorLocation();
+	constexpr float Reach = 380.f;
+	ANeonTorinoPawn* Target = nullptr;
+	double Nearest = Reach;
+	for (TActorIterator<ANeonTorinoPawn> It(GetWorld()); It; ++It)
+	{
+		const double D = FVector::Dist2D(It->GetActorLocation(), At);
+		if (D < Nearest && FMath::Abs(It->GetActorLocation().Z - At.Z) < 200.0) // not through the roof of a garage
+		{
+			Nearest = D;
+			Target = *It;
+		}
+	}
+	if (!Target)
+	{
+		FTransform Place;
+		UMaterialInterface* Paint = nullptr;
+		int32 Model = INDEX_NONE;
+		TActorIterator<ACityTraffic> Traffic(GetWorld());
+		TActorIterator<AStreetScene> Scene(GetWorld());
+		FString Name;
+		if (Traffic && Traffic->TakeCar(At, Reach, Place, Model, Paint))
+		{
+			Target = SpawnCityCar(Place, Model, Paint);
+		}
+		else if (Scene && Scene->TakeCar(At, Reach, Place, Name, Paint))
+		{
+			Target = SpawnCityCar(Place, CarModels::ByName(Name), Paint);
+		}
+	}
+	if (Target)
+	{
+		Target->DoHandbrakeStop();
+		LeftVehicles.Remove(Target);
+		Possess(Target);
+		Current->Destroy();
+	}
 }
 
 void ANeonTorinoPlayerController::OnPawnDestroyed(AActor* DestroyedPawn)

@@ -1,0 +1,53 @@
+[
+  {
+    "asset": "SM_Via_San_Marino_11",
+    "triangles": 115376,
+    "size_blender_m": [
+      72.25,
+      65.25,
+      32.55
+    ],
+    "bottom_m": -3.8,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Plaster_Cream",
+      "M_Travertine",
+      "M_Paint_White",
+      "M_RoofTiles_Coppi",
+      "M_Concrete_Stadium",
+      "M_Cloth_Green",
+      "M_Roof_Flat",
+      "M_Plaster_White",
+      "M_Luserna_Stone",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Marble_White",
+      "M_Asphalt_Sidewalk",
+      "M_Ground_Planes",
+      "M_Metal_DarkGreen",
+      "M_Grass_Park",
+      "M_Paving_Blocks",
+      "M_Road_Paint_Blue",
+      "M_Road_Paint_White"
+    ],
+    "collision_boxes": 177
+  },
+  {
+    "asset": "SM_Tree_Cedrus_A",
+    "triangles": 6640,
+    "size_blender_m": [
+      12.052,
+      11.739,
+      17.206
+    ],
+    "bottom_m": -0.202,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Cedrus"
+    ],
+    "collision_boxes": 1
+  }
+]

@@ -9,3 +9,7 @@ DerivedDataCache/
 
 # imported by unreal/scripts/import_art.py from art/ (import_art.bat): every PC makes its own copy
 /NeonTorino/Content/Art/
+# copied by package.bat from unreal/import/
+/NeonTorino/Content/ImportData/
+# the packaged game
+/Packaged/

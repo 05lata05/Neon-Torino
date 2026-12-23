@@ -1,0 +1,11 @@
+{
+  "comment": "Buildings of data/torino.json that no longer stand: tools/export_gltf.mjs and tools/street_scene.py leave them out. `at` is a point inside the building, [east, south] metres from the export's origin.",
+  "buildings": [
+    {
+      "osmWay": 787876936,
+      "at": [-818.6, 740.6],
+      "place": "Giardino Tina Anselmi",
+      "why": "burnt down; still mapped in OpenStreetMap when the data was downloaded (reported by the project owner, December 2026)"
+    }
+  ]
+}

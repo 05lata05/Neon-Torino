@@ -1,5 +1,6 @@
 """Checks of the street scene layout (tools/street_scene.py): up to date with its data, nothing in the way of trams."""
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -24,7 +25,7 @@ class StreetSceneTest(unittest.TestCase):
     def test_every_model_and_paint_exists(self):
         for key in self.result['instances']:
             model, _, paint = key.partition('|')
-            folder = 'Vehicles' if model.startswith('SM_Car') else 'Trees' if model.startswith('SM_Tree') else 'Props'
+            folder = 'Vehicles' if model.startswith('SM_Car') else 'Trees' if model.startswith(('SM_Tree', 'SM_Hedge')) else 'Props'
             self.assertTrue((ROOT / 'art/exports' / folder / (model + '.fbx')).is_file(), model)
             if paint:
                 self.assertTrue((ROOT / 'art/textures' / paint).is_dir(), paint)
@@ -39,6 +40,32 @@ class StreetSceneTest(unittest.TestCase):
         # half a tram (1.2 m) + half a car (0.9 m)
         near = [p for p in cars if any(street_scene.seg_dist(p, a, b) < 2.1 for a, b, _w, _o in tracks.near(p))]
         self.assertEqual(near, [])
+
+    def test_streets_leave_room_to_drive(self):
+        """At every point of every street a car (2 m) passes between the parked ones, with 40 cm to spare per side."""
+        cars = street_scene.Grid()
+        for key, places in self.result['instances'].items():
+            if key.startswith('SM_Car'):
+                for e, s, angle, *more in places:
+                    if len(more) > 1 and more[1] < -1:
+                        continue  # in an underground garage
+                    c, n = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+                    for k in (-1.35, 0, 1.35):
+                        cars.add((e + c * k, s + n * k), 0.95)
+        graph = json.loads(street_scene.GAMEPLAY.read_text(encoding='utf-8'))['roadGraph']
+        blocked, total = [], 0
+        for i, j, k in graph['edges']:
+            a, b, street = graph['nodes'][i], graph['nodes'][j], graph['streets'][k]
+            length = math.dist(a, b)
+            reach = street_scene.road_width(street['class'], street['lanes'] or 0) / 2 - 1.0
+            for q in range(int((length - 12) / 3)):
+                d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+                x, y = a[0] + d[0] * (6 + 3 * q), a[1] + d[1] * (6 + 3 * q)
+                total += 1
+                if not any(cars.free((x - d[1] * reach * o / 6, y + d[0] * reach * o / 6), 1.4) for o in range(-6, 7)):
+                    blocked.append((street['name'], round(x), round(y)))
+        self.assertGreater(total, 10000)
+        self.assertEqual(blocked, [])
 
 
 if __name__ == '__main__':
