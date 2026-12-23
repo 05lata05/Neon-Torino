@@ -326,14 +326,19 @@ try {
   for (const b of removed) assert.ok(!covered(n => n.startsWith('Buildings_'), b.at), b.place + ': a building that no longer stands');
   const { landmarks } = JSON.parse(readFileSync(path.join(root, 'art/placements.json'), 'utf8'));
   for (const [name, l] of Object.entries(landmarks)) {
-    if (l.replaces) {
-      assert.ok(!covered(n => n.startsWith('Buildings_'), l.replaces), name + ': stands inside a generated building');
+    // one point, or one for each generated building the model stands for
+    for (const at of l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []) {
+      assert.ok(!covered(n => n.startsWith('Buildings_'), at), name + ': stands inside a generated building');
       assert.ok(
-        covered(n => n.startsWith(l.hides + '_'), l.replaces),
+        covered(n => n.startsWith(l.hides + '_'), at),
         name + ': no generated volume to hide',
       );
     }
-    if (l.opening) assert.ok(!covered(n => n === 'Ground', l.replaces), name + ': the ground is not open');
+    if (l.opening) {
+      const middle = [0, 1].map(k => l.opening.reduce((sum, p) => sum + p[k], 0) / l.opening.length);
+      const at = l.replaces && !Array.isArray(l.replaces[0]) ? l.replaces : middle;
+      assert.ok(!covered(n => n === 'Ground' || n.startsWith('Areas') || n.startsWith('Landmarks'), at), name + ': the ground is not open');
+    }
   }
   assert.ok(
     covered(n => n === 'Ground', [0, 0]),

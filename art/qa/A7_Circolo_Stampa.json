@@ -1,0 +1,134 @@
+[
+  {
+    "asset": "SM_Circolo_Stampa_Club",
+    "triangles": 51359,
+    "size_blender_m": [
+      159.39,
+      54.47,
+      10.45
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Luserna_Stone",
+      "M_Glass_Dark",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Metal_Black",
+      "M_Light_White",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Paint_Red",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Cloth_Grey",
+      "M_RoofTiles_Coppi",
+      "M_Roof_Flat",
+      "M_Polycarbonate",
+      "M_Bark_Tilia",
+      "M_Hard_Court_Blue",
+      "M_Plaster_Grey",
+      "M_GTT_Blue",
+      "M_Hard_Court_Grey",
+      "M_Road_Paint_White",
+      "M_Chain_Link"
+    ],
+    "collision_boxes": 149
+  },
+  {
+    "asset": "SM_Circolo_Stampa_Grounds",
+    "triangles": 65851,
+    "size_blender_m": [
+      424.463,
+      162.702,
+      10.27
+    ],
+    "bottom_m": -1.25,
+    "materials": [
+      "M_Grass_Park",
+      "M_Asphalt_Sidewalk",
+      "M_Porphyry_Cobbles",
+      "M_Asphalt_City",
+      "M_Road_Paint_White",
+      "M_Luserna_Stone",
+      "M_Travertine",
+      "M_Water_Pool",
+      "M_Water_Deep",
+      "M_Paint_Sky",
+      "M_Paint_Red",
+      "M_Paint_White",
+      "M_Metal_Grey",
+      "M_Concrete_Stadium",
+      "M_GTT_Blue",
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Roof_Flat",
+      "M_Clay_Court",
+      "M_Metal_DarkGreen",
+      "M_Chain_Link",
+      "M_Wood_Bench",
+      "M_Metal_Black",
+      "M_Windscreen_Green",
+      "M_Polycarbonate",
+      "M_Turf_Sport",
+      "M_Rubber_Play",
+      "M_Gravel_Park",
+      "M_Light_White"
+    ],
+    "collision_boxes": 450
+  },
+  {
+    "asset": "SM_Circolo_Stampa_Stadium",
+    "triangles": 7382,
+    "size_blender_m": [
+      72.963,
+      72.793,
+      6.518
+    ],
+    "bottom_m": -2.9,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Grass_Park",
+      "M_Asphalt_Sidewalk",
+      "M_Concrete_Stadium",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Clay_Court",
+      "M_Road_Paint_White",
+      "M_Chain_Link",
+      "M_Paint_White",
+      "M_Wood_Bench"
+    ],
+    "collision_boxes": 129
+  },
+  {
+    "asset": "SM_Tree_Fagus_A",
+    "triangles": 13098,
+    "size_blender_m": [
+      10.023,
+      9.563,
+      14.842
+    ],
+    "bottom_m": -0.152,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Fagus"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Populus_A",
+    "triangles": 12698,
+    "size_blender_m": [
+      5.05,
+      4.472,
+      20.453
+    ],
+    "bottom_m": -0.151,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Tilia"
+    ],
+    "collision_boxes": 1
+  }
+]

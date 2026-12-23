@@ -28,7 +28,8 @@ const DATA_OUT = process.argv[3] || (!process.argv[2] && path.join(ROOT, 'unreal
 const FACADES_OUT = process.argv[4] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_facades.json'));
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 'utf8'));
 // Buildings that no longer stand (data/removed_buildings.json), and the landmarks of the art track: `replaces` is a point
-// inside the generated building the model takes the place of, `opening` the outline of what it digs below the street
+// inside the generated building the model takes the place of (or a list of them, when it stands for several), `opening`
+// the outline of what it digs below the street
 const REMOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'removed_buildings.json'), 'utf8')).buildings;
 const LANDMARKS = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'art', 'placements.json'), 'utf8')).landmarks);
 const TILE = 250; // metres: meshes are split in tiles, so Unreal can cull and stream them
@@ -389,6 +390,9 @@ for (const r of roads)
     G[2] = Math.max(G[2], p[0]);
     G[3] = Math.max(G[3], p[1]);
   }
+const OPENINGS = LANDMARKS.filter(l => l.opening).map(l => l.opening.map(([e, s]) => [e + O[0], s + O[1]]));
+// a pitch or a pool that lies in an opening is part of the model too
+const inOpening = ring => OPENINGS.some(o => inPoly(centroid(ring), o, []) && Math.abs(area(ring)) < 1.3 * Math.abs(area(o)));
 flat(
   'Ground',
   'Ground',
@@ -399,13 +403,14 @@ flat(
     [G[0] - 80, G[3] + 80],
   ],
   // open where a landmark goes below the street (ramp, sunken garden): its model has the floor
-  LANDMARKS.filter(l => l.opening).map(l => l.opening.map(([e, s]) => [e + O[0], s + O[1]])),
+  OPENINGS,
   0,
 );
 
 // each kind at its own height, so overlapping areas (a pitch inside a park) do not flicker
 const AREA_MAT = { g: ['Grass', 0.02], k: ['Parking', 0.024], r: ['Rail', 0.028], p: ['Pitch', 0.032], w: ['Water', 0.036] };
 for (const a of DATA.A) {
+  if (inOpening(decPoly(a[1], DATA.qb))) continue;
   const [mat, y] = AREA_MAT[a[0]] || AREA_MAT.g;
   flat(
     'Areas',
@@ -488,7 +493,9 @@ const roofStats = { tagged: 0, small: 0, flat: 0 };
 const facadeStats = {};
 const santuario = findSantuario(DATA).index;
 const holds = (ring, holes, [e, s]) => inPoly([e + O[0], s + O[1]], ring, holes);
-const replaced = LANDMARKS.filter(l => l.replaces);
+const replaced = LANDMARKS.flatMap(l =>
+  (l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []).map(at => ({ at, hides: l.hides })),
+);
 const found = new Set();
 const kitBuildings = []; // every building, for the facade kit layout
 for (const [i, b] of DATA.B.entries()) {
@@ -515,7 +522,7 @@ for (const [i, b] of DATA.B.entries()) {
   facadeStats[type] = (facadeStats[type] || 0) + 1;
   const wall = facadeMaterial(type, use !== use.toLowerCase(), centroid(outer));
   // what art/placements.json replaces with a Blender model is a mesh of its own, so it can be hidden
-  const model3d = replaced.find(l => holds(outer, holes, l.replaces));
+  const model3d = replaced.find(l => holds(outer, holes, l.at));
   if (model3d) found.add(model3d);
   const group = i === santuario ? 'Santuario' : model3d ? model3d.hides : 'Buildings';
   extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h));
@@ -534,7 +541,7 @@ for (const [i, b] of DATA.B.entries()) {
     });
   nb++;
 }
-for (const l of [...REMOVED, ...replaced]) if (!found.has(l)) throw new Error(`No building of data/torino.json at ${l.at} / ${l.replaces}`);
+for (const l of [...REMOVED, ...replaced]) if (!found.has(l)) throw new Error(`No building of data/torino.json at ${l.at}`);
 
 // landmarks: real shapes from OSM (see LANDMARKS in tools/build_map.py)
 const L = DATA.L;
@@ -542,6 +549,7 @@ const tagH = (t = {}, fallback) =>
   parseFloat(t.height) || (parseInt(t['building:levels'] || '0', 10) ? heightOf(parseInt(t['building:levels'], 10), 0) : fallback);
 for (const [id, o] of Object.entries(L)) {
   const t = o.tags || {};
+  if (o.outer && inOpening(o.outer)) continue;
   if (id === 'stadium') {
     extrude('Stadio', 'Concrete', 'Roof', o.outer, o.holes || [], 28);
     if (o.pitch) flat('Landmarks', 'Pitch', o.pitch, [], 0.04);

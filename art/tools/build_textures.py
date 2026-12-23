@@ -72,6 +72,10 @@ PAINT = {
     'Light_White': ('#fff6e0', 0.2, 0.0, 0.0, 0.0),
     'Light_Red': ('#c0120e', 0.2, 0.0, 0.0, 0.0),
     'Rubber_Play': ('#8a3f33', 0.92, 0.0, 0.35, 0.6),
+    'Hard_Court_Blue': ('#4f9cc9', 0.75, 0.0, 0.18, 0.35),
+    'Hard_Court_Grey': ('#565a66', 0.75, 0.0, 0.18, 0.35),
+    'Windscreen_Green': ('#1f5b40', 0.9, 0.0, 0.3, 0.6),
+    'Paint_Sky': ('#8fd0dc', 0.4, 0.0, 0.12, 0.08),
     'Calibration_Body': ('#35618c', 0.4, 0.0, 0.0, 0.0),
     'Calibration_Arrow': ('#f9be41', 0.3, 0.0, 0.0, 0.0),
     'Calibration_Letter': ('#f6fbff', 0.25, 0.0, 0.0, 0.0),
@@ -439,7 +443,122 @@ def cedar():
     write('Leaves_Cedrus', 'ORM', np.dstack([one, one * 0.7, one * 0]), 'png')
 
 
+def clay():
+    """Red clay of a tennis court: fine crushed brick, the marks of the drag net, damp patches."""
+    s = 1024
+    big, mid, fine = noise(s, 2.6, 71), noise(s, 1.4, 72), noise(s, 0.2, 73)
+    x = np.arange(s) / s
+    drag = 0.5 + 0.5 * np.sin(2 * np.pi * (96 * x[None, :] + 1.5 * np.sin(2 * np.pi * x)[:, None]))
+    a = rgb('#b9673f') * (0.80 + 0.22 * big + 0.12 * mid + 0.16 * fine + 0.035 * drag)[..., None]
+    write('Clay_Court', 'BaseColor', a, 'jpg')
+    write('Clay_Court', 'Normal', normal_from(fine * 0.5 + drag * 0.12, 0.8), 'jpg')
+    write('Clay_Court', 'ORM', np.dstack([0 * big + 1, 0.86 + 0.12 * fine, 0 * big]), 'jpg')
+
+
+def turf():
+    """Artificial grass: short upright blades with sand between them."""
+    s = 1024
+    rng = np.random.default_rng(81)
+    fx, fy = np.meshgrid(np.fft.fftfreq(s) * s, np.fft.fftfreq(s) * s)
+    f = np.hypot(fx, fy * 5)
+    f[0, 0] = 1
+    blades = np.fft.ifft2(np.fft.fft2(rng.normal(size=(s, s))) / f ** 0.35).real
+    blades = np.clip(blades / (blades.std() * 5) + 0.5, 0, 1)
+    big = noise(s, 2.4, 82)
+    a = rgb('#3a6e3c') * (0.55 + 0.7 * blades + 0.2 * big)[..., None]
+    write('Turf_Sport', 'BaseColor', a, 'jpg')
+    write('Turf_Sport', 'Normal', normal_from(blades, 1.6), 'jpg')
+    write('Turf_Sport', 'ORM', np.dstack([0.6 + 0.4 * blades, 0.9 + 0 * big, 0 * big]), 'jpg')
+
+
+def water(name, colour, seed):
+    """Water of a pool seen from above: the colour of the bottom, the net of light on it, small waves."""
+    s = 1024
+    warp, warp2, fine = noise(s, 2.6, seed), noise(s, 2.6, seed + 1), noise(s, 2.0, seed + 2)
+    y, x = np.mgrid[0:s, 0:s] / s
+    net = np.zeros((s, s))
+    for k, (i, j) in enumerate(((5, 2), (-3, 5), (2, -6), (6, 5))):
+        net += np.abs(np.sin(np.pi * (i * x + j * y) + 7 * warp + 5 * warp2 * (k + 1) / 2))
+    light = np.clip(1 - np.abs(net / 4 - 0.63) * 9, 0, 1) ** 2
+    write(name, 'BaseColor', rgb(colour) * (0.86 + 0.16 * warp + 0.22 * light)[..., None], 'jpg')
+    write(name, 'Normal', normal_from(noise(s, 3.2, seed + 3) * 6 + fine * 0.8, 1.2), 'jpg')
+    write(name, 'ORM', np.dstack([1 + 0 * warp, 0.05 + 0 * warp, 0 * warp]), 'png')
+
+
+def polycarbonate():
+    """Multiwall sheets, translucent: ribs 4 cm apart. The masked set lets the light through (nothing is cut)."""
+    s = 512
+    u = np.arange(s) / s * 25
+    rib = np.clip(1 - np.abs(np.mod(u, 1) - 0.5) * 9, 0, 1)[None, :] * np.ones((s, 1))
+    big = noise(s, 2.4, 91)
+    a = rgb('#d3dcdd') * (0.9 + 0.12 * big - 0.12 * rib)[..., None]
+    write('Polycarbonate', 'BaseColor', np.dstack([a, np.ones((s, s))]), 'png')
+    write('Polycarbonate', 'Normal', normal_from(rib, 0.6), 'jpg')
+    write('Polycarbonate', 'ORM', np.dstack([np.ones((s, s)), 0.35 + 0.2 * big, 0 * big]), 'png')
+
+
+def chain_link():
+    """Green wire mesh of the court fences: diamonds of 6 cm, 40 cm of it."""
+    s, n = 1024, 7
+    y, x = np.mgrid[0:s, 0:s] / s * n
+    d = np.minimum(*(np.abs(np.mod(v, 1) - 0.5) for v in (x + y, x - y)))
+    wire = np.clip(1 - d / 0.055, 0, 1)
+    base = rgb('#2b5a40')
+    a = np.dstack([np.ones((s, s, 1)) * base, (wire > 0.08) * 1.0])
+    write('Chain_Link', 'BaseColor', a, 'png')
+    write('Chain_Link', 'Normal', normal_from(wire, 2.0), 'jpg')
+    write('Chain_Link', 'ORM', np.dstack([1 + 0 * wire, 0.5 + 0 * wire, 0 * wire]), 'png')
+
+
+def beech():
+    """A spray of copper beech: oval leaves, dark purple with some bronze, along thin twigs."""
+    s = 1024
+    rng = np.random.default_rng(101)
+    base = rgb('#4a2b33')
+    a = np.dstack([np.ones((s, s, 1)) * base * 0.85, np.zeros((s, s))])
+    height = np.full((s, s), 0.4)
+    yy, xx = np.mgrid[0:s, 0:s]
+
+    def leaf(x, y, turn, size, colour):
+        r = int(size) + 2
+        y0, y1, x0, x1 = max(2, int(y) - r), min(s - 2, int(y) + r), max(2, int(x) - r), min(s - 2, int(x) + r)
+        if y1 <= y0 or x1 <= x0:
+            return
+        dx, dy = xx[y0:y1, x0:x1] - x, yy[y0:y1, x0:x1] - y
+        u, v = (dx * np.cos(turn) + dy * np.sin(turn)) / size, (-dx * np.sin(turn) + dy * np.cos(turn)) / size
+        hit = (np.abs(u) < 1) & (np.abs(v) < 0.6 * np.clip(1 - u ** 2, 0, 1) ** 0.8)
+        shade = 1 - 0.25 * np.abs(v) + 0.35 * (np.abs(v) < 0.03)
+        a[y0:y1, x0:x1, :3][hit] = np.clip(colour * shade[..., None], 0, 1)[hit]
+        a[y0:y1, x0:x1, 3][hit] = 1
+        height[y0:y1, x0:x1][hit] = (0.5 + 0.4 * np.abs(v))[hit]
+    twigs = [((s / 2, s), (s / 2 + 20, s * 0.08))]
+    for k in range(9):
+        y, side = s * (0.9 - 0.085 * k), 1 if k % 2 else -1
+        reach = s * (0.42 - 0.025 * k)
+        twigs.append(((s / 2, y), (s / 2 + side * reach, y - reach * rng.uniform(0.3, 0.6))))
+    for p, q in twigs:
+        for t in np.linspace(0, 1, 400):
+            leaf(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, 0, 5, rgb('#3b2e28'))
+    for i in range(420):
+        p, q = twigs[i % len(twigs)]
+        t = rng.uniform(0.15, 1.05)
+        x, y = p[0] + (q[0] - p[0]) * t + rng.normal(0, 34), p[1] + (q[1] - p[1]) * t + rng.normal(0, 34)
+        colour = base * rng.uniform(0.6, 1.45) * np.array([rng.uniform(0.95, 1.25), rng.uniform(0.85, 1.2), 1])
+        leaf(np.clip(x, 40, s - 40), np.clip(y, 40, s - 40), rng.uniform(0, np.pi), rng.uniform(26, 40), colour)
+    write('Leaves_Fagus', 'BaseColor', a, 'png')
+    write('Leaves_Fagus', 'Normal', normal_from(height, 2.0), 'jpg')
+    one = np.ones((s // 4, s // 4))
+    write('Leaves_Fagus', 'ORM', np.dstack([one, one * 0.55, one * 0]), 'png')
+
+
 SPECIAL = {
+    'Clay_Court': (clay, 4.0),
+    'Turf_Sport': (turf, 2.0),
+    'Water_Pool': (lambda: water('Water_Pool', '#45b6cf', 111), 5.0),
+    'Water_Deep': (lambda: water('Water_Deep', '#1b84b4', 121), 5.0),
+    'Polycarbonate': (polycarbonate, 1.0),
+    'Chain_Link': (chain_link, 0.42),
+    'Leaves_Fagus': (beech, 1.0),
     'Paving_Blocks': (paving, 2.0),
     'Ground_Planes': (ground, 3.0),
     'Marble_White': (marble, 1.0),
@@ -452,6 +571,8 @@ SPECIAL = {
     'Stop_Sign': (lambda: sign('Stop_Sign'), 1.2),
 }
 
+MASKED = ('Polycarbonate', 'Chain_Link')  # besides the leaves: drawn two-sided, light goes through
+
 
 def table():
     sets = {}
@@ -461,7 +582,7 @@ def table():
         sets[n] = dict(tile_metres=1.0, source='generated by art/tools/build_textures.py')
     for n, (_f, metres) in SPECIAL.items():
         sets[n] = dict(tile_metres=metres, source='generated by art/tools/build_textures.py')
-        if n.startswith('Leaves_'):
+        if n.startswith('Leaves_') or n in MASKED:
             sets[n]['masked'] = True
     text = {'comment': 'Written by art/tools/build_textures.py. UVs are in metres: tile_metres is how much a texture '
                        'covers; masked: alpha of BaseColor cuts the shape (two-sided foliage).', 'sets': sets}

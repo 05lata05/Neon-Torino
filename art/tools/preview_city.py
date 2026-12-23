@@ -37,6 +37,10 @@ VIEWS = {
     'Tina_Anselmi_Above': ((-775, 835, 62), (-822, 754, 0), 30, 110),
     'San_Marino_11': ((118, 1150, 3.2), (88, 1172, 9), 22, 95),
     'San_Marino_11_Garden': ((62, 1213, 5.5), (92, 1183, 5), 24, 95),
+    'Circolo_Stampa': ((-71.8, 811.5, 60), (55.8, 835.7, 0), 24, 230),
+    'Circolo_Stampa_Entrance': ((23.0, 753.4, 1.8), (43.6, 763.6, 2.8), 26, 90),
+    'Circolo_Stampa_Pool': ((91.3, 750.7, 4.5), (97.7, 800.7, 1.5), 22, 110),
+    'Circolo_Stampa_Stadium': ((-55.8, 936.7, 7.0), (-48.5, 971.5, -1), 20, 100),
 }
 TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
 WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',
