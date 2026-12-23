@@ -304,6 +304,11 @@ class Asset:
         self.ucx.append((size, at))
         return self
 
+    def collide_hull(self, points):
+        """A UCX_ convex shape around `points`: ramps and stairs (a smooth slope under the steps)."""
+        self.ucx.append(list(points))
+        return self
+
     # ---- finishing ----
     crown = None  # (centre, radii) of the foliage: its cards are shaded as one soft volume
 
@@ -337,10 +342,16 @@ class Asset:
         self._crown_normals(me, turn)
         ob = bpy.data.objects.new(self.name, me)
         out = [ob]
-        for i, (size, at) in enumerate(self.ucx, 1):
+        for i, part in enumerate(self.ucx, 1):
             b = bmesh.new()
-            bmesh.ops.create_cube(b, size=1.0)
-            bmesh.ops.transform(b, matrix=turn @ Matrix.Translation(at) @ Matrix.Diagonal((*size, 1)), verts=b.verts)
+            if isinstance(part, list):
+                hull = bmesh.ops.convex_hull(b, input=[b.verts.new(turn @ Vector(p)) for p in part])
+                assert not hull['geom_interior'], self.name + ': points inside a UCX_ hull'
+                bmesh.ops.recalc_face_normals(b, faces=b.faces)
+            else:
+                size, at = part
+                bmesh.ops.create_cube(b, size=1.0)
+                bmesh.ops.transform(b, matrix=turn @ Matrix.Translation(at) @ Matrix.Diagonal((*size, 1)), verts=b.verts)
             name = 'UCX_{}_{:02d}'.format(self.name, i)
             cm = bpy.data.meshes.new(name)
             b.to_mesh(cm)

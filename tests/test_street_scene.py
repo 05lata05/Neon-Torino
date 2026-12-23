@@ -46,7 +46,9 @@ class StreetSceneTest(unittest.TestCase):
         cars = street_scene.Grid()
         for key, places in self.result['instances'].items():
             if key.startswith('SM_Car'):
-                for e, s, angle in places:
+                for e, s, angle, *more in places:
+                    if len(more) > 1 and more[1] < -1:
+                        continue  # in an underground garage
                     c, n = math.cos(math.radians(angle)), math.sin(math.radians(angle))
                     for k in (-1.35, 0, 1.35):
                         cars.add((e + c * k, s + n * k), 0.95)

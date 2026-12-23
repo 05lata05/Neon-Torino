@@ -210,7 +210,7 @@ void ANeonTorinoPlayerController::UseVehicle()
 	for (TActorIterator<ANeonTorinoPawn> It(GetWorld()); It; ++It)
 	{
 		const double D = FVector::Dist2D(It->GetActorLocation(), At);
-		if (D < Nearest)
+		if (D < Nearest && FMath::Abs(It->GetActorLocation().Z - At.Z) < 200.0) // not through the roof of a garage
 		{
 			Nearest = D;
 			Target = *It;

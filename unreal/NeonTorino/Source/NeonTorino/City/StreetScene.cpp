@@ -3,6 +3,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
@@ -136,6 +137,7 @@ void AStreetScene::BeginPlay()
 			// the front through the same axis mapping as the position
 			const FVector Front = Data.ToWorld(East + FMath::Cos(Angle), South + FMath::Sin(Angle)) - P;
 			P.Z = Batch.bFlat ? RoadZ : Batch.bCar ? KerbZ : SidewalkZ;
+			P.Z += Row->Num() > 4 ? (*Row)[4]->AsNumber() * 100.0 : 0.0; // sunken gardens, garages
 			const double Scale = Row->Num() > 3 ? (*Row)[3]->AsNumber() : 1.0;
 			Batch.At.Emplace(FRotator(0.f, Front.Rotation().Yaw, 0.f), P, FVector(Scale));
 		}
@@ -160,6 +162,33 @@ void AStreetScene::BeginPlay()
 			CarComponents.Add(C, Batch.Model);
 		}
 	}
+	// lamps of the covered places: garages, entrance halls
+	const TArray<TSharedPtr<FJsonValue>>* Lights = nullptr;
+	if (Data.Root->TryGetArrayField(TEXT("lights"), Lights))
+	{
+		for (const TSharedPtr<FJsonValue>& RowValue : *Lights)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Row = nullptr;
+			if (!RowValue.IsValid() || !RowValue->TryGetArray(Row) || Row->Num() < 5)
+			{
+				continue;
+			}
+			FVector P = Data.ToWorld((*Row)[0]->AsNumber(), (*Row)[1]->AsNumber());
+			P.Z = (*Row)[2]->AsNumber() * 100.0;
+			UPointLightComponent* Lamp = NewObject<UPointLightComponent>(this);
+			Lamp->SetupAttachment(Root);
+			Lamp->SetMobility(EComponentMobility::Movable);
+			Lamp->SetIntensityUnits(ELightUnits::Candelas);
+			Lamp->SetIntensity(float((*Row)[3]->AsNumber()));
+			Lamp->SetAttenuationRadius(float((*Row)[4]->AsNumber()) * 100.f);
+			Lamp->SetLightColor(FLinearColor(1.f, 0.93f, 0.82f));
+			Lamp->SetCastShadows(false);
+			Lamp->MaxDrawDistance = LampCullDistance;
+			Lamp->MaxDistanceFadeRange = LampCullDistance * 0.2f;
+			Lamp->RegisterComponent();
+			Lamp->SetWorldLocation(P);
+		}
+	}
 	UE_LOG(LogStreetScene, Log, TEXT("Street scene: %d things placed%s%s"), Count,
 		Missing.IsEmpty() ? TEXT("") : TEXT("; models not imported yet: "), *FString::Join(Missing, TEXT(", ")));
 }
@@ -176,7 +205,7 @@ bool AStreetScene::TakeCar(const FVector& At, float Reach, FTransform& OutPlace,
 			FTransform Place;
 			Entry.Key->GetInstanceTransform(Index, Place, true);
 			const double D = FVector::Dist2D(Place.GetLocation(), At);
-			if (D < BestD)
+			if (D < BestD && FMath::Abs(Place.GetLocation().Z - At.Z) < 200.0) // not through the roof of a garage
 			{
 				Best = Entry.Key;
 				BestIndex = Index;

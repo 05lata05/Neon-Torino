@@ -7,8 +7,9 @@
 
 data/santa_rita_street_scene.json is the extract of the map: roads with their parking tags, crossings, signals,
 fountains, bollards, containers, in metres [east, south] from the export's origin. The scatter file says which model of
-art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale)], ...]}, degrees = direction of the model's front, from
-east towards south. Unreal draws it with City/StreetScene. `walks` are the sides of the streets where people walk: [node, node,
+art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale(, height))], ...]}, degrees = direction of the model's
+front, from east towards south; height = metres above (below) the street. `lights` are lamps that really light the covered
+places: [east, south, height, candelas, reach in metres]. Unreal draws it with City/StreetScene. `walks` are the sides of the streets where people walk: [node, node,
 distance from the axis (metres) on the right, on the left (0: no room)], nodes of santa_rita_data.json's road graph.
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
@@ -31,6 +32,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from build_map import ROAD_CLS, load_osm, to_xy  # noqa: E402
 
 SCENE = ROOT / 'data' / 'santa_rita_street_scene.json'
+REMOVED = ROOT / 'data' / 'removed_buildings.json'
 PLACES = ROOT / 'art' / 'placements.json'
 SCATTER = ROOT / 'unreal' / 'import' / 'santa_rita_scatter.json'
 GAMEPLAY = ROOT / 'unreal' / 'import' / 'santa_rita_data.json'
@@ -251,9 +253,12 @@ def layout(scene):
         for a, b in zip(line, line[1:]):
             tracks.add(a, b, 0, None)
     town = json.loads((ROOT / 'data' / 'torino.json').read_text(encoding='utf-8'))
+    gone = [b['at'] for b in json.loads(REMOVED.read_text(encoding='utf-8'))['buildings']]
     houses = {}
     for b in town['B']:
         ring = [(x - ox, y - oy) for x, y in decode(b[2], town['qb'])]
+        if any(in_ring(p, ring) for p in gone):
+            continue
         xs, ys = [p[0] for p in ring], [p[1] for p in ring]
         for i in range(int(min(xs) // 40), int(max(xs) // 40) + 1):
             for j in range(int(min(ys) // 40), int(max(ys) // 40) + 1):
@@ -304,6 +309,9 @@ def layout(scene):
 
     def dressed(p):
         return any(in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0 for r in (i['instead'] for i in places))
+    for place in places:  # driveways and entrances: no parked cars in front of them
+        for x, y, r in place.get('keepClear', ()):
+            blocked.add((x, y), r)
     # rows of trees, before the cars: these must leave them free
     trunks = Grid()
     for t in game['streetFurniture']['trees']:
@@ -485,8 +493,8 @@ def layout(scene):
     for key, rows_ in out.items():
         model = key.split('|')[0]
         if model.startswith('SM_Car'):
-            for x, y, a, *_s in rows_:
-                for k in (-1.3, 0, 1.3):
+            for x, y, a, *more in rows_:
+                for k in (-1.3, 0, 1.3) if len(more) < 2 or more[1] > -1 else ():  # not the ones underground
                     things.add((x + math.cos(math.radians(a)) * k, y + math.sin(math.radians(a)) * k), 0.9)
         elif not model.startswith('SM_Road'):
             for x, y, *_r in rows_:
@@ -522,7 +530,7 @@ def layout(scene):
             walks.append([i, j, *sides])
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],
                   angle='degrees from east towards south: direction of the front of the model',
-                  walks=walks,
+                  walks=walks, lights=[row for place in places for row in place.get('lights', ())],
                   instances={k: sorted(v) for k, v in sorted(out.items())})
     SCATTER.write_text(json.dumps(result, separators=(',', ':'), ensure_ascii=False).replace('"SM_', '\n"SM_') + '\n', encoding='utf-8')
     return result

@@ -380,10 +380,71 @@ def marble():
     write('Marble_White', 'ORM', np.dstack([0 * a + 1, 0.35 + 0.15 * b, 0 * a]), 'jpg')
 
 
+def travertine():
+    """Travertine cladding: upright slabs 40 cm wide, veins and small holes along the height (via San Marino 11)."""
+    s = 1024
+    rng = np.random.default_rng(51)
+
+    def grain(beta, stretch):  # noise drawn out along the height, seamless
+        fx, fy = np.meshgrid(np.fft.fftfreq(s) * s, np.fft.fftfreq(s) * s)
+        f = np.hypot(fx, fy * stretch)
+        f[0, 0] = 1
+        n = np.fft.ifft2(np.fft.fft2(rng.normal(size=(s, s))) / f ** (beta / 2)).real
+        return (n - n.min()) / (n.max() - n.min())
+    vein, fine, stain = grain(1.5, 14), grain(0.5, 9), grain(2.4, 3)
+    x = np.arange(s) / s * 3
+    joint = np.minimum(np.mod(x, 1), 1 - np.mod(x, 1))[None, :] * 0.4 < 0.0035
+    tone = np.array([0.97, 1.03, 1.0])[np.floor(x).astype(int)][None, :]
+    holes = np.clip((fine - 0.74) * 12, 0, 1)
+    a = rgb('#cbc3b2') * (tone * (0.66 + 0.45 * vein + 0.12 * fine + 0.12 * stain) * (1 - 0.35 * holes) * (1 - 0.5 * joint))[..., None]
+    write('Travertine', 'BaseColor', a, 'jpg')
+    write('Travertine', 'Normal', normal_from(0.6 * vein - 0.8 * holes - 2.0 * joint, 1.0), 'jpg')
+    write('Travertine', 'ORM', np.dstack([1 - 0.4 * joint - 0.3 * holes, 0.55 + 0.25 * vein, 0 * vein]), 'jpg')
+
+
+def cedar():
+    """A flat spray of cedar: thin twigs with tufts of short needles."""
+    s = 1024
+    rng = np.random.default_rng(61)
+    base = rgb('#40583f')
+    a = np.dstack([np.ones((s, s, 1)) * base * 0.85, np.zeros((s, s))])  # the colour goes on under the cut: no dark fringe
+    height = np.full((s, s), 0.5)
+
+    def line(p, q, colour, h, half):
+        n = int(np.hypot(q[0] - p[0], q[1] - p[1])) + 1
+        t = np.linspace(0, 1, n)
+        for dx in range(-half, half + 1):
+            for dy in range(-half, half + 1):
+                x = np.clip(p[0] + (q[0] - p[0]) * t + dx, 2, s - 3).astype(int)
+                y = np.clip(p[1] + (q[1] - p[1]) * t + dy, 2, s - 3).astype(int)
+                a[y, x, :3], a[y, x, 3], height[y, x] = colour, 1, h
+    twigs = [((s / 2, s), (s / 2 + 15, s * 0.05))]
+    for k in range(13):
+        y, side = s * (0.93 - 0.066 * k), 1 if k % 2 else -1
+        reach = s * (0.46 - 0.022 * k) * rng.uniform(0.85, 1.0)
+        twigs.append(((s / 2, y), (s / 2 + side * reach, y - reach * rng.uniform(0.25, 0.5))))
+    for p, q in twigs:
+        line(p, q, rgb('#4a3c2e'), 0.3, 4)
+    for p, q in twigs:
+        n = int(np.hypot(q[0] - p[0], q[1] - p[1]) / 15)
+        for i in range(n + 1):
+            x, y = p[0] + (q[0] - p[0]) * i / n + rng.normal(0, 5), p[1] + (q[1] - p[1]) * i / n + rng.normal(0, 5)
+            shade = base * rng.uniform(0.65, 1.45) * np.array([rng.uniform(0.9, 1.1), 1, rng.uniform(0.9, 1.25)])
+            for t in rng.uniform(0, 2 * np.pi, 26):
+                r = rng.uniform(24, 44)
+                line((x, y), (x + r * np.cos(t), y + r * np.sin(t)), np.clip(shade * rng.uniform(0.85, 1.15), 0, 1), rng.uniform(0.35, 0.9), 2)
+    write('Leaves_Cedrus', 'BaseColor', a, 'png')
+    write('Leaves_Cedrus', 'Normal', normal_from(height, 1.0), 'jpg')
+    one = np.ones((s // 4, s // 4))
+    write('Leaves_Cedrus', 'ORM', np.dstack([one, one * 0.7, one * 0]), 'png')
+
+
 SPECIAL = {
     'Paving_Blocks': (paving, 2.0),
     'Ground_Planes': (ground, 3.0),
     'Marble_White': (marble, 1.0),
+    'Travertine': (travertine, 1.2),
+    'Leaves_Cedrus': (cedar, 1.0),
     'Clock_Face': (clock, 2.7),
     'Facade_Trim': (trim, 2.0),
     'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 300, 5), 1.0),

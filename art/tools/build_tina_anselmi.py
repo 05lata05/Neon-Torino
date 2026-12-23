@@ -4,8 +4,7 @@
     python tools/street_scene.py --layout                               (afterwards: puts its trees and benches in the game)
 
 Real data, OpenStreetMap (metres [east, south] from the export's origin): the outline of the garden (way 787876930), the
-paths and their paving, the basketball court (way 253390290: concrete, lit, fence 4 m high), the building in the middle
-(generated with the city, not here), the toret (placed by tools/street_scene.py).
+paths and their paving, the basketball court (way 253390290: concrete, lit, fence 4 m high), the toret (placed by tools/street_scene.py).
 From the aerial photo of Regione Piemonte (2010, looked at, not copied): where each plane tree stands (about 1 m of
 error), the width of the two long paths, the clearing between the court and the building, the hedge south of the court.
 From the press photos of the garden (August 2022, list in art/refs/README.md): plane trees, interlocking paving with a
@@ -13,7 +12,8 @@ low concrete kerb, bare earth with leaves, benches and dome bins, the shape of t
 at the end of the path. The plate is clean here: the photos show it defaced.
 Invented details: width of the short paths; the lines, hoops, gates and floodlights of the court; the play equipment and
 its place (OSM has a playground, but its point falls on the court: it is in the clearing instead); the exact place of the
-plate, benches, bins and lamps; heights and thicknesses. The conifers of the photo have no model yet.
+plate, benches, bins and lamps; heights and thicknesses. The conifers of the photo are not
+placed. The building in the middle (OSM way 787876936) has burnt down: bare earth, and nothing stands on its place.
 
 The model lies along the court's long side: Blender +X = `ALONG`, front (-Y) towards corso Cosenza. The trees, benches,
 bins, lamps and hedges are not in the mesh: this script writes them in art/placements.json (`props`).
@@ -34,7 +34,8 @@ NAME = 'SM_Giardino_Tina_Anselmi'
 PARK = [(-850, 704.7), (-832.3, 713.5), (-758.5, 750.1), (-755.5, 751.7), (-767.2, 774.3), (-768.9, 777.4), (-778.8, 796.5),
         (-782.6, 803.9), (-870.4, 758), (-883.8, 746.2)]
 COURT = [(-858.9, 718.3), (-831.6, 734.5), (-842.9, 751), (-869.9, 735.2)]
-BUILDING = [(-821.4, 733.9), (-811.3, 739.8), (-815.8, 747.4), (-825.8, 741.4)]
+BUILDING = [  # burnt down, see above
+    (-821.4, 733.9), (-811.3, 739.8), (-815.8, 747.4), (-825.8, 741.4)]
 # (width, points)
 PATHS = [
     (4.0, [(-778.8, 796.5), (-823.6, 772.8), (-844.5, 761.7), (-878, 743.7)]),

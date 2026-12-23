@@ -35,6 +35,8 @@ VIEWS = {
     'Tina_Anselmi': ((-809.2, 777.6, 1.75), (-845, 759, 1.3), 26, 110),
     'Tina_Anselmi_Court': ((-826, 727.5, 1.75), (-858, 733, 2.0), 22, 110),
     'Tina_Anselmi_Above': ((-775, 835, 62), (-822, 754, 0), 30, 110),
+    'San_Marino_11': ((118, 1150, 3.2), (88, 1172, 9), 22, 95),
+    'San_Marino_11_Garden': ((62, 1213, 5.5), (92, 1183, 5), 24, 95),
 }
 TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
 WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',
@@ -165,10 +167,10 @@ def fill(art, centre, radius):
                     at += width
     for key, rows in load('santa_rita_scatter.json')['instances'].items():
         name, _, paint = key.partition('|')
-        for e, s, a, *k in rows:
+        for e, s, a, *more in rows:
             if near((e, s)):
-                k = k[0] if k else 1.0
-                put(art[name], e, s, math.radians(a), (k, k, k), paint=paint or None, up=0.09 if 'Road' in name or 'Car' in name else 0.05)
+                k, up = (more + [1.0, 0.0][len(more):])[:2]
+                put(art[name], e, s, math.radians(a), (k, k, k), paint=paint or None, up=(0.09 if 'Road' in name or 'Car' in name else 0.05) + up)
                 count += 1
     data = load('santa_rita_data.json')
     g = data['roadGraph']

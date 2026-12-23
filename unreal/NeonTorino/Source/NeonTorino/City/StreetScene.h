@@ -56,6 +56,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
 	float TreeCullDistance = 80000.f;
 
+	// lamps of garages and entrance halls
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
+	float LampCullDistance = 9000.f;
+
 	// the player steals the nearest parked car within Reach (cm): it disappears, the caller puts a vehicle in its place
 	bool TakeCar(const FVector& At, float Reach, FTransform& OutPlace, FString& OutModel, UMaterialInterface*& OutPaint);
 
