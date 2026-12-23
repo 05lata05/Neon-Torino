@@ -19,6 +19,7 @@ times; the tram is the hero object; facades and landmarks come once the basics l
 | A4 Facade kit | Santa Rita's 1950s–70s facades | U2/U3 (facade assembly) |
 | A5 Landmarks | Santuario, stadium details | U2/U6 |
 | A6 Vehicles and people | cars, pedestrians | U3/U4 |
+| A7 Places of Santa Rita | single spots modelled one by one | U2 |
 
 Legend: `[x]` done · `[ ]` to do · `(~N days)` rough estimate for one person in spare time · `(needs review)` the
 owner checks it in game before merging (all art does).
@@ -76,6 +77,29 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [x] GTT bus (no ad wraps from real brands) (~2)
 - [x] Pedestrians: simple low-poly people in three meshes (trunk, leg, arm) that the code animates; MetaHuman stays the choice for characters seen up close (~0.5)
 - [ ] ⇄ Code uses them for traffic and pedestrians (needs review)
+
+## A7 · Places of Santa Rita, one by one
+Goal: whoever lives here recognises the exact spot. Same standard as the Santuario: the real OSM footprint, materials
+from A1, details from photos found online (looked at, never copied into the project; listed in `art/refs/README.md`).
+What no photo shows is invented and declared. Order: the owner's six places first, then by visual impact.
+
+The owner's places:
+- [ ] Piazza Santa Rita (needs review): paving, flower beds, churchyard and steps, benches, lamps, light on the facade of the Santuario; no tree in front of the main door (~2)
+- [ ] Parco Rignon and Villa Amoretti (needs review): the villa (public library), Arancera, Sala dei Centomila, Centro d'incontro, gates, paths, rows of limes, playground, carousel (~4)
+- [ ] Circolo della Stampa Sporting, corso Agnelli 45 (needs review): club house, tennis stadium and its stand, clay and hard courts with fences and nets, outdoor pool, entrance (OSM `w106227756`, 5.5 ha) (~4)
+- [ ] Giardino Tina Anselmi (needs review): paths, rows of trees, playground, fenced and lit basketball court, drinking fountain (OSM `w787876930`, 0.6 ha) (~1.5)
+- [ ] Via San Marino 11 and its inner garden (needs review): the 8-storey block with staircases A, B, C (OSM `w287706745`), balconies, entrances, garden. No names on the doorbells; the garden is not described in OSM: photos needed (~2)
+- [ ] Romo, the kebab shop in via San Marino (needs review): shop front, sign, counter seen through the window (OSM `n1913734830`). A real shop: scenery only, never the target of a crime mission (`docs/REALISM.md`) (~1)
+
+The other landmarks, still plain volumes:
+- [ ] Inalpi Arena (needs review): 1.9 ha next to the stadium, the biggest plain box of the map (~3)
+- [ ] Stadium surroundings (needs review): gates, turnstiles, ticket offices, fences; night lights on the Torre Maratona and the cauldron (~2)
+- [ ] Centrale del Latte (needs review): 22 m water tower, barrel-vaulted shed, gate (~2)
+- [ ] Piscina Monumentale (needs review): the 1930s rationalist front (~1.5)
+- [ ] Scuola di Management ed Economia (needs review): the historic 4-storey building and its square (~2)
+- [ ] Nuova Piscina Olimpica and Aquatica (needs review) (~1.5)
+- [ ] Piscina Sebastopoli and Torino Nuoto (needs review): front, entrance, sign (~1)
+- [ ] ⇄ Code places each one in place of its generated volume, as it is delivered (needs review)
 
 ---
 

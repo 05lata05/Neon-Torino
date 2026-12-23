@@ -7,7 +7,7 @@ through the asset contract `art/ASSETS.md`: the code works with placeholder boxe
 | Code milestone | Waits for art? | Sync point with the art track |
 |---|---|---|
 | U1 foundations | no | ⇄ A0: the art import script tested with the calibration asset |
-| U2 believable Santa Rita | no (placeholders) | ⇄ A1 materials, ⇄ A2 street furniture, ⇄ A4 facade kit, ⇄ A5 Santuario |
+| U2 believable Santa Rita | no (placeholders) | ⇄ A1 materials, ⇄ A2 street furniture, ⇄ A4 facade kit, ⇄ A5 Santuario, ⇄ A7 places |
 | U3 driving and chases | no (placeholders) | ⇄ A3 GTT tram 8000, ⇄ A6 cars |
 | U4–U6 | no | ⇄ A5 landmarks, ⇄ A6 people |
 
@@ -87,6 +87,9 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
   - [ ] Try the facade kit assembly in Unreal and fix it (local) (needs review) (~1)
 - [ ] ⇄ A4: the art facade kit in the assembly (local) (needs review) (~0.5)
 - [ ] ⇄ A5: the Santuario and its square placed in Unreal (local) (needs review) (~1)
+- ⇄ A7: the places of Santa Rita, one by one (piazza Santa Rita, Parco Rignon, Circolo della Stampa Sporting, Giardino Tina Anselmi, via San Marino 11, Romo, then the other landmarks), in steps:
+  - [ ] Outlines of the A7 places from OpenStreetMap as `.obj` in `art/refs/<Place>/`, as for the Santuario (`tools/landmark_refs.mjs`); Giardino Tina Anselmi and the grounds of the Circolo are not in `data/torino.json` as places yet (local) (~1)
+  - [ ] Each delivered model placed in the level instead of its generated volume (`art/placements.json`) (local) (needs review) (~0.3 each)
 - [x] Data export for real signs of mapped Santa Rita shops and venues
 - [x] Real shop and venue signs in C++: a board with the real name on the facade facing the nearest street, colour by category (~1)
 - [x] Street scene from OpenStreetMap: parked cars on the sides where one can park, zebra crossings, blue lines, traffic lights, toret, containers, railings → `unreal/import/santa_rita_scatter.json` (`tools/street_scene.py`) (~1)
@@ -95,7 +98,13 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
 
 ## U3 · Driving and chases
 Goal: driving around Santa Rita must be fun on its own. Numbers from the browser game's `src/config.js` as a start.
-- [ ] Vehicle types (sedan, compact, sports, van, taxi, police, bus) with their own handling (local) (~2)
+- [ ] Streets wide enough to drive (first of all): one-lane streets are 4.8 m wide with cars parked on both sides, often less than 2.5 m free, and a car does not pass. Carriageway of at least 7.5 m for classes R and T in the four places with the width rule (`tools/export_gltf.mjs`, `tools/street_scene.py`, `Transit/CityTraffic`, `City/CityProps`), city and street scene exported again, a test on the free width, then driven in Unreal (local) (needs review) (~0.5)
+- Driving physics (Chaos Vehicles; today the car is the one of Unreal's template), in steps:
+  - [ ] The player's car: weight, grip, suspension, brakes, handbrake and steering that softens with speed, tuned in Santa Rita's streets; numbers in one data file (local) (~1.5)
+  - [ ] Surfaces: asphalt, porphyry setts, grass, tram rails and wet road with their own grip and sound; kerbs one can climb slowly (local) (~1)
+  - [ ] Collisions: parked cars, bins, benches and railings move or break when hit; weight matters, no car thrown in the air or stuck (local) (~1.5)
+  - [ ] Camera and feel: speed, bumps, skid marks and tyre smoke, controller vibration (local) (~1)
+- [ ] Vehicle types (sedan, compact, sports, van, taxi, police, bus) with their own handling, on top of the driving physics (local) (~2)
 - [x] Traffic: a simpler traffic of our own on `santa_rita_data.json` rather than City Sample's MassTraffic (it needs lanes drawn by hand or a ZoneGraph, and gigabytes of assets); written from scratch (~1)
 - [x] Speed limits (`maxspeed`) from OpenStreetMap in the gameplay data export (~1)
 - Traffic on the real road graph, with traffic lights at junctions (~2), in steps:
