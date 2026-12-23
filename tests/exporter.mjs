@@ -333,6 +333,16 @@ try {
         name + ': no generated volume to hide',
       );
     }
+    for (const id of l.replacesLandmarks || []) {
+      const o = data.coordinates.originMapMetres,
+        ring = map.L[id].outer,
+        mid = [0, 1].map(i => ring.reduce((sum, p) => sum + p[i], 0) / ring.length - o[i]);
+      assert.ok(!covered(n => /^(Landmarks_\d|Trees_)/.test(n), mid), `${name}: ${id} stays in the common meshes`);
+      assert.ok(
+        covered(n => n.startsWith(l.hides + '_'), mid),
+        `${name}: no generated ${id} to hide`,
+      );
+    }
     if (l.opening) assert.ok(!covered(n => n === 'Ground', l.replaces), name + ': the ground is not open');
   }
   assert.ok(

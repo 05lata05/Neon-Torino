@@ -20,9 +20,9 @@ class UpdateAllTest(unittest.TestCase):
         if not pointers:
             self.assertEqual(problems, [])
             placed = {a.label for a in fake.ACT if getattr(a, 'folder', '') == 'Landmarks'}
-            self.assertEqual(len(placed), 6)
+            self.assertEqual(len(placed), 10)
             hidden = [a.label for a in fake.ACT if a._props.get('hidden')]
-            self.assertEqual(len(hidden), 5, hidden)
+            self.assertEqual(len(hidden), 9, hidden)
         assets, actors = len(fake.A), len(fake.ACT)
         fake.LOG.clear()
         runpy.run_path(script, run_name='__main__')

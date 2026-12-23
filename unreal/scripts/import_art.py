@@ -405,8 +405,8 @@ def place_landmarks():
         if not volumes:
             unreal.log_warning('Art: generated volume "{}" not found: run build_level.py again'.format(info['hides']))
         for volume in volumes:
-            centre, _half = volume.get_actor_bounds(False)
-            if abs(centre.x - where.x) > 6000.0 or abs(centre.y - where.y) > 6000.0:
+            centre, half = volume.get_actor_bounds(False)
+            if abs(centre.x - where.x) > 6000.0 + half.x or abs(centre.y - where.y) > 6000.0 + half.y:
                 unreal.log_warning('Art: {} is far from its volume {}: check the axes of the city'.format(name, centre))
             if not volume.get_editor_property('hidden'):
                 volume.modify()  # the setters below do not mark the actor as changed: without this it is not saved

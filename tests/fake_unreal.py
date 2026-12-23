@@ -50,7 +50,7 @@ class SMA(Obj):
     def set_actor_location_and_rotation(s,l,r,*a): s.__dict__.update(loc=l,rot=r)
     def set_actor_hidden_in_game(s,v): s._props['hidden']=v
     def get_actor_bounds(s,_):
-        m=s.comp.static_mesh; return V(*[(a+b)/2 for a,b in zip(m._min,m._max)]),V()
+        m=s.comp.static_mesh; return V(*[(a+b)/2 for a,b in zip(m._min,m._max)]),V(*[(b-a)/2 for a,b in zip(m._min,m._max)])
     @staticmethod
     def static_class(): return SMA
 u=types.ModuleType('unreal'); A={}; ACT=[]; LOG=[]

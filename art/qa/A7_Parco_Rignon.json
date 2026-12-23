@@ -1,0 +1,116 @@
+[
+  {
+    "asset": "SM_Parco_Rignon",
+    "triangles": 76319,
+    "size_blender_m": [
+      167.029,
+      383.639,
+      6.105
+    ],
+    "bottom_m": -0.005,
+    "materials": [
+      "M_Grass_Park",
+      "M_Stone_Ashlar",
+      "M_Ground_Planes",
+      "M_Gravel_Park",
+      "M_Asphalt_Sidewalk",
+      "M_Paving_Blocks",
+      "M_Plaster_Cream",
+      "M_Stone_Light",
+      "M_Metal_Black",
+      "M_Plaster_Grey",
+      "M_Rubber_Play",
+      "M_Concrete_Stadium",
+      "M_Paint_Blue",
+      "M_Wood_Bench",
+      "M_Paint_Teal",
+      "M_Paint_Red",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_Road_Paint_White",
+      "M_Metal_DarkGreen",
+      "M_Paint_White",
+      "M_Light_Amber",
+      "M_GTT_Yellow",
+      "M_Paint_Black",
+      "M_Paint_Silver",
+      "M_Glass_Dark",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 75
+  },
+  {
+    "asset": "SM_Villa_Amoretti",
+    "triangles": 45573,
+    "size_blender_m": [
+      54.0,
+      70.19,
+      17.8
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_Cream",
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Paint_Maroon",
+      "M_Glass_Dark",
+      "M_Paint_White",
+      "M_Plaster_Grey",
+      "M_Metal_Black",
+      "M_RoofTiles_Coppi",
+      "M_Concrete_Stadium",
+      "M_Brick_Turin",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Roof_Flat"
+    ],
+    "collision_boxes": 25
+  },
+  {
+    "asset": "SM_Arancera_Rignon",
+    "triangles": 5707,
+    "size_blender_m": [
+      20.4,
+      36.301,
+      7.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Plaster_Grey",
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Stone_Light",
+      "M_RoofTiles_Coppi",
+      "M_Wood_Bench",
+      "M_Stone_Ashlar",
+      "M_Gravel_Park",
+      "M_Grass_Park"
+    ],
+    "collision_boxes": 11
+  },
+  {
+    "asset": "SM_Centomila_Rignon",
+    "triangles": 24774,
+    "size_blender_m": [
+      114.305,
+      50.255,
+      9.6
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_Cream",
+      "M_Stone_Light",
+      "M_Glass_Dark",
+      "M_Paint_White",
+      "M_Paint_Maroon",
+      "M_Plaster_Grey",
+      "M_Plaster_White",
+      "M_RoofTiles_Coppi",
+      "M_Wood_Bench",
+      "M_Plaster_Yellow",
+      "M_Stone_Ashlar"
+    ],
+    "collision_boxes": 22
+  }
+]

@@ -37,6 +37,9 @@ VIEWS = {
     'Tina_Anselmi_Above': ((-775, 835, 62), (-822, 754, 0), 30, 110),
     'San_Marino_11': ((118, 1150, 3.2), (88, 1172, 9), 22, 95),
     'San_Marino_11_Garden': ((62, 1213, 5.5), (92, 1183, 5), 24, 95),
+    'Parco_Rignon_Villa': ((-733.5, 356.5, 1.75), (-764, 332, 5.5), 24, 120),
+    'Parco_Rignon_Viale': ((-617, 429, 1.75), (-700, 373.5, 3.2), 26, 130),
+    'Parco_Rignon_Above': ((-560, 500, 115), (-735, 345, 0), 26, 230),
 }
 TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
 WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',
