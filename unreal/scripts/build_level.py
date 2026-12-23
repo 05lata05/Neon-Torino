@@ -136,8 +136,11 @@ def set_collision(meshes, sha1, facades):
 
 def load_city_actors(names):
     """World Partition keeps in memory only the actors near the camera (none when the editor has just opened the
-    level), so get_all_level_actors() misses the city: load every city actor before replacing it."""
+    level), so get_all_level_actors() misses the city: load every city actor before replacing it. That includes the
+    actors of meshes that an older .glb had: their assets are still in DEST, and place_city() must see them to remove them."""
     lib = unreal.WorldPartitionBlueprintLibrary
+    paths = unreal.EditorAssetLibrary.list_assets(DEST, recursive=True, include_folder=False)
+    names = set(names) | {str(path).split('.')[-1] for path in paths}
     mesh_actor = unreal.StaticMeshActor.static_class()
     guids = [d.guid for d in lib.get_actor_descs()
              if d.native_class == mesh_actor and any(matches(str(d.label), n) for n in names)]

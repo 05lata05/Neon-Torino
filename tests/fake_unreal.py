@@ -100,7 +100,7 @@ class MEL:
     connect_material_property=staticmethod(lambda a,o,p:True)
     recompile_material=update_material_instance=delete_all_material_expressions=staticmethod(lambda m:None)
 class Sub:
-    get_all_level_actors=staticmethod(lambda:list(ACT))
+    get_all_level_actors=staticmethod(lambda:[a for a in ACT if not a._props.get('unloaded')])
     @staticmethod
     def spawn_actor_from_class(c,l,r=None):
         a=(SMA if c is u.StaticMeshActor else c)('actor'); 
@@ -118,7 +118,7 @@ class PS(Obj):
 class LinearColor:
     def __init__(s,r,g,b,a=1): s.r,s.g,s.b=r,g,b
 class WP:
-    get_actor_descs=staticmethod(lambda:[types.SimpleNamespace(guid=i,label=getattr(a,'label',''),native_class=SMA) for i,a in enumerate(ACT)]); load_actors=staticmethod(lambda g:None)
+    get_actor_descs=staticmethod(lambda:[types.SimpleNamespace(guid=i,label=getattr(a,'label',''),native_class=SMA) for i,a in enumerate(ACT)]); load_actors=staticmethod(lambda g:[ACT[i]._props.pop('unloaded',None) for i in g])
 def log(l): return lambda m: LOG.append((l, m))
 u.__dict__.update(EditorAssetLibrary=EAL,MaterialEditingLibrary=MEL,StaticMesh=StaticMesh,Material=Material,MaterialInstanceConstant=MIC,StaticMeshActor=SMA,Vector=V,Rotator=Rot,LinearColor=LinearColor,PlayerStart=PS,WorldPartitionBlueprintLibrary=WP,log=log('log'),log_warning=log('WARN'),log_error=log('ERROR'),get_editor_subsystem=lambda c:Sub(),AssetToolsHelpers=types.SimpleNamespace(get_asset_tools=lambda:Tools()),AssetImportTask=Obj)
 class FUI(Obj):
