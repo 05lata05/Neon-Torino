@@ -108,7 +108,8 @@ class Sub:
         ACT.append(a); return a
     destroy_actor=staticmethod(lambda a:ACT.remove(a))
     load_level=staticmethod(lambda l:True)
-    get_simple_collision_count=staticmethod(lambda m:1)
+    get_simple_collision_count=staticmethod(lambda m:0)
+    get_convex_collision_count=staticmethod(lambda m:1)
     set_lods=staticmethod(lambda m,o:3)
     def __getattr__(s,k): return MagicMock()
 class PS(Obj):

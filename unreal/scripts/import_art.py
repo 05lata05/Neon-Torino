@@ -407,6 +407,7 @@ def place_landmarks():
             if abs(centre.x - where.x) > 6000.0 or abs(centre.y - where.y) > 6000.0:
                 unreal.log_warning('Art: {} is far from its volume {}: check the axes of the city'.format(name, centre))
             if not volume.get_editor_property('hidden'):
+                volume.modify()  # the setters below do not mark the actor as changed: without this it is not saved
                 volume.set_actor_hidden_in_game(True)
                 volume.set_actor_enable_collision(False)
                 volume.set_is_temporarily_hidden_in_editor(True)
@@ -435,7 +436,9 @@ def report_mesh(mesh, expected):
     if expected and any(abs(a - b) > 0.02 + 0.02 * b for a, b in zip(size, expected)):
         unreal.log_error('Art: {} came in with the wrong size or direction: {} m instead of {}'.format(
             mesh.get_name(), [round(v, 2) for v in size], [round(v, 2) for v in expected]))
-    collision = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).get_simple_collision_count(mesh)
+    # boxes and spheres are counted apart from convex hulls, which is what UCX_ meshes become
+    counter = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    collision = counter.get_simple_collision_count(mesh) + counter.get_convex_collision_count(mesh)
     unreal.log('Art: {} size X {:.2f} x Y {:.2f} x Z {:.2f} m, bottom at Z {:.2f} m, {} UCX_ collision shapes, {} '
                'material slots'.format(mesh.get_name(), size[0], size[1], size[2], box.min.z / 100.0, collision,
                                        len(mesh.static_materials)))
