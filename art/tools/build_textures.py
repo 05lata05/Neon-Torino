@@ -65,6 +65,10 @@ PAINT = {
     'Light_Off_Green': ('#0c3a1c', 0.3, 0.0, 0.0, 0.0),
     'Light_Amber': ('#5a3a08', 0.3, 0.0, 0.0, 0.0),
     'Light_Off_Red': ('#4a0f0d', 0.3, 0.0, 0.0, 0.0),
+    'Seat_Grey': ('#aeb3b6', 0.45, 0.0, 0.05, 0.05),
+    'Metal_Bronze': ('#75664a', 0.38, 0.9, 0.1, 0.05),
+    'Floor_Resin': ('#6d7274', 0.32, 0.0, 0.14, 0.05),
+    'Panel_Dark': ('#24272c', 0.8, 0.0, 0.08, 0.05),
     'Paint_Maroon': ('#4a2229', 0.55, 0.0, 0.12, 0.08),
     'Paint_Police': ('#3b86c8', 0.28, 0.0, 0.06, 0.05),
     'Light_Blue': ('#1f6dff', 0.2, 0.0, 0.0, 0.0),
@@ -552,7 +556,22 @@ def beech():
     write('Leaves_Fagus', 'ORM', np.dstack([one, one * 0.55, one * 0]), 'png')
 
 
+def embossed_steel():
+    """Stainless steel sheets pressed in relief: rows of small pillows 25 cm wide, a joint every metre (2 m of it)."""
+    s = 1024
+    y, x = np.mgrid[0:s, 0:s] / s
+    pillow = np.abs(np.sin(np.pi * 8 * x)) ** 0.5 * np.abs(np.sin(np.pi * 12 * y)) ** 0.5
+    joint = np.minimum(np.abs(np.mod(x * 2 + 0.5, 1) - 0.5), np.abs(np.mod(y * 2 + 0.5, 1) - 0.5)) < 0.006
+    big = noise(s, 2.4, 131)
+    sheet = np.random.default_rng(132).uniform(0.94, 1.04, (2, 2))[(y * 2).astype(int), (x * 2).astype(int)]
+    a = rgb('#b9b8b2') * ((0.72 + 0.3 * pillow + 0.08 * big) * sheet * np.where(joint, 0.45, 1))[..., None]
+    write('Steel_Embossed', 'BaseColor', a, 'jpg')
+    write('Steel_Embossed', 'Normal', normal_from(pillow * np.where(joint, 0.2, 1), 5.0), 'jpg')
+    write('Steel_Embossed', 'ORM', np.dstack([0.6 + 0.4 * pillow, 0.34 + 0.14 * big, 0 * big + 0.9]), 'jpg')
+
+
 SPECIAL = {
+    'Steel_Embossed': (embossed_steel, 2.0),
     'Clay_Court': (clay, 4.0),
     'Turf_Sport': (turf, 2.0),
     'Water_Pool': (lambda: water('Water_Pool', '#45b6cf', 111), 5.0),

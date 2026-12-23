@@ -35,6 +35,8 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Clay_Court` | red clay with the marks of the drag net | tennis courts (A7) | model |
 | `M_Turf_Sport` | artificial grass | pitches, padel (A7) | model |
 | `M_Hard_Court_Blue`, `M_Hard_Court_Grey` | acrylic court, plain colours | indoor courts (A7) | model |
+| `M_Steel_Embossed` | stainless steel sheets pressed in relief, a joint every metre | Inalpi Arena (A7) | model |
+| `M_Seat_Grey`, `M_Metal_Bronze`, `M_Floor_Resin`, `M_Panel_Dark` | plastic seat, bronze-coloured metal, polished floor, dark wall panel | Inalpi Arena (A7) | model |
 | `M_Water_Pool`, `M_Water_Deep` | pool water seen from above, opaque: colour of the bottom, net of light, waves | pool (A7) | model |
 | `M_Polycarbonate` | translucent multiwall sheet (masked set: light passes, nothing is cut) | indoor courts, canopy, air dome (A7) | model |
 | `M_Chain_Link` | green wire mesh (cut by alpha) | court fences, nets (A7) | model |
@@ -144,6 +146,9 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Villa_Amoretti` (villa with its stairs, modern library behind it) | OSM outline, photos | 150k | M | model |
 | `SM_Arancera_Rignon` (half circle of glazed arches, court) | OSM outline, photos | 60k | M | model |
 | `SM_Centomila_Rignon` (Sala dei Centomila, Centro d'incontro, garage) | OSM outlines, one photo of the Centro d'incontro | 60k | S | model |
+| `SM_Pala_Inalpi` (Inalpi Arena: steel box, glazed ground floor with foyers, bars and stairs, fence) | OSM outline; aerial photos, photos | 120k | M | model |
+| `SM_Pala_Inalpi_Bowl` (court 7.5 m below the street, stands, gallery, ceiling, scoreboard) | depth from Archweb; photos | 90k | M | model |
+| `SM_Pala_Inalpi_Seats` (11,774 seats, no collision: the bowl has it) | photos | 140k | S | model |
 
 Folder `art/exports/Landmarks/`. Pivot and front are in `art/placements.json`; a place on open ground has no `hides`.
 A model that takes the place of a generated building has `replaces` (a point inside it, [east, south], or a list

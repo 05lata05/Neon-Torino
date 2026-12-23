@@ -92,7 +92,7 @@ The owner's places:
 - [ ] Romo, the kebab shop in via San Marino (needs review): shop front, sign, counter seen through the window (OSM `n1913734830`). A real shop: scenery only, never the target of a crime mission (`docs/REALISM.md`) (~1)
 
 The other landmarks, still plain volumes:
-- [ ] Inalpi Arena (needs review): 1.9 ha next to the stadium, the biggest plain box of the map (~3)
+- [x] Inalpi Arena (needs review): steel box with staggered slits, foyers with bars and stairs, gallery, two rings of stands with 11,774 seats, tennis court 7.5 m below the street, players' tunnel, all to walk through (OSM `w41753512`). The plan of the foyers and most sizes inside are invented: photos welcome (~3)
 - [ ] Stadium surroundings (needs review): gates, turnstiles, ticket offices, fences; night lights on the Torre Maratona and the cauldron (~2)
 - [ ] Centrale del Latte (needs review): 22 m water tower, barrel-vaulted shed, gate (~2)
 - [ ] Piscina Monumentale (needs review): the 1930s rationalist front (~1.5)

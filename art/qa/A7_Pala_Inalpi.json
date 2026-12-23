@@ -1,0 +1,76 @@
+[
+  {
+    "asset": "SM_Pala_Inalpi",
+    "triangles": 44475,
+    "size_blender_m": [
+      108.31,
+      191.96,
+      19.75
+    ],
+    "bottom_m": -0.1,
+    "materials": [
+      "M_Steel_Embossed",
+      "M_Metal_Bronze",
+      "M_Metal_Grey",
+      "M_Glass_Dark",
+      "M_Paint_Teal",
+      "M_Asphalt_City",
+      "M_Panel_Dark",
+      "M_Paint_White",
+      "M_Light_White",
+      "M_Metal_Black",
+      "M_Floor_Resin",
+      "M_Luserna_Stone",
+      "M_Plaster_White",
+      "M_Concrete_Stadium",
+      "M_Wood_Bench",
+      "M_Metal_DarkGreen"
+    ],
+    "collision_boxes": 188
+  },
+  {
+    "asset": "SM_Pala_Inalpi_Bowl",
+    "triangles": 22170,
+    "size_blender_m": [
+      84.0,
+      128.0,
+      22.8
+    ],
+    "bottom_m": -7.5,
+    "materials": [
+      "M_Floor_Resin",
+      "M_Concrete_Stadium",
+      "M_Road_Paint_White",
+      "M_Panel_Dark",
+      "M_Metal_Grey",
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Paint_Blue",
+      "M_Light_White",
+      "M_Light_Green",
+      "M_Metal_Black",
+      "M_Display",
+      "M_GTT_Yellow",
+      "M_Hard_Court_Blue",
+      "M_Hard_Court_Grey",
+      "M_Metal_DarkGreen",
+      "M_Chain_Link",
+      "M_Wood_Bench"
+    ],
+    "collision_boxes": 159
+  },
+  {
+    "asset": "SM_Pala_Inalpi_Seats",
+    "triangles": 94192,
+    "size_blender_m": [
+      83.38,
+      124.58,
+      18.159
+    ],
+    "bottom_m": -5.599,
+    "materials": [
+      "M_Seat_Grey"
+    ],
+    "collision_boxes": 0
+  }
+]

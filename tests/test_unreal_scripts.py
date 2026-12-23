@@ -20,9 +20,9 @@ class UpdateAllTest(unittest.TestCase):
         if not pointers:
             self.assertEqual(problems, [])
             placed = {a.label for a in fake.ACT if getattr(a, 'folder', '') == 'Landmarks'}
-            self.assertEqual(len(placed), 13)
+            self.assertEqual(len(placed), 16)
             hidden = [a.label for a in fake.ACT if a._props.get('hidden')]
-            self.assertEqual(len(hidden), 12, hidden)
+            self.assertEqual(len(hidden), 13, hidden)
         assets, actors = len(fake.A), len(fake.ACT)
         # a mesh that the city no longer has, on an actor that World Partition has not loaded: it must go
         old = fake.StaticMesh('Trees_0_0')

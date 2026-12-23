@@ -175,10 +175,10 @@ def rail(a, p, q, z0, z1, mat, step, bar=0.02, posts=0.0, fancy=False):
             a.box((0.06, 0.06, z1 - z0 + 0.06), (p[0] + (q[0] - p[0]) * i / m, p[1] + (q[1] - p[1]) * i / m, (z0 + z1) / 2 + 0.03), mat)
 
 
-def text(a, body, size, at, look, mat=BLACK):
+def text(a, body, size, at, look, mat=BLACK, smooth=1):
     """Flat letters on an upright surface; look: the direction they face (one of the model's axes)."""
     curve = bpy.data.curves.new('text', 'FONT')
-    curve.body, curve.size, curve.align_x, curve.align_y, curve.resolution_u = body, size, 'CENTER', 'CENTER', 1
+    curve.body, curve.size, curve.align_x, curve.align_y, curve.resolution_u = body, size, 'CENTER', 'CENTER', smooth
     ob = bpy.data.objects.new('text', curve)
     bpy.context.scene.collection.objects.link(ob)
     bpy.context.view_layer.update()
