@@ -2,6 +2,7 @@
 
 #include "City/CityAudio.h"
 #include "City/CityWeather.h"
+#include "CarHandling.h"
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
 #include "Dom/JsonObject.h"
@@ -11,15 +12,14 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "Internationalization/Culture.h"
-#include "Internationalization/Internationalization.h"
+#include "NeonTorinoPlayerController.h"
+#include "NeonTorinoPawn.h"
 #include "OnFootPlayer.h"
 #include "Transit/CityTraffic.h"
 
 void AStreetHud::BeginPlay()
 {
 	Super::BeginPlay();
-	bItalian = FInternationalization::Get().GetCurrentLanguage()->GetTwoLetterISOLanguageName() == TEXT("it");
 	FSantaRitaData Data;
 	if (!Data.Load(GetWorld()))
 	{
@@ -74,12 +74,30 @@ void AStreetHud::BeginPlay()
 	}
 }
 
+void AStreetHud::Write(const FString& Words, FLinearColor Colour, float X, float Y, UFont* Font, float Size)
+{
+	// a dark edge: the streets behind can be as bright as the letters
+	const float D = FMath::Max(1.f, 1.6f * Size);
+	const FLinearColor Dark(0.f, 0.f, 0.f, 0.75f * Colour.A);
+	for (const FVector2D& Way : {FVector2D(D, D), FVector2D(-D, D), FVector2D(D, -D), FVector2D(-D, -D)})
+	{
+		DrawText(Words, Dark, X + float(Way.X), Y + float(Way.Y), Font, Size);
+	}
+	DrawText(Words, Colour, X, Y, Font, Size);
+}
+
 void AStreetHud::DrawHUD()
 {
 	Super::DrawHUD();
 	const APawn* Pawn = GetOwningPawn();
 	if (!Canvas || !Pawn)
 	{
+		return;
+	}
+	bItalian = FGameMenu::IsItalian();
+	if (const ANeonTorinoPlayerController* Player = Cast<ANeonTorinoPlayerController>(PlayerOwner); Player && Player->GetMenu().IsOpen())
+	{
+		Player->GetMenu().Draw(this, Canvas->ClipX, Canvas->ClipY);
 		return;
 	}
 	const float Scale = Canvas->ClipY / 1080.f;
@@ -149,16 +167,50 @@ void AStreetHud::DrawHUD()
 			Deliveries = *It;
 		}
 	}
-	if (Deliveries && Deliveries->HasMarker())
+	if (Deliveries)
 	{
-		// the marker, kept on the edge of the map when it is farther
-		FVector2D D = OnMap(Deliveries->GetMarker());
-		const double Far = FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y));
-		if (Far > R - 6.f * Scale)
+		// the way to the next place, inside the map
+		const FLinearColor Mine = ADeliverySystem::ColourOf(Deliveries->GetJob());
+		const TArray<FVector2D>& Way = Deliveries->GetWay();
+		for (int32 i = 0; i + 1 < Way.Num() && Deliveries->IsUnderWay(); ++i)
 		{
-			D = D * ((R - 6.f * Scale) / Far);
+			const FVector2D A = OnMap(i == 0 ? P : Way[i]), B = OnMap(Way[i + 1]);
+			const int32 Pieces = FMath::Clamp(int32(FVector2D::Distance(A, B) / (6.f * Scale)), 1, 60);
+			for (int32 k = 0; k < Pieces; ++k)
+			{
+				const FVector2D U = A + (B - A) * (double(k) / Pieces), V = A + (B - A) * (double(k + 1) / Pieces);
+				if (FMath::Max(FMath::Max(FMath::Abs(U.X), FMath::Abs(U.Y)), FMath::Max(FMath::Abs(V.X), FMath::Abs(V.Y))) < R)
+				{
+					DrawLine(C.X + U.X, C.Y + U.Y, C.X + V.X, C.Y + V.Y, FLinearColor(0.75f, 0.25f, 1.f), 5.f * Scale);
+				}
+			}
 		}
-		DrawRect(FLinearColor(1.f, 0.75f, 0.05f), C.X + D.X - 6.f * Scale, C.Y + D.Y - 6.f * Scale, 12.f * Scale, 12.f * Scale);
+		// a marker, kept on the edge of the map when it is farther
+		auto Mark = [&](const FVector2D& W, const FLinearColor& Colour)
+		{
+			FVector2D D = OnMap(W);
+			const double Far = FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y));
+			if (Far > R - 7.f * Scale)
+			{
+				D = D * ((R - 7.f * Scale) / Far);
+			}
+			DrawRect(FLinearColor::Black, C.X + D.X - 8.f * Scale, C.Y + D.Y - 8.f * Scale, 16.f * Scale, 16.f * Scale);
+			DrawRect(Colour, C.X + D.X - 6.f * Scale, C.Y + D.Y - 6.f * Scale, 12.f * Scale, 12.f * Scale);
+		};
+		if (Deliveries->IsUnderWay())
+		{
+			Mark(Deliveries->GetMarker(), Mine);
+		}
+		else
+		{
+			for (const EJob Kind : {EJob::Race, EJob::Taxi, EJob::Parcel})
+			{
+				if (Deliveries->GetOffer(Kind).bThere)
+				{
+					Mark(Deliveries->GetOffer(Kind).P, ADeliverySystem::ColourOf(Kind));
+				}
+			}
+		}
 	}
 	// the player: an arrow pointing the way the pawn faces
 	const float Turn = FMath::DegreesToRadians(float(Pawn->GetActorRotation().Yaw)) - Yaw;
@@ -173,29 +225,62 @@ void AStreetHud::DrawHUD()
 	UFont* Font = GEngine ? GEngine->GetMediumFont() : nullptr;
 	if (Names.IsValidIndex(Street) && !Names[Street].IsEmpty())
 	{
-		DrawText(Names[Street], FLinearColor::White, C.X + R + 18.f * Scale, C.Y + R - 34.f * Scale, Font, 1.5f * Scale);
+		Write(Names[Street], FLinearColor::White, C.X + R + 18.f * Scale, C.Y + R - 34.f * Scale, Font, 1.5f * Scale);
 	}
 	if (Deliveries)
 	{
 		const float Left = 28.f * Scale;
-		DrawText(FString::Printf(TEXT("\u20AC %d"), Deliveries->GetMoney()), FLinearColor(0.55f, 0.95f, 0.5f), Left, 24.f * Scale, Font, 2.f * Scale);
-		FString Job;
+		Write(FString::Printf(TEXT("\u20AC %d"), Deliveries->GetMoney()), FLinearColor(0.55f, 0.95f, 0.5f), Left, 24.f * Scale, Font, 2.f * Scale);
 		const int32 Result = Deliveries->GetLastResult();
+		const EJob Kind = Deliveries->GetJob();
+		float Row = 64.f;
+		auto Say = [&](const FString& Text, const FLinearColor& Colour)
+		{
+			Write(Text, Colour, Left, Row * Scale, Font, 1.4f * Scale);
+			Row += 32.f;
+		};
+		const TCHAR* const Medals[] = {TEXT(""), bItalian ? TEXT("bronzo") : TEXT("bronze"), bItalian ? TEXT("argento") : TEXT("silver"), bItalian ? TEXT("oro") : TEXT("gold")};
+		const TCHAR* const Medal = Medals[FMath::Clamp(Deliveries->GetMedal(), 0, 3)];
 		if (Deliveries->IsUnderWay())
 		{
-			const int32 T = FMath::Max(0, int32(Deliveries->GetTimeLeft()));
-			Job = FString::Printf(TEXT("%s %s   %d:%02d   \u20AC %d"), bItalian ? TEXT("Consegna in") : TEXT("Deliver to"), *Deliveries->GetStreet(), T / 60, T % 60, Deliveries->GetReward());
+			const int32 T = FMath::Max(0, int32(Deliveries->GetTimeLeft())), Since = int32(Deliveries->GetTime());
+			const FLinearColor Colour = ADeliverySystem::ColourOf(Kind);
+			if (Kind == EJob::Race)
+			{
+				Say(FString::Printf(TEXT("%s %d/%d   %d:%02d   %s \u20AC %d"), bItalian ? TEXT("Corsa, tappa") : TEXT("Race, gate"), Deliveries->GetGate() + 1, Deliveries->GetNumGates(), Since / 60, Since % 60, Medal, Deliveries->GetReward()), Colour);
+			}
+			else
+			{
+				const TCHAR* const What = Kind == EJob::Taxi ? (bItalian ? TEXT("Porta il passeggero in") : TEXT("Take the passenger to")) : (bItalian ? TEXT("Consegna in") : TEXT("Deliver to"));
+				Say(FString::Printf(TEXT("%s %s   %d:%02d   \u20AC %d"), What, *Deliveries->GetStreet(), T / 60, T % 60, Deliveries->GetReward()), Colour);
+			}
 		}
 		else if (Result != 0)
 		{
-			Job = Result > 0 ? FString::Printf(TEXT("%s +\u20AC %d"), bItalian ? TEXT("Consegna fatta!") : TEXT("Delivered!"), Deliveries->GetReward())
-							 : FString(bItalian ? TEXT("Troppo tardi") : TEXT("Too late"));
+			const FString Done = Kind == EJob::Race ? FString::Printf(TEXT("%s: %s"), bItalian ? TEXT("Corsa finita") : TEXT("Race over"), Medal)
+				: Kind == EJob::Taxi				 ? FString(bItalian ? TEXT("Passeggero arrivato!") : TEXT("Passenger there!"))
+													 : FString(bItalian ? TEXT("Consegna fatta!") : TEXT("Delivered!"));
+			Say(Result > 0 ? FString::Printf(TEXT("%s  +\u20AC %d"), *Done, Deliveries->GetReward()) : FString(bItalian ? TEXT("Troppo tardi") : TEXT("Too late")), FLinearColor(1.f, 0.85f, 0.35f));
 		}
-		else if (Deliveries->HasMarker())
+		else
 		{
-			Job = FString::Printf(TEXT("%s %s"), bItalian ? TEXT("C'\u00E8 un pacco da ritirare in") : TEXT("There is a parcel to pick up in"), *Deliveries->GetStreet());
+			const TPair<EJob, const TCHAR*> Offers[] = {{EJob::Parcel, bItalian ? TEXT("Pacco da ritirare in") : TEXT("Parcel to pick up in")},
+				{EJob::Taxi, bItalian ? TEXT("Cliente per un passaggio in") : TEXT("Passenger waiting in")}, {EJob::Race, bItalian ? TEXT("Corsa a tempo da") : TEXT("Time race from")}};
+			for (const TPair<EJob, const TCHAR*>& Offer : Offers)
+			{
+				if (Deliveries->GetOffer(Offer.Key).bThere)
+				{
+					Say(FString::Printf(TEXT("%s %s"), Offer.Value, *Deliveries->GetOffer(Offer.Key).Street), ADeliverySystem::ColourOf(Offer.Key));
+				}
+			}
 		}
-		DrawText(Job, FLinearColor(1.f, 0.85f, 0.35f), Left, 64.f * Scale, Font, 1.4f * Scale);
+	}
+	if (const ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(Pawn); Vehicle && Vehicle->GetHandling())
+	{
+		// what is left of the car, under the map
+		const float Health = Vehicle->GetHandling()->GetHealth() / 100.f;
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), C.X - R, C.Y + R + 6.f * Scale, 2 * R, 7.f * Scale);
+		DrawRect(FMath::Lerp(FLinearColor(0.95f, 0.15f, 0.1f), FLinearColor(0.35f, 0.85f, 0.35f), Health), C.X - R, C.Y + R + 6.f * Scale, 2 * R * Health, 7.f * Scale);
 	}
 	if (!Traffic)
 	{
@@ -215,7 +300,7 @@ void AStreetHud::DrawHUD()
 		if (Traffic->GetFine() > 0)
 		{
 			const FString Text = FString::Printf(TEXT("%s -\u20AC %d"), bItalian ? TEXT("Fermato dalla polizia") : TEXT("Stopped by the police"), Traffic->GetFine());
-			DrawText(Text, FLinearColor(1.f, 0.4f, 0.35f), 28.f * Scale, 104.f * Scale, Font, 1.6f * Scale);
+			Write(Text, FLinearColor(1.f, 0.4f, 0.35f), 28.f * Scale, 176.f * Scale, Font, 1.6f * Scale);
 		}
 	}
 	if (!Weather)
@@ -230,7 +315,7 @@ void AStreetHud::DrawHUD()
 		// the clock, above the map
 		const int32 Minutes = int32(Weather->GetHour() * 60.f);
 		const FString Clock = FString::Printf(TEXT("%02d:%02d%s"), Minutes / 60, Minutes % 60, !Weather->IsRaining() ? TEXT("") : bItalian ? TEXT("  pioggia") : TEXT("  rain"));
-		DrawText(Clock, FLinearColor::White, C.X - R, C.Y - R - 40.f * Scale, Font, 1.7f * Scale);
+		Write(Clock, FLinearColor::White, C.X - R, C.Y - R - 40.f * Scale, Font, 1.7f * Scale);
 	}
 	if (!Audio)
 	{
@@ -246,13 +331,13 @@ void AStreetHud::DrawHUD()
 		{
 			Radio = TEXT("Radio spenta");
 		}
-		DrawText(Radio, FLinearColor(1.f, 0.5f, 0.85f), C.X + R + 18.f * Scale, C.Y + R - 124.f * Scale, Font, 1.5f * Scale);
+		Write(Radio, FLinearColor(1.f, 0.5f, 0.85f), C.X + R + 18.f * Scale, C.Y + R - 124.f * Scale, Font, 1.5f * Scale);
 	}
 
 	const bool bOnFoot = Pawn->IsA(AOnFootPlayer::StaticClass());
 	const FString Hint = bOnFoot
 		? (bItalian ? TEXT("E: sali sull'auto vicina   Maiusc: corri   Spazio: salta") : TEXT("E: take the nearest car   Shift: run   Space: jump"))
 		: (bItalian ? TEXT("E: scendi (da fermo)") : TEXT("E: get out (when stopped)"));
-	DrawText(bItalian ? TEXT("T: un'ora avanti   P: pioggia   R: radio   V: suono") : TEXT("T: one hour later   P: rain   R: radio   V: sound"), FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 88.f * Scale, Font, 1.0f * Scale);
-	DrawText(Hint, FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 64.f * Scale, Font, 1.0f * Scale);
+	Write(bItalian ? TEXT("Esc: menu   T: un'ora avanti   P: pioggia   R: radio   V: suono") : TEXT("Esc: menu   T: one hour later   P: rain   R: radio   V: sound"), FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 88.f * Scale, Font, 1.0f * Scale);
+	Write(Hint, FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 64.f * Scale, Font, 1.0f * Scale);
 }

@@ -1,13 +1,16 @@
 #include "CarHandling.h"
 
+#include "CarSmoke.h"
 #include "Camera/CameraComponent.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "City/CityWeather.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "EngineUtils.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "NeonTorinoPawn.h"
+#include "Transit/CarModels.h"
 
 UCarHandling::UCarHandling()
 {
@@ -24,7 +27,7 @@ void UCarHandling::BeginPlay()
 		SetComponentTickEnabled(false);
 		return;
 	}
-	Move->SetMaxEngineTorque(EngineTorque);
+	SetEngine();
 	Move->SetDragCoefficient(Drag);
 	Move->SetDownforceCoefficient(Downforce);
 	for (int32 k = 0; k < Move->GetNumWheels(); ++k)
@@ -37,6 +40,69 @@ void UCarHandling::BeginPlay()
 		}
 	}
 	View = ViewSlow;
+	Car->GetBackSpringArm()->TargetArmLength = ViewDistance;
+	Car->GetBackSpringArm()->SocketOffset.Z = ViewHeight;
+}
+
+void UCarHandling::Be(int32 Model)
+{
+	// engine and grip against those of DefaultGame.ini, in the order of Transit/CarModels: hatchback, city car, SUV, police
+	constexpr float Engines[] = {0.95f, 0.72f, 1.05f, 1.4f}, Grips[] = {1.f, 0.94f, 0.88f, 1.1f};
+	if (Model >= 0 && Model < UE_ARRAY_COUNT(Engines))
+	{
+		Power = Engines[Model];
+		Hold = Grips[Model];
+	}
+	SetEngine();
+}
+
+void UCarHandling::SetEngine()
+{
+	if (Move)
+	{
+		// whole down to half health, then it fades to a third
+		Move->SetMaxEngineTorque(EngineTorque * Power * FMath::GetMappedRangeValueClamped(FVector2f(0.f, 50.f), FVector2f(0.33f, 1.f), Health));
+	}
+}
+
+void UCarHandling::Crash(float Dt)
+{
+	const FVector Now = Car->GetVelocity();
+	const float Lost = float((Now - Before).Size2D()) * 0.01f; // m/s; braking at 1.2 g for a tick of 1/30 s is 0.4
+	if (bKnown && Lost > CrashFrom && Lost < 80.f)
+	{
+		Health = FMath::Max(0.f, Health - (Lost - CrashFrom) * CrashHarm);
+		SetEngine();
+	}
+	Before = Now;
+	bKnown = true;
+}
+
+void UCarHandling::Smoke(float Dt)
+{
+	const FVector Velocity = Car->GetVelocity();
+	const float Across = float(FMath::Abs(FVector::DotProduct(Velocity, Car->GetActorRightVector())));
+	const bool bWet = Weather && Weather->GetWet() > 0.4f;
+	NextTyre -= Dt;
+	if (NextTyre <= 0.f && !bWet && Velocity.Size() > 450.0 && (Across > 380.f || bHandbrake))
+	{
+		NextTyre = 0.055f;
+		for (int32 k = 2; k < FMath::Min(4, Move->GetNumWheels()); ++k)
+		{
+			const FWheelStatus& State = Move->GetWheelState(k);
+			if (State.bInContact)
+			{
+				ACarSmoke::Get(GetWorld())->Puff(State.ContactPoint + FVector(0, 0, 18.f), Velocity * 0.12f, 55.f, 0.f, 0.34f);
+			}
+		}
+	}
+	NextPuff -= Dt;
+	if (NextPuff <= 0.f && Health < 50.f)
+	{
+		NextPuff = FMath::Lerp(0.09f, 0.22f, Health / 50.f);
+		const FVector Bonnet = Car->GetActorLocation() + Car->GetActorForwardVector() * 150.f + FVector(0, 0, 85.f);
+		ACarSmoke::Get(GetWorld())->Puff(Bonnet, Velocity * 0.55f + FVector(0, 0, 70.f), 38.f, 1.f - Health / 50.f * 0.7f, 0.5f);
+	}
 }
 
 float UCarHandling::GripUnder(const FVector& At, bool& bGrass) const
@@ -79,7 +145,7 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 	{
 		const FWheelStatus& State = Move->GetWheelState(k);
 		bool bGrass = false;
-		float Now = (k < 2 ? GripFront : GripRear) * (State.bInContact ? GripUnder(State.ContactPoint, bGrass) : 1.f);
+		float Now = Hold * (k < 2 ? GripFront : GripRear) * (State.bInContact ? GripUnder(State.ContactPoint, bGrass) : 1.f);
 		Now *= k >= 2 && bHandbrake ? GripHandbrake : 1.f;
 		OnGrass += bGrass && State.bInContact;
 		if (FMath::Abs(Now - Grip[k]) > 0.02f)
@@ -92,6 +158,9 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 	{
 		Car->GetMesh()->AddForce(Car->GetVelocity() * (-GrassDrag * 0.25f * OnGrass), NAME_None, true);
 	}
+
+	Crash(Dt);
+	Smoke(Dt);
 
 	// the view widens with speed
 	View = FMath::FInterpTo(View, FMath::Lerp(ViewSlow, ViewFast, FMath::Clamp((Kmh - 30.f) / 100.f, 0.f, 1.f)), Dt, 2.5f);

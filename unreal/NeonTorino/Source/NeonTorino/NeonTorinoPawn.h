@@ -10,6 +10,7 @@ class UCameraComponent;
 class USpringArmComponent;
 class UInputAction;
 class UChaosWheeledVehicleMovementComponent;
+class UCarHandling;
 struct FInputActionValue;
 
 /**
@@ -197,6 +198,8 @@ protected:
 	void FlippedCheck();
 
 public:
+	/** How the city's cars drive; null outside the SantaRita level */
+	FORCEINLINE UCarHandling* GetHandling() const { return Handling; }
 	/** Returns the front spring arm subobject */
 	FORCEINLINE USpringArmComponent* GetFrontSpringArm() const { return FrontSpringArm; }
 	/** Returns the front camera subobject */

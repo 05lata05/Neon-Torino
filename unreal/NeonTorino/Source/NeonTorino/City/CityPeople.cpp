@@ -50,6 +50,22 @@ void ACityPeople::BeginPlay()
 	UE_LOG(LogCityPeople, Log, TEXT("People: %d on %d sides of streets"), Placed, Paths.Num() / 2);
 }
 
+bool ACityPeople::NearestSidewalk(const FVector2D& P, float Reach, FVector2D& Out) const
+{
+	double Least = Reach;
+	for (const FPath& Path : Paths)
+	{
+		const FVector2D At = Path.A + Path.Dir * FMath::Clamp(FVector2D::DotProduct(P - Path.A, Path.Dir), 0.0, double(Path.Length));
+		const double D = FVector2D::Distance(P, At);
+		if (D < Least)
+		{
+			Least = D;
+			Out = At;
+		}
+	}
+	return Least < Reach;
+}
+
 bool ACityPeople::ReadStreets()
 {
 	FSantaRitaData Data, Scatter;

@@ -1,5 +1,5 @@
 // What the player sees over the game in Santa Rita: a round-the-player map with the real streets and tram tracks, the name
-// of the street, the delivery under way (Player/DeliverySystem) with time and money, the
+// of the street, the jobs (Player/DeliverySystem) with the way to them, time and money, the damage of the car, the
 // time of day (City/CityWeather), the wanted level, and what the E key would do. Drawn with the canvas: no widgets to make in the editor.
 // Text in Italian or English, following the language of the system; street names are always the real Italian ones.
 #pragma once
@@ -30,6 +30,8 @@ private:
 		int32 Street = INDEX_NONE; // index in Names, INDEX_NONE for a tram track
 		float Width = 1.f;
 	};
+
+	void Write(const FString& Words, FLinearColor Colour, float X, float Y, UFont* Font, float Size);
 
 	TArray<FStreetLine> Lines;
 	TArray<FString> Names;

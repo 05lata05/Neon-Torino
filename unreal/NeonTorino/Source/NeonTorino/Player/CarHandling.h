@@ -1,6 +1,7 @@
 // How the player's car drives, on top of Unreal's vehicle (ANeonTorinoPawn): weight and engine of a city car, tyres that hold
 // less on wet road, grass and kerbs, steering that softens with speed, a handbrake that lets the tail go, a view that widens
-// when one goes fast. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
+// when one goes fast; every model of car (Transit/CarModels) has its own engine and grip, and crashes damage it: the engine
+// loses power and smokes (Player/CarSmoke), never dies. Another car is the only repair. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
 // change them there, no compiling needed. Made by the pawn itself in the SantaRita level.
 //
 // Invented details: the numbers, chosen on a flat test track and in the streets of Santa Rita, not those of a real car.
@@ -26,6 +27,12 @@ public:
 	// what the player asks for, -1..1; the wheels follow
 	void Steer(float Value) { Asked = Value; }
 	void Handbrake(bool bOn) { bHandbrake = bOn; }
+	// the character of a model of Transit/CarModels: engine and grip
+	void Be(int32 Model);
+	// 0..100
+	float GetHealth() const { return Health; }
+	// the car has been put somewhere else: the change of speed is not a crash
+	void Forget() { bKnown = false; }
 
 	UPROPERTY(Config)
 	float EngineTorque = 420.f; // Nm
@@ -65,6 +72,15 @@ public:
 	float SteerOut = 6.f; // going back
 
 	UPROPERTY(Config)
+	float CrashFrom = 2.5f; // m/s lost at once: less than this does no harm
+	UPROPERTY(Config)
+	float CrashHarm = 3.5f; // health lost for every m/s more
+
+	UPROPERTY(Config)
+	float ViewDistance = 640.f; // cm from the car to the camera behind it
+	UPROPERTY(Config)
+	float ViewHeight = 190.f;
+	UPROPERTY(Config)
 	float ViewSlow = 90.f; // degrees
 	UPROPERTY(Config)
 	float ViewFast = 104.f; // at 130 km/h
@@ -84,6 +100,12 @@ private:
 	TObjectPtr<ACityWeather> Weather;
 
 	float Asked = 0.f, Wheel = 0.f, View = 90.f;
-	bool bHandbrake = false;
+	bool bHandbrake = false, bKnown = false;
+	float Power = 1.f, Hold = 1.f; // of this model
+	float Health = 100.f, NextPuff = 0.f, NextTyre = 0.f;
+	FVector Before = FVector::ZeroVector; // speed at the last tick
+	void Crash(float Dt);
+	void Smoke(float Dt);
+	void SetEngine();
 	float Grip[4] = {-1.f, -1.f, -1.f, -1.f};
 };

@@ -291,6 +291,10 @@ void ANeonTorinoPawn::DoResetVehicle()
 
 	GetMesh()->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 	GetMesh()->SetPhysicsLinearVelocity(FVector::ZeroVector);
+	if (Handling)
+	{
+		Handling->Forget();
+	}
 }
 
 void ANeonTorinoPawn::FlippedCheck()

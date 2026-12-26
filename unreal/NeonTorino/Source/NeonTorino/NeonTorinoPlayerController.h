@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Player/GameMenu.h"
 #include "NeonTorinoPlayerController.generated.h"
 
 class UInputMappingContext;
@@ -78,6 +79,12 @@ public:
 
 	/** Update vehicle UI on tick */
 	virtual void Tick(float Delta) override;
+
+	/** Esc: keys, sound, picture, language (Player/GameMenu) */
+	const FGameMenu& GetMenu() const { return Menu; }
+
+private:
+	FGameMenu Menu;
 
 protected:
 

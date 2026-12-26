@@ -44,6 +44,8 @@ public:
 
 	void NextRadio();
 	void ToggleSound();
+	bool IsSoundOn() const { return bOn; }
+	FString GetRadioName() const; // empty: off
 	// name of the radio to show, for a few seconds after a change; empty: nothing to show
 	FString GetRadioShown() const;
 

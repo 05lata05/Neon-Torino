@@ -1,14 +1,18 @@
 #include "DeliverySystem.h"
 
+#include "CarHandling.h"
+#include "City/CityPeople.h"
 #include "City/SantaRitaData.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "NeonTorinoPawn.h"
 #include "UObject/ConstructorHelpers.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDeliveries, Log, All);
@@ -16,41 +20,63 @@ DEFINE_LOG_CATEGORY_STATIC(LogDeliveries, Log, All);
 namespace
 {
 	const TCHAR* const SaveSlot = TEXT("NeonTorino");
-	constexpr float ResultSeconds = 5.f;
+	constexpr float ResultSeconds = 6.f;
+	constexpr float SidewalkZ = 5.f; // cm, tools/export_gltf.mjs
+}
+
+FLinearColor ADeliverySystem::ColourOf(EJob Kind)
+{
+	return Kind == EJob::Taxi ? FLinearColor(0.9f, 0.95f, 1.f) : Kind == EJob::Race ? FLinearColor(1.f, 0.12f, 0.1f) : FLinearColor(1.f, 0.75f, 0.05f);
 }
 
 ADeliverySystem::ADeliverySystem()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	Beam = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Beam"));
-	RootComponent = Beam;
-	Beam->SetMobility(EComponentMobility::Movable);
-	Beam->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Beam->SetCastShadow(false);
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComponent = Root;
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderFinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	Beam->SetStaticMesh(CylinderFinder.Object);
+	for (int32 i = 0; i < Kinds; ++i)
+	{
+		UStaticMeshComponent* Beam = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Beam%d"), i));
+		Beam->SetupAttachment(Root);
+		Beam->SetMobility(EComponentMobility::Movable);
+		Beam->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Beam->SetCastShadow(false);
+		Beam->SetStaticMesh(CylinderFinder.Object);
+		Beam->SetVisibility(false);
+		Beams.Add(Beam);
+	}
+	Feet = CreateDefaultSubobject<USceneComponent>(TEXT("Feet"));
+	Feet->SetupAttachment(Root);
+	Feet->SetMobility(EComponentMobility::Movable);
 }
 
 void ADeliverySystem::BeginPlay()
 {
 	Super::BeginPlay();
 	Random.Initialize(FMath::Rand());
-	Beam->SetVisibility(false, false);
 	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
 	{
-		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
-		M->SetVectorParameterValue(TEXT("Color"), FLinearColor(1.f, 0.75f, 0.05f));
-		Beam->SetMaterial(0, M);
+		for (int32 i = 0; i < Kinds; ++i)
+		{
+			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
+			M->SetVectorParameterValue(TEXT("Color"), ColourOf(EJob(i)));
+			Beams[i]->SetMaterial(0, M);
+		}
 	}
 	if (const UNeonTorinoSave* Saved = Cast<UNeonTorinoSave>(UGameplayStatics::LoadGameFromSlot(SaveSlot, 0)))
 	{
 		Money = Saved->Money;
 		Deliveries = Saved->Deliveries;
+		Fares = Saved->Fares;
+		Golds = Saved->Golds;
 	}
+	Offers[int32(EJob::Taxi)].Pause = 8.f; // one after the other
+	Offers[int32(EJob::Race)].Pause = 13.f;
 
 	// the middle of every named stretch of street at least 40 m long
 	FSantaRitaData Data;
-	if (!Data.Load(GetWorld()))
+	if (!Data.Load(GetWorld()) || !Roads.Load(GetWorld()))
 	{
 		SetActorTickEnabled(false);
 		return;
@@ -84,28 +110,202 @@ void ADeliverySystem::BeginPlay()
 			Places.Add(Place);
 		}
 	}
-	UE_LOG(LogDeliveries, Log, TEXT("Deliveries: %d places, %d euros in the pocket"), Places.Num(), Money);
+	UE_LOG(LogDeliveries, Log, TEXT("Jobs: %d places, %d euros in the pocket, %d parcels, %d fares, %d gold medals"), Places.Num(), Money, Deliveries, Fares, Golds);
 }
 
-bool ADeliverySystem::Choose(const FVector2D& P, double Min, double Max)
+const ADeliverySystem::FPlace* ADeliverySystem::Choose(const FVector2D& P, double Min, double Max, const FString& Not)
 {
 	for (int32 Try = 0; Try < 200 && !Places.IsEmpty(); ++Try)
 	{
 		const FPlace& Place = Places[Random.RandRange(0, Places.Num() - 1)];
 		const double D = FVector2D::Distance(Place.P, P);
-		if (D > Min && D < Max && Place.Street != Street)
+		if (D > Min && D < Max && Place.Street != Not)
 		{
-			Marker = Place.P;
-			Street = Place.Street;
-			bMarker = true;
-			// a tall thin beam (the basic cylinder is 1 m wide and tall), seen over the parked cars
-			SetActorLocation(FVector(Marker.X, Marker.Y, 600.f));
-			SetActorScale3D(FVector(0.9f, 0.9f, 12.f));
-			Beam->SetVisibility(true, false);
+			return &Place;
+		}
+	}
+	return nullptr;
+}
+
+void ADeliverySystem::ShowBeam(EJob Kind, const FVector2D& P, bool bShow)
+{
+	UStaticMeshComponent* Beam = Beams[int32(Kind)];
+	// tall and thin (the basic cylinder is 1 m wide and tall), seen over the parked cars
+	Beam->SetWorldLocationAndRotation(FVector(P.X, P.Y, 600.f), FRotator::ZeroRotator);
+	Beam->SetWorldScale3D(FVector(0.9f, 0.9f, 12.f));
+	Beam->SetVisibility(bShow);
+}
+
+void ADeliverySystem::ShowPassenger(const FVector2D& P)
+{
+	FVector2D At = P;
+	TActorIterator<ACityPeople> People(GetWorld());
+	if (!People || !People->NearestSidewalk(P, 2500.f, At))
+	{
+		return;
+	}
+	if (!Passenger.Trunk && !Passenger.Build(this, Feet, Random.RandRange(0, FWalkingBody::NumLooks - 1), 0.f))
+	{
+		return;
+	}
+	const FVector2D Look = P - At;
+	Feet->SetWorldLocationAndRotation(FVector(At.X, At.Y, SidewalkZ), FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(Look.Y, Look.X)), 0.f));
+	Feet->SetVisibility(true, true);
+}
+
+void ADeliverySystem::Offer(EJob Kind, const FVector2D& P)
+{
+	FJobOffer& O = Offers[int32(Kind)];
+	const FPlace* Place = Choose(P, 8000.0, Kind == EJob::Race ? 40000.0 : 30000.0, FString());
+	for (int32 i = 0; Place && i < Kinds; ++i)
+	{
+		if (Offers[i].bThere && FVector2D::Distance(Offers[i].P, Place->P) < 3000.0)
+		{
+			Place = nullptr; // not on top of another
+		}
+	}
+	if (!Place)
+	{
+		O.Pause = 4.f;
+		return;
+	}
+	O.bThere = true;
+	O.P = Place->P;
+	O.Street = Place->Street;
+	ShowBeam(Kind, O.P, true);
+	if (Kind == EJob::Taxi)
+	{
+		ShowPassenger(O.P);
+	}
+}
+
+void ADeliverySystem::GoTo(const FPlace& Place)
+{
+	Marker = Place.P;
+	Street = Place.Street;
+	NextWay = 0.f;
+	ShowBeam(Job, Marker, true);
+}
+
+bool ADeliverySystem::MakeRace(const FVector2D& P)
+{
+	// a ring of about 1 km across, towards the side of the district where there is room
+	constexpr int32 Num = 8;
+	constexpr double Radius = 42000.0;
+	const double First = Random.FRandRange(0.f, 2.f * PI);
+	for (int32 Try = 0; Try < 12; ++Try)
+	{
+		const double Turn = First + Try * (2.0 * PI / 12);
+		const FVector2D Middle = P + FVector2D(FMath::Cos(Turn), FMath::Sin(Turn)) * Radius;
+		Gates.Reset();
+		float Length = 0.f;
+		FVector2D From = P;
+		for (int32 k = 1; k <= Num; ++k)
+		{
+			const double Angle = Turn + PI + 2.0 * PI * k / Num;
+			const FVector2D Wish = Middle + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Radius;
+			const FPlace* Best = nullptr;
+			double Least = 13000.0; // farther than this from the ring: the edge of the map
+			for (const FPlace& Place : Places)
+			{
+				const double D = FVector2D::Distance(Place.P, Wish);
+				if (D < Least)
+				{
+					Least = D;
+					Best = &Place;
+				}
+			}
+			float Piece = 0.f;
+			if (!Best || Roads.Find(From, Best->P, &Piece).IsEmpty() || Piece > 110000.f || Piece < 6000.f)
+			{
+				break;
+			}
+			Gates.Add(*Best);
+			Length += Piece;
+			From = Best->P;
+		}
+		if (Gates.Num() == Num)
+		{
+			RaceLength = Length * 0.01f;
 			return true;
 		}
 	}
+	Gates.Reset();
 	return false;
+}
+
+void ADeliverySystem::Start(EJob Kind, const FVector2D& P, const ANeonTorinoPawn* Car)
+{
+	Job = Kind;
+	if (Kind == EJob::Race)
+	{
+		if (!MakeRace(P))
+		{
+			Offers[int32(Kind)].bThere = false; // no room for a ring here: elsewhere
+			Offers[int32(Kind)].Pause = 1.f;
+			ShowBeam(Kind, P, false);
+			return;
+		}
+		Gate = 0;
+		Medal = 3;
+		Reward = RacePrize * 4;
+		TimeLeft = RaceLength / BronzeSpeed;
+	}
+	else
+	{
+		const FPlace* Place = Choose(P, 40000.0, 110000.0, Offers[int32(Kind)].Street);
+		float Length = 0.f;
+		if (!Place || Roads.Find(P, Place->P, &Length).IsEmpty())
+		{
+			return; // try again at the next tick
+		}
+		const float Metres = Length * 0.01f;
+		const bool bTaxi = Kind == EJob::Taxi;
+		Reward = FMath::RoundToInt((bTaxi ? FareBase + FarePerMetre * Metres : ParcelBase + ParcelPerMetre * Metres) / 5.f) * 5;
+		FullFare = Reward;
+		TimeLeft = bTaxi ? Metres / FareSpeed + FareMargin : Metres / ParcelSpeed + ParcelMargin;
+		Gates = {*Place};
+		Gate = 0;
+	}
+	bUnderWay = true;
+	Time = 0.f;
+	HealthThen = Car && Car->GetHandling() ? Car->GetHandling()->GetHealth() : 100.f;
+	for (int32 i = 0; i < Kinds; ++i)
+	{
+		Offers[i].bThere = false; // one job at a time
+		ShowBeam(EJob(i), P, false);
+	}
+	SeeOff = 0.f;
+	Feet->SetVisibility(false, true);
+	GoTo(Gates[0]);
+	UE_LOG(LogDeliveries, Log, TEXT("Job %d to %s: %.0f s, %d euros, %d gates"), int32(Kind), *Street, TimeLeft, Reward, Gates.Num());
+}
+
+void ADeliverySystem::End(bool bDone)
+{
+	LastResult = bDone ? 1 : -1;
+	ResultTime = ResultSeconds;
+	if (bDone)
+	{
+		Money += Reward;
+		Deliveries += Job == EJob::Parcel;
+		Fares += Job == EJob::Taxi;
+		Golds += Job == EJob::Race && Medal == 3;
+		Save();
+	}
+	if (Job == EJob::Taxi)
+	{
+		ShowPassenger(Marker); // got out
+		SeeOff = 12.f;
+	}
+	ShowBeam(Job, Marker, false);
+	bUnderWay = false;
+	Way.Reset();
+	const float Pauses[Kinds] = {6.f, 13.f, 18.f};
+	for (int32 i = 0; i < Kinds; ++i)
+	{
+		Offers[i].Pause = Pauses[i];
+	}
 }
 
 void ADeliverySystem::Pay(int32 Euros)
@@ -120,6 +320,8 @@ void ADeliverySystem::Save() const
 	{
 		Saved->Money = Money;
 		Saved->Deliveries = Deliveries;
+		Saved->Fares = Fares;
+		Saved->Golds = Golds;
 		UGameplayStatics::SaveGameToSlot(Saved, SaveSlot, 0);
 	}
 }
@@ -133,56 +335,84 @@ void ADeliverySystem::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	const ANeonTorinoPawn* Car = Cast<ANeonTorinoPawn>(Pawn);
 	const FVector At = Pawn->GetActorLocation();
 	const FVector2D P(At.X, At.Y);
+	const bool bStill = Pawn->GetVelocity().Size() < 200.0;
 	ResultTime = FMath::Max(0.f, ResultTime - DeltaSeconds);
-
-	if (!bMarker)
+	if (SeeOff > 0.f)
 	{
-		Pause -= DeltaSeconds;
-		if (Pause <= 0.f && !Choose(P, 8000.0, 30000.0))
+		SeeOff -= DeltaSeconds;
+		if (SeeOff <= 0.f)
 		{
-			Pause = 5.f; // nothing near: look again later
+			Feet->SetVisibility(false, true);
 		}
-		return;
 	}
-	const double Distance = FVector2D::Distance(P, Marker);
+
 	if (!bUnderWay)
 	{
-		if (Distance < MarkerRadius)
+		for (int32 i = 0; i < Kinds; ++i)
 		{
-			// picked up: where to
-			if (Choose(P, 40000.0, 110000.0))
+			FJobOffer& O = Offers[i];
+			const EJob Kind = EJob(i);
+			if (!O.bThere)
 			{
-				const float Metres = float(FVector2D::Distance(P, Marker)) / 100.f;
-				Reward = FMath::RoundToInt((RewardBase + RewardPerMetre * Metres) / 5.f) * 5;
-				TimeLeft = Metres / ExpectedSpeed + TimeMargin;
-				bUnderWay = true;
+				O.Pause -= DeltaSeconds;
+				if (O.Pause <= 0.f)
+				{
+					Offer(Kind, P);
+				}
+				continue;
 			}
-		}
-		else if (Distance > 60000.0)
-		{
-			bMarker = false; // left behind: another one nearer
-			Beam->SetVisibility(false, false);
-			Pause = 1.f;
+			const double Distance = FVector2D::Distance(P, O.P);
+			if (Distance > 60000.0) // left behind: another one nearer
+			{
+				O.bThere = false;
+				O.Pause = 1.f;
+				ShowBeam(Kind, O.P, false);
+			}
+			else if (Distance < MarkerRadius && (Kind == EJob::Parcel || (Car && (Kind == EJob::Race || bStill))))
+			{
+				Start(Kind, P, Car);
+				break;
+			}
 		}
 		return;
 	}
+
+	Time += DeltaSeconds;
 	TimeLeft -= DeltaSeconds;
-	const bool bArrived = Distance < MarkerRadius;
-	if (bArrived || TimeLeft <= 0.f)
+	NextWay -= DeltaSeconds;
+	if (NextWay <= 0.f)
 	{
-		LastResult = bArrived ? 1 : -1;
-		ResultTime = ResultSeconds;
-		if (bArrived)
+		NextWay = 1.f;
+		Way = Roads.Find(P, Marker);
+	}
+	if (Job == EJob::Taxi && Car && Car->GetHandling())
+	{
+		// a ride with bumps is worth less, never under a third
+		const float Lost = FMath::Max(0.f, HealthThen - Car->GetHandling()->GetHealth());
+		Reward = FMath::RoundToInt(FullFare * FMath::Clamp(1.f - Lost * FarePerDamage, 0.34f, 1.f));
+	}
+	else if (Job == EJob::Race)
+	{
+		Medal = Time < RaceLength / GoldSpeed ? 3 : Time < RaceLength / SilverSpeed ? 2 : 1;
+		Reward = RacePrize * (Medal == 3 ? 4 : Medal);
+	}
+	const bool bThere = FVector2D::Distance(P, Marker) < MarkerRadius * (Job == EJob::Race ? 1.6f : 1.f);
+	if (bThere && (Job == EJob::Parcel || (Car && (Job == EJob::Race || bStill))))
+	{
+		if (++Gate < Gates.Num())
 		{
-			Money += Reward;
-			++Deliveries;
-			Save();
+			GoTo(Gates[Gate]);
 		}
-		bUnderWay = false;
-		bMarker = false;
-		Beam->SetVisibility(false, false);
-		Pause = 6.f;
+		else
+		{
+			End(true);
+		}
+	}
+	else if (TimeLeft <= 0.f)
+	{
+		End(false);
 	}
 }

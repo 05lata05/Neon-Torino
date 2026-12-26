@@ -107,8 +107,10 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
   - [x] Sound (needs review): engine, tyres, bumps, rain, city, birds, trams, siren, bells of the Santuario, steps and the two radios, all computed in `City/CitySound.h`, nothing recorded; R changes radio, V sound off (~1.5)
   - [x] Collisions (needs review): parked cars, bins, benches, railings, containers and street lamps move or fall when hit, each with its weight (`City/StreetPhysics`) (~1.5)
   - [x] Camera and feel, first part: the view widens with speed, black marks of the tyres (~0.5)
-  - [ ] Camera and feel, second part: bumps, tyre smoke, controller vibration (local) (~0.5)
-- [ ] Vehicle types (sedan, compact, sports, van, taxi, police, bus) with their own handling, on top of the driving physics (local) (~2)
+  - [x] Tyre smoke (~0.2)
+  - [ ] Camera and feel, second part: bumps, controller vibration (local) (~0.3)
+- [x] The four models there are (hatchback, city car, SUV, police) each with its engine and grip (`UCarHandling::Be`) (~0.3)
+- [ ] More vehicle types (sports, van, taxi, bus) with their own model, weight and handling (local) (~2)
 - [x] Traffic: a simpler traffic of our own on `santa_rita_data.json` rather than City Sample's MassTraffic (it needs lanes drawn by hand or a ZoneGraph, and gigabytes of assets); written from scratch (~1)
 - [x] Speed limits (`maxspeed`) from OpenStreetMap in the gameplay data export (~1)
 - Traffic on the real road graph, with traffic lights at junctions (~2), in steps:
@@ -125,7 +127,8 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [ ] ⇄ A3: the art tram 8000 in the slots (local) (needs review) (~0.5)
 - [x] GTT trams 4 and 10 on the real tracks in C++: rails drawn from `santa_rita_data.json`, Hitachi series 8000 shape (5 modules, 28 m, doors on the right, yellow and blue), stops, braking for obstacles (rules from the browser game's `src/entities/trams.js`) (~1)
 - [ ] Try the trams in Unreal and fix them, mesh slots and doors included (local) (~1)
-- [ ] Damage, street races, rewarded stunts (local) (~2)
+- [x] Damage of the player's car (needs review): crashes take power from the engine, which smokes (`Player/CarHandling`, `Player/CarSmoke`) (~0.7)
+- [ ] Dents and broken glass, somewhere to have the car repaired, rewarded stunts (local) (~1.5)
 
 ## U4 · Game, money and empire
 Goal: a reason to drive around and a district to conquer.
@@ -135,7 +138,8 @@ Goal: a reason to drive around and a district to conquer.
   - [ ] Try it in Unreal; text moved to Unreal localisation (local) (~1)
 - Missions from the browser game: delivery, race, taxi, heist (~2), in steps:
   - [x] Deliveries in C++ (`Player/DeliverySystem`): marker, time limit, reward, money saved between games (~0.5)
-  - [ ] Race, taxi, heist (local) (~1.5)
+  - [x] Taxi fares and street races against the clock (needs review): the way by road drawn on the map (`City/RoadRoute`), eight gates and three medals, fares that drop when the ride is rough (~1)
+  - [ ] Heist; other cars in the races (local) (~1.5)
 - [ ] Garage, businesses to buy (invented), saving (local) (~2)
 
 ## U5 · GTA-style crime

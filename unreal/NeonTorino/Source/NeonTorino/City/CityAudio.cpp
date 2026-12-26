@@ -62,7 +62,12 @@ void ACityAudio::ToggleSound()
 
 FString ACityAudio::GetRadioShown() const
 {
-	return ShowRadio <= 0.f ? FString() : Radio == 1 ? TEXT("Radio Mole FM") : Radio == 2 ? TEXT("Po Lounge") : TEXT("Radio off");
+	return ShowRadio <= 0.f ? FString() : Radio == 0 ? FString(TEXT("Radio off")) : GetRadioName();
+}
+
+FString ACityAudio::GetRadioName() const
+{
+	return Radio == 1 ? TEXT("Radio Mole FM") : Radio == 2 ? TEXT("Po Lounge") : TEXT("");
 }
 
 void ACityAudio::Tick(float Dt)

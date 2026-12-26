@@ -1,20 +1,34 @@
-// Deliveries: the first reason to drive around. A yellow marker waits on a street near the player; driving or walking
-// into it starts a delivery to another street, with a time limit; arriving in time pays. The money is kept between games.
+// The jobs, the reason to drive around. Up to three wait on the streets near the player, each under its own beam of light:
+//   yellow  a parcel to take to another street in time
+//   white   a passenger who wants a lift: stop next to them; the fare drops when the car is knocked about
+//   red     a street race against the clock: eight gates in a ring, gold, silver or bronze
+// The way to the next place follows the real roads (City/RoadRoute) and is drawn on the map by Player/StreetHud. Money,
+// jobs done and best medals are kept between games.
 //
-// Spawned automatically in the SantaRita level by UTransitSubsystem; it can also be placed by hand. The marker, the
-// time and the money are drawn by Player/StreetHud.
+// Spawned automatically in the SantaRita level by UTransitSubsystem; it can also be placed by hand.
 //
-// Real data: the streets and their names (OpenStreetMap road graph). Invented details: everything else. The places are
-// points of streets, not shops: no real business is involved (docs/REALISM.md). Reward and time follow the browser
-// game's rule (MISSIONS.delivery in src/config.js): a base plus an amount per metre, distance over a speed plus a margin.
+// Real data: the streets, their names and directions (OpenStreetMap road graph). Invented details: everything else. The
+// places are points of streets, not shops: no real business is involved (docs/REALISM.md); the passengers are nobody.
+// Rewards follow the browser game's rules (MISSIONS in src/config.js): a base plus an amount per metre, now by road.
 #pragma once
 
 #include "CoreMinimal.h"
+#include "City/RoadRoute.h"
+#include "City/WalkingBody.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/SaveGame.h"
 #include "DeliverySystem.generated.h"
 
 class UStaticMeshComponent;
+
+UENUM()
+enum class EJob : uint8
+{
+	Parcel,
+	Taxi,
+	Race,
+	Count UMETA(Hidden)
+};
 
 UCLASS()
 class UNeonTorinoSave : public USaveGame
@@ -27,6 +41,21 @@ public:
 
 	UPROPERTY()
 	int32 Deliveries = 0;
+
+	UPROPERTY()
+	int32 Fares = 0;
+
+	UPROPERTY()
+	int32 Golds = 0;
+};
+
+// a job waiting on a street
+struct FJobOffer
+{
+	bool bThere = false;
+	FVector2D P = FVector2D::ZeroVector;
+	FString Street;
+	float Pause = 3.f; // seconds before looking for the next one
 };
 
 UCLASS()
@@ -44,29 +73,53 @@ public:
 
 	// for the HUD
 	bool IsUnderWay() const { return bUnderWay; }
-	bool HasMarker() const { return bMarker; }
-	FVector2D GetMarker() const { return Marker; }
-	const FString& GetStreet() const { return Street; }
+	EJob GetJob() const { return Job; }
+	const FJobOffer& GetOffer(EJob Kind) const { return Offers[int32(Kind)]; }
+	FVector2D GetMarker() const { return Marker; }     // where to go now
+	const FString& GetStreet() const { return Street; } // its street
+	const TArray<FVector2D>& GetWay() const { return Way; } // the road to it, from the player
 	float GetTimeLeft() const { return TimeLeft; }
+	float GetTime() const { return Time; }
 	int32 GetReward() const { return Reward; }
 	int32 GetMoney() const { return Money; }
-	// result of the last delivery, shown for a few seconds: 0 none, 1 paid, -1 too late
+	int32 GetGate() const { return Gate; }
+	int32 GetNumGates() const { return Gates.Num(); }
+	int32 GetMedal() const { return Medal; } // 3 gold, 2 silver, 1 bronze: of the last race, or the one still within reach
+	// result of the last job, shown for a few seconds: 0 none, 1 paid, -1 too late
 	int32 GetLastResult() const { return ResultTime > 0.f ? LastResult : 0; }
+	static FLinearColor ColourOf(EJob Kind);
 
-	UPROPERTY(EditAnywhere, Category = "Neon Torino|Deliveries")
-	float MarkerRadius = 450.f; // cm
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float MarkerRadius = 550.f; // cm
 
-	UPROPERTY(EditAnywhere, Category = "Neon Torino|Deliveries")
-	int32 RewardBase = 40; // euros
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	int32 ParcelBase = 40; // euros
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float ParcelPerMetre = 0.09f;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float ParcelSpeed = 9.f; // m/s by road, for the time limit
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float ParcelMargin = 25.f; // seconds
 
-	UPROPERTY(EditAnywhere, Category = "Neon Torino|Deliveries")
-	float RewardPerMetre = 0.12f;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	int32 FareBase = 25;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float FarePerMetre = 0.12f;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float FareSpeed = 8.f;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float FareMargin = 35.f;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float FarePerDamage = 0.02f; // part of the fare lost for every point of the car's health
 
-	UPROPERTY(EditAnywhere, Category = "Neon Torino|Deliveries")
-	float ExpectedSpeed = 6.5f; // m/s as the crow flies, for the time limit
-
-	UPROPERTY(EditAnywhere, Category = "Neon Torino|Deliveries")
-	float TimeMargin = 25.f; // seconds
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	int32 RacePrize = 150; // bronze; silver twice as much, gold four times
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float GoldSpeed = 16.5f; // m/s by road, on average
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float SilverSpeed = 13.5f;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float BronzeSpeed = 10.5f; // slower than this, the race is lost
 
 protected:
 	virtual void BeginPlay() override;
@@ -77,19 +130,43 @@ private:
 		FVector2D P;
 		FString Street;
 	};
+	static constexpr int32 Kinds = int32(EJob::Count);
 
 	UPROPERTY(VisibleAnywhere)
-	TObjectPtr<UStaticMeshComponent> Beam;
+	TObjectPtr<USceneComponent> Root;
+
+	UPROPERTY(VisibleAnywhere)
+	TArray<TObjectPtr<UStaticMeshComponent>> Beams; // one for each kind of job; the one under way uses its own
+
+	// who waits for a lift
+	UPROPERTY()
+	TObjectPtr<USceneComponent> Feet;
+
+	UPROPERTY()
+	FWalkingBody Passenger;
 
 	TArray<FPlace> Places;
+	FRoadRoute Roads;
 	FRandomStream Random;
-	bool bUnderWay = false, bMarker = false;
+	FJobOffer Offers[Kinds];
+	bool bUnderWay = false;
+	EJob Job = EJob::Parcel;
 	FVector2D Marker = FVector2D::ZeroVector;
 	FString Street;
-	float TimeLeft = 0.f, ResultTime = 0.f, Pause = 3.f;
-	int32 Reward = 0, Money = 0, Deliveries = 0, LastResult = 0;
+	TArray<FVector2D> Way;
+	TArray<FPlace> Gates;
+	float RaceLength = 0.f; // m
+	float TimeLeft = 0.f, Time = 0.f, ResultTime = 0.f, NextWay = 0.f, HealthThen = 100.f, SeeOff = 0.f;
+	int32 Reward = 0, FullFare = 0, Gate = 0, Medal = 0, Money = 0, Deliveries = 0, Fares = 0, Golds = 0, LastResult = 0;
 
-	// a place between Min and Max cm from P; false if there is none
-	bool Choose(const FVector2D& P, double Min, double Max);
+	// a place between Min and Max cm from P, on another street than Not
+	const FPlace* Choose(const FVector2D& P, double Min, double Max, const FString& Not);
+	void Offer(EJob Kind, const FVector2D& P);
+	void Start(EJob Kind, const FVector2D& P, const class ANeonTorinoPawn* Car);
+	bool MakeRace(const FVector2D& P);
+	void End(bool bDone);
+	void GoTo(const FPlace& Place);
+	void ShowBeam(EJob Kind, const FVector2D& P, bool bShow);
+	void ShowPassenger(const FVector2D& P);
 	void Save() const;
 };

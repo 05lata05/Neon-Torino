@@ -69,6 +69,9 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	// the nearest point where one can stand on a sidewalk; false if there is none within Reach (cm)
+	bool NearestSidewalk(const FVector2D& P, float Reach, FVector2D& Out) const;
+
 protected:
 	virtual void BeginPlay() override;
 

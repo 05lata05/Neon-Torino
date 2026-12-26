@@ -16,7 +16,8 @@ import json
 import unreal
 
 FOLDER = '/Game/Art/Materials'
-COLLECTION, GLOW, LETTERS, RAIN, SKID = 'MPC_City', 'M_CityGlow', 'M_CityLetters', 'M_CityRain', 'M_CitySkid'
+COLLECTION, GLOW, LETTERS, RAIN = 'MPC_City', 'M_CityGlow', 'M_CityLetters', 'M_CityRain'
+SKID, SMOKE = 'M_CitySkid', 'M_CitySmoke'
 VALUES = ('Night', 'Windows', 'Wet', 'Rain')
 TAG = 'NeonTorinoWeatherVersion'
 
@@ -61,6 +62,15 @@ return Color * Strength * Night;
 SKID_CODE = r'''
 float v = abs(UV.y - 0.5) * 2.0;
 return (0.30 + 0.28 * smoothstep(0.35, 0.65, v)) * smoothstep(1.0, 0.8, v);
+'''
+
+# a soft round piece of smoke (Player/CarSmoke); Dense: one number per instance
+SMOKE_CODE = r'''
+float2 p = (UV - 0.5) * 2.0;
+float a = atan2(p.y, p.x);
+float edge = 0.86 + 0.08 * sin(a * 3.0 + Dense * 9.0) + 0.05 * sin(a * 7.0);
+float k = saturate(1.0 - length(p) / edge);
+return Dense * k * k * (3.0 - 2.0 * k);
 '''
 
 # Dir: from the camera to the pixel; Depth in cm. Streaks on cylinders around the camera.
@@ -223,6 +233,25 @@ def ensure():
         colour.set_editor_property('constant', unreal.LinearColor(0.012, 0.012, 0.013, 1))
         uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -600, 200)
         node = custom(material, SKID_CODE, {'UV': (uv, '')}, {}, -200, 200)
+        mel.connect_material_property(colour, '', unreal.MaterialProperty.MP_BASE_COLOR)
+        mel.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY)
+        finish(material, tag)
+        made += 1
+    tag = version(SMOKE_CODE, 1)
+    material = fresh(SMOKE, tag)
+    if material:
+        material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+        material.set_editor_property('used_with_instanced_static_meshes', True)
+        material.set_editor_property('two_sided', True)
+        pins = []
+        for index in (0, 1):  # opacity, darkness: read for each vertex, the pixels cannot
+            data = mel.create_material_expression(material, unreal.MaterialExpressionPerInstanceCustomData, -900, 200 * index)
+            data.set_editor_property('data_index', index)
+            pins.append(mel.create_material_expression(material, unreal.MaterialExpressionVertexInterpolator, -650, 200 * index))
+            mel.connect_material_expressions(data, '', pins[index], '')
+        uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -650, 400)
+        colour = custom(material, 'return lerp(0.62, 0.02, Dark);', {'Dark': (pins[1], '')}, {}, -300, 0)
+        node = custom(material, SMOKE_CODE, {'UV': (uv, ''), 'Dense': (pins[0], '')}, {}, -300, 250)
         mel.connect_material_property(colour, '', unreal.MaterialProperty.MP_BASE_COLOR)
         mel.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY)
         finish(material, tag)

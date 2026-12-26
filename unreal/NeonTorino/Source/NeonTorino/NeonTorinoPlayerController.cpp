@@ -3,6 +3,7 @@
 
 #include "NeonTorinoPlayerController.h"
 #include "NeonTorinoPawn.h"
+#include "Player/CarHandling.h"
 #include "NeonTorinoUI.h"
 #include "EnhancedInputSubsystems.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
@@ -32,6 +33,7 @@ void ANeonTorinoPlayerController::BeginPlay()
 	if (IsLocalPlayerController() && GetWorld()->GetMapName().Contains(TEXT("SantaRita")))
 	{
 		ClientSetHUD(AStreetHud::StaticClass()); // map, street name, what E does
+		Menu.Begin(this);
 	}
 }
 
@@ -106,6 +108,18 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 {
 	Super::Tick(Delta);
 
+	if (Cast<AStreetHud>(GetHUD()))
+	{
+		const bool bMenu = Menu.Keys(this);
+		if (IsValid(VehicleUI))
+		{
+			VehicleUI->SetVisibility(!bMenu && Cast<ANeonTorinoPawn>(GetPawn()) ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+		}
+		if (bMenu)
+		{
+			return;
+		}
+	}
 	if (WasInputKeyJustPressed(EKeys::E))
 	{
 		UseVehicle();
@@ -171,6 +185,10 @@ ANeonTorinoPawn* ANeonTorinoPlayerController::SpawnCityCar(const FTransform& Pla
 		UCarSkin* Skin = NewObject<UCarSkin>(Vehicle);
 		Skin->RegisterComponent();
 		Skin->Wear(Model, Paint);
+		if (UCarHandling* Handling = Vehicle->GetHandling())
+		{
+			Handling->Be(Model);
+		}
 	}
 	return Vehicle;
 }
