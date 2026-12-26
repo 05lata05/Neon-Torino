@@ -124,6 +124,7 @@ settings in the Details panel):
 | `Player/CarHandling` | how the player's car drives | numbers in `NeonTorino/Config/DefaultGame.ini` |
 | `City/CityPeople` | people on the sidewalks | `NumPeople` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against the clock; money | rewards, speeds for times and medals |
+| `Player/PropertySystem` | eight invented businesses to buy with B (blue discs, gold once bought) that earn while you play | how fast they pay back, how much the till holds |
 
 `City/RoadRoute` finds the way by road, `Player/CarSmoke` draws the smoke; `Player/GameMenu` is the menu
 (at the start and with F1 or Esc: sound, radio, graphics quality, full screen, language, keys, quit), drawn by the HUD, no Blueprint; `Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot, the look of a stolen car and the HUD.

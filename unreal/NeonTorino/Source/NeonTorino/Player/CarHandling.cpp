@@ -131,7 +131,7 @@ void UCarHandling::Smoke(float Dt)
 			const FWheelStatus& State = Move->GetWheelState(k);
 			if (State.bInContact)
 			{
-				ACarSmoke::Get(GetWorld())->Puff(State.ContactPoint + FVector(0, 0, 18.f), Velocity * 0.12f, 55.f, 0.f, 0.34f);
+				ACarSmoke::Get(GetWorld())->Puff(State.ContactPoint + FVector(0, 0, 18.f), Velocity * 0.12f, 60.f, 0.f, 0.7f);
 			}
 		}
 	}
@@ -140,7 +140,7 @@ void UCarHandling::Smoke(float Dt)
 	{
 		NextPuff = FMath::Lerp(0.09f, 0.22f, Health / 50.f);
 		const FVector Bonnet = Car->GetActorLocation() + Car->GetActorForwardVector() * 150.f + FVector(0, 0, 85.f);
-		ACarSmoke::Get(GetWorld())->Puff(Bonnet, Velocity * 0.55f + FVector(0, 0, 70.f), 38.f, 1.f - Health / 50.f * 0.7f, 0.5f);
+		ACarSmoke::Get(GetWorld())->Puff(Bonnet, Velocity * 0.55f + FVector(0, 0, 70.f), 38.f, 1.f - Health / 50.f * 0.7f, 0.85f);
 	}
 }
 

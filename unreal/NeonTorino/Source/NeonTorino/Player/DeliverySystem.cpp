@@ -314,6 +314,12 @@ void ADeliverySystem::Pay(int32 Euros)
 	Save();
 }
 
+void ADeliverySystem::Earn(int32 Euros)
+{
+	Money += FMath::Max(0, Euros);
+	Save();
+}
+
 void ADeliverySystem::Save() const
 {
 	if (UNeonTorinoSave* Saved = Cast<UNeonTorinoSave>(UGameplayStatics::CreateSaveGameObject(UNeonTorinoSave::StaticClass())))

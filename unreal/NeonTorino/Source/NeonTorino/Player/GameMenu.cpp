@@ -45,7 +45,7 @@ void FGameMenu::Begin(APlayerController* Player)
 {
 	if (!FApp::IsUnattended() || FParse::Param(FCommandLine::Get(), TEXT("menu"))) // -menu: to try it in an automatic run
 	{
-		Open(Player, true);
+		Wait = 0.8f; // the first pictures are still without the camera behind the car
 	}
 }
 
@@ -59,6 +59,16 @@ void FGameMenu::Open(APlayerController* Player, bool bYes)
 
 bool FGameMenu::Keys(APlayerController* Player)
 {
+	if (Wait > 0.f)
+	{
+		Wait -= Player->GetWorld()->GetDeltaSeconds();
+		if (Wait <= 0.f)
+		{
+			Open(Player, true);
+			return true;
+		}
+		return false;
+	}
 	auto Hit = [Player](std::initializer_list<FKey> Keys)
 	{
 		for (const FKey& Key : Keys)
@@ -231,6 +241,8 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 		{FLinearColor(1.f, 0.75f, 0.05f), bIt ? TEXT("giallo: un pacco da consegnare") : TEXT("yellow: a parcel to deliver")},
 		{FLinearColor::White, bIt ? TEXT("bianco: un passeggero, fermati accanto") : TEXT("white: a passenger, stop next to them")},
 		{FLinearColor(1.f, 0.12f, 0.1f), bIt ? TEXT("rosso: una corsa a tempo, otto tappe") : TEXT("red: a race against the clock, eight gates")},
+		{FLinearColor(0.1f, 0.9f, 0.3f), bIt ? TEXT("verde: il meccanico, se l'auto \u00E8 rovinata") : TEXT("green: the mechanic, when the car is damaged")},
+		{FLinearColor(0.15f, 0.45f, 1.f), bIt ? TEXT("disco blu: attivit\u00E0 in vendita, B per comprare") : TEXT("blue disc: a business for sale, B to buy it")},
 	};
 	Hud->DrawText(bIt ? TEXT("Lavori: entra in un raggio di luce") : TEXT("Jobs: drive into a beam of light"), Blue, Right, 690.f * K, Font, 1.9f * K);
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Jobs); ++i)

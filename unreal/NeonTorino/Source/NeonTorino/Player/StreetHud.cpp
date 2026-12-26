@@ -5,6 +5,7 @@
 #include "CarHandling.h"
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
+#include "PropertySystem.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -197,6 +198,23 @@ void AStreetHud::DrawHUD()
 			DrawRect(FLinearColor::Black, C.X + D.X - 8.f * Scale, C.Y + D.Y - 8.f * Scale, 16.f * Scale, 16.f * Scale);
 			DrawRect(Colour, C.X + D.X - 6.f * Scale, C.Y + D.Y - 6.f * Scale, 12.f * Scale, 12.f * Scale);
 		};
+		if (!Properties)
+		{
+			if (TActorIterator<APropertySystem> It(GetWorld()); It)
+			{
+				Properties = *It;
+			}
+		}
+		if (Properties)
+		{
+			for (const FBusiness& One : Properties->GetAll())
+			{
+				if (const FVector2D D = OnMap(One.P); FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) < R - 6.f * Scale) // only the near ones
+				{
+					DrawRect(One.bMine ? FLinearColor(1.f, 0.62f, 0.05f) : FLinearColor(0.15f, 0.45f, 1.f), C.X + D.X - 4.f * Scale, C.Y + D.Y - 4.f * Scale, 8.f * Scale, 8.f * Scale);
+				}
+			}
+		}
 		if (Deliveries->IsMechanicThere())
 		{
 			Mark(Deliveries->GetMechanic(), ADeliverySystem::MechanicColour());
@@ -280,6 +298,25 @@ void AStreetHud::DrawHUD()
 					Say(FString::Printf(TEXT("%s %s"), Offer.Value, *Deliveries->GetOffer(Offer.Key).Street), ADeliverySystem::ColourOf(Offer.Key));
 				}
 			}
+		}
+		if (Properties && Properties->GetAll().IsValidIndex(Properties->GetHere()))
+		{
+			const FBusiness& One = Properties->GetAll()[Properties->GetHere()];
+			const TCHAR* const Name = bItalian ? One.Italian : One.English;
+			const FLinearColor Blue(0.45f, 0.7f, 1.f), Gold(1.f, 0.75f, 0.25f);
+			if (One.bMine)
+			{
+				Say(FString::Printf(TEXT("%s: %s"), Name, bItalian ? TEXT("tuo") : TEXT("yours")), Gold);
+			}
+			else
+			{
+				Say(FString::Printf(TEXT("%s   \u20AC %d   (+\u20AC %d %s)"), Name, One.Price, Properties->PerMinute(One), bItalian ? TEXT("al minuto") : TEXT("a minute")), Blue);
+				Say(Properties->IsTooDear() ? (bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money")) : (bItalian ? TEXT("B: compra") : TEXT("B: buy")), Blue);
+			}
+		}
+		if (Properties && Properties->GetTakings() > 0)
+		{
+			Say(FString::Printf(TEXT("%s  +\u20AC %d"), bItalian ? TEXT("Incasso") : TEXT("Takings"), Properties->GetTakings()), FLinearColor(1.f, 0.75f, 0.25f));
 		}
 		if (Deliveries->IsMechanicThere())
 		{

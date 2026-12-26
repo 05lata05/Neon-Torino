@@ -84,5 +84,6 @@ void ACarSmoke::Tick(float Dt)
 		Pieces->SetCustomDataValue(i, 0, P.Dense * FMath::Min(1.f, T * 12.f) * FMath::Square(1.f - T), false);
 		Pieces->SetCustomDataValue(i, 1, P.Dark, false);
 	}
+	Pieces->UpdateBounds(); // or the pieces are left out as if they were still under the city
 	Pieces->MarkRenderStateDirty();
 }

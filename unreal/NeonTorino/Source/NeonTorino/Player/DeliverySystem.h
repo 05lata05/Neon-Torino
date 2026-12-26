@@ -72,6 +72,7 @@ public:
 
 	// a fine: never below zero
 	void Pay(int32 Euros);
+	void Earn(int32 Euros);
 
 	// for the HUD
 	bool IsUnderWay() const { return bUnderWay; }

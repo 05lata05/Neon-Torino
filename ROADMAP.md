@@ -129,7 +129,8 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [ ] Try the trams in Unreal and fix them, mesh slots and doors included (local) (~1)
 - [x] Menu at the start and with Esc or F1 (needs review): sound, radio, graphics quality, full screen, language, keys and jobs explained, quit (`Player/GameMenu`) (~0.5)
 - [x] Damage of the player's car (needs review): crashes take power from the engine, which smokes (`Player/CarHandling`, `Player/CarSmoke`) (~0.7)
-- [ ] Dents and broken glass, somewhere to have the car repaired, rewarded stunts (local) (~1.5)
+- [x] A mechanic (green light) mends a damaged car for money; long slides are paid (needs review) (~0.7)
+- [ ] Dents and broken glass; jumps rewarded (local) (~1)
 
 ## U4 · Game, money and empire
 Goal: a reason to drive around and a district to conquer.
@@ -141,7 +142,8 @@ Goal: a reason to drive around and a district to conquer.
   - [x] Deliveries in C++ (`Player/DeliverySystem`): marker, time limit, reward, money saved between games (~0.5)
   - [x] Taxi fares and street races against the clock (needs review): the way by road drawn on the map (`City/RoadRoute`), eight gates and three medals, fares that drop when the ride is rough (~1)
   - [ ] Heist; other cars in the races (local) (~1.5)
-- [ ] Garage, businesses to buy (invented), saving (local) (~2)
+- [x] Businesses to buy (invented), earning while you play, saved (`Player/PropertySystem`) (needs review) (~1)
+- [ ] Garage for the cars you take (local) (~1)
 
 ## U5 · GTA-style crime
 - Player health and armour, getting out of the car, on foot (~2), in steps:

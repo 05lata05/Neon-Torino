@@ -1,0 +1,92 @@
+// Something to spend the money on: eight small businesses to buy, which then earn while the game is played. Each is a disc of
+// light on a street, blue while for sale, gold once it is the player's: B buys it, passing over it empties the till.
+//
+// Spawned automatically in the SantaRita level by UTransitSubsystem.
+//
+// Real data: the streets the discs stand on (OpenStreetMap road graph). Invented details: the businesses, their names, prices and
+// takings. None is a real shop, and they stand on streets, not on anybody's door (docs/REALISM.md).
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "GameFramework/SaveGame.h"
+#include "PropertySystem.generated.h"
+
+class ADeliverySystem;
+class UStaticMeshComponent;
+
+UCLASS()
+class UNeonTorinoProperties : public USaveGame
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY()
+	TArray<int32> Owned; // which ones
+
+	UPROPERTY()
+	TArray<float> Till; // euros waiting in each
+};
+
+struct FBusiness
+{
+	const TCHAR* Italian = nullptr;
+	const TCHAR* English = nullptr;
+	FVector2D P = FVector2D::ZeroVector;
+	FString Street;
+	int32 Price = 0;
+	bool bMine = false;
+	float Till = 0.f;
+};
+
+UCLASS()
+class APropertySystem : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	APropertySystem();
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	// B: buys the one the player stands on, if there is enough money
+	void Buy();
+
+	// for the HUD
+	const TArray<FBusiness>& GetAll() const { return All; }
+	int32 GetHere() const { return Here; } // the one under the player, or INDEX_NONE
+	int32 GetTakings() const { return SayTime > 0.f ? Takings : 0; } // just collected
+	bool IsTooDear() const { return SayTime > 0.f && bTooDear; }
+	int32 PerMinute(const FBusiness& One) const { return FMath::Max(1, FMath::RoundToInt(One.Price / PaysBackIn)); }
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Businesses")
+	float PaysBackIn = 30.f; // minutes of play in which a business earns its price
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Businesses")
+	float TillHolds = 10.f; // minutes of takings, then it is full: go and collect
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Businesses")
+	float Radius = 500.f; // cm
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+private:
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<USceneComponent> Root;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Discs;
+
+	UPROPERTY()
+	TObjectPtr<ADeliverySystem> Purse;
+
+	TArray<FBusiness> All;
+	int32 Here = INDEX_NONE, Takings = 0;
+	float SayTime = 0.f, NextSave = 60.f;
+	bool bTooDear = false;
+
+	void Paint(int32 Index);
+	void Save() const;
+};

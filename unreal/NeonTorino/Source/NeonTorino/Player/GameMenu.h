@@ -34,6 +34,7 @@ private:
 		NumRows
 	};
 	bool bOpen = false, bPlayed = false;
+	float Wait = 0.f; // seconds before the menu opens by itself
 	int32 Row = 0;
 
 	void Open(APlayerController* Player, bool bYes);

@@ -41,6 +41,9 @@ private:
 	TObjectPtr<class ADeliverySystem> Deliveries;
 
 	UPROPERTY()
+	TObjectPtr<class APropertySystem> Properties;
+
+	UPROPERTY()
 	TObjectPtr<class ACityTraffic> Traffic;
 
 	UPROPERTY()

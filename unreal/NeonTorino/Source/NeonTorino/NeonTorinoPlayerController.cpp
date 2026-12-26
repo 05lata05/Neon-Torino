@@ -19,6 +19,7 @@
 #include "InputCoreTypes.h"
 #include "Player/CarSkin.h"
 #include "Player/OnFootPlayer.h"
+#include "Player/PropertySystem.h"
 #include "Player/StreetHud.h"
 #include "Transit/CarModels.h"
 #include "Transit/CityTraffic.h"
@@ -119,6 +120,13 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 		if (bMenu)
 		{
 			return;
+		}
+	}
+	if (WasInputKeyJustPressed(EKeys::B))
+	{
+		if (TActorIterator<APropertySystem> Properties(GetWorld()); Properties)
+		{
+			Properties->Buy();
 		}
 	}
 	if (WasInputKeyJustPressed(EKeys::E))
