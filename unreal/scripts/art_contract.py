@@ -169,7 +169,8 @@ def material_for_slot(slot_name, mesh_name, slot_count, sets):
 # slots of the exported city (tools/export_gltf.mjs) -> texture set of the art track (A1). The Facade_* slots keep the
 # procedural windows of facade_materials.py; water and tree placeholders keep their flat colour.
 CITY_SLOTS = {
-    'Asphalt': 'Asphalt_City', 'Parking': 'Asphalt_City', 'Sidewalk': 'Asphalt_Sidewalk', 'Ground': 'Concrete_Stadium',
+    'Asphalt': 'Asphalt_City', 'Parking': 'Asphalt_City', 'Sidewalk': 'Asphalt_Sidewalk',
+    'Kerb': 'Luserna_Stone', 'Ground': 'Concrete_Stadium',
     'Grass': 'Grass_Park', 'Pitch': 'Grass_Park', 'Path': 'Gravel_Park', 'Rail': 'Gravel_Park',
     'Concrete': 'Concrete_Stadium', 'Roof': 'Roof_Flat', 'Roof_Tiles': 'RoofTiles_Coppi', 'Tree_Trunk': 'Bark_Tilia',
 }

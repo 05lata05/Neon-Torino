@@ -1,0 +1,38 @@
+[
+  {
+    "asset": "SM_Palazzo_Nuoto",
+    "triangles": 51217,
+    "size_blender_m": [
+      77.3,
+      64.65,
+      13.55
+    ],
+    "bottom_m": -0.55,
+    "materials": [
+      "M_Steel_Embossed",
+      "M_Paint_Silver",
+      "M_Panel_Dark",
+      "M_Light_White",
+      "M_Metal_Black",
+      "M_Plaster_White",
+      "M_Metal_Grey",
+      "M_Glass_Dark",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Display",
+      "M_Water_Pool",
+      "M_Water_Deep",
+      "M_Paint_Red",
+      "M_Paint_Blue",
+      "M_Wood_Bench",
+      "M_Marble_White",
+      "M_Paint_Sky",
+      "M_Concrete_Stadium",
+      "M_Luserna_Stone",
+      "M_Light_Green",
+      "M_Glass_Bronze",
+      "M_Paint_Teal"
+    ],
+    "collision_boxes": 181
+  }
+]

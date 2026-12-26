@@ -6,6 +6,7 @@
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
 #include "PropertySystem.h"
+#include "RaceRivals.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -215,6 +216,17 @@ void AStreetHud::DrawHUD()
 				}
 			}
 		}
+		if (IsValid(Deliveries->GetRivals()))
+		{
+			for (const FRaceRival& Car : Deliveries->GetRivals()->GetAll())
+			{
+				const FVector2D D = OnMap(FVector2D(Car.Body->GetComponentLocation()));
+				if (FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) < R - 5.f * Scale)
+				{
+					DrawRect(FLinearColor(1.f, 0.35f, 0.3f), C.X + D.X - 3.f * Scale, C.Y + D.Y - 3.f * Scale, 6.f * Scale, 6.f * Scale);
+				}
+			}
+		}
 		if (Deliveries->IsMechanicThere())
 		{
 			Mark(Deliveries->GetMechanic(), ADeliverySystem::MechanicColour());
@@ -264,7 +276,7 @@ void AStreetHud::DrawHUD()
 			Write(Text, Colour, Left, Row * Scale, Font, 1.4f * Scale);
 			Row += 32.f;
 		};
-		const TCHAR* const Medals[] = {TEXT(""), bItalian ? TEXT("bronzo") : TEXT("bronze"), bItalian ? TEXT("argento") : TEXT("silver"), bItalian ? TEXT("oro") : TEXT("gold")};
+		const TCHAR* const Medals[] = {bItalian ? TEXT("quarto") : TEXT("fourth"), bItalian ? TEXT("terzo") : TEXT("third"), bItalian ? TEXT("secondo") : TEXT("second"), bItalian ? TEXT("primo") : TEXT("first")};
 		const TCHAR* const Medal = Medals[FMath::Clamp(Deliveries->GetMedal(), 0, 3)];
 		if (Deliveries->IsUnderWay())
 		{
@@ -285,12 +297,13 @@ void AStreetHud::DrawHUD()
 			const FString Done = Kind == EJob::Race ? FString::Printf(TEXT("%s: %s"), bItalian ? TEXT("Corsa finita") : TEXT("Race over"), Medal)
 				: Kind == EJob::Taxi				 ? FString(bItalian ? TEXT("Passeggero arrivato!") : TEXT("Passenger there!"))
 													 : FString(bItalian ? TEXT("Consegna fatta!") : TEXT("Delivered!"));
-			Say(Result > 0 ? FString::Printf(TEXT("%s  +\u20AC %d"), *Done, Deliveries->GetReward()) : FString(bItalian ? TEXT("Troppo tardi") : TEXT("Too late")), FLinearColor(1.f, 0.85f, 0.35f));
+			Say(Result > 0 ? FString::Printf(TEXT("%s  +\u20AC %d"), *Done, Deliveries->GetReward()) : Kind == EJob::Race && Deliveries->GetTimeLeft() > 0.f ? FString(bItalian ? TEXT("Quarto: niente premio") : TEXT("Fourth: no prize"))
+				: FString(bItalian ? TEXT("Troppo tardi") : TEXT("Too late")), FLinearColor(1.f, 0.85f, 0.35f));
 		}
 		else
 		{
 			const TPair<EJob, const TCHAR*> Offers[] = {{EJob::Parcel, bItalian ? TEXT("Pacco da ritirare in") : TEXT("Parcel to pick up in")},
-				{EJob::Taxi, bItalian ? TEXT("Cliente per un passaggio in") : TEXT("Passenger waiting in")}, {EJob::Race, bItalian ? TEXT("Corsa a tempo da") : TEXT("Time race from")}};
+				{EJob::Taxi, bItalian ? TEXT("Cliente per un passaggio in") : TEXT("Passenger waiting in")}, {EJob::Race, bItalian ? TEXT("Corsa da") : TEXT("Race from")}};
 			for (const TPair<EJob, const TCHAR*>& Offer : Offers)
 			{
 				if (Deliveries->GetOffer(Offer.Key).bThere)

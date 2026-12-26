@@ -13,6 +13,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NeonTorinoPawn.h"
+#include "RaceRivals.h"
 #include "UObject/ConstructorHelpers.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDeliveries, Log, All);
@@ -198,6 +199,8 @@ bool ADeliverySystem::MakeRace(const FVector2D& P)
 		const double Turn = First + Try * (2.0 * PI / 12);
 		const FVector2D Middle = P + FVector2D(FMath::Cos(Turn), FMath::Sin(Turn)) * Radius;
 		Gates.Reset();
+		RaceWay.Reset();
+		ToFinish.Reset();
 		float Length = 0.f;
 		FVector2D From = P;
 		for (int32 k = 1; k <= Num; ++k)
@@ -216,11 +219,18 @@ bool ADeliverySystem::MakeRace(const FVector2D& P)
 				}
 			}
 			float Piece = 0.f;
-			if (!Best || Roads.Find(From, Best->P, &Piece).IsEmpty() || Piece > 110000.f || Piece < 6000.f)
+			const TArray<FVector2D> Road = Best ? Roads.Find(From, Best->P, &Piece) : TArray<FVector2D>();
+			if (Road.IsEmpty() || Piece > 110000.f || Piece < 6000.f)
 			{
 				break;
 			}
 			Gates.Add(*Best);
+			for (float& Left : ToFinish)
+			{
+				Left += Piece;
+			}
+			ToFinish.Add(0.f);
+			RaceWay.Append(Road.GetData() + (RaceWay.IsEmpty() ? 0 : 1), Road.Num() - (RaceWay.IsEmpty() ? 0 : 1));
 			Length += Piece;
 			From = Best->P;
 		}
@@ -249,7 +259,12 @@ void ADeliverySystem::Start(EJob Kind, const FVector2D& P, const ANeonTorinoPawn
 		Gate = 0;
 		Medal = 3;
 		Reward = RacePrize * 4;
-		TimeLeft = RaceLength / BronzeSpeed;
+		TimeLeft = RaceLength / LostSpeed;
+		Rivals = GetWorld()->SpawnActor<ARaceRivals>();
+		if (Rivals)
+		{
+			Rivals->Begin(RaceWay, {RaceLength / FirstSpeed, RaceLength / SecondSpeed, RaceLength / ThirdSpeed});
+		}
 	}
 	else
 	{
@@ -283,7 +298,12 @@ void ADeliverySystem::Start(EJob Kind, const FVector2D& P, const ANeonTorinoPawn
 
 void ADeliverySystem::End(bool bDone)
 {
-	LastResult = bDone ? 1 : -1;
+	LastResult = bDone && Reward > 0 ? 1 : -1;
+	if (IsValid(Rivals))
+	{
+		Rivals->Finish();
+		Rivals = nullptr;
+	}
 	ResultTime = ResultSeconds;
 	if (bDone)
 	{
@@ -459,7 +479,7 @@ void ADeliverySystem::Tick(float DeltaSeconds)
 	NextWay -= DeltaSeconds;
 	if (NextWay <= 0.f)
 	{
-		NextWay = 1.f;
+		NextWay = Job == EJob::Race ? 0.25f : 1.f;
 		Way = Roads.Find(P, Marker);
 	}
 	if (Job == EJob::Taxi && Car && Car->GetHandling())
@@ -470,7 +490,16 @@ void ADeliverySystem::Tick(float DeltaSeconds)
 	}
 	else if (Job == EJob::Race)
 	{
-		Medal = Time < RaceLength / GoldSpeed ? 3 : Time < RaceLength / SilverSpeed ? 2 : 1;
+		if (IsValid(Rivals) && NextWay >= 0.25f && !Way.IsEmpty()) // the way was just worked out again
+		{
+			float Left = ToFinish.IsValidIndex(Gate) ? ToFinish[Gate] : 0.f;
+			for (int32 i = 0; i + 1 < Way.Num(); ++i)
+			{
+				Left += float(FVector2D::Distance(Way[i], Way[i + 1]));
+			}
+			Rivals->SetPlayerLeft(Left);
+			Medal = FMath::Max(0, 3 - Rivals->GetAhead());
+		}
 		Reward = RacePrize * (Medal == 3 ? 4 : Medal);
 	}
 	const bool bThere = FVector2D::Distance(P, Marker) < MarkerRadius * (Job == EJob::Race ? 1.6f : 1.f);

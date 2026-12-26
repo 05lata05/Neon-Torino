@@ -155,6 +155,7 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Stadio_Recinto` (fences, gates, entrance shelters with turnstiles, paving of Piazzale Grande Torino) | OSM fences, gates, shelters and outline; the rest invented | 90k | S | model |
 | `SM_Piscina_Monumentale` (the covered pool of 1933 to walk into: hall, stairs, stands, pool, 10 m platform) | OSM outline; booklet of 1933 (sizes, photographs) | 140k | M | model |
 | `SM_Centrale_Latte` (milk plant: hall under ten parabolic arches to walk through, gate, wings, water tower, chimney, yards) | OSM outlines, heights of hall and tower; photographs of 2018 | 140k | M | model |
+| `SM_Palazzo_Nuoto` (swimming palace of 2011 to walk into: canopy, hall, 50 m pool, stand, outside stairs) | OSM outline; photographs of 2019 | 140k | M | model |
 | `SM_SME` (School of Management and Economics, the Poveri Vecchi palace: outside of the closed blocks, central pavilion, chimney, railing) | OSM outlines; drawings of 1883, photos | 190k | M | model |
 | `SM_SME_Wing` (hall, corridor of busts, great stairs, north wing on seven floors with its rooms, glass block with the Jona room) | drawings of 1883, list of rooms of the university, photos | 190k | L | model |
 | `SM_SME_Polo` (Nuovo Polo Didattico: green roof, ramps, galleries, cistern, rooms on three floors down to 7.4 m) | OSM outline, list of rooms, photos | 120k | L | model |

@@ -97,7 +97,8 @@ The other landmarks, still plain volumes:
 - [x] Centrale del Latte (needs review): the hall hanging from its parabolic arches (to walk through), gate, wings, 22 m water tower, chimney, yards (OSM `w242182366`, photographs of 2018). The machines inside and the rear yard are invented: photos welcome (~2)
 - [x] Piscina Monumentale (needs review): the front of 1933 and the whole inside: hall with ticket offices, stairs in the two wings, stands, pool, springboards, 10 m platform one can climb (OSM `w49054011`, booklet of 1933). Colours of today, wings and annexes are invented: photos welcome (~1.5)
 - [x] Scuola di Management ed Economia (needs review): the whole Poveri Vecchi palace outside; inside the hall with the mosaic, corridor of busts, great stairs, the north wing from the basement to the fifth floor, the glass block, the Nuovo Polo Didattico with ramps, galleries and cistern: every named lecture and computer room can be walked into (66 ways checked). Which room is behind which door on the upper floors and all sizes inside the Nuovo Polo are invented: corrections from who studies there welcome. Not yet tried in Unreal: `import_art.py`, `build_level.py`, look at the 197 lamps (~2)
-- [ ] Nuova Piscina Olimpica and Aquatica (needs review) (~1.5)
+- [x] Palazzo del Nuoto, "Nuova Piscina Olimpica" on the map (needs review): canopy, glass front, louvres, hall, 50 m pool, stand, outside stairs, all to walk through (OSM `w106357922`, photographs of 2019). Heights, hall and furniture are invented, the pool downstairs is missing: photos welcome (~1.5)
+- [ ] Aquatica (needs review) (~0.7)
 - [ ] Piscina Sebastopoli and Torino Nuoto (needs review): front, entrance, sign (~1)
 - [ ] ⇄ Code places each one in place of its generated volume, as it is delivered (needs review)
 

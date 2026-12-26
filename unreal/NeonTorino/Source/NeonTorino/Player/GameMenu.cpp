@@ -240,7 +240,7 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 	const TPair<FLinearColor, const TCHAR*> Jobs[] = {
 		{FLinearColor(1.f, 0.75f, 0.05f), bIt ? TEXT("giallo: un pacco da consegnare") : TEXT("yellow: a parcel to deliver")},
 		{FLinearColor::White, bIt ? TEXT("bianco: un passeggero, fermati accanto") : TEXT("white: a passenger, stop next to them")},
-		{FLinearColor(1.f, 0.12f, 0.1f), bIt ? TEXT("rosso: una corsa a tempo, otto tappe") : TEXT("red: a race against the clock, eight gates")},
+		{FLinearColor(1.f, 0.12f, 0.1f), bIt ? TEXT("rosso: una corsa contro tre auto, otto tappe") : TEXT("red: a race against three cars, eight gates")},
 		{FLinearColor(0.1f, 0.9f, 0.3f), bIt ? TEXT("verde: il meccanico, se l'auto \u00E8 rovinata") : TEXT("green: the mechanic, when the car is damaged")},
 		{FLinearColor(0.15f, 0.45f, 1.f), bIt ? TEXT("disco blu: attivit\u00E0 in vendita, B per comprare") : TEXT("blue disc: a business for sale, B to buy it")},
 	};

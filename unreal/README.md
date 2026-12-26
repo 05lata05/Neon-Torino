@@ -123,7 +123,8 @@ settings in the Details panel):
 | `City/StreetPhysics` | parked cars, bins, benches, railings and lamps that move when the player hits them, marks of the tyres | `MaxBodies` |
 | `Player/CarHandling` | how the player's car drives | numbers in `NeonTorino/Config/DefaultGame.ini` |
 | `City/CityPeople` | people on the sidewalks | `NumPeople` |
-| `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against the clock; money | rewards, speeds for times and medals |
+| `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against three cars; money | rewards, speeds for times and medals |
+| `Player/RaceRivals` | the three other cars of a street race | grip in the bends, brakes (top of the .cpp); their speeds are in `DeliverySystem` |
 | `Player/PropertySystem` | eight invented businesses to buy with B (blue discs, gold once bought) that earn while you play | how fast they pay back, how much the till holds |
 
 `City/RoadRoute` finds the way by road, `Player/CarSmoke` draws the smoke; `Player/GameMenu` is the menu

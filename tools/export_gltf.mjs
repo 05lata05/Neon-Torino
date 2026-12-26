@@ -4,7 +4,8 @@
 //
 // What goes in (real data): roads with their widths, green areas, water, pitches, parking, buildings with their
 // real footprints, courtyards and heights (OSM levels or Arpa Piemonte), the Santa Rita landmarks.
-// Invented details (not from data): sidewalks are a fixed 3 m strip along every road; the stadium stands are a
+// Invented details (not from data): sidewalks are a fixed 3 m strip along every road, with a stone kerb 30 cm wide that
+// stands 7 cm over the road, everywhere but across a side street; the stadium stands are a
 // single 28 m block; buildings without any height data get levels from their size (same rule as the browser game);
 // roof colours; the cornice of the flat roofs (a 25 cm slab, 55 cm deep); the Parco Rignon trees are simple shapes; roof heights and the
 // roofs of small untagged buildings (see the comment at the top of tools/roofs.mjs); the period and colour of the
@@ -120,6 +121,7 @@ const MATERIALS = {
   Ground: ['#6d7a5a', 0.95],
   Asphalt: ['#3a3d42', 0.85],
   Sidewalk: ['#a9a49b', 0.9],
+  Kerb: ['#b9b6ae', 0.8],
   Grass: ['#5f8f3e', 0.95],
   Pitch: ['#3f8f45', 0.9],
   Water: ['#3a6f8f', 0.15],
@@ -329,6 +331,32 @@ function pitchedRoof(group, mat, outer, roof, y) {
     }
   }
 }
+// how far a strip goes on before and after segment i, so that its joints have no gap: up to where the edges of two
+// segments meet in a bend (also where one road goes on as another), by half the width at the other ends
+const lineEnds = new Map(); // point -> the second point of every road that starts or ends there
+for (const { pts, cls } of roads) {
+  if (cls === 'V' || pts.length < 2) continue;
+  for (const [end, next] of [
+    [pts[0], pts[1]],
+    [pts.at(-1), pts.at(-2)],
+  ]) {
+    const key = end.map(v => v.toFixed(2)).join();
+    if (!lineEnds.has(key)) lineEnds.set(key, []);
+    lineEnds.get(key).push({ pts, next });
+  }
+}
+function joints(pts, i, half) {
+  const turn = (a, b, c) => {
+    const d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+    return Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+  };
+  const reach = (from, end, next) => {
+    const others = next ? [next] : (lineEnds.get(end.map(v => v.toFixed(2)).join()) || []).filter(o => o.pts !== pts).map(o => o.next);
+    const least = Math.min(Math.PI, ...others.map(o => turn(from, end, o)));
+    return next || least < 1 ? Math.min(1, Math.tan(Math.min(least, 3) / 2)) * half + 0.01 : half;
+  };
+  return [reach(pts[i + 1], pts[i], pts[i - 1]), reach(pts[i], pts[i + 1], pts[i + 2])];
+}
 // strip along a polyline (roads, sidewalks, paths)
 function ribbon(group, mat, pts, w, y) {
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -338,11 +366,11 @@ function ribbon(group, mat, pts, w, y) {
     if (len < 0.01) continue;
     const nx = (-(q[1] - p[1]) / len) * (w / 2),
       nz = ((q[0] - p[0]) / len) * (w / 2);
-    // segments overlap a little at the joints (extended by half the width), so bends have no gaps
-    const ex = ((q[0] - p[0]) / len) * (w / 2),
-      ez = ((q[1] - p[1]) / len) * (w / 2);
-    const a = W([p[0] - ex, p[1] - ez]),
-      b = W([q[0] + ex, q[1] + ez]);
+    const [e0, e1] = joints(pts, i, w / 2),
+      ux = (q[0] - p[0]) / len,
+      uz = (q[1] - p[1]) / len;
+    const a = W([p[0] - ux * e0, p[1] - uz * e0]),
+      b = W([q[0] + ux * e1, q[1] + uz * e1]);
     const quad = [
       [a[0] + nx, y, a[1] + nz],
       [a[0] - nx, y, a[1] - nz],
@@ -360,10 +388,95 @@ function ribbon(group, mat, pts, w, y) {
       [
         [0, 0],
         [w, 0],
-        [w, len + w],
-        [0, len + w],
+        [w, len + e0 + e1],
+        [0, len + e0 + e1],
       ],
     );
+  }
+}
+// the stone edge of every road, left out where another road (or a bend of the same one) passes
+function kerbs(list) {
+  const CELL = 40,
+    STEP = 0.5,
+    LEAST = 1.5, // m: shorter pieces, between two lanes that meet, are left out
+    grid = new Map();
+  const segs = [];
+  for (const { pts, half } of list)
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [p, q] = [pts[i], pts[i + 1]],
+        len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (len < 0.01) continue;
+      const [e0, e1] = joints(pts, i, half);
+      const s = { p, q, len, half, e0, e1, first: i === 0, last: i + 2 === pts.length, u: [(q[0] - p[0]) / len, (q[1] - p[1]) / len] };
+      segs.push(s);
+      for (let x = Math.floor((Math.min(p[0], q[0]) - 2 * half) / CELL); x <= (Math.max(p[0], q[0]) + 2 * half) / CELL; x++)
+        for (let y = Math.floor((Math.min(p[1], q[1]) - 2 * half) / CELL); y <= (Math.max(p[1], q[1]) + 2 * half) / CELL; y++) {
+          const key = x + ',' + y;
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(s);
+        }
+    }
+  // on the asphalt of a segment, as ribbon() draws it
+  const onRoad = (x, y, not) =>
+    (grid.get(Math.floor(x / CELL) + ',' + Math.floor(y / CELL)) || []).some(s => {
+      if (s === not) return false;
+      const dx = x - s.p[0],
+        dy = y - s.p[1],
+        along = dx * s.u[0] + dy * s.u[1],
+        across = Math.abs(dy * s.u[0] - dx * s.u[1]);
+      return across < s.half - 0.02 && along > 0.05 - s.e0 && along < s.len + s.e1 - 0.05;
+    });
+  // across the kerb, from the road outwards: [distance from the edge, height]
+  const PROFILE = [
+    [0, 0.08],
+    [0.03, 0.15],
+    [0.3, 0.15],
+    [0.36, 0.05],
+  ];
+  for (const s of segs)
+    for (const side of [-1, 1]) {
+      const n = [-s.u[1] * side, s.u[0] * side],
+        at = (d, off) => [s.p[0] + s.u[0] * d + n[0] * (s.half + off), s.p[1] + s.u[1] * d + n[1] * (s.half + off)];
+      const start = s.first ? 0 : -s.e0, // no kerb along the asphalt that goes on into the crossing
+        end = s.last ? s.len : s.len + s.e1;
+      const count = Math.ceil((end - start) / STEP);
+      let from = null;
+      for (let i = 0; i <= count + 1; i++) {
+        const d = start + (i * (end - start)) / count,
+          free = i <= count && !onRoad(...at(d, 0.05), s);
+        if (free && from === null) from = d;
+        if (free || from === null) continue;
+        const to = start + ((i - 1) * (end - start)) / count;
+        if (to - from >= LEAST) stone(at, n, from, to);
+        from = null;
+      }
+    }
+  function stone(at, n, from, to) {
+    const middle = at((from + to) / 2, 0);
+    for (let k = 0; k < 3; k++) {
+      const [[a, ya], [b, yb]] = [PROFILE[k], PROFILE[k + 1]],
+        wide = Math.hypot(b - a, yb - ya),
+        up = [(n[0] * (ya - yb)) / wide, (b - a) / wide, (n[1] * (ya - yb)) / wide];
+      const corner = (d, off, y) => {
+        const p = W(at(d, off));
+        return [p[0], y, p[1]];
+      };
+      addTris(
+        prim('Sidewalks', middle[0], middle[1], 'Kerb'),
+        [corner(from, a, ya), corner(from, b, yb), corner(to, b, yb), corner(to, a, ya)],
+        [
+          [0, 1, 2],
+          [0, 2, 3],
+        ],
+        up,
+        [
+          [from, a],
+          [from, b],
+          [to, b],
+          [to, a],
+        ],
+      );
+    }
   }
 }
 function box(group, mat, c, sx, sy, sz, y0) {
@@ -425,6 +538,7 @@ for (const a of DATA.A) {
 const RW = { P: 15, S: 11, T: 9, R: 7.5, V: 5, X: 8 };
 // OSM's `lanes` leaves out the parked cars: a one-lane street is still wide enough for them and for a car passing
 const MIN_STREET = 7.5;
+const streets = []; // the roads for cars, for their kerbs
 const roadReach = []; // half the road plus its sidewalk, for the facade kit's street walls
 for (const r of roads) {
   let w = RW[r.cls] || 7;
@@ -433,7 +547,9 @@ for (const r of roads) {
   if (r.cls !== 'V') ribbon('Sidewalks', 'Sidewalk', r.pts, w + 6, 0.05);
   roadReach.push({ pts: r.pts, reach: r.cls === 'V' ? w / 2 : w / 2 + 3 });
   ribbon('Roads', r.cls === 'V' ? 'Path' : 'Asphalt', r.pts, w, 0.08);
+  if (r.cls !== 'V') streets.push({ pts: r.pts, half: w / 2 });
 }
+kerbs(streets);
 
 // buildings: height rule of the browser game (ground floor 4 m, then 3 m per level)
 // the slab that runs along the top of a flat-roofed building: 25 cm thick, 55 cm out from the wall

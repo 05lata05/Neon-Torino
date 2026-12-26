@@ -1,7 +1,7 @@
 // The jobs, the reason to drive around. Up to three wait on the streets near the player, each under its own beam of light:
 //   yellow  a parcel to take to another street in time
 //   white   a passenger who wants a lift: stop next to them; the fare drops when the car is knocked about
-//   red     a street race against the clock: eight gates in a ring, gold, silver or bronze
+//   red     a street race through eight gates in a ring, against three other cars (Player/RaceRivals): the first three are paid
 // A knocked about car also gets a green beam: a mechanic (invented, no real workshop) who mends it for money, or for nothing
 // when the pocket is empty. Long slides are paid too (Player/CarHandling measures them).
 // The way to the next place follows the real roads (City/RoadRoute) and is drawn on the map by Player/StreetHud. Money,
@@ -21,6 +21,7 @@
 #include "GameFramework/SaveGame.h"
 #include "DeliverySystem.generated.h"
 
+class ARaceRivals;
 class UStaticMeshComponent;
 
 UENUM()
@@ -87,7 +88,8 @@ public:
 	int32 GetMoney() const { return Money; }
 	int32 GetGate() const { return Gate; }
 	int32 GetNumGates() const { return Gates.Num(); }
-	int32 GetMedal() const { return Medal; } // 3 gold, 2 silver, 1 bronze: of the last race, or the one still within reach
+	int32 GetMedal() const { return Medal; } // 3 gold, 2 silver, 1 bronze, 0 last: of the last race, or the place held now
+	const ARaceRivals* GetRivals() const { return Rivals; }
 	// result of the last job, shown for a few seconds: 0 none, 1 paid, -1 too late
 	int32 GetLastResult() const { return ResultTime > 0.f ? LastResult : 0; }
 	static FLinearColor ColourOf(EJob Kind);
@@ -131,11 +133,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
 	int32 RacePrize = 150; // bronze; silver twice as much, gold four times
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
-	float GoldSpeed = 16.5f; // m/s by road, on average
+	float FirstSpeed = 14.5f; // m/s by road, on average: how fast the three others drive
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
-	float SilverSpeed = 13.5f;
+	float SecondSpeed = 13.f;
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
-	float BronzeSpeed = 10.5f; // slower than this, the race is lost
+	float ThirdSpeed = 11.5f;
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float LostSpeed = 7.f; // slower than this, the race is lost
 
 protected:
 	virtual void BeginPlay() override;
@@ -172,6 +176,12 @@ private:
 	TArray<FVector2D> Way;
 	TArray<FPlace> Gates;
 	float RaceLength = 0.f; // m
+	TArray<FVector2D> RaceWay; // through every gate
+	TArray<float> ToFinish;    // cm by road from each gate
+
+	UPROPERTY()
+	TObjectPtr<ARaceRivals> Rivals;
+
 	float TimeLeft = 0.f, Time = 0.f, ResultTime = 0.f, NextWay = 0.f, HealthThen = 100.f, SeeOff = 0.f;
 	bool bMechanic = false, bRepaired = false;
 	FVector2D Mechanic = FVector2D::ZeroVector;
