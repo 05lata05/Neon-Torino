@@ -21,13 +21,20 @@ this file changed: the master stores a hash of its code and the instances are sa
 import hashlib
 import json
 
+import os
+import sys
+
 import unreal
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import weather_materials  # noqa: E402
 
 FOLDER = '/Game/NeonTorino/Facades'
 MASTER = 'M_Facade'
 VERSION_TAG = 'NeonTorinoFacadeVersion'
 
-# HLSL of the Custom node. Inputs: UV and the parameters below; outputs: base colour (return) and Rough.
+# HLSL of the Custom node. Inputs: UV and the parameters below; outputs: base colour (return), Rough and
+# Emissive (the lit windows at night: weather_materials.py).
 CODE = r'''
 float2 cell = floor(UV);
 float2 f = frac(UV);
@@ -59,6 +66,10 @@ c = lerp(c, Frame * 0.75 * slats, shutter);
 c = lerp(c, float3(0.42, 0.43, 0.44) * (0.8 + 0.2 * step(0.5, frac(f.y * 18.0))), door);
 Rough = lerp(0.88, 0.12, win * (1.0 - shutter));
 Rough = lerp(Rough, 0.45, door);
+float h2 = frac(sin(dot(cell + Seed, float2(39.346, 11.135))) * 24634.6345);
+float share = mode > 0.5 && mode < 1.5 ? saturate(Windows * 3.0) : Windows;
+float3 warm = lerp(float3(1.0, 0.50, 0.18), float3(1.0, 0.76, 0.48), frac(h2 * 7.3));
+Emissive = warm * win * (1.0 - shutter) * step(h2, share) * Night * (0.18 + 0.3 * frac(h2 * 13.7));
 return c;
 '''
 
@@ -123,7 +134,7 @@ lib = unreal.EditorAssetLibrary
 
 
 def _code_version():
-    return hashlib.sha1(json.dumps([CODE, SCALARS, VECTORS, PHOTO, 3]).encode('utf-8')).hexdigest()
+    return hashlib.sha1(json.dumps([CODE, SCALARS, VECTORS, PHOTO, 4]).encode('utf-8')).hexdigest()
 
 
 def _build_master():
@@ -143,7 +154,7 @@ def _build_master():
     custom.set_editor_property('description', 'Facade windows')
     custom.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     inputs = []
-    for n in ['UV', 'Dist', PHOTO] + VECTORS + SCALARS:
+    for n in ['UV', 'Dist', PHOTO, 'Night', 'Windows'] + VECTORS + SCALARS:
         item = unreal.CustomInput()
         item.set_editor_property('input_name', n)
         inputs.append(item)
@@ -151,7 +162,12 @@ def _build_master():
     rough = unreal.CustomOutput()
     rough.set_editor_property('output_name', 'Rough')
     rough.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT1)
-    custom.set_editor_property('additional_outputs', [rough])
+    emissive = unreal.CustomOutput()
+    emissive.set_editor_property('output_name', 'Emissive')
+    emissive.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    custom.set_editor_property('additional_outputs', [rough, emissive])
+    for k, name in enumerate(('Night', 'Windows')):
+        mel.connect_material_expressions(weather_materials.value(material, name, -1300, 100 + 100 * k), '', custom, name)
 
     uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -800, -200)
     mel.connect_material_expressions(uv, '', custom, 'UV')
@@ -182,7 +198,8 @@ def _build_master():
         mel.connect_material_expressions(node, '', custom, name)
         y += 80
 
-    mel.connect_material_property(custom, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(custom, 'return', unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(custom, 'Emissive', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     mel.connect_material_property(custom, 'Rough', unreal.MaterialProperty.MP_ROUGHNESS)
     mel.recompile_material(material)
     lib.set_metadata_tag(material, VERSION_TAG, version)

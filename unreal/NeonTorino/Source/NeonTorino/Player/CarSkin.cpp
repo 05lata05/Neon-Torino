@@ -41,6 +41,7 @@ void UCarSkin::Wear(int32 Model, UMaterialInterface* Paint)
 		return C;
 	};
 	UStaticMeshComponent* Body = Part(BodyMesh, FVector::ZeroVector);
+	Body->SetCustomPrimitiveDataFloat(0, 1.f); // lights on (CarOn in unreal/scripts/weather_materials.py)
 	if (Paint)
 	{
 		Body->SetMaterial(0, Paint); // art/ASSETS.md: the paint is the first slot

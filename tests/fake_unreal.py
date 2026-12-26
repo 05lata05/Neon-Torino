@@ -55,6 +55,7 @@ class SMA(Obj):
     def static_class(): return SMA
 u=types.ModuleType('unreal'); A={}; ACT=[]; LOG=[]
 class EAL:
+    duplicate_asset=staticmethod(lambda a,b:A.setdefault(b,Material(b.rsplit("/",1)[1])))
     does_asset_exist=staticmethod(lambda p:p in A or p.startswith('/Engine') or p.startswith('/Game/Maps'))
     load_asset=staticmethod(lambda p:A.get(p.split('.')[0]))
     get_metadata_tag=staticmethod(lambda a,t:a._tags.get(t,''))

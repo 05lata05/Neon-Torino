@@ -45,8 +45,10 @@ if SCRIPT_DIR not in sys.path:
     sys.path.append(SCRIPT_DIR)
 import art_contract  # noqa: E402 (needs SCRIPT_DIR on the path)
 import facade_materials  # noqa: E402
+import weather_materials  # noqa: E402
 
 importlib.reload(art_contract)  # the editor keeps modules between runs: pick up changes to the file
+importlib.reload(weather_materials)
 importlib.reload(facade_materials)
 
 ART = os.path.normpath(os.path.join(SCRIPT_DIR, '..', '..', 'art'))
@@ -166,6 +168,34 @@ def default_textures():
 
 
 UV_SCALE = 'UVScale'
+# night and rain (weather_materials.py): parameters of the instances, 0 where a set is not named
+WEATHER = ('WetScale', 'Glow', 'GlowCar', 'LitShare')
+SET_WEATHER = {
+    'Asphalt_City': dict(WetScale=1.0), 'Asphalt_Sidewalk': dict(WetScale=1.0), 'Porphyry_Cobbles': dict(WetScale=1.0),
+    'Paving_Blocks': dict(WetScale=1.0), 'Road_Paint_White': dict(WetScale=0.7), 'Road_Paint_Blue': dict(WetScale=0.7),
+    'Luserna_Stone': dict(WetScale=0.8), 'Roof_Flat': dict(WetScale=0.8), 'RoofTiles_Coppi': dict(WetScale=0.6),
+    'Gravel_Park': dict(WetScale=0.5), 'Grass_Park': dict(WetScale=0.3), 'Clay_Court': dict(WetScale=0.5),
+    'Light_White': dict(Glow=4.0), 'Light_Red': dict(Glow=4.0), 'Light_Green': dict(Glow=5.0),
+    'Light_Amber': dict(Glow=4.0), 'Light_Blue': dict(Glow=4.0), 'Display': dict(Glow=1.0),
+    'Facade_Trim': dict(LitShare=1.0),
+}
+# instances of a set with other values: name -> (set, values). VARIANT_SLOTS says where they go
+VARIANTS = {
+    'Concrete_Ground': ('Concrete_Stadium', dict(WetScale=0.9)),  # the squares and yards of the city, open to the rain
+    'Light_White_Car': ('Light_White', dict(GlowCar=5.0)),  # parked cars are dark, the ones that drive are not
+    'Light_Red_Car': ('Light_Red', dict(GlowCar=3.0)),
+    'Facade_Trim_Shop': ('Facade_Trim', dict(LitShare=3.0)),  # shop windows: lit until late
+}
+
+
+def variant(set_name, category='', mesh_name='', city_slot=''):
+    if city_slot:
+        return 'Concrete_Ground' if city_slot.endswith('Ground') and set_name == 'Concrete_Stadium' else set_name
+    if category == 'Vehicles' and set_name in ('Light_White', 'Light_Red'):
+        return set_name + '_Car'
+    return 'Facade_Trim_Shop' if mesh_name == 'SM_Facade_Ground_Shop' and set_name == 'Facade_Trim' else set_name
+
+
 SAMPLERS = {
     'BaseColor': 'SAMPLERTYPE_COLOR',
     'Normal': 'SAMPLERTYPE_NORMAL',
@@ -178,7 +208,7 @@ def build_master(defaults, name=MASTER, masked=False):
     in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient
     occlusion, G -> roughness, B -> metallic. Rebuilt only when this function's layout version changes."""
     path = MATERIALS + '/' + name
-    version = '2'
+    version = weather_materials.version('4', masked, weather_materials.SURFACE)
     if lib.does_asset_exist(path):
         material = lib.load_asset(path)
         if lib.get_metadata_tag(material, VERSION_TAG) == version:
@@ -193,7 +223,14 @@ def build_master(defaults, name=MASTER, masked=False):
         material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
         material.set_editor_property('two_sided', True)
         material.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
-    metres = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -1000, 0)
+    # Unreal's V is 1 - V of Blender: one metre less, or the strips of a 2 m trim sheet would be half a sheet off
+    raw = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -1400, 0)
+    flip = mel.create_material_expression(material, unreal.MaterialExpressionConstant2Vector, -1400, 150)
+    flip.set_editor_property('r', 0.0)
+    flip.set_editor_property('g', -1.0)
+    metres = mel.create_material_expression(material, unreal.MaterialExpressionAdd, -1200, 0)
+    mel.connect_material_expressions(raw, '', metres, 'A')
+    mel.connect_material_expressions(flip, '', metres, 'B')
     scale = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -1000, 150)
     scale.set_editor_property('parameter_name', UV_SCALE)
     scale.set_editor_property('default_value', 1.0)
@@ -211,10 +248,17 @@ def build_master(defaults, name=MASTER, masked=False):
                 or mel.connect_material_expressions(uv, '', node, 'Coordinates')):
             unreal.log_error('Art: could not connect the UV scale to {} in {}'.format(map_name, name))
         nodes[map_name] = node
-    mel.connect_material_property(nodes['BaseColor'], 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
-    mel.connect_material_property(nodes['Normal'], 'RGB', unreal.MaterialProperty.MP_NORMAL)
+    if masked:
+        mel.connect_material_property(nodes['BaseColor'], 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
+        mel.connect_material_property(nodes['Normal'], 'RGB', unreal.MaterialProperty.MP_NORMAL)
+        mel.connect_material_property(nodes['ORM'], 'G', unreal.MaterialProperty.MP_ROUGHNESS)
+    else:
+        look = weather_materials.weather(material, metres, nodes)
+        mel.connect_material_property(look, 'return', unreal.MaterialProperty.MP_BASE_COLOR)
+        mel.connect_material_property(look, 'Normal', unreal.MaterialProperty.MP_NORMAL)
+        mel.connect_material_property(look, 'Rough', unreal.MaterialProperty.MP_ROUGHNESS)
+        mel.connect_material_property(look, 'Emissive', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     mel.connect_material_property(nodes['ORM'], 'R', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
-    mel.connect_material_property(nodes['ORM'], 'G', unreal.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(nodes['ORM'], 'B', unreal.MaterialProperty.MP_METALLIC)
     if masked:
         mel.connect_material_property(nodes['BaseColor'], 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
@@ -226,14 +270,16 @@ def build_master(defaults, name=MASTER, masked=False):
 
 
 
-def build_instance(set_name, textures, master, defaults):
-    """MI_<Set> with the set's textures (the master's defaults for the missing maps). Saved only when it changes."""
-    path = MATERIALS + '/MI_' + set_name
+def build_instance(name, textures, master, defaults, set_name=None, values=None):
+    """MI_<Set> with the set's textures (the master's defaults for the missing maps). Saved only when it changes.
+    A variant has its own name, and the texture scale of set_name."""
+    set_name = set_name or name
+    path = MATERIALS + '/MI_' + name
     if lib.does_asset_exist(path):
         mi = lib.load_asset(path)
         dirty = False
     else:
-        mi = tools.create_asset('MI_' + set_name, MATERIALS, unreal.MaterialInstanceConstant,
+        mi = tools.create_asset('MI_' + name, MATERIALS, unreal.MaterialInstanceConstant,
                                 unreal.MaterialInstanceConstantFactoryNew())
         dirty = True
     if mi.get_editor_property('parent') != master:
@@ -248,6 +294,12 @@ def build_instance(set_name, textures, master, defaults):
     if abs(mel.get_material_instance_scalar_parameter_value(mi, UV_SCALE) - uv_scale) > 1e-4:
         mel.set_material_instance_scalar_parameter_value(mi, UV_SCALE, uv_scale)
         dirty = True
+    if not TABLE.get(set_name, {}).get('masked'):
+        values = SET_WEATHER.get(set_name, {}) if values is None else values
+        for key in WEATHER:
+            if abs(mel.get_material_instance_scalar_parameter_value(mi, key) - values.get(key, 0.0)) > 1e-4:
+                mel.set_material_instance_scalar_parameter_value(mi, key, values.get(key, 0.0))
+                dirty = True
     if dirty:
         mel.update_material_instance(mi)
         lib.save_loaded_asset(mi, False)
@@ -321,7 +373,7 @@ def import_mesh(entry):
     return mesh, True
 
 
-def assign_materials(mesh, instances, sets):
+def assign_materials(mesh, instances, sets, category=''):
     """Puts MI_<Set> on the slots (art_contract.material_for_slot); returns the slots left without a set."""
     slots = mesh.static_materials
     changed, bare = False, []
@@ -331,6 +383,7 @@ def assign_materials(mesh, instances, sets):
         if set_name is None:
             bare.append(slot_name)
             continue
+        set_name = variant(set_name, category, mesh.get_name())
         if slot.material_interface != instances[set_name]:
             mesh.set_material(index, instances[set_name])
             changed = True
@@ -348,7 +401,9 @@ def dress_city(instances, sets):
             continue
         dirty = False
         for index, slot in enumerate(mesh.static_materials):
-            set_name = art_contract.city_set(str(slot.material_slot_name), sets)
+            slot_name = str(slot.material_slot_name)
+            set_name = art_contract.city_set(slot_name, sets)
+            set_name = set_name and variant(set_name, city_slot=slot_name)
             if set_name and slot.material_interface != instances[set_name]:
                 mesh.set_material(index, instances[set_name])
                 dirty = True
@@ -476,6 +531,7 @@ def main():
 
     use_classic_fbx_importer()
     defaults = default_textures()
+    weather_materials.ensure()
     master, master_rebuilt = build_master(defaults)
     foliage, _ = build_master(defaults, FOLIAGE, True)
     instances, textures_imported, instances_changed = {}, 0, 0
@@ -488,6 +544,10 @@ def main():
             instances[set_name], dirty = build_instance(
                 set_name, textures, foliage if TABLE.get(set_name, {}).get('masked') else master, defaults)
             instances_changed += dirty
+            for name, (base, values) in VARIANTS.items():
+                if base == set_name:
+                    instances[name], dirty = build_instance(name, textures, master, defaults, set_name, values)
+                    instances_changed += dirty
 
     meshes_imported, bare_slots = 0, []
     sizes = measured_sizes()
@@ -496,7 +556,7 @@ def main():
         if mesh is None:
             continue
         meshes_imported += imported
-        changed, bare = assign_materials(mesh, instances, sets)
+        changed, bare = assign_materials(mesh, instances, sets, entry['category'])
         bare_slots += ['{}.{}'.format(mesh.get_name(), s) for s in bare]
         if imported or changed:
             lib.save_loaded_asset(mesh, False)

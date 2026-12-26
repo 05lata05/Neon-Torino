@@ -11,6 +11,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerStart.h"
 #include "Widgets/Input/SVirtualJoystick.h"
+#include "City/CityWeather.h"
 #include "City/StreetScene.h"
 #include "EngineUtils.h"
 #include "InputCoreTypes.h"
@@ -107,6 +108,17 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	if (WasInputKeyJustPressed(EKeys::E))
 	{
 		UseVehicle();
+	}
+	if (TActorIterator<ACityWeather> Weather(GetWorld()); Weather)
+	{
+		if (WasInputKeyJustPressed(EKeys::T))
+		{
+			Weather->SetHour(Weather->GetHour() + 1.f);
+		}
+		if (WasInputKeyJustPressed(EKeys::P))
+		{
+			Weather->SetRain(!Weather->IsRaining());
+		}
 	}
 
 	if (IsValid(VehiclePawn) && IsValid(VehicleUI) && GetPawn() == VehiclePawn)

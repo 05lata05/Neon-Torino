@@ -296,6 +296,7 @@ void ACityTraffic::MakeCar(FTrafficCar& Car)
 	{
 		Car.Body->SetMaterial(0, Paints[Random.RandRange(0, Paints.Num() - 1)]); // the paint is the first slot
 	}
+	Car.Body->SetCustomPrimitiveDataFloat(0, 1.f); // lights on (CarOn in unreal/scripts/weather_materials.py)
 	// a moving obstacle for the player, the people and the trams' look-ahead
 	Car.Body->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 	Car.Body->SetCollisionObjectType(ECC_Vehicle);
@@ -605,6 +606,17 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 	Car.Body->SetVisibility(false, true);
 	Car.Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	return false;
+}
+
+void ACityTraffic::GetDrivingCars(TArray<FTransform>& Out) const
+{
+	for (const FTrafficCar& Car : Cars)
+	{
+		if (Car.Body && Car.Edge != INDEX_NONE && Car.WreckedAt < 0.f)
+		{
+			Out.Emplace(Car.Body->GetComponentRotation(), Car.Body->GetComponentLocation());
+		}
+	}
 }
 
 float ACityTraffic::SweepAhead(const FTrafficCar& Car) const

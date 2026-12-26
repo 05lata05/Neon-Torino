@@ -77,7 +77,7 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
 - [ ] Try the street props in Unreal and fix them (local) (~1)
 - [x] Mesh slots in `CityProps` for every prop of `art/ASSETS.md` (lamp, bench, bin, stop pole, shelter, tree species by OSM `genus`), placeholders when empty (~1)
 - [ ] ⇄ A2: the art street furniture in the slots (local) (needs review) (~0.5)
-- [ ] Day and night, rain and the Turin haze with Lumen; street lights on at night (local) (needs review) (~1)
+- [x] Day and night, rain and the Turin haze with Lumen; street lights on at night (`City/CityWeather`) (local) (needs review) (~1)
 - Landmark footprints for the art track: the Santuario's and the stadium's OSM outlines exported as `.obj` to `art/refs/<Landmark>/` (~0.5), in steps:
   - [x] Exporter `tools/landmark_refs.mjs` (run by `npm run unreal`) and its check in `tests/exporter.mjs` (~0.5)
   - [x] Run `npm run unreal` on a PC and commit the two `.obj` files in `art/refs/` (Git LFS uploads are blocked from the nightly session) (manual) (~0.1)

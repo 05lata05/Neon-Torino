@@ -93,6 +93,9 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	// where the cars on the road are, for their headlights (City/CityWeather)
+	void GetDrivingCars(TArray<FTransform>& Out) const;
+
 	// something the player did: raises the wanted level to at least Level, or by one when it is already there
 	void AddHeat(int32 Level);
 	int32 GetWanted() const { return Wanted; }

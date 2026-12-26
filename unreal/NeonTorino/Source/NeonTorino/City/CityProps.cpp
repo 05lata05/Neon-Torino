@@ -1,5 +1,6 @@
 #include "CityProps.h"
 
+#include "CityWeather.h"
 #include "FacadeKit.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -538,7 +539,12 @@ void ACityProps::PlaceShopSigns()
 	for (int32 k = 0; k <= SignColourIndex(FString()); ++k)
 	{
 		Boards.Add(MakeInstances(Cube, SignColour(k)));
+		if (UMaterialInterface* Shining = ACityWeather::Shining(this, SignColour(k)))
+		{
+			Boards.Last()->SetMaterial(0, Shining);
+		}
 	}
+	UMaterialInterface* Shining = ACityWeather::Letters();
 	// shops whose sign the facade kit puts on their shop front
 	const TSet<FString> OnShopFronts = AFacadeKit::ShopsOnShopFronts(GetWorld());
 
@@ -604,6 +610,10 @@ void ACityProps::PlaceShopSigns()
 		Label->SetVerticalAlignment(EVRTA_TextCenter);
 		Label->SetWorldSize(34.f);
 		Label->SetTextRenderColor(FColor::White);
+		if (Shining)
+		{
+			Label->SetTextMaterial(Shining); // bright at night too
+		}
 		Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		++Placed;
 	}

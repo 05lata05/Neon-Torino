@@ -1,5 +1,6 @@
 #include "StreetHud.h"
 
+#include "City/CityWeather.h"
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
 #include "Dom/JsonObject.h"
@@ -216,9 +217,24 @@ void AStreetHud::DrawHUD()
 			DrawText(Text, FLinearColor(1.f, 0.4f, 0.35f), 28.f * Scale, 104.f * Scale, Font, 1.6f * Scale);
 		}
 	}
+	if (!Weather)
+	{
+		if (TActorIterator<ACityWeather> It(GetWorld()); It)
+		{
+			Weather = *It;
+		}
+	}
+	if (Weather)
+	{
+		// the clock, above the map
+		const int32 Minutes = int32(Weather->GetHour() * 60.f);
+		const FString Clock = FString::Printf(TEXT("%02d:%02d%s"), Minutes / 60, Minutes % 60, !Weather->IsRaining() ? TEXT("") : bItalian ? TEXT("  pioggia") : TEXT("  rain"));
+		DrawText(Clock, FLinearColor::White, C.X - R, C.Y - R - 40.f * Scale, Font, 1.7f * Scale);
+	}
 	const bool bOnFoot = Pawn->IsA(AOnFootPlayer::StaticClass());
 	const FString Hint = bOnFoot
 		? (bItalian ? TEXT("E: sali sull'auto vicina   Maiusc: corri   Spazio: salta") : TEXT("E: take the nearest car   Shift: run   Space: jump"))
 		: (bItalian ? TEXT("E: scendi (da fermo)") : TEXT("E: get out (when stopped)"));
+	DrawText(bItalian ? TEXT("T: un'ora avanti   P: pioggia") : TEXT("T: one hour later   P: rain"), FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 88.f * Scale, Font, 1.0f * Scale);
 	DrawText(Hint, FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 64.f * Scale, Font, 1.0f * Scale);
 }

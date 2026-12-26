@@ -41,6 +41,24 @@ class StreetSceneTest(unittest.TestCase):
         near = [p for p in cars if any(street_scene.seg_dist(p, a, b) < 2.1 for a, b, _w, _o in tracks.near(p))]
         self.assertEqual(near, [])
 
+    def test_street_lamps_stand_clear(self):
+        """Lamps light the whole district and none stands in a parked car or on the tram tracks."""
+        lamps = self.result['instances']['SM_Lamp_Turin_A']
+        self.assertGreater(len(lamps), 2500)
+        cars = street_scene.Grid()
+        for key, places in self.result['instances'].items():
+            if key.startswith('SM_Car'):
+                for p in places:
+                    if len(p) < 5 or p[4] > -1:
+                        cars.add(p[:2], 0.8)
+        self.assertEqual([p for p in lamps if not cars.free(p[:2], 0.1)], [])
+        tracks = street_scene.Segments()
+        for line in json.loads(street_scene.GAMEPLAY.read_text(encoding='utf-8'))['tramTracks']:
+            for a, b in zip(line, line[1:]):
+                tracks.add(a, b, 0, None)
+        near = [p for p in lamps if any(street_scene.seg_dist(p, a, b) < 1.4 for a, b, _w, _o in tracks.near(p))]
+        self.assertEqual(near, [])
+
     def test_streets_leave_room_to_drive(self):
         """At every point of every street a car (2 m) passes between the parked ones, with 40 cm to spare per side."""
         cars = street_scene.Grid()

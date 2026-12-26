@@ -19,6 +19,10 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
   a garage door on the ground floor), one instance `MI_Facade_*` per facade type. `build_level.py` runs it and puts
   the instances on the facade slots of the city meshes. Change the look by editing the `TYPES` table and running
   `build_level.py` again. Tried in Unreal Engine 5.8.
+- `scripts/weather_materials.py`: what night and rain need in the materials: the parameter collection `MPC_City` (night, lit
+  windows, wet ground, rain: written by `City/CityWeather` while playing), the shining shop signs, the falling rain and the
+  node that `import_art.py` puts in `M_ArtPBR` (puddles, lamps, lit windows). Which texture sets get wet or shine:
+  `SET_WEATHER` and `VARIANTS` in `import_art.py`. Tried in Unreal Engine 5.8.
 - `import/santa_rita_scatter.json`: parked cars, crossings, blue lines, traffic lights, fountains and containers, written
   by `tools/street_scene.py` from OpenStreetMap (run it again after `npm run unreal` changes the roads).
 - `scripts/update_all.py` (double-click `import_art.bat` in the main folder): `build_level.py`, then `import_art.py`.
@@ -114,6 +118,7 @@ settings in the Details panel):
 | `City/FacadeKit` | windows, balconies, shop fronts on the apartment blocks | `CullDistance` |
 | `City/CityProps` | single trees, lamps, benches, bins, stops, shop signs | |
 | `City/StreetScene` | parked cars, rows of trees, crossings, traffic lights, toret | `ParkedCars`, cull distances |
+| `City/CityWeather` | time of day, rain, haze, street lamps and headlights that light the road | `LampLights`, `CarLights` |
 | `City/CityPeople` | people on the sidewalks | `NumPeople` |
 | `Player/DeliverySystem` | deliveries and money | |
 
@@ -129,6 +134,9 @@ if it changed and starts the game in a window (`UnrealEditor.exe … -game`), wi
 The first time, and whenever something changed in `art/` or in the map, double-click `import_art.bat` before it: it brings
 the Blender models and materials into `Content/Art` (not in Git: every PC imports its own) and puts the landmarks in the
 level. It saves changes to the level and to the city's materials: commit those only on purpose.
+
+A day lasts 48 minutes and starts in the late afternoon; rain comes and goes. **T** moves the clock one hour ahead, **P** turns the
+rain on or off.
 
 ## A version for friends without Unreal
 
@@ -170,7 +178,8 @@ whenever the map data changes: it replaces the city actors, it does not duplicat
 
 Real (OpenStreetMap, Arpa Piemonte): positions and shapes of roads, buildings, courtyards, parks, water, pitches,
 building heights, landmark shapes. Invented: 3 m sidewalks along every road, the stadium stands as one 28 m block,
-levels of the 94 buildings without data, the period and colour of the facades, the shapes of the Parco Rignon trees. Flat roofs everywhere.
+levels of the 94 buildings without data, the period and colour of the facades, the shapes of the Parco Rignon trees,
+most street lamps (one every 26 m where OpenStreetMap has none), which windows are lit, when it rains. Flat roofs everywhere.
 
 ## Working with Git
 

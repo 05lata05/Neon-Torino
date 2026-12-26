@@ -15,7 +15,7 @@ distance from the axis (metres) on the right, on the left (0: no room)], nodes o
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
 (blue lines), rows of trees and their genus when mapped, position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
 From art/placements.json: what the art track puts in the places it models (`props`), instead of the generated trees.
-Invented details: trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
+Invented details: street lamps every 26 m on alternate sides where none is mapped; trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
 model's size; rows without a genus are plane trees along the main roads (class P), limes elsewhere; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
 2.6 m side by side); the distance from the kerb (half on it in streets narrower than 9 m); cars in car parks in rows; crossings are zebras 3 m long as wide as the
 road of the export; two light poles per direction on wide roads; dashed lines between the lanes, 3 m every 7.5 m; railings at the crossings with lights on wide roads.
@@ -39,6 +39,7 @@ GAMEPLAY = ROOT / 'unreal' / 'import' / 'santa_rita_data.json'
 WIDTH = {'P': 15, 'S': 11, 'T': 9, 'V': 5, 'X': 8, 'R': 7.5}  # RW of tools/export_gltf.mjs
 MIN_STREET = 7.5  # the same as in tools/export_gltf.mjs
 TAKEN = 0.82
+LAMP_STEP = 26.0  # metres between two street lamps along the street
 CARS = (['SM_Car_Hatchback'] * 9 + ['SM_Car_City_Tall'] * 7 + ['SM_Car_SUV'] * 6)
 PAINTS = ['Paint_White'] * 6 + ['Paint_Silver'] * 6 + ['Paint_Black'] * 5 + ['Paint_Blue'] * 3 + ['Paint_Red'] * 2 + ['Paint_Teal']
 
@@ -488,6 +489,39 @@ def layout(scene):
     for place in places:
         for model, rows_ in place['instances'].items():
             out.setdefault(model, []).extend(rows_)
+    # street lamps, one side after the other: OpenStreetMap maps only a few dozen in the whole district
+    poles = Grid(20.0)
+    lamp_rows = [t['position'] for t in game['streetFurniture']['streetLamps']]
+    lamp_rows += [row for k, v in out.items() if k.startswith('SM_Lamp') for row in v]
+    for row in lamp_rows:
+        poles.add(row[:2], 9.0)
+    solid = Grid()
+    for key, rows_ in out.items():
+        if not key.startswith(('SM_Car', 'SM_Road')):
+            for row in rows_:
+                solid.add(row[:2], 0.7)
+    for n, r in enumerate(roads):
+        pts, side, run = r['pts'], 1, LAMP_STEP / 2
+        for a, b in zip(pts, pts[1:]):
+            length = math.dist(a, b)
+            if length < 0.5:
+                continue
+            d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+            while run < length:
+                for shift in (0, 2, -2, 4, -4, 6, -6):  # the first free place of the kerb
+                    u = run + shift
+                    if not 0 <= u <= length:
+                        continue
+                    o = side * (r['w'] / 2 + 0.55)
+                    p = (a[0] + d[0] * u - d[1] * o, a[1] + d[1] * u + d[0] * o)
+                    if (poles.free(p, 9.0) and solid.free(p, 0.3) and cars.free(p, 0.2) and trunks.free(p, 0.3) and blocked.free(p, 0.0)
+                            and clear(p, n, 0.5) and not dressed(p)):
+                        poles.add(p, 9.0)
+                        put('SM_Lamp_Turin_A', p, math.atan2(-d[0] * side, d[1] * side))
+                        break
+                side = -side
+                run += LAMP_STEP
+            run -= length
     # where people walk: on each side of every street, the free strip nearest to the kerb
     things = Grid()
     for key, rows_ in out.items():

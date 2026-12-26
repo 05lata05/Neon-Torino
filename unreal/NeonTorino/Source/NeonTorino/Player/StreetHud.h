@@ -1,6 +1,6 @@
 // What the player sees over the game in Santa Rita: a round-the-player map with the real streets and tram tracks, the name
 // of the street, the delivery under way (Player/DeliverySystem) with time and money, the
-// wanted level, and what the E key would do. Drawn with the canvas: no widgets to make in the editor.
+// time of day (City/CityWeather), the wanted level, and what the E key would do. Drawn with the canvas: no widgets to make in the editor.
 // Text in Italian or English, following the language of the system; street names are always the real Italian ones.
 #pragma once
 
@@ -40,4 +40,7 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class ACityTraffic> Traffic;
+
+	UPROPERTY()
+	TObjectPtr<class ACityWeather> Weather;
 };

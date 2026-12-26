@@ -1,5 +1,6 @@
 #include "FacadeKit.h"
 
+#include "CityWeather.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "CityProps.h"
@@ -328,6 +329,10 @@ void AFacadeKit::PlaceSign(const FString& Name, const FString& Category, const F
 	if (!Board)
 	{
 		Board = MakePlaceholder(ACityProps::SignColour(Colour), false);
+		if (UMaterialInterface* Shining = ACityWeather::Shining(this, ACityProps::SignColour(Colour)))
+		{
+			Board->SetMaterial(0, Shining);
+		}
 	}
 	Queue(Board, WallBox(At, Face, 8.f, Width - 30.f, 50.f));
 
@@ -343,6 +348,10 @@ void AFacadeKit::PlaceSign(const FString& Name, const FString& Category, const F
 	Label->SetVerticalAlignment(EVRTA_TextCenter);
 	Label->SetWorldSize(30.f);
 	Label->SetTextRenderColor(FColor::White);
+	if (UMaterialInterface* Shining = ACityWeather::Letters())
+	{
+		Label->SetTextMaterial(Shining); // bright at night too
+	}
 	Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
