@@ -36,6 +36,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Turf_Sport` | artificial grass | pitches, padel (A7) | model |
 | `M_Hard_Court_Blue`, `M_Hard_Court_Grey` | acrylic court, plain colours | indoor courts (A7) | model |
 | `M_Steel_Embossed` | stainless steel sheets pressed in relief, a joint every metre | Inalpi Arena (A7) | model |
+| `M_Mosaic_Marble`, `M_Stone_Rubble`, `M_Plywood_Orange`, `M_Paint_Green`, `M_Glass_Bronze` | mosaic floor of 1886, rough stone between brick piers, seats of the lecture rooms, green paint, printed glass | School of Management (A7) | model |
 | `M_Seat_Grey`, `M_Metal_Bronze`, `M_Floor_Resin`, `M_Panel_Dark` | plastic seat, bronze-coloured metal, polished floor, dark wall panel | Inalpi Arena (A7) | model |
 | `M_Water_Pool`, `M_Water_Deep` | pool water seen from above, opaque: colour of the bottom, net of light, waves | pool (A7) | model |
 | `M_Polycarbonate` | translucent multiwall sheet (masked set: light passes, nothing is cut) | indoor courts, canopy, air dome (A7) | model |
@@ -149,6 +150,10 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Pala_Inalpi` (Inalpi Arena: steel box, glazed ground floor with foyers, bars and stairs, fence) | OSM outline; aerial photos, photos | 120k | M | model |
 | `SM_Pala_Inalpi_Bowl` (court 7.5 m below the street, stands, gallery, ceiling, scoreboard) | depth from Archweb; photos | 90k | M | model |
 | `SM_Pala_Inalpi_Seats` (11,774 seats, no collision: the bowl has it) | photos | 140k | S | model |
+| `SM_SME` (School of Management and Economics, the Poveri Vecchi palace: outside of the closed blocks, central pavilion, chimney, railing) | OSM outlines; drawings of 1883, photos | 190k | M | model |
+| `SM_SME_Wing` (hall, corridor of busts, great stairs, north wing on seven floors with its rooms, glass block with the Jona room) | drawings of 1883, list of rooms of the university, photos | 190k | L | model |
+| `SM_SME_Polo` (Nuovo Polo Didattico: green roof, ramps, galleries, cistern, rooms on three floors down to 7.4 m) | OSM outline, list of rooms, photos | 120k | L | model |
+| `SM_SME_Seats` (seats, desks, tables, books, signs of the rooms; no collision: the other meshes have it) | seats per room of the university | 260k | S | model |
 
 Folder `art/exports/Landmarks/`. Pivot and front are in `art/placements.json`; a place on open ground has no `hides`.
 A model that takes the place of a generated building has `replaces` (a point inside it, [east, south], or a list
@@ -156,7 +161,7 @@ of points when it stands for several buildings): the exporter gives
 that building a mesh of its own, called as `hides`. If it goes below the street, `opening` is the outline cut out of the
 ground (the pitch or pool of the map that lies in it goes too): inside it the model must have its own floor, with `UCX_` shapes (`collide_hull` in `nt_art.py` for ramps and stairs).
 `replacesLandmarks` does the same for the shapes under `L` in `data/torino.json` (ids: `rignon`, `villaAmoretti`...). The four models of
-Parco Rignon share pivot and front.
+Parco Rignon share pivot and front, and so do the four of the School of Management.
 Trees, benches, bins, lamps and hedges of a place are not in its mesh: its script lists them under `props` in the same
 file and `python tools/street_scene.py --layout` puts them in the game. A fifth number is the height above or below the
 street (cars in the garage); `lights` are lamps that really light covered places, `keepClear` spots without parked cars.
