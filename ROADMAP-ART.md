@@ -96,7 +96,7 @@ The other landmarks, still plain volumes:
 - [x] Stadium surroundings (needs review): gates, entrance shelters with turnstiles and fences where OpenStreetMap has them (the ticket offices are still generated buildings), Piazzale Grande Torino; night lights on the Torre Maratona and the cauldron. How gates and turnstiles look is invented: photos welcome (~2)
 - [ ] Centrale del Latte (needs review): 22 m water tower, barrel-vaulted shed, gate (~2)
 - [ ] Piscina Monumentale (needs review): the 1930s rationalist front (~1.5)
-- [ ] Scuola di Management ed Economia (needs review): the historic 4-storey building and its square (~2)
+- [x] Scuola di Management ed Economia (needs review): the whole Poveri Vecchi palace outside; inside the hall with the mosaic, corridor of busts, great stairs, the north wing from the basement to the fifth floor, the glass block, the Nuovo Polo Didattico with ramps, galleries and cistern: every named lecture and computer room can be walked into (66 ways checked). Which room is behind which door on the upper floors and all sizes inside the Nuovo Polo are invented: corrections from who studies there welcome. Not yet tried in Unreal: `import_art.py`, `build_level.py`, look at the 197 lamps (~2)
 - [ ] Nuova Piscina Olimpica and Aquatica (needs review) (~1.5)
 - [ ] Piscina Sebastopoli and Torino Nuoto (needs review): front, entrance, sign (~1)
 - [ ] ⇄ Code places each one in place of its generated volume, as it is delivered (needs review)

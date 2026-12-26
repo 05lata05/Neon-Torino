@@ -1,0 +1,129 @@
+[
+  {
+    "asset": "SM_SME",
+    "triangles": 149741,
+    "size_blender_m": [
+      355.4,
+      138.93,
+      40.6
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Stone_Light",
+      "M_Glass_Dark",
+      "M_Paint_White",
+      "M_Stone_Rubble",
+      "M_Luserna_Stone",
+      "M_RoofTiles_Coppi",
+      "M_Plaster_Cream",
+      "M_Panel_Dark",
+      "M_Clock_Face",
+      "M_Metal_Black",
+      "M_Paving_Blocks"
+    ],
+    "collision_boxes": 31
+  },
+  {
+    "asset": "SM_SME_Wing",
+    "triangles": 80981,
+    "size_blender_m": [
+      127.3,
+      112.355,
+      33.533
+    ],
+    "bottom_m": -3.3,
+    "materials": [
+      "M_Mosaic_Marble",
+      "M_Luserna_Stone",
+      "M_Panel_Dark",
+      "M_Paint_Maroon",
+      "M_Brick_Turin",
+      "M_Plaster_Cream",
+      "M_Paint_White",
+      "M_Stone_Light",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_Marble_White",
+      "M_Plywood_Orange",
+      "M_Metal_Black",
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Stone_Rubble",
+      "M_RoofTiles_Coppi",
+      "M_Concrete_Stadium",
+      "M_Paint_Blue",
+      "M_Paint_Green",
+      "M_Paint_Red",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_Cloth_Beige",
+      "M_Paint_Silver",
+      "M_Glass_Bronze",
+      "M_Roof_Flat"
+    ],
+    "collision_boxes": 720
+  },
+  {
+    "asset": "SM_SME_Polo",
+    "triangles": 36422,
+    "size_blender_m": [
+      46.65,
+      110.03,
+      15.36
+    ],
+    "bottom_m": -7.7,
+    "materials": [
+      "M_Plaster_White",
+      "M_Floor_Resin",
+      "M_Metal_Grey",
+      "M_Panel_Dark",
+      "M_Wood_Bench",
+      "M_Metal_Black",
+      "M_Paint_Red",
+      "M_Plywood_Orange",
+      "M_Paint_Silver",
+      "M_Light_White",
+      "M_Paint_White",
+      "M_Paint_Green",
+      "M_Paint_Blue",
+      "M_Paint_Maroon",
+      "M_Luserna_Stone",
+      "M_Plaster_Grey",
+      "M_GTT_Yellow",
+      "M_Paint_Sky",
+      "M_Brick_Turin",
+      "M_Porphyry_Cobbles",
+      "M_Polycarbonate",
+      "M_Grass_Park",
+      "M_Concrete_Stadium"
+    ],
+    "collision_boxes": 495
+  },
+  {
+    "asset": "SM_SME_Seats",
+    "triangles": 118842,
+    "size_blender_m": [
+      74.875,
+      111.37,
+      29.265
+    ],
+    "bottom_m": -7.4,
+    "materials": [
+      "M_Paint_White",
+      "M_Paint_Blue",
+      "M_Plywood_Orange",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Paint_Maroon",
+      "M_Paint_Green",
+      "M_Cloth_Beige",
+      "M_Panel_Dark",
+      "M_Wood_Bench",
+      "M_Paint_Red",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 24
+  }
+]
