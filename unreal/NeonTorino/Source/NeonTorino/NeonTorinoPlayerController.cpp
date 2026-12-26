@@ -11,6 +11,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerStart.h"
 #include "Widgets/Input/SVirtualJoystick.h"
+#include "City/CityAudio.h"
 #include "City/CityWeather.h"
 #include "City/StreetScene.h"
 #include "EngineUtils.h"
@@ -108,6 +109,17 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	if (WasInputKeyJustPressed(EKeys::E))
 	{
 		UseVehicle();
+	}
+	if (TActorIterator<ACityAudio> Audio(GetWorld()); Audio)
+	{
+		if (WasInputKeyJustPressed(EKeys::R) && GetPawn() && GetPawn() == VehiclePawn)
+		{
+			Audio->NextRadio();
+		}
+		if (WasInputKeyJustPressed(EKeys::V))
+		{
+			Audio->ToggleSound();
+		}
 	}
 	if (TActorIterator<ACityWeather> Weather(GetWorld()); Weather)
 	{

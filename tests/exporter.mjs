@@ -291,8 +291,13 @@ try {
       const width = s => [...s].reduce((sum, c) => sum + layout.pieces[c].units, 0) * layout.unit * w.scale;
       const len = Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]);
       assert.ok(Math.abs(width(w.ground) - len) < 0.05 && Math.abs(width(w.upper) - len) < 0.05, 'pieces fill the wall');
-      for (const s of w.shops || []) assert.equal(w.ground[s.piece], 'S');
+      for (const s of w.shops || []) assert.ok('SO'.includes(w.ground[s.piece]), 'a shop is on a shop front or in an open one');
     }
+  // `openFront`: a wall without ground floor pieces, where the art track has a shop one walks into
+  const placedModels = Object.values(JSON.parse(readFileSync(path.join(root, 'art/placements.json'), 'utf8')).landmarks);
+  const openWalls = layout.buildings.flatMap(b => b.walls).filter(w => w.ground.includes('O'));
+  assert.equal(openWalls.length, placedModels.filter(l => l.openFront).length, 'one open wall for each openFront');
+  for (const w of openWalls) assert.ok(/^O+$/.test(w.ground) && !w.upper.includes('O'), 'only the ground floor is open');
   const storedFacades = readFileSync(path.join(root, 'unreal/import/santa_rita_facades.json'), 'utf8');
   assert.ok(storedFacades === facades, 'Facade layout export is stale. Run npm run unreal.');
 

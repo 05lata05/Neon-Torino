@@ -149,12 +149,15 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Pala_Inalpi` (Inalpi Arena: steel box, glazed ground floor with foyers, bars and stairs, fence) | OSM outline; aerial photos, photos | 120k | M | model |
 | `SM_Pala_Inalpi_Bowl` (court 7.5 m below the street, stands, gallery, ceiling, scoreboard) | depth from Archweb; photos | 90k | M | model |
 | `SM_Pala_Inalpi_Seats` (11,774 seats, no collision: the bowl has it) | photos | 140k | S | model |
+| `SM_Piazza_Santa_Rita` (four paved islands, traffic islands, lawns, churchyard with its wall and gate, planters, floodlight poles) | OSM outlines and trees; aerial photos | 45k | M | model |
+| `SM_Romo` (kebab and pizza shop to walk into: front with its board, counter with two spits, oven, fridge, tables) | OSM position and wall; the rest invented | 45k | M | model |
+| `SM_Stadio_Recinto` (fences, gates, entrance shelters with turnstiles, paving of Piazzale Grande Torino) | OSM fences, gates, shelters and outline; the rest invented | 90k | S | model |
 
 Folder `art/exports/Landmarks/`. Pivot and front are in `art/placements.json`; a place on open ground has no `hides`.
 A model that takes the place of a generated building has `replaces` (a point inside it, [east, south], or a list
 of points when it stands for several buildings): the exporter gives
 that building a mesh of its own, called as `hides`. If it goes below the street, `opening` is the outline cut out of the
-ground (the pitch or pool of the map that lies in it goes too): inside it the model must have its own floor, with `UCX_` shapes (`collide_hull` in `nt_art.py` for ramps and stairs).
+ground (`openFront`, the two ends of a wall of the export: its ground floor is left open, for a shop one walks into; the pitch or pool of the map that lies in an opening goes too): inside it the model must have its own floor, with `UCX_` shapes (`collide_hull` in `nt_art.py` for ramps and stairs).
 `replacesLandmarks` does the same for the shapes under `L` in `data/torino.json` (ids: `rignon`, `villaAmoretti`...). The four models of
 Parco Rignon share pivot and front.
 Trees, benches, bins, lamps and hedges of a place are not in its mesh: its script lists them under `props` in the same

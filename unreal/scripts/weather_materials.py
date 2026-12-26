@@ -3,6 +3,7 @@
 - MPC_City, a parameter collection that City/CityWeather writes while playing: Night (0 day, 1 night), Windows (share of
   the lit windows), Wet (0 dry, 1 soaked), Rain (0 none, 1 pouring);
 - M_CityGlow: plain colour that shines (shop signs), more at night;
+- M_CitySkid: the black marks of tyres on the road, soft at the edges (City/StreetPhysics);
 - M_CityLetters: the engine's text material, with letters that shine at night (names on the shop signs);
 - M_CityRain: post process, falling drops. Four layers at fixed distances from the camera, each hidden by what is nearer;
 - weather(): the node that import_art.py puts in the art materials (wet asphalt with puddles, lamps, lit windows).
@@ -15,7 +16,7 @@ import json
 import unreal
 
 FOLDER = '/Game/Art/Materials'
-COLLECTION, GLOW, LETTERS, RAIN = 'MPC_City', 'M_CityGlow', 'M_CityLetters', 'M_CityRain'
+COLLECTION, GLOW, LETTERS, RAIN, SKID = 'MPC_City', 'M_CityGlow', 'M_CityLetters', 'M_CityRain', 'M_CitySkid'
 VALUES = ('Night', 'Windows', 'Wet', 'Rain')
 TAG = 'NeonTorinoWeatherVersion'
 
@@ -54,6 +55,12 @@ return Color * Night * 1.2;
 
 GLOW_CODE = r'''
 return Color * Strength * Night;
+'''
+
+# two darker lines where the tyre presses more, nothing at the edges
+SKID_CODE = r'''
+float v = abs(UV.y - 0.5) * 2.0;
+return (0.30 + 0.28 * smoothstep(0.35, 0.65, v)) * smoothstep(1.0, 0.8, v);
 '''
 
 # Dir: from the camera to the pixel; Depth in cm. Streaks on cylinders around the camera.
@@ -191,7 +198,7 @@ def finish(material, tag):
 
 
 def ensure():
-    """MPC_City, M_CityGlow, M_CityLetters and M_CityRain; returns how many materials were made again."""
+    """MPC_City, M_CityGlow, M_CitySkid, M_CityLetters and M_CityRain; returns how many materials were made again."""
     collection()
     made = 0
     tag = version(GLOW_CODE, 2)
@@ -205,6 +212,19 @@ def ensure():
             'Night': (value(material, 'Night', -600, 300), '')}, {}, -200, 100)
         mel.connect_material_property(colour, '', unreal.MaterialProperty.MP_BASE_COLOR)
         mel.connect_material_property(node, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+        finish(material, tag)
+        made += 1
+    tag = version(SKID_CODE, 1)
+    material = fresh(SKID, tag)
+    if material:
+        material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+        material.set_editor_property('used_with_instanced_static_meshes', True)
+        colour = mel.create_material_expression(material, unreal.MaterialExpressionConstant3Vector, -600, 0)
+        colour.set_editor_property('constant', unreal.LinearColor(0.012, 0.012, 0.013, 1))
+        uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -600, 200)
+        node = custom(material, SKID_CODE, {'UV': (uv, '')}, {}, -200, 200)
+        mel.connect_material_property(colour, '', unreal.MaterialProperty.MP_BASE_COLOR)
+        mel.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY)
         finish(material, tag)
         made += 1
     tag = version(LETTERS_CODE, 1)

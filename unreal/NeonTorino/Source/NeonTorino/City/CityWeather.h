@@ -66,6 +66,11 @@ public:
 	float GetNight() const { return Night; }
 
 	bool IsRaining() const { return bRain; }
+	// the lamp whose foot is here has fallen (City/StreetPhysics): it no longer lights the road
+	void PutOutLamp(const FVector& Foot);
+	float GetRainAmount() const { return Rain; }
+	float GetWet() const { return Wet; }
+	float GetOpen() const { return Open; } // 1 under the sky, 0 under a roof (looked at only when it rains)
 
 	// colour that shines, more at night (shop signs); null until import_art.py has made its material
 	static UMaterialInterface* Letters(); // for a UTextRenderComponent: shines at night

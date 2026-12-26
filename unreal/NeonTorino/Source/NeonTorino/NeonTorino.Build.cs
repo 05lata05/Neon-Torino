@@ -19,7 +19,8 @@ public class NeonTorino : ModuleRules
 			"UMG",
 			"Slate",
 			"Json",
-			"AssetRegistry"
+			"AssetRegistry",
+			"AudioMixer"
 		});
 
 		PublicIncludePaths.AddRange(new string[] {

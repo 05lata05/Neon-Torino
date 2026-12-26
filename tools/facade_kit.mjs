@@ -23,6 +23,7 @@ export const PIECES = {
   S: ['SM_Facade_Ground_Shop', 3],
   E: ['SM_Facade_Ground_Entrance', 2],
   X: ['SM_Facade_Blank', 1],
+  O: ['', 1], // nothing: the ground floor is open, a model of the art track stands there (openFront in art/placements.json)
 };
 export const SHOP_REACH = 12; // metres from a shop point to its wall
 const STREET_REACH = 30; // metres probed in front of a wall
@@ -118,8 +119,9 @@ const bboxOf = r => [
 
 // buildings: [{ index, outer, holes, levels, height, material, block, floors }] in map metres, every building of the export
 // (block = gets the kit); roads: [{ pts, reach }] with reach = half the road plus its sidewalk;
+// isOpen(p, q): true for a wall whose ground floor is left open;
 // shops: rows of data/santa_rita_shop_signs.json; toLocal: map metres → the export's local metres
-export function buildFacadeLayout(buildings, roads, shops, origin, toLocal) {
+export function buildFacadeLayout(buildings, roads, shops, origin, toLocal, isOpen = () => false) {
   const boxes = buildings.map(b => bboxOf(b.outer));
   const nearBuildings = grid(buildings, (_, i) => boxes[i]);
   const insideOther = (p, self) =>
@@ -221,7 +223,7 @@ export function buildFacadeLayout(buildings, roads, shops, origin, toLocal) {
         normal: w.normal.map(r3),
         kind: w.kind,
         scale: Math.round(w.scale * 1e5) / 1e5,
-        ground: pieces,
+        ground: isOpen(w.p, w.q) ? 'O'.repeat(w.n) : pieces,
         upper: upperFloor(w.n, w.kind),
         ...(placed.length
           ? {

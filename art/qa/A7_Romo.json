@@ -1,0 +1,36 @@
+[
+  {
+    "asset": "SM_Romo",
+    "triangles": 11502,
+    "size_blender_m": [
+      6.325,
+      7.748,
+      4.33
+    ],
+    "bottom_m": -0.3,
+    "materials": [
+      "M_Floor_Resin",
+      "M_Luserna_Stone",
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Marble_White",
+      "M_Paint_Red",
+      "M_Metal_Black",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Panel_Dark",
+      "M_Light_Red",
+      "M_Leaves_Tilia",
+      "M_Plaster_Cream",
+      "M_Paint_Maroon",
+      "M_Leaves_Fagus",
+      "M_Plaster_Yellow",
+      "M_Wood_Bench",
+      "M_Light_Amber",
+      "M_Paint_Blue",
+      "M_GTT_Yellow",
+      "M_Paint_Teal"
+    ],
+    "collision_boxes": 21
+  }
+]

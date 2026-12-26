@@ -29,7 +29,8 @@ const FACADES_OUT = process.argv[4] || (!process.argv[2] && path.join(ROOT, 'unr
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 'utf8'));
 // Buildings that no longer stand (data/removed_buildings.json), and the landmarks of the art track: `replaces` is a point
 // inside the generated building the model takes the place of (or a list of them, when it stands for several), `opening`
-// the outline of what it digs below the street
+// the outline of what it digs below the street, `openFront` the two ends of a wall whose ground floor is left open: the
+// model behind it (a shop one walks into) has its own front
 const REMOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'removed_buildings.json'), 'utf8')).buildings;
 const LANDMARKS = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'art', 'placements.json'), 'utf8')).landmarks);
 const TILE = 250; // metres: meshes are split in tiles, so Unreal can cull and stream them
@@ -190,7 +191,7 @@ function flat(group, mat, outer, holes, y) {
 }
 // extruded footprint: walls for the outer ring and the courtyards, roof (flat, or the model from tools/roofs.mjs).
 // Wall UVs: with floors ({g, f} from tools/facades.mjs) U counts window bays and V floors, else both are metres.
-function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, floors = null) {
+function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, floors = null, isOpen = () => false) {
   outer = clean(outer);
   if (!outer) return;
   holes = holes.map(clean).filter(Boolean);
@@ -216,7 +217,7 @@ function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, 
       }
       const a = W(p),
         b = W(q);
-      for (let k = 0; k + 1 < bands.length; k++) {
+      for (let k = isOpen(p, q) ? 1 : 0; k + 1 < bands.length; k++) {
         const lo = bands[k],
           hi = bands[k + 1];
         addTris(
@@ -496,6 +497,14 @@ const holds = (ring, holes, [e, s]) => inPoly([e + O[0], s + O[1]], ring, holes)
 const replaced = LANDMARKS.flatMap(l =>
   (l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []).map(at => ({ at, hides: l.hides })),
 );
+const openFronts = LANDMARKS.filter(l => l.openFront).map(l => ({
+  at: l.openFront,
+  ends: l.openFront.map(([e, s]) => [e + O[0], s + O[1]]),
+}));
+const openFrontOf = (p, q) => {
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.1;
+  return openFronts.find(({ ends: [a, b] }) => (same(p, a) && same(q, b)) || (same(p, b) && same(q, a)));
+};
 const found = new Set();
 const kitBuildings = []; // every building, for the facade kit layout
 for (const [i, b] of DATA.B.entries()) {
@@ -525,7 +534,12 @@ for (const [i, b] of DATA.B.entries()) {
   const model3d = replaced.find(l => holds(outer, holes, l.at));
   if (model3d) found.add(model3d);
   const group = i === santuario ? 'Santuario' : model3d ? model3d.hides : 'Buildings';
-  extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h));
+  const isOpen = (p, q) => {
+    const front = openFrontOf(p, q);
+    if (front) found.add(front);
+    return !!front;
+  };
+  extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h), isOpen);
   const ring = clean(outer);
   if (ring && !model && h >= 6 && type !== 'industrial') cornice(group, ring, h);
   if (ring)
@@ -541,7 +555,7 @@ for (const [i, b] of DATA.B.entries()) {
     });
   nb++;
 }
-for (const l of [...REMOVED, ...replaced]) if (!found.has(l)) throw new Error(`No building of data/torino.json at ${l.at}`);
+for (const l of [...REMOVED, ...replaced, ...openFronts]) if (!found.has(l)) throw new Error(`No building of data/torino.json at ${l.at}`);
 
 // landmarks: real shapes from OSM (see LANDMARKS in tools/build_map.py)
 const L = DATA.L;
@@ -718,7 +732,7 @@ if (DATA_OUT) {
 
 if (FACADES_OUT) {
   const shopSigns = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_shop_signs.json'), 'utf8'));
-  const { layout, stats } = buildFacadeLayout(kitBuildings, roadReach, shopSigns, O, W);
+  const { layout, stats } = buildFacadeLayout(kitBuildings, roadReach, shopSigns, O, W, (p, q) => !!openFrontOf(p, q));
   fs.mkdirSync(path.dirname(FACADES_OUT), { recursive: true });
   fs.writeFileSync(FACADES_OUT, JSON.stringify(layout) + '\n');
   console.log(

@@ -608,6 +608,24 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 	return false;
 }
 
+bool ACityTraffic::GetNearestPolice(const FVector& From, FVector& Out) const
+{
+	double Best = MAX_dbl;
+	for (const FTrafficCar& Car : Cars)
+	{
+		if (Wanted > 0 && Car.bPolice && Car.Body && Car.Edge != INDEX_NONE && Car.WreckedAt < 0.f)
+		{
+			const FVector At = Car.Body->GetComponentLocation();
+			if (const double D = FVector::DistSquared(At, From); D < Best)
+			{
+				Best = D;
+				Out = At;
+			}
+		}
+	}
+	return Best < MAX_dbl;
+}
+
 void ACityTraffic::GetDrivingCars(TArray<FTransform>& Out) const
 {
 	for (const FTrafficCar& Car : Cars)

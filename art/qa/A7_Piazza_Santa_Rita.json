@@ -1,0 +1,28 @@
+[
+  {
+    "asset": "SM_Piazza_Santa_Rita",
+    "triangles": 33135,
+    "size_blender_m": [
+      127.097,
+      129.472,
+      8.306
+    ],
+    "bottom_m": -0.013,
+    "materials": [
+      "M_Asphalt_City",
+      "M_Road_Paint_White",
+      "M_Luserna_Stone",
+      "M_Concrete_Stadium",
+      "M_Paving_Blocks",
+      "M_Grass_Park",
+      "M_Metal_DarkGreen",
+      "M_Paint_Red",
+      "M_Paint_White",
+      "M_Leaves_Tilia",
+      "M_Stone_Light",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 39
+  }
+]

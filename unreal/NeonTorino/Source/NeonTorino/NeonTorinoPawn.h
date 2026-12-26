@@ -76,6 +76,10 @@ protected:
 	/** Keeps track of which camera is active */
 	bool bFrontCameraActive = false;
 
+	/** Weight, grip and steering in the SantaRita level (Player/CarHandling); null elsewhere */
+	UPROPERTY()
+	TObjectPtr<class UCarHandling> Handling;
+
 	/** Keeps track of whether the car is flipped. If this is true for two flip checks, resets the vehicle automatically */
 	bool bPreviousFlipCheck = false;
 

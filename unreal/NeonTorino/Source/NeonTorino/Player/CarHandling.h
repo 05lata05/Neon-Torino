@@ -1,0 +1,89 @@
+// How the player's car drives, on top of Unreal's vehicle (ANeonTorinoPawn): weight and engine of a city car, tyres that hold
+// less on wet road, grass and kerbs, steering that softens with speed, a handbrake that lets the tail go, a view that widens
+// when one goes fast. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
+// change them there, no compiling needed. Made by the pawn itself in the SantaRita level.
+//
+// Invented details: the numbers, chosen on a flat test track and in the streets of Santa Rita, not those of a real car.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "CarHandling.generated.h"
+
+class ACityWeather;
+class ANeonTorinoPawn;
+class UChaosWheeledVehicleMovementComponent;
+
+UCLASS(Config = Game)
+class UCarHandling : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UCarHandling();
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+	// what the player asks for, -1..1; the wheels follow
+	void Steer(float Value) { Asked = Value; }
+	void Handbrake(bool bOn) { bHandbrake = bOn; }
+
+	UPROPERTY(Config)
+	float EngineTorque = 420.f; // Nm
+	UPROPERTY(Config)
+	float Drag = 0.4f;
+	UPROPERTY(Config)
+	float Downforce = 0.3f;
+	UPROPERTY(Config)
+	float BrakeTorqueFront = 2600.f; // Nm for each wheel
+	UPROPERTY(Config)
+	float BrakeTorqueRear = 1500.f;
+	UPROPERTY(Config)
+	float HandbrakeTorque = 4500.f;
+
+	UPROPERTY(Config)
+	float GripFront = 2.6f;
+	UPROPERTY(Config)
+	float GripRear = 2.8f;
+	UPROPERTY(Config)
+	float GripWet = 0.7f; // times the grip when the road is wet
+	UPROPERTY(Config)
+	float GripGrass = 0.6f;
+	UPROPERTY(Config)
+	float GripGrassWet = 0.42f;
+	UPROPERTY(Config)
+	float GripHandbrake = 0.5f; // rear wheels, handbrake on
+	UPROPERTY(Config)
+	float GrassDrag = 0.5f; // slowing on grass, 1/s
+
+	UPROPERTY(Config)
+	float SteerFastSpeed = 110.f; // km/h at which the steering is softest
+	UPROPERTY(Config)
+	float SteerFast = 0.3f; // part of the lock left at that speed
+	UPROPERTY(Config)
+	float SteerIn = 3.2f; // full locks a second, turning in
+	UPROPERTY(Config)
+	float SteerOut = 6.f; // going back
+
+	UPROPERTY(Config)
+	float ViewSlow = 90.f; // degrees
+	UPROPERTY(Config)
+	float ViewFast = 104.f; // at 130 km/h
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	// grip of what is under a wheel, 1: dry asphalt
+	float GripUnder(const FVector& Wheel, bool& bGrass) const;
+
+	UPROPERTY()
+	TObjectPtr<ANeonTorinoPawn> Car;
+	UPROPERTY()
+	TObjectPtr<UChaosWheeledVehicleMovementComponent> Move;
+	UPROPERTY()
+	TObjectPtr<ACityWeather> Weather;
+
+	float Asked = 0.f, Wheel = 0.f, View = 90.f;
+	bool bHandbrake = false;
+	float Grip[4] = {-1.f, -1.f, -1.f, -1.f};
+};

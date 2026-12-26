@@ -1,0 +1,23 @@
+[
+  {
+    "asset": "SM_Stadio_Recinto",
+    "triangles": 62022,
+    "size_blender_m": [
+      503.28,
+      404.68,
+      3.46
+    ],
+    "bottom_m": -0.1,
+    "materials": [
+      "M_Concrete_Stadium",
+      "M_Metal_Grey",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Paint_White",
+      "M_Paint_Blue",
+      "M_Light_Red",
+      "M_Light_White"
+    ],
+    "collision_boxes": 369
+  }
+]

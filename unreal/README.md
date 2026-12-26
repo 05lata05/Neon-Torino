@@ -119,11 +119,14 @@ settings in the Details panel):
 | `City/CityProps` | single trees, lamps, benches, bins, stops, shop signs | |
 | `City/StreetScene` | parked cars, rows of trees, crossings, traffic lights, toret | `ParkedCars`, cull distances |
 | `City/CityWeather` | time of day, rain, haze, street lamps and headlights that light the road | `LampLights`, `CarLights` |
+| `City/CityAudio` | plays the sounds computed in `City/CitySound.h` (tried without Unreal by `tests/city_sound.cpp`) | `Volume` |
+| `City/StreetPhysics` | parked cars, bins, benches, railings and lamps that move when the player hits them, marks of the tyres | `MaxBodies` |
+| `Player/CarHandling` | how the player's car drives | numbers in `NeonTorino/Config/DefaultGame.ini` |
 | `City/CityPeople` | people on the sidewalks | `NumPeople` |
 | `Player/DeliverySystem` | deliveries and money | |
 
 `Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot, the look of a stolen car and the HUD.
-The models come from `/Game/Art`: run `import_art.bat` first. Everything from `CityTraffic` on was written without Unreal:
+The models come from `/Game/Art`: run `import_art.bat` first. `CityTraffic`, `StreetScene` and `CityPeople` were first written without Unreal:
 the logic of traffic, people and street scene was run on the real data with a stand-in for the engine, not in the editor.
 
 ## Playing

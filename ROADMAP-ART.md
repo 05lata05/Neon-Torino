@@ -84,16 +84,16 @@ from A1, details from photos found online (looked at, never copied into the proj
 What no photo shows is invented and declared. Order: the owner's six places first, then by visual impact.
 
 The owner's places:
-- [ ] Piazza Santa Rita (needs review): paving, flower beds, churchyard and steps, benches, lamps, light on the facade of the Santuario; no tree in front of the main door (~2)
+- [x] Piazza Santa Rita (needs review): the four paved islands with their curved rows of trees, lawns, churchyard with its wall and gate, planters, lamps, two poles that light the facade of the Santuario; no tree in front of the main door. The churchyard's slabs and steps are invented: photos welcome (~2)
 - [x] Parco Rignon and Villa Amoretti (needs review): the villa (public library), Arancera, Sala dei Centomila, Centro d'incontro, gates, paths, rows of limes, playground, carousel. Walked through in Unreal; back of the villa, Sala dei Centomila, kiosks and play equipment are invented: photos welcome (~4)
 - [x] Circolo della Stampa Sporting, corso Agnelli 45 (needs review): club house with its hall, indoor courts, brick tennis stadium, clay courts with fences and nets, pool to wade through, changing rooms, pitches, both gates (OSM `w106227756`, 5.5 ha), all to walk through. Heights and the inside of the club house are invented: photos welcome (~4)
 - [x] Giardino Tina Anselmi (needs review): paths, rows of trees, playground, fenced and lit basketball court, drinking fountain (OSM `w787876930`, 0.6 ha) (~1.5)
 - [x] Via San Marino 11 and its inner garden (needs review): the 8-storey block with staircases A, B, C (OSM `w287706745`), balconies, entrance, open ground floor, garden with cedars, ramp and garage, all to walk (and drive) through. No names on the doorbells; the garage is invented: photos welcome (~2)
-- [ ] Romo, the kebab shop in via San Marino (needs review): shop front, sign, counter seen through the window (OSM `n1913734830`). A real shop: scenery only, never the target of a crime mission (`docs/REALISM.md`) (~1)
+- [x] Romo, the kebab shop in via San Marino (needs review): shop front, sign, counter with two spits, oven, tables, to walk into (OSM `n1913734830`). Colours, lettering and the inside are invented: photos welcome. A real shop: scenery only, never the target of a crime mission (`docs/REALISM.md`) (~1)
 
 The other landmarks, still plain volumes:
 - [x] Inalpi Arena (needs review): steel box with staggered slits, foyers with bars and stairs, gallery, two rings of stands with 11,774 seats, tennis court 7.5 m below the street, players' tunnel, all to walk through (OSM `w41753512`). The plan of the foyers and most sizes inside are invented: photos welcome (~3)
-- [ ] Stadium surroundings (needs review): gates, turnstiles, ticket offices, fences; night lights on the Torre Maratona and the cauldron (~2)
+- [x] Stadium surroundings (needs review): gates, entrance shelters with turnstiles and fences where OpenStreetMap has them (the ticket offices are still generated buildings), Piazzale Grande Torino; night lights on the Torre Maratona and the cauldron. How gates and turnstiles look is invented: photos welcome (~2)
 - [ ] Centrale del Latte (needs review): 22 m water tower, barrel-vaulted shed, gate (~2)
 - [ ] Piscina Monumentale (needs review): the 1930s rationalist front (~1.5)
 - [ ] Scuola di Management ed Economia (needs review): the historic 4-storey building and its square (~2)

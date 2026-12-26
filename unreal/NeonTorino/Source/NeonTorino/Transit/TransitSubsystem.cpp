@@ -7,6 +7,8 @@
 #include "StreetScene.h"
 #include "CityPeople.h"
 #include "CityWeather.h"
+#include "City/CityAudio.h"
+#include "City/StreetPhysics.h"
 #include "Player/DeliverySystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -58,5 +60,13 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (!TActorIterator<ACityWeather>(&InWorld))
 	{
 		InWorld.SpawnActor<ACityWeather>(ACityWeather::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<AStreetPhysics>(&InWorld))
+	{
+		InWorld.SpawnActor<AStreetPhysics>(AStreetPhysics::StaticClass(), FTransform::Identity);
+	}
+	if (!TActorIterator<ACityAudio>(&InWorld))
+	{
+		InWorld.SpawnActor<ACityAudio>(ACityAudio::StaticClass(), FTransform::Identity);
 	}
 }

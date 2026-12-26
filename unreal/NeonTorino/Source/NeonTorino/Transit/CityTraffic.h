@@ -95,6 +95,8 @@ public:
 
 	// where the cars on the road are, for their headlights (City/CityWeather)
 	void GetDrivingCars(TArray<FTransform>& Out) const;
+	// for the siren (City/CityAudio)
+	bool GetNearestPolice(const FVector& From, FVector& Out) const;
 
 	// something the player did: raises the wanted level to at least Level, or by one when it is already there
 	void AddHeat(int32 Level);

@@ -12,6 +12,7 @@
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "NeonTorino.h"
 #include "TimerManager.h"
+#include "Player/CarHandling.h"
 
 #define LOCTEXT_NAMESPACE "VehiclePawn"
 
@@ -95,6 +96,13 @@ void ANeonTorinoPawn::SetupPlayerInputComponent(class UInputComponent* PlayerInp
 void ANeonTorinoPawn::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// how the city's cars drive
+	if (GetWorld()->GetMapName().Contains(TEXT("SantaRita")))
+	{
+		Handling = NewObject<UCarHandling>(this);
+		Handling->RegisterComponent();
+	}
 
 	// set up the flipped check timer
 	GetWorld()->GetTimerManager().SetTimer(FlipCheckTimer, this, &ANeonTorinoPawn::FlippedCheck, FlipCheckTime, true);
@@ -186,6 +194,11 @@ void ANeonTorinoPawn::ResetVehicle(const FInputActionValue& Value)
 void ANeonTorinoPawn::DoSteering(float SteeringValue)
 {
 	// add the input
+	if (Handling)
+	{
+		Handling->Steer(SteeringValue);
+		return;
+	}
 	ChaosVehicleMovement->SetSteeringInput(SteeringValue);
 }
 
@@ -226,6 +239,10 @@ void ANeonTorinoPawn::DoHandbrakeStart()
 {
 	// add the input
 	ChaosVehicleMovement->SetHandbrakeInput(true);
+	if (Handling)
+	{
+		Handling->Handbrake(true);
+	}
 
 	// call the Blueprint hook for the break lights
 	BrakeLights(true);
@@ -235,6 +252,10 @@ void ANeonTorinoPawn::DoHandbrakeStop()
 {
 	// add the input
 	ChaosVehicleMovement->SetHandbrakeInput(false);
+	if (Handling)
+	{
+		Handling->Handbrake(false);
+	}
 
 	// call the Blueprint hook for the break lights
 	BrakeLights(false);

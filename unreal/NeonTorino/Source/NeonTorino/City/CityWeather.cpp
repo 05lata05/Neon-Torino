@@ -143,11 +143,11 @@ void ACityWeather::BeginPlay()
 		L->MarkRenderStateDirty();
 		CarPool.Add(L);
 	}
-	for (const float East : {-34.f, 30.f}) // on the square, towards the front and the bell tower of the Santuario
+	// on the two poles of the square (FLOODS in art/tools/build_piazza_santa_rita.py), towards the front of the Santuario
+	for (const FVector& At : {FVector(-2750.f, 3050.f, 800.f), FVector(1700.f, 1450.f, 800.f)})
 	{
-		USpotLightComponent* L = MakeSpot(8.f, 27.f, 11000.f, FLinearColor(1.f, 0.8f, 0.55f));
-		const FVector At(East * 100.f, -400.f, 1500.f);
-		L->SetWorldLocationAndRotation(At, (FVector(-240.f, 4600.f, 2700.f) - At).Rotation());
+		USpotLightComponent* L = MakeSpot(10.f, 40.f, 9000.f, FLinearColor(1.f, 0.8f, 0.55f));
+		L->SetWorldLocationAndRotation(At, (FVector(-240.f, 4600.f, 1900.f) - At).Rotation());
 		Floods.Add(L);
 	}
 	Hour = FMath::Fmod(StartHour, 24.f);
@@ -192,6 +192,12 @@ void ACityWeather::FindLamps()
 	UE_LOG(LogCityWeather, Log, TEXT("City weather: %d street lamps"), Lamps.Num());
 }
 
+void ACityWeather::PutOutLamp(const FVector& Foot)
+{
+	Lamps.RemoveAll([&Foot](const FVector& Head) { return FVector::DistSquared2D(Head, Foot) < 150.0 * 150.0; });
+	LampTimer = 0.f;
+}
+
 void ACityWeather::Sky()
 {
 	// height and direction of the sun; the city lies with X = east, Y = south
@@ -219,7 +225,7 @@ void ACityWeather::Sky()
 	for (USpotLightComponent* L : Floods)
 	{
 		L->SetVisibility(Night > 0.4f);
-		L->SetIntensity(3200.f * FMath::SmoothStep(0.4f, 0.8f, Night));
+		L->SetIntensity(1500.f * FMath::SmoothStep(0.4f, 0.8f, Night));
 	}
 	if (Fog)
 	{

@@ -43,4 +43,7 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class ACityWeather> Weather;
+
+	UPROPERTY()
+	TObjectPtr<class ACityAudio> Audio;
 };

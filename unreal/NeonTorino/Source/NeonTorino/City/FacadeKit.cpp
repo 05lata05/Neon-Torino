@@ -128,6 +128,10 @@ void AFacadeKit::ReadPieces()
 	for (const auto& Entry : (*Table)->Values) // auto: the type of the key is not the same in every Unreal version
 	{
 		const FString Key(*Entry.Key);
+		if (Key == TEXT("O"))
+		{
+			continue; // open ground floor, nothing to place
+		}
 		const TSharedPtr<FJsonObject> Piece = Entry.Value->AsObject();
 		FFacadePieceType* Type = Key.Len() == 1 ? Pieces.Find(Key[0]) : nullptr;
 		if (!Type || !Piece.IsValid())
@@ -247,6 +251,10 @@ UStaticMesh* AFacadeKit::PickMesh(TCHAR Letter, UStaticMesh* Mesh, const FVector
 
 void AFacadeKit::PlacePiece(TCHAR Letter, bool bGround, const FVector& Left, const FVector& Along, const FVector& Out, float Width, float Height)
 {
+	if (Letter == TEXT('O'))
+	{
+		return; // open ground floor: a model of the art track has its own front (tools/facade_kit.mjs)
+	}
 	FFacadePieceType* Type = Pieces.Find(Letter);
 	UStaticMesh* Mesh = Type ? Type->Slot->Get() : nullptr;
 	if (!Mesh)
@@ -441,7 +449,7 @@ void AFacadeKit::PlaceBuildings()
 					const TSharedPtr<FJsonObject> Shop = SV->AsObject();
 					double Piece = -1;
 					FString Name, Category;
-					if (!Shop.IsValid() || !Shop->TryGetNumberField(TEXT("piece"), Piece) || !GroundLeft.IsValidIndex(int32(Piece)) ||
+					if (!Shop.IsValid() || !Shop->TryGetNumberField(TEXT("piece"), Piece) || !GroundLeft.IsValidIndex(int32(Piece)) || GroundPieces[0] == TEXT('O') ||
 						!Shop->TryGetStringField(TEXT("name"), Name) || Name.IsEmpty())
 					{
 						continue;

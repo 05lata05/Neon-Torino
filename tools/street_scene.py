@@ -309,7 +309,7 @@ def layout(scene):
     places = json.loads(PLACES.read_text(encoding='utf-8')).get('props', {}).values()
 
     def dressed(p):
-        return any(in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0 for r in (i['instead'] for i in places))
+        return any(in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0 for r in (i['instead'] for i in places if 'instead' in i))
     for place in places:  # driveways and entrances: no parked cars in front of them
         for x, y, r in place.get('keepClear', ()):
             blocked.add((x, y), r)
