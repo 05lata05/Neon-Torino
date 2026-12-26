@@ -127,6 +127,7 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [ ] ⇄ A3: the art tram 8000 in the slots (local) (needs review) (~0.5)
 - [x] GTT trams 4 and 10 on the real tracks in C++: rails drawn from `santa_rita_data.json`, Hitachi series 8000 shape (5 modules, 28 m, doors on the right, yellow and blue), stops, braking for obstacles (rules from the browser game's `src/entities/trams.js`) (~1)
 - [ ] Try the trams in Unreal and fix them, mesh slots and doors included (local) (~1)
+- [x] Menu at the start and with Esc or F1 (needs review): sound, radio, graphics quality, full screen, language, keys and jobs explained, quit (`Player/GameMenu`) (~0.5)
 - [x] Damage of the player's car (needs review): crashes take power from the engine, which smokes (`Player/CarHandling`, `Player/CarSmoke`) (~0.7)
 - [ ] Dents and broken glass, somewhere to have the car repaired, rewarded stunts (local) (~1.5)
 

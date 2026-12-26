@@ -94,8 +94,8 @@ The owner's places:
 The other landmarks, still plain volumes:
 - [x] Inalpi Arena (needs review): steel box with staggered slits, foyers with bars and stairs, gallery, two rings of stands with 11,774 seats, tennis court 7.5 m below the street, players' tunnel, all to walk through (OSM `w41753512`). The plan of the foyers and most sizes inside are invented: photos welcome (~3)
 - [x] Stadium surroundings (needs review): gates, entrance shelters with turnstiles and fences where OpenStreetMap has them (the ticket offices are still generated buildings), Piazzale Grande Torino; night lights on the Torre Maratona and the cauldron. How gates and turnstiles look is invented: photos welcome (~2)
-- [ ] Centrale del Latte (needs review): 22 m water tower, barrel-vaulted shed, gate (~2)
-- [ ] Piscina Monumentale (needs review): the 1930s rationalist front (~1.5)
+- [x] Centrale del Latte (needs review): the hall hanging from its parabolic arches (to walk through), gate, wings, 22 m water tower, chimney, yards (OSM `w242182366`, photographs of 2018). The machines inside and the rear yard are invented: photos welcome (~2)
+- [x] Piscina Monumentale (needs review): the front of 1933 and the whole inside: hall with ticket offices, stairs in the two wings, stands, pool, springboards, 10 m platform one can climb (OSM `w49054011`, booklet of 1933). Colours of today, wings and annexes are invented: photos welcome (~1.5)
 - [x] Scuola di Management ed Economia (needs review): the whole Poveri Vecchi palace outside; inside the hall with the mosaic, corridor of busts, great stairs, the north wing from the basement to the fifth floor, the glass block, the Nuovo Polo Didattico with ramps, galleries and cistern: every named lecture and computer room can be walked into (66 ways checked). Which room is behind which door on the upper floors and all sizes inside the Nuovo Polo are invented: corrections from who studies there welcome. Not yet tried in Unreal: `import_art.py`, `build_level.py`, look at the 197 lamps (~2)
 - [ ] Nuova Piscina Olimpica and Aquatica (needs review) (~1.5)
 - [ ] Piscina Sebastopoli and Torino Nuoto (needs review): front, entrance, sign (~1)

@@ -2,6 +2,8 @@
 //   yellow  a parcel to take to another street in time
 //   white   a passenger who wants a lift: stop next to them; the fare drops when the car is knocked about
 //   red     a street race against the clock: eight gates in a ring, gold, silver or bronze
+// A knocked about car also gets a green beam: a mechanic (invented, no real workshop) who mends it for money, or for nothing
+// when the pocket is empty. Long slides are paid too (Player/CarHandling measures them).
 // The way to the next place follows the real roads (City/RoadRoute) and is drawn on the map by Player/StreetHud. Money,
 // jobs done and best medals are kept between games.
 //
@@ -88,6 +90,19 @@ public:
 	// result of the last job, shown for a few seconds: 0 none, 1 paid, -1 too late
 	int32 GetLastResult() const { return ResultTime > 0.f ? LastResult : 0; }
 	static FLinearColor ColourOf(EJob Kind);
+	bool IsMechanicThere() const { return bMechanic; }
+	FVector2D GetMechanic() const { return Mechanic; }
+	const FString& GetMechanicStreet() const { return MechanicStreet; }
+	int32 GetRepairPrice() const { return RepairPrice; }
+	// what was just paid (repair, below zero) or won (slide), shown for a few seconds; 0: nothing
+	int32 GetExtra() const { return ExtraTime > 0.f ? Extra : 0; }
+	bool WasRepaired() const { return ExtraTime > 0.f && bRepaired; }
+	static FLinearColor MechanicColour() { return FLinearColor(0.2f, 1.f, 0.35f); }
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float MechanicFrom = 75.f; // health under which the mechanic turns up
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	float RepairPerPoint = 1.2f; // euros
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
 	float MarkerRadius = 550.f; // cm
@@ -136,7 +151,7 @@ private:
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY(VisibleAnywhere)
-	TArray<TObjectPtr<UStaticMeshComponent>> Beams; // one for each kind of job; the one under way uses its own
+	TArray<TObjectPtr<UStaticMeshComponent>> Beams; // one for each kind of job; the one under way uses its own; the last is the mechanic's
 
 	// who waits for a lift
 	UPROPERTY()
@@ -157,6 +172,11 @@ private:
 	TArray<FPlace> Gates;
 	float RaceLength = 0.f; // m
 	float TimeLeft = 0.f, Time = 0.f, ResultTime = 0.f, NextWay = 0.f, HealthThen = 100.f, SeeOff = 0.f;
+	bool bMechanic = false, bRepaired = false;
+	FVector2D Mechanic = FVector2D::ZeroVector;
+	FString MechanicStreet;
+	float ExtraTime = 0.f, MechanicPause = 0.f;
+	int32 RepairPrice = 0, Extra = 0;
 	int32 Reward = 0, FullFare = 0, Gate = 0, Medal = 0, Money = 0, Deliveries = 0, Fares = 0, Golds = 0, LastResult = 0;
 
 	// a place between Min and Max cm from P, on another street than Not
@@ -168,5 +188,6 @@ private:
 	void GoTo(const FPlace& Place);
 	void ShowBeam(EJob Kind, const FVector2D& P, bool bShow);
 	void ShowPassenger(const FVector2D& P);
+	void MindTheCar(float Dt, const FVector2D& P, const class ANeonTorinoPawn* Car, bool bStill);
 	void Save() const;
 };

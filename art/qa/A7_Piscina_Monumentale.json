@@ -1,0 +1,36 @@
+[
+  {
+    "asset": "SM_Piscina_Monumentale",
+    "triangles": 36241,
+    "size_blender_m": [
+      47.0,
+      71.5,
+      21.7
+    ],
+    "bottom_m": -0.1,
+    "materials": [
+      "M_Travertine",
+      "M_Marble_White",
+      "M_Luserna_Stone",
+      "M_Paint_White",
+      "M_Plaster_White",
+      "M_Plaster_Cream",
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Panel_Dark",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Roof_Flat",
+      "M_Wood_Bench",
+      "M_Paint_Blue",
+      "M_Glass_Bronze",
+      "M_Paint_Green",
+      "M_Paint_Red",
+      "M_Paint_Sky",
+      "M_Concrete_Stadium",
+      "M_Water_Pool",
+      "M_Water_Deep"
+    ],
+    "collision_boxes": 488
+  }
+]

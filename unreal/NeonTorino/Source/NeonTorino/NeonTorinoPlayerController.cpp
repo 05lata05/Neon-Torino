@@ -33,6 +33,7 @@ void ANeonTorinoPlayerController::BeginPlay()
 	if (IsLocalPlayerController() && GetWorld()->GetMapName().Contains(TEXT("SantaRita")))
 	{
 		ClientSetHUD(AStreetHud::StaticClass()); // map, street name, what E does
+		bShouldPerformFullTickWhenPaused = true; // the menu reads the keys while the game stands still
 		Menu.Begin(this);
 	}
 }

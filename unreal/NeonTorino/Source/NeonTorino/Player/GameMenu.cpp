@@ -54,7 +54,6 @@ void FGameMenu::Open(APlayerController* Player, bool bYes)
 	bOpen = bYes;
 	bPlayed |= !bYes;
 	Row = 0;
-	Player->bShouldPerformFullTickWhenPaused = true;
 	Player->SetPause(bYes);
 }
 

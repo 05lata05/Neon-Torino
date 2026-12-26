@@ -31,6 +31,11 @@ public:
 	void Be(int32 Model);
 	// 0..100
 	float GetHealth() const { return Health; }
+	void Repair();
+	// a slide under way: seconds it has lasted and what it is worth so far; TakeDrift gives the prize of one that has just ended
+	float GetDriftTime() const { return DriftTime; }
+	float GetDrift() const { return Drift; }
+	int32 TakeDrift();
 	// the car has been put somewhere else: the change of speed is not a crash
 	void Forget() { bKnown = false; }
 
@@ -102,9 +107,12 @@ private:
 	float Asked = 0.f, Wheel = 0.f, View = 90.f;
 	bool bHandbrake = false, bKnown = false;
 	float Power = 1.f, Hold = 1.f; // of this model
+	float Drift = 0.f, DriftTime = 0.f, DriftPause = 0.f; // points, seconds sideways, seconds straight again
+	int32 DriftPrize = 0;
 	float Health = 100.f, NextPuff = 0.f, NextTyre = 0.f;
 	FVector Before = FVector::ZeroVector; // speed at the last tick
 	void Crash(float Dt);
+	void Slide(float Dt);
 	void Smoke(float Dt);
 	void SetEngine();
 	float Grip[4] = {-1.f, -1.f, -1.f, -1.f};

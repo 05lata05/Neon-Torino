@@ -35,7 +35,7 @@ ADeliverySystem::ADeliverySystem()
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderFinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	for (int32 i = 0; i < Kinds; ++i)
+	for (int32 i = 0; i <= Kinds; ++i)
 	{
 		UStaticMeshComponent* Beam = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Beam%d"), i));
 		Beam->SetupAttachment(Root);
@@ -57,10 +57,10 @@ void ADeliverySystem::BeginPlay()
 	Random.Initialize(FMath::Rand());
 	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
 	{
-		for (int32 i = 0; i < Kinds; ++i)
+		for (int32 i = 0; i <= Kinds; ++i)
 		{
 			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
-			M->SetVectorParameterValue(TEXT("Color"), ColourOf(EJob(i)));
+			M->SetVectorParameterValue(TEXT("Color"), i < Kinds ? ColourOf(EJob(i)) : MechanicColour());
 			Beams[i]->SetMaterial(0, M);
 		}
 	}
@@ -326,6 +326,72 @@ void ADeliverySystem::Save() const
 	}
 }
 
+void ADeliverySystem::MindTheCar(float Dt, const FVector2D& P, const ANeonTorinoPawn* Car, bool bStill)
+{
+	ExtraTime = FMath::Max(0.f, ExtraTime - Dt);
+	MechanicPause -= Dt;
+	UCarHandling* Handling = Car ? Car->GetHandling() : nullptr;
+	if (const int32 Prize = Handling ? Handling->TakeDrift() : 0; Prize > 0)
+	{
+		Money += Prize;
+		Extra = Prize;
+		ExtraTime = 3.f;
+		bRepaired = false;
+		Save();
+		UE_LOG(LogDeliveries, Log, TEXT("Slide: %d euros"), Prize);
+	}
+	const bool bNeeded = Handling && Handling->GetHealth() < MechanicFrom;
+	if (bMechanic && (!bNeeded || FVector2D::Distance(P, Mechanic) > 45000.0))
+	{
+		bMechanic = false;
+		Beams[Kinds]->SetVisibility(false);
+	}
+	if (!bNeeded)
+	{
+		return;
+	}
+	if (!bMechanic)
+	{
+		if (MechanicPause > 0.f)
+		{
+			return;
+		}
+		MechanicPause = 1.f;
+		const FPlace* Place = Choose(P, 6000.0, 25000.0, FString());
+		for (int32 i = 0; Place && i < Kinds; ++i)
+		{
+			if ((Offers[i].bThere && FVector2D::Distance(Offers[i].P, Place->P) < 3000.0) || (bUnderWay && FVector2D::Distance(Marker, Place->P) < 3000.0))
+			{
+				Place = nullptr;
+			}
+		}
+		if (!Place)
+		{
+			return;
+		}
+		bMechanic = true;
+		Mechanic = Place->P;
+		MechanicStreet = Place->Street;
+		UStaticMeshComponent* Beam = Beams[Kinds];
+		Beam->SetWorldLocationAndRotation(FVector(Mechanic.X, Mechanic.Y, 600.f), FRotator::ZeroRotator);
+		Beam->SetWorldScale3D(FVector(0.9f, 0.9f, 12.f));
+		Beam->SetVisibility(true);
+		UE_LOG(LogDeliveries, Log, TEXT("Mechanic in %s"), *MechanicStreet);
+	}
+	RepairPrice = FMath::Min(Money, FMath::RoundToInt((100.f - Handling->GetHealth()) * RepairPerPoint));
+	if (bStill && FVector2D::Distance(P, Mechanic) < MarkerRadius)
+	{
+		Handling->Repair();
+		Extra = -RepairPrice;
+		bRepaired = true;
+		ExtraTime = 4.f;
+		Pay(RepairPrice);
+		bMechanic = false;
+		Beams[Kinds]->SetVisibility(false);
+		UE_LOG(LogDeliveries, Log, TEXT("Car mended for %d euros"), RepairPrice);
+	}
+}
+
 void ADeliverySystem::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -348,6 +414,8 @@ void ADeliverySystem::Tick(float DeltaSeconds)
 			Feet->SetVisibility(false, true);
 		}
 	}
+
+	MindTheCar(DeltaSeconds, P, Car, bStill);
 
 	if (!bUnderWay)
 	{

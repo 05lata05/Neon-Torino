@@ -125,7 +125,8 @@ settings in the Details panel):
 | `City/CityPeople` | people on the sidewalks | `NumPeople` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against the clock; money | rewards, speeds for times and medals |
 
-`City/RoadRoute` finds the way by road, `Player/CarSmoke` draws the smoke; `Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot, the look of a stolen car and the HUD.
+`City/RoadRoute` finds the way by road, `Player/CarSmoke` draws the smoke; `Player/GameMenu` is the menu
+(at the start and with F1 or Esc: sound, radio, graphics quality, full screen, language, keys, quit), drawn by the HUD, no Blueprint; `Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot, the look of a stolen car and the HUD.
 The models come from `/Game/Art`: run `import_art.bat` first. `CityTraffic`, `StreetScene` and `CityPeople` were first written without Unreal:
 the logic of traffic, people and street scene was run on the real data with a stand-in for the engine, not in the editor.
 

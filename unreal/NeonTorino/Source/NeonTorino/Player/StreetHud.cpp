@@ -77,7 +77,7 @@ void AStreetHud::BeginPlay()
 void AStreetHud::Write(const FString& Words, FLinearColor Colour, float X, float Y, UFont* Font, float Size)
 {
 	// a dark edge: the streets behind can be as bright as the letters
-	const float D = FMath::Max(1.f, 1.6f * Size);
+	const float D = FMath::Max(1.f, 0.9f * Size);
 	const FLinearColor Dark(0.f, 0.f, 0.f, 0.75f * Colour.A);
 	for (const FVector2D& Way : {FVector2D(D, D), FVector2D(-D, D), FVector2D(D, -D), FVector2D(-D, -D)})
 	{
@@ -197,6 +197,10 @@ void AStreetHud::DrawHUD()
 			DrawRect(FLinearColor::Black, C.X + D.X - 8.f * Scale, C.Y + D.Y - 8.f * Scale, 16.f * Scale, 16.f * Scale);
 			DrawRect(Colour, C.X + D.X - 6.f * Scale, C.Y + D.Y - 6.f * Scale, 12.f * Scale, 12.f * Scale);
 		};
+		if (Deliveries->IsMechanicThere())
+		{
+			Mark(Deliveries->GetMechanic(), ADeliverySystem::MechanicColour());
+		}
 		if (Deliveries->IsUnderWay())
 		{
 			Mark(Deliveries->GetMarker(), Mine);
@@ -236,6 +240,9 @@ void AStreetHud::DrawHUD()
 		float Row = 64.f;
 		auto Say = [&](const FString& Text, const FLinearColor& Colour)
 		{
+			float Wide = 0.f, Tall = 0.f;
+			GetTextSize(Text, Wide, Tall, Font, 1.4f * Scale);
+			DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.45f), Left - 8.f * Scale, (Row - 3.f) * Scale, Wide + 16.f * Scale, 30.f * Scale);
 			Write(Text, Colour, Left, Row * Scale, Font, 1.4f * Scale);
 			Row += 32.f;
 		};
@@ -274,9 +281,25 @@ void AStreetHud::DrawHUD()
 				}
 			}
 		}
+		if (Deliveries->IsMechanicThere())
+		{
+			Say(FString::Printf(TEXT("%s %s  \u20AC %d"), bItalian ? TEXT("Meccanico in") : TEXT("Mechanic in"), *Deliveries->GetMechanicStreet(), Deliveries->GetRepairPrice()), ADeliverySystem::MechanicColour());
+		}
+		if (Deliveries->WasRepaired())
+		{
+			Say(FString::Printf(TEXT("%s  -\u20AC %d"), bItalian ? TEXT("Auto riparata") : TEXT("Car mended"), -Deliveries->GetExtra()), ADeliverySystem::MechanicColour());
+		}
+		else if (Deliveries->GetExtra() > 0)
+		{
+			Say(FString::Printf(TEXT("%s  +\u20AC %d"), bItalian ? TEXT("Bella derapata!") : TEXT("Nice slide!"), Deliveries->GetExtra()), FLinearColor(1.f, 0.7f, 0.2f));
+		}
 	}
 	if (const ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(Pawn); Vehicle && Vehicle->GetHandling())
 	{
+		if (Vehicle->GetHandling()->GetDriftTime() > 0.4f)
+		{
+			Write(FString::Printf(TEXT("%s  %.0f"), bItalian ? TEXT("Derapata") : TEXT("Slide"), Vehicle->GetHandling()->GetDrift()), FLinearColor(1.f, 0.7f, 0.2f), Canvas->ClipX * 0.5f - 70.f * Scale, Canvas->ClipY * 0.2f, Font, 2.f * Scale);
+		}
 		// what is left of the car, under the map
 		const float Health = Vehicle->GetHandling()->GetHealth() / 100.f;
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), C.X - R, C.Y + R + 6.f * Scale, 2 * R, 7.f * Scale);

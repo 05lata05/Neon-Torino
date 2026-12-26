@@ -65,6 +65,44 @@ void UCarHandling::SetEngine()
 	}
 }
 
+void UCarHandling::Repair()
+{
+	Health = 100.f;
+	SetEngine();
+}
+
+int32 UCarHandling::TakeDrift()
+{
+	const int32 Prize = DriftPrize;
+	DriftPrize = 0;
+	return Prize;
+}
+
+void UCarHandling::Slide(float Dt)
+{
+	const FVector Velocity = Car->GetVelocity();
+	const float Speed = float(Velocity.Size2D());
+	const float Ahead = float(FVector::DotProduct(Velocity, Car->GetActorForwardVector()));
+	const float Across = float(FMath::Abs(FVector::DotProduct(Velocity, Car->GetActorRightVector())));
+	bool bOnGround = false;
+	for (int32 k = 0; k < Move->GetNumWheels(); ++k)
+	{
+		bOnGround |= Move->GetWheelState(k).bInContact;
+	}
+	// sideways by more than 15 degrees or so, at more than 30 km/h, still going forwards
+	if (bOnGround && Speed > 830.f && Ahead > 0.f && Across > Speed * 0.26f)
+	{
+		DriftTime += Dt;
+		DriftPause = 0.f;
+		Drift += Dt * Across * 0.01f * (1.f + DriftTime * 0.5f); // the longer, the better
+	}
+	else if (DriftTime > 0.f && (DriftPause += Dt) > 0.8f)
+	{
+		DriftPrize = DriftTime > 1.f ? FMath::Min(200, FMath::RoundToInt(Drift * 0.8f)) : 0;
+		Drift = DriftTime = DriftPause = 0.f;
+	}
+}
+
 void UCarHandling::Crash(float Dt)
 {
 	const FVector Now = Car->GetVelocity();
@@ -72,6 +110,7 @@ void UCarHandling::Crash(float Dt)
 	if (bKnown && Lost > CrashFrom && Lost < 80.f)
 	{
 		Health = FMath::Max(0.f, Health - (Lost - CrashFrom) * CrashHarm);
+		Drift = DriftTime = DriftPause = 0.f; // a slide into a wall is worth nothing
 		SetEngine();
 	}
 	Before = Now;
@@ -160,6 +199,7 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 	}
 
 	Crash(Dt);
+	Slide(Dt);
 	Smoke(Dt);
 
 	// the view widens with speed

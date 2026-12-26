@@ -1,0 +1,36 @@
+[
+  {
+    "asset": "SM_Centrale_Latte",
+    "triangles": 116738,
+    "size_blender_m": [
+      141.272,
+      147.3,
+      35.45
+    ],
+    "bottom_m": -0.4,
+    "materials": [
+      "M_Asphalt_City",
+      "M_Concrete_Stadium",
+      "M_Paint_Blue",
+      "M_Plaster_White",
+      "M_Roof_Flat",
+      "M_Paint_Silver",
+      "M_Metal_Grey",
+      "M_Paint_White",
+      "M_Wood_Bench",
+      "M_Paint_Sky",
+      "M_Light_White",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Floor_Resin",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_Light_Green",
+      "M_GTT_Yellow",
+      "M_Brick_Turin",
+      "M_Cloth_Green",
+      "M_Panel_Dark"
+    ],
+    "collision_boxes": 215
+  }
+]
