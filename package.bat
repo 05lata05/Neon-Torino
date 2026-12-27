@@ -32,7 +32,12 @@ if errorlevel 1 (
 )
 
 echo [3/3] Zipping...
-powershell -NoProfile -Command "Compress-Archive -Path '%OUT%\Windows\*' -DestinationPath '%OUT%\NeonTorino-Windows.zip' -Force"
+rem tar of Windows, not Compress-Archive: it can read the new .exe while an antivirus is still checking it.
+if exist "%OUT%\NeonTorino-Windows.zip" del "%OUT%\NeonTorino-Windows.zip"
+pushd "%OUT%\Windows"
+"%SystemRoot%\System32\tar.exe" -a -c -f "..\NeonTorino-Windows.zip" *
+if errorlevel 1 (echo The zip is not complete: close the game and run package.bat again. & popd & pause & exit /b 1)
+popd
 echo Done: "%OUT%\NeonTorino-Windows.zip"
 pause
 endlocal
