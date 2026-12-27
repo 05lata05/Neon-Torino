@@ -226,10 +226,31 @@ def leaf_outline(kind):
         x, y = r * np.sin(t) * 0.92, -r * np.cos(t)
         tip = np.exp(-((t - np.pi) / 0.22) ** 2) * 0.22
         return np.stack([x, y + tip], 1)
+    if kind == 'celtis':  # nettle tree: narrow, wider near the stem, long drawn-out tip
+        r = 0.5 * (1 - 0.10 * np.cos(t))
+        x, y = r * np.sin(t) * 0.62, -r * np.cos(t)
+        return np.stack([x + 0.05 * y, y + np.exp(-((t - np.pi) / 0.16) ** 2) * 0.30], 1)
+    if kind == 'prunus':  # cherry plum: small plain oval
+        return np.stack([0.5 * np.sin(t) * 0.60, -0.5 * np.cos(t)], 1)
+    if kind == 'quercus':  # English oak: long, narrow at the stem, round lobes
+        y = -np.cos(t)
+        w = (0.20 + 0.12 * y) * (1 + 0.32 * np.cos(y * 11)) * np.abs(np.sin(t)) ** 0.7 * 1.25
+        return np.stack([np.sign(np.sin(t)) * w, 0.5 * y], 1)
+    if kind == 'aesculus':  # horse chestnut: seven leaflets like a hand
+        lobes = np.abs(np.cos(3.5 * (t - np.pi))) ** 1.1
+        r = (0.10 + 0.42 * lobes) * (1 - 0.55 * np.exp(-(np.minimum(t, 2 * np.pi - t) / 0.8) ** 2))
+        return np.stack([r * np.sin(t), -r * np.cos(t)], 1)
+    if kind == 'acer':  # Norway maple: five wide lobes, shallow bays
+        lobes = np.abs(np.cos(2.5 * (t - np.pi))) ** 1.6
+        r = (0.33 + 0.20 * lobes) * (1 - 0.40 * np.exp(-(np.minimum(t, 2 * np.pi - t) / 0.4) ** 2))
+        return np.stack([r * np.sin(t) * 1.08, -r * np.cos(t)], 1)
     # plane tree: five pointed lobes
     lobes = np.maximum(0, np.cos(2.5 * (t - np.pi))) ** 1.3
     r = (0.24 + 0.36 * lobes) * (1 - 0.35 * np.exp(-(np.minimum(t, 2 * np.pi - t) / 0.5) ** 2))
     return np.stack([r * np.sin(t), -r * np.cos(t)], 1)
+
+
+LEAF_SIZE = {'tilia': 1.0, 'celtis': 1.15, 'prunus': 0.95, 'quercus': 1.25, 'aesculus': 2.0, 'acer': 1.35}
 
 
 def leaves(name, kind, colour, count, seed):
@@ -253,7 +274,7 @@ def leaves(name, kind, colour, count, seed):
         t = rng.uniform(0.25, 1.05)
         spots.append((a[0] + (b[0] - a[0]) * t + rng.normal(0, 70), a[1] + (b[1] - a[1]) * t + rng.normal(0, 60)))
     for i, (x, y) in enumerate(spots):
-        size = s * rng.uniform(0.055, 0.085) * (1.15 if kind != 'tilia' else 1)
+        size = s * rng.uniform(0.055, 0.085) * LEAF_SIZE.get(kind, 1.15)
         x, y = np.clip([x, y], size * 0.62, s - size * 0.62)
         ang = np.arctan2(x - s / 2, -(y - s * 0.62)) + rng.normal(0, 0.5)
         c, q = np.cos(ang), np.sin(ang)
@@ -276,6 +297,26 @@ def leaves(name, kind, colour, count, seed):
     write(name, 'Normal', normal_from(h, 3.0), 'jpg')
     one = np.ones((s // 4, s // 4))
     write(name, 'ORM', np.dstack([one, one * 0.62, one * 0]), 'png')
+
+
+def bark(name, colour, seed):
+    """Smooth barks, drawn: the grey of the nettle tree with fine wrinkles, the red-brown of the cherry plum with its rings."""
+    s = 512
+    y, x = np.mgrid[0:s, 0:s] / s
+    big, fine = noise(s, 2.4, seed), noise(s, 1.0, seed + 1)
+    if name == 'Bark_Prunus':
+        rings = noise(s, 1.6, seed + 2)
+        wide = np.mean([np.roll(rings, k, 1) for k in range(-32, 33, 2)], axis=0)  # stretched round the trunk
+        rings = np.clip((wide - wide.mean()) / wide.std() * 0.6 - 0.35, 0, 1)
+        height = 0.5 * fine + 0.5 * rings
+        tone = 0.72 + 0.35 * big + 0.45 * rings
+    else:
+        wave = 0.5 + 0.5 * np.sin(2 * np.pi * (10 * x + 1.5 * big + 0.25 * np.sin(2 * np.pi * 3 * y)))
+        height = 0.6 * fine + 0.4 * wave ** 6
+        tone = 0.70 + 0.45 * big + 0.12 * fine - 0.10 * wave ** 6
+    write(name, 'BaseColor', rgb(colour) * tone[..., None], 'jpg')
+    write(name, 'Normal', normal_from(height, 3.0), 'jpg')
+    write(name, 'ORM', np.dstack([0.75 + 0.25 * height, 0.82 + 0.1 * fine, 0 * fine]), 'jpg')
 
 
 def font(px):
@@ -619,6 +660,14 @@ SPECIAL = {
     'Facade_Trim': (trim, 2.0),
     'Leaves_Tilia': (lambda: leaves('Leaves_Tilia', 'tilia', '#4d7030', 300, 5), 1.0),
     'Leaves_Platanus': (lambda: leaves('Leaves_Platanus', 'platanus', '#64813a', 210, 8), 1.0),
+    'Leaves_Celtis': (lambda: leaves('Leaves_Celtis', 'celtis', '#55732f', 330, 21), 1.0),
+    'Leaves_Acer': (lambda: leaves('Leaves_Acer', 'acer', '#4f7a2c', 210, 22), 1.0),
+    'Leaves_Acer_Red': (lambda: leaves('Leaves_Acer_Red', 'acer', '#4a2329', 210, 23), 1.0),
+    'Leaves_Aesculus': (lambda: leaves('Leaves_Aesculus', 'aesculus', '#45692a', 130, 24), 1.0),
+    'Leaves_Quercus': (lambda: leaves('Leaves_Quercus', 'quercus', '#4b6a2e', 300, 25), 1.0),
+    'Leaves_Prunus': (lambda: leaves('Leaves_Prunus', 'prunus', '#57262f', 330, 26), 1.0),
+    'Bark_Celtis': (lambda: bark('Bark_Celtis', '#8b8983', 31), 1.0),
+    'Bark_Prunus': (lambda: bark('Bark_Prunus', '#5b4038', 34), 1.0),
     'Stop_Sign': (lambda: sign('Stop_Sign'), 1.2),
 }
 

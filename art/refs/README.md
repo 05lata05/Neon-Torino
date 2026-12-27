@@ -21,7 +21,35 @@ outlines in `Santuario/` and `Stadio_Grande_Torino/` are generated from OpenStre
 | Around the stadium | OpenStreetMap only (fences and gates 815706800-815710511, Piazzale Grande Torino 48053304): photos of gates and turnstiles welcome |
 | School of Management and Economics | category [Palazzo dei Poveri Vecchi di Torino](https://commons.wikimedia.org/wiki/Category:Palazzo_dei_Poveri_Vecchi_di_Torino) of Wikimedia Commons (174 pictures: fronts, air views, hall, corridors, cistern, Nuovo Polo, lecture room, library, and C. Caselli's drawings of 1883 at 1:200: plans, elevations, sections); storeys and seats of the rooms from the pages of the [school](https://www.sme.unito.it). No plan of the Nuovo Polo or of today's upper floors was found: they are invented |
 | Parco Rignon, Villa Amoretti | [Villaamoretti](https://commons.wikimedia.org/wiki/File:Villaamoretti.jpg), [Villa Amoretti](https://commons.wikimedia.org/wiki/File:Villa_Amoretti.jpg), [Villa Amoretti WLM 2022](https://commons.wikimedia.org/wiki/File:Villa_Amoretti_WLM_2022_4.jpg) 1 to 6 (gates, avenue, Centro d'incontro, Arancera), [passage to the library](https://commons.wikimedia.org/wiki/File:Passaggio_da_edificio_Villa_Amoretti_a_sede_nuova_-_esterno.jpg), [Biblioteca Villa Amoretti](https://commons.wikimedia.org/wiki/File:Biblioteca_Villa_Amoretti.jpg) (oval window); S. Fiore, "La villa degli Amoretti nel parco Rignon", [Atti e Rassegna Tecnica, April 1980](https://digit.biblio.polito.it/secure/5826/1/Atti%20e%20Rassegna%20Tecnica%201980_comp%20-%20Aprile.pdf); aerial photos: Regione Piemonte 2010, Geoportale Nazionale 2012 |
+| Cars (features of the class only, no real shape copied) | first photo of the Italian Wikipedia pages [Fiat 500 (2007)](https://it.wikipedia.org/wiki/Fiat_500_(2007)), [Fiat Panda (1980)](https://it.wikipedia.org/wiki/Fiat_Panda_(1980)), [Dacia Duster](https://it.wikipedia.org/wiki/Dacia_Duster), [Jeep Avenger](https://it.wikipedia.org/wiki/Jeep_Avenger), looked at after the first version. No ready-made car was found that is realistic, without brands and clearly free |
 | Stops, shelter, bins, traffic lights | [category Tram stops in Turin](https://commons.wikimedia.org/wiki/Category:Tram_stops_in_Turin), the photos of the Santuario |
+
+Measured in Unreal on a flat test track (0-100 km/h / top speed, kept at about 0.6 of the real times): City_Square 8.6 s / 149,
+Retro 7.5 / 153, Chic 8.5 / 156, Supermini 7.0 / 171, Crossover 6.4 / 178, Offroad 6.2 / 192, Old_4x4 10.7 / 127; the older ones:
+Hatchback 6.2 / 198, City_Tall 8.0 / 182, SUV 6.0 / 206, Police 4.7 / 235.
+
+## Cars and trees: figures
+
+Which cars (registrations of the whole of Italy: no table by model was found for Turin or Piedmont):
+[Motor1, the 50 best sellers of 2025](https://it.motor1.com/news/783280/auto-piu-vendute-italia-anno-2025/),
+[alVolante, the rankings 2012-2025](https://www.alvolante.it/news/2012-2025-classifica-auto-che-hanno-dominato-il-mercato-400911).
+The models stand for a class; the car whose published sizes and figures were used is named here only as the source.
+
+| Model | Published figures of | Read on |
+|---|---|---|
+| `SM_Car_City_Square` | Fiat Panda 1.0 Hybrid (first in Italy every year): 1055 kg, 70 hp, 92 Nm, 0-100 in 14.7 s, 155 km/h, front-wheel drive | autotijd.be |
+| `SM_Car_Retro` | Fiat 500 1.2: 865 kg, 69 hp, 102 Nm, 12.9 s, 160 km/h, front | auto-data.net |
+| `SM_Car_Chic` | Lancia Ypsilon 1.2: 940 kg, 69 hp, 102 Nm, 14.5 s, 163 km/h, front | autotijd.be |
+| `SM_Car_Supermini` | Dacia Sandero TCe 90: 1127 kg, 91 hp, 160 Nm, 11.7 s, 178 km/h, front | autotijd.be |
+| `SM_Car_Crossover` | Jeep Avenger 1.2: 1255 kg, 100 hp, 205 Nm, 10.6 s, 184 km/h, front | autotijd.be |
+| `SM_Car_Offroad` | Dacia Duster TCe 150 4x4: 149 hp, 250 Nm, 10.4 s, 198 km/h, all wheels; weight not found, estimated | autotijd.be |
+| `SM_Car_Old_4x4` | Fiat Panda 4x4 of 1983: 740 kg, 48 hp, 69 Nm, 18.2 s, 133 km/h, all wheels | [Wikipedia](https://it.wikipedia.org/wiki/Fiat_Panda_(1980)) |
+
+Trees: City of Turin, [Bilancio arboreo 2011-2016](https://risorse.comune.torino.it/amministrazionetrasparente/bm~doc//bilancio-arboreo-2011-2016.pdf)
+(2013 census, 48,419 street trees of the whole city, by species); E. Presutti, thesis, Politecnico di Torino 2025-26,
+[webthesis 40973](https://webthesis.biblio.polito.it/40973/1/tesi.pdf) (species of corso Orbassano, Sebastopoli, Siracusa, Cosenza and via
+De Canal). The tree-by-tree dataset of the city ([Alberate](https://aperto.comune.torino.it/dataset/alberate), CC BY) could not be
+downloaded: with it every tree could have its real species.
 
 Still missing, for whoever walks in Santa Rita with a phone: a bench, a toret, a lamp of a side street, a GTT bus, shop
 fronts, all with something of known size next to them.

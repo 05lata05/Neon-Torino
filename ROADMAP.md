@@ -93,6 +93,7 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
 - [x] Data export for real signs of mapped Santa Rita shops and venues
 - [x] Real shop and venue signs in C++: a board with the real name on the facade facing the nearest street, colour by category (~1)
 - [x] Street scene from OpenStreetMap: parked cars on the sides where one can park, zebra crossings, blue lines, traffic lights, toret, containers, railings → `unreal/import/santa_rita_scatter.json` (`tools/street_scene.py`) (~1)
+- [x] Trees by species: known streets from a study of Santa Rita, the others with the shares of the city's census (`tools/street_scene.py`, `City/CityProps`) (~0.5)
 - [x] Street scene in C++ (`City/StreetScene`): reads that file and draws the models of `art/ASSETS.md` (~0.5)
 - [ ] Check the signs in Unreal (right wall, readable from the street) and fix them (local) (needs review) (~1)
 
@@ -128,6 +129,8 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [x] GTT trams 4 and 10 on the real tracks in C++: rails drawn from `santa_rita_data.json`, Hitachi series 8000 shape (5 modules, 28 m, doors on the right, yellow and blue), stops, braking for obstacles (rules from the browser game's `src/entities/trams.js`) (~1)
 - [ ] Try the trams in Unreal and fix them, mesh slots and doors included (local) (~1)
 - [x] Menu at the start and with Esc or F1 (needs review): sound, radio, graphics quality, full screen, language, keys and jobs explained, quit (`Player/GameMenu`) (~0.5)
+- [x] Every model of car drives its own way (needs review): weight, engine, top speed, driven wheels, grip, brakes and steering in `DefaultGame.ini` (`Player/CarSpecs`), seven more cars in traffic, parking places and races (~1.5)
+- [ ] Import the new cars and trees and drive them in the city (local) (~0.5)
 - [x] Damage of the player's car (needs review): crashes take power from the engine, which smokes (`Player/CarHandling`, `Player/CarSmoke`) (~0.7)
 - [x] A mechanic (green light) mends a damaged car for money; long slides are paid (needs review) (~0.7)
 - [ ] Dents and broken glass; jumps rewarded (local) (~1)

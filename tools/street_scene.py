@@ -14,15 +14,20 @@ distance from the axis (metres) on the right, on the left (0: no room)], nodes o
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
 (blue lines), rows of trees and their genus when mapped, position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
+From other sources (links in art/refs/README.md): the species of the rows of a few streets (STREET_TREES, a thesis on Santa Rita's
+trees); elsewhere rows without a genus take one species each, drawn with the shares of the city's street trees (CITY_TREES, 2013
+census), planes along the main roads (class P): real shares, invented places. How often each car is parked: Traffic in
+unreal/NeonTorino/Config/DefaultGame.ini, [/Script/NeonTorino.CarSpecs], the same as the traffic's.
 From art/placements.json: what the art track puts in the places it models (`props`), instead of the generated trees.
 Invented details: street lamps every 26 m on alternate sides where none is mapped; trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
-model's size; rows without a genus are plane trees along the main roads (class P), limes elsewhere; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
+model's size; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
 2.6 m side by side); the distance from the kerb (half on it in streets narrower than 9 m); cars in car parks in rows; crossings are zebras 3 m long as wide as the
 road of the export; two light poles per direction on wide roads; dashed lines between the lanes, 3 m every 7.5 m; railings at the crossings with lights on wide roads.
 """
 import json
 import math
 import random
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -35,13 +40,29 @@ SCENE = ROOT / 'data' / 'santa_rita_street_scene.json'
 REMOVED = ROOT / 'data' / 'removed_buildings.json'
 PLACES = ROOT / 'art' / 'placements.json'
 SCATTER = ROOT / 'unreal' / 'import' / 'santa_rita_scatter.json'
+CONFIG = ROOT / 'unreal' / 'NeonTorino' / 'Config' / 'DefaultGame.ini'
 GAMEPLAY = ROOT / 'unreal' / 'import' / 'santa_rita_data.json'
 WIDTH = {'P': 15, 'S': 11, 'T': 9, 'V': 5, 'X': 8, 'R': 7.5}  # RW of tools/export_gltf.mjs
 MIN_STREET = 7.5  # the same as in tools/export_gltf.mjs
 TAKEN = 0.82
 LAMP_STEP = 26.0  # metres between two street lamps along the street
-CARS = (['SM_Car_Hatchback'] * 9 + ['SM_Car_City_Tall'] * 7 + ['SM_Car_SUV'] * 6)
 PAINTS = ['Paint_White'] * 6 + ['Paint_Silver'] * 6 + ['Paint_Black'] * 5 + ['Paint_Blue'] * 3 + ['Paint_Red'] * 2 + ['Paint_Teal']
+
+TREES = {  # genus: models
+    'Tilia': ['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B'], 'Platanus': ['SM_Tree_Platanus_A', 'SM_Tree_Platanus_B'],
+    'Celtis': ['SM_Tree_Celtis_A', 'SM_Tree_Celtis_B'], 'Acer': ['SM_Tree_Acer_A'], 'Acer red': ['SM_Tree_Acer_B'],
+    'Aesculus': ['SM_Tree_Aesculus_A'], 'Quercus': ['SM_Tree_Quercus_A'], 'Prunus': ['SM_Tree_Prunus_A']}
+CITY_TREES = {'Platanus': 30.0, 'Tilia': 19.35, 'Celtis': 10.59, 'Acer': 10.36, 'Aesculus': 6.11, 'Prunus': 4.08}  # % of Turin's
+STREET_TREES = {  # street: species, and the one between the two carriageways if another
+    'Corso Orbassano': ('Tilia', None), 'Corso Sebastopoli': ('Celtis', None), 'Corso Siracusa': ('Platanus', None),
+    'Corso Cosenza': ('Acer red', 'Quercus'), 'Via Bernardo De Canal': ('Celtis', None), 'Corso Unione Sovietica': ('Platanus', None)}
+
+
+def car_shares():
+    """{model: how often it is seen}, from the game's own table of cars."""
+    lines = re.findall(r'^\+Cars=\((.*)\)', CONFIG.read_text(encoding='utf-8'), re.M)
+    shares = {re.search(r'Name="(\w+)"', x)[1]: float(re.search(r'Traffic=([\d.]+)', x)[1]) for x in lines}
+    return {k: v for k, v in shares.items() if v > 0}
 
 
 def gameplay():
@@ -317,8 +338,29 @@ def layout(scene):
     trunks = Grid()
     for t in game['streetFurniture']['trees']:
         trunks.add(t['position'], 2.0)
-    for genus, pts in scene['treeRows']:
+    named = [(graph['nodes'][i], graph['nodes'][j], graph['streets'][k]['name']) for i, j, k in graph['edges']
+             if graph['streets'][k]['name'] in STREET_TREES]
+
+    def known(p):
+        """The species of the street this tree stands in, if a source gives it."""
+        near = [(seg_dist(p, a, b), a, b, name) for a, b, name in named]
+        d, a, b, name = min(near, default=(99, None, None, None))
+        if d > 22:
+            return None
+        sides, middle = STREET_TREES[name]
+
+        def side(a, b):
+            return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        along = (b[0] - a[0], b[1] - a[1])
+        for e, u, v, other in near:  # a carriageway of the same street on the other side: this is the middle
+            same = 1 if (v[0] - u[0]) * along[0] + (v[1] - u[1]) * along[1] > 0 else -1
+            if middle and other == name and e < 22 and side(u, v) * same * side(a, b) < 0:
+                return middle
+        return sides
+    for number_, (genus, pts) in enumerate(scene['treeRows']):
         run = 1.0
+        own = random.Random(number_)  # one species for the whole row
+        drawn = own.choices(list(CITY_TREES), list(CITY_TREES.values()))[0]
         for a, b in zip(pts, pts[1:]):
             length = math.dist(a, b)
             if length < 0.3:
@@ -340,12 +382,13 @@ def layout(scene):
                     continue
                 trunks.add(p, 1.5)
                 cars.add(p, 0.35)
-                plane = genus == 'Platanus' or (not genus and main)
-                tree = ('SM_Tree_Platanus_A' if plane else rnd.choice(['SM_Tree_Tilia_A', 'SM_Tree_Tilia_B']), p, rnd.uniform(0, 6.283),
-                        rnd.uniform(0.75, 1.15))
+                species = genus if genus in TREES else known(p) or ('Platanus' if main else drawn)
+                tree = (own.choice(TREES[species]), p, rnd.uniform(0, 6.283), rnd.uniform(0.75, 1.15))
                 if not dressed(p):
                     put(*tree)
             run -= length
+
+    models = car_shares()
 
     def park(p, angle, n, length, front_free=None):
         ends = [(p[0] + math.cos(angle) * k, p[1] + math.sin(angle) * k) for k in (-1.35, 0, 1.35)]
@@ -356,7 +399,7 @@ def layout(scene):
         for e in ends:
             cars.add(e, 0.86)
         if rnd.random() < TAKEN:
-            put(rnd.choice(CARS) + '|' + rnd.choice(PAINTS), (p[0] + rnd.gauss(0, 0.06), p[1] + rnd.gauss(0, 0.06)),
+            put(rnd.choices(list(models), list(models.values()))[0] + '|' + rnd.choice(PAINTS), (p[0] + rnd.gauss(0, 0.06), p[1] + rnd.gauss(0, 0.06)),
                 angle + rnd.gauss(0, 0.018) + (math.pi if rnd.random() < 0.12 and length < 4 else 0))
         return True
 

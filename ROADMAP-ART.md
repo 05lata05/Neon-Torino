@@ -48,6 +48,7 @@ Goal: the street feels like Turin. Each asset at detail **S/M** (`art/ASSETS.md`
 - [x] `SM_Lamp_Turin_A`, the street lamp of Santa Rita's streets (~1)
 - [x] `SM_GTT_StopPole` and `SM_GTT_TramShelter` (~1.5)
 - [x] Trees: `SM_Tree_Tilia_A/B` (lime) and `SM_Tree_Platanus_A` (plane), with leaf cards and a trunk collision (~2)
+- [x] More street trees (needs review), from the city's census: nettle tree, maples, horse chestnut, upright oak, cherry plum, second plane (~2)
 - [x] More of Turin's streets: `SM_Toret`, `SM_Barrier_Turin`, `SM_Bollard_Stone`, `SM_Dumpster`, `SM_Lamp_Turin_B` (~1)
 - [ ] ⇄ Code puts them in the `CityProps` mesh slots (needs review)
 
@@ -73,6 +74,7 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [ ] ⇄ Code places them in place of the generated volumes (needs review)
 
 ## A6 · Vehicles and people
+- [x] The cars most common in Turin (needs review): seven classes from the registration figures (tall city car, round three-door, elegant five-door, supermini, crossover, family 4x4, 1980s 4x4), no brands (~4)
 - [x] Three city cars of typical Italian shapes, **no real brands or logos** (~4)
 - [x] GTT bus (no ad wraps from real brands) (~2)
 - [x] Pedestrians: simple low-poly people in three meshes (trunk, leg, arm) that the code animates; MetaHuman stays the choice for characters seen up close (~0.5)

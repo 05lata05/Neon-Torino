@@ -19,7 +19,9 @@
 // missing too, the placeholder shapes above are drawn. Art models are placed by their contract pivot and front
 // (+X): lamps with the arm, benches with the seat, stop poles with the sign and bins with the opening towards the
 // nearest street, shelters with the open side towards the track. Trees pick their species from the OSM `genus`
-// when mapped (TreeSpecies, Tilia first: it is the default for untagged trees and for genera without a model),
+// when mapped (TreeSpecies, Tilia first: it is the default for genera without a model); trees without a genus take
+// one species for every block of 100 m, drawn with the shares of the city's street trees (2013 census, links in
+// art/refs/README.md: the shares are real, which block has which species is invented),
 // a variant per tree with the seeded random, and a scale of 0.7–1.2. Invented: the bins' facing.
 #pragma once
 
@@ -41,6 +43,10 @@ struct FCityTreeSpecies
 	// OSM `genus` value, compared without case (Tilia, Platanus…)
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props")
 	FString Genus;
+
+	// how many of the trees without a genus are of this species, against the others
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props")
+	float Share = 0.f;
 
 	// asset names looked up under /Game/Art when Meshes is empty
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props")
@@ -69,7 +75,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props")
 	bool bShopSigns = true;
 
-	// the first entry is the default species (lime, the most common in Santa Rita)
+	// the first entry is the default species
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props|Meshes")
 	TArray<FCityTreeSpecies> TreeSpecies;
 

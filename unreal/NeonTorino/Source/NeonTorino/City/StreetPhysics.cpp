@@ -16,6 +16,7 @@
 #include "Components/SphereComponent.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "PhysicsEngine/BodySetup.h"
+#include "Player/CarSpecs.h"
 #include "Transit/CarModels.h"
 
 AStreetPhysics::AStreetPhysics()
@@ -91,7 +92,8 @@ void AStreetPhysics::Free(UInstancedStaticMeshComponent* From, int32 Index, cons
 			Slippery->Restitution = 0.05f;
 		}
 		Body->SetPhysMaterialOverride(Slippery);
-		const FCarModel& Car = CarModels::Get(CarModels::ByName(From->GetStaticMesh()->GetName()));
+		const int32 Model = CarModels::ByName(From->GetStaticMesh()->GetName());
+		const FCarModel& Car = CarModels::Get(Model);
 		for (int32 k = 0; k < 4; ++k)
 		{
 			USphereComponent* Wheel = NewObject<USphereComponent>(this);
@@ -103,7 +105,7 @@ void AStreetPhysics::Free(UInstancedStaticMeshComponent* From, int32 Index, cons
 			Wheel->RegisterComponent();
 			Wheel->WeldTo(Body);
 		}
-		Body->SetMassOverrideInKg(NAME_None, Thing.Mass);
+		Body->SetMassOverrideInKg(NAME_None, UCarSpecs::Of(Model).Mass > 0.f ? UCarSpecs::Of(Model).Mass : Thing.Mass);
 	}
 	Body->SetSimulatePhysics(true);
 	Bodies.Add(Body);

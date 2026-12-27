@@ -30,7 +30,7 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
 - `scripts/import_art.py`: editor script that imports the art track's Blender exports (`art/exports/<Category>/SM_*.fbx`
   and `art/textures/<Set>/T_<Set>_<Map>.png`) into `/Game/Art/` with fixed settings: scale 1, files already in Unreal's axes,
   collision from the `UCX_` meshes, normal maps with the green channel flipped, ORM as linear masks, one material
-  instance `MI_<Set>` per texture set from the master `/Game/Art/Materials/M_ArtPBR`, put on the matching mesh
+  instance `MI_<Set>` per texture set from the master `/Game/Art/Materials/M_ArtPBR` (the paint of the cars, `MI_Paint_*_Car`, from `M_ArtCarPaint`: the same under clear varnish), put on the matching mesh
   slots. The Output Log lists the names that break `art/ASSETS.md` and the size in metres of every mesh. Run it after
   `git lfs pull`; it re-imports only the files that changed. The name rules are in `scripts/art_contract.py`
   (tested by `tests/test_art_contract.py`). Written without Unreal: not tried in the editor yet (box ⇄ A0).
@@ -124,6 +124,7 @@ settings in the Details panel):
 | `Player/CarHandling` | how the player's car drives | numbers in `NeonTorino/Config/DefaultGame.ini` |
 | `City/CityPeople` | people on the sidewalks | `NumPeople` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against three cars; money | rewards, speeds for times and medals |
+| `Player/CarSpecs` | how each model of car drives (weight, engine, top speed, driven wheels, grip, brakes, steering) and how often it is seen | `[/Script/NeonTorino.CarSpecs]` in `NeonTorino/Config/DefaultGame.ini` |
 | `Player/CarGarage` | the player's garage: a green ring, `B` puts the car away, `1`–`6` on foot takes one out | place (top of the .cpp), radius |
 | `Player/RaceRivals` | the three other cars of a street race | grip in the bends, brakes (top of the .cpp); their speeds are in `DeliverySystem` |
 | `Player/PropertySystem` | eight invented businesses to buy with B (blue discs, gold once bought) that earn while you play | how fast they pay back, how much the till holds |
