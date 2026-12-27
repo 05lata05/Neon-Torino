@@ -9,6 +9,7 @@
 #include "CityActivities.h"
 #include "PropertySystem.h"
 #include "RaceRivals.h"
+#include "StuntRamps.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
@@ -403,6 +404,15 @@ void AStreetHud::DrawHUD()
 		if (Deliveries->WasRepaired())
 		{
 			Say(FString::Printf(TEXT("%s  -\u20AC %d"), bItalian ? TEXT("Auto riparata") : TEXT("Car mended"), -Deliveries->GetExtra()), ADeliverySystem::MechanicColour());
+		}
+		else if (Deliveries->GetJump() > 0.f)
+		{
+			FString Which;
+			if (TActorIterator<AStuntRamps> Ramps(GetWorld()); Ramps && Ramps->GetDone() > 0)
+			{
+				Which = FString::Printf(TEXT("  (%s %d/%d)"), bItalian ? TEXT("rampe") : TEXT("ramps"), Ramps->GetDone(), Ramps->GetNum());
+			}
+			Say(FString::Printf(TEXT("%s %.0f m!  +\u20AC %d%s"), bItalian ? TEXT("Salto di") : TEXT("Jump:"), Deliveries->GetJump(), Deliveries->GetExtra(), *Which), FLinearColor(1.f, 0.7f, 0.2f));
 		}
 		else if (Deliveries->GetExtra() > 0)
 		{

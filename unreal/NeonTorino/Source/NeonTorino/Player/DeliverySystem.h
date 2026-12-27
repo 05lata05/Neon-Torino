@@ -106,6 +106,8 @@ public:
 	int32 GetRepairPrice() const { return RepairPrice; }
 	// what was just paid (repair, below zero) or won (slide), shown for a few seconds; 0: nothing
 	int32 GetExtra() const { return ExtraTime > 0.f ? Extra : 0; }
+	// metres of the jump that was paid; 0: it was not a jump
+	float GetJump() const { return ExtraTime > 0.f ? Jump : 0.f; }
 	bool WasRepaired() const { return ExtraTime > 0.f && bRepaired; }
 	static FLinearColor MechanicColour() { return FLinearColor(0.2f, 1.f, 0.35f); }
 
@@ -198,6 +200,7 @@ private:
 	FString MechanicStreet;
 	float ExtraTime = 0.f, MechanicPause = 0.f;
 	int32 RepairPrice = 0, Extra = 0;
+	float Jump = 0.f;
 	int32 Reward = 0, FullFare = 0, Gate = 0, Medal = 0, Money = 0, Deliveries = 0, Fares = 0, Golds = 0, LastResult = 0;
 
 	// a place between Min and Max cm from P, on another street than Not

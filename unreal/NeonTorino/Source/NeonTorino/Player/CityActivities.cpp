@@ -45,6 +45,7 @@ namespace
 		{TEXT("Cento metri alla Torino Nuoto"), TEXT("A hundred metres at Torino Nuoto"), -910.09, 19.04, 0.15, -884.71, 20.03, 0.07, 0, EActivity::Swim, 4, 1.8},
 		{TEXT("Tiri liberi in palestra"), TEXT("Free throws in the gym"), -801.38, -238.72, 7.37, -799.35, -242.88, 10.4, 0, EActivity::Throws},
 		{TEXT("Sauna"), TEXT("Sauna"), 444.93, 714.98, 0.15, 0, 0, 0, 15, EActivity::Sauna},
+		{TEXT("Cinque rigori al Filadelfia"), TEXT("Five penalties at the Filadelfia"), 900.18, 973.90, 0.06, 895.33, 983.78, 1.16, 0, EActivity::Penalties},
 	};
 
 	FVector From(const FPlace& P) { return FVector(P.East, P.South, P.Up) * 100.0; }
@@ -102,8 +103,6 @@ void ACityActivities::BeginPlay()
 		LightRing::Build(*Rings[i], 60.f);
 		Rings[i]->SetMaterial(0, LightRing::Light(this, FLinearColor(0.1f, 1.f, 0.75f), 0.f));
 	}
-	const FPlace& Goal = Places[int32(EActivity::Penalties)];
-	Keeper->SetWorldLocationAndRotation(FVector(Goal.ToEast * 100, Goal.ToSouth * 100 + 40, Goal.Up * 100), FRotator(0.f, (From(Goal) - To(Goal)).Rotation().Yaw, 0.f));
 	KeeperBody.Build(this, Keeper, 1, 0.f);
 	Keeper->SetVisibility(false, true);
 	Flame->SetWorldLocation(To(Places[int32(EActivity::Candle)]));
@@ -210,6 +209,12 @@ bool ACityActivities::Press()
 	if (AController* Eyes = Player->GetController())
 	{
 		Eyes->SetControlRotation(FRotator(KindOf(Now) == EActivity::Dive ? -25.f : -8.f, Yaw, 0.f));
+	}
+	if (KindOf(Now) == EActivity::Penalties)
+	{
+		const FPlace& Goal = Places[int32(Now)];
+		const FVector Out = (From(Goal) - To(Goal)).GetSafeNormal2D();
+		Keeper->SetWorldLocationAndRotation(FVector(Goal.ToEast, Goal.ToSouth, Goal.Up) * 100 + Out * 40, FRotator(0.f, Out.Rotation().Yaw, 0.f));
 	}
 	Keeper->SetVisibility(KindOf(Now) == EActivity::Penalties, true);
 	return true;

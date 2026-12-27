@@ -188,19 +188,78 @@ int32 UCarHandling::TakeDrift()
 	return Prize;
 }
 
+float UCarHandling::TakeJump(FVector& From)
+{
+	const float Metres = JumpMetres;
+	JumpMetres = 0.f;
+	From = TookOff;
+	return Metres;
+}
+
+bool UCarHandling::OnGround() const
+{
+	bool bAny = false;
+	for (int32 k = 0; k < Move->GetNumWheels(); ++k)
+	{
+		bAny |= Move->GetWheelState(k).bInContact;
+	}
+	return bAny;
+}
+
+void UCarHandling::Shake(float Strength, float Seconds) const
+{
+	// Unreal sends it to a controller only when that is what the player holds
+	if (APlayerController* Hands = Cast<APlayerController>(Car->GetController()))
+	{
+		Hands->PlayDynamicForceFeedback(FMath::Clamp(Strength, 0.f, 1.f), Seconds, true, true, true, true);
+	}
+}
+
+void UCarHandling::Jump(float Dt)
+{
+	const FVector Place = Car->GetActorLocation();
+	if (!OnGround())
+	{
+		if (AirTime == 0.f)
+		{
+			TookOff = Place;
+		}
+		AirTime += Dt;
+		LandedFor = 0.f;
+		bLanded = false;
+	}
+	else if (AirTime > 0.f)
+	{
+		if (!bLanded)
+		{
+			bLanded = true;
+			JumpEnd = Place;
+			if (AirTime > 0.25f)
+			{
+				Shake(AirTime * 0.8f, 0.25f);
+			}
+		}
+		// it counts when the car is still on its wheels and moving a moment later
+		if ((LandedFor += Dt) > 0.5f)
+		{
+			const float Metres = float(FVector::Dist2D(TookOff, JumpEnd)) * 0.01f;
+			if (AirTime > 0.45f && Metres > 5.f && Metres < 120.f && Car->GetActorUpVector().Z > 0.7 && Car->GetVelocity().Size2D() > 200.0)
+			{
+				JumpMetres = Metres;
+			}
+			AirTime = LandedFor = 0.f;
+		}
+	}
+}
+
 void UCarHandling::Slide(float Dt)
 {
 	const FVector Velocity = Car->GetVelocity();
 	const float Speed = float(Velocity.Size2D());
 	const float Ahead = float(FVector::DotProduct(Velocity, Car->GetActorForwardVector()));
 	const float Across = float(FMath::Abs(FVector::DotProduct(Velocity, Car->GetActorRightVector())));
-	bool bOnGround = false;
-	for (int32 k = 0; k < Move->GetNumWheels(); ++k)
-	{
-		bOnGround |= Move->GetWheelState(k).bInContact;
-	}
 	// sideways by more than 15 degrees or so, at more than 30 km/h, still going forwards
-	if (bOnGround && Speed > 830.f && Ahead > 0.f && Across > Speed * 0.26f)
+	if (OnGround() && Speed > 830.f && Ahead > 0.f && Across > Speed * 0.26f)
 	{
 		DriftTime += Dt;
 		DriftPause = 0.f;
@@ -284,6 +343,8 @@ void UCarHandling::Crash(float Dt)
 	{
 		Health = FMath::Max(0.f, Health - (Lost - CrashFrom) * CrashHarm);
 		Drift = DriftTime = DriftPause = 0.f; // a slide into a wall is worth nothing
+		AirTime = LandedFor = 0.f;			   // nor is a jump
+		Shake(0.3f + Lost * 0.06f, 0.15f + Lost * 0.02f);
 		SetEngine();
 		const FVector Push = (Now - Before).GetSafeNormal2D();
 		const FBox Felt = Struck(Push);
@@ -383,6 +444,11 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 
 	Crash(Dt);
 	Slide(Dt);
+	Jump(Dt);
+	if (OnGrass > 1 && Kmh > 20.f)
+	{
+		Shake(0.12f + Kmh * 0.001f, 0.1f); // the lawn under the wheels
+	}
 	Smoke(Dt);
 
 	// the view widens with speed

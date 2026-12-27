@@ -85,3 +85,7 @@ The study, with what is known and what is missing: [Piazza_Armi/STUDY.md](Piazza
 
 The studies, with sources, what is known and what is missing: [Aquatica/STUDY.md](Aquatica/STUDY.md),
 [Piscina_Sebastopoli/STUDY.md](Piscina_Sebastopoli/STUDY.md), [Torino_Nuoto/STUDY.md](Torino_Nuoto/STUDY.md). Photographs were only looked at.
+
+## Stadio Filadelfia
+
+The study, with sources, what is known and what is missing: [Filadelfia/STUDY.md](Filadelfia/STUDY.md). Drawings and photographs were only looked at.

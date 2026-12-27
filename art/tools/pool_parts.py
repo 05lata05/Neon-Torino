@@ -314,8 +314,9 @@ def place(name, frame, world, hides, landmarks, opening, instead, lamps, keep=()
     path.write_text(json.dumps(old, indent=2) + '\n', encoding='utf-8')
 
 
-def run(args, a, ways, ground, views, short, put):
-    """Checks the ways, writes the files, draws the pictures. ground: boxes (x0, x1, y0, y1) where the city's ground is at 0."""
+def run(args, a, ways, ground, views, short, put, below=-1.6):
+    """Checks the ways, writes the files, draws the pictures. ground: boxes (x0, x1, y0, y1) where the city's ground is at 0;
+    below: height of the plane under the pictures."""
     print('  ', a.name, sum(len(f.verts) - 2 for f in a.bm.faces), 'triangles,', len(a.ucx), 'collision shapes,', len(a.lamps), 'lamps')
     pala.ROUTES, pala.HX, pala.HY = ways, 1e3, 1e3
     g = Asset('Ground_Check', 'Landmarks', 1)
@@ -334,7 +335,7 @@ def run(args, a, ways, ground, views, short, put):
     if 'none' in args:
         return
     nt.studio((0, 0, 0), (0, -40, 5), 30, sun=(48, 0, 35), ground=False)
-    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -1.6))
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, below))
     for x, y, z, cd, _r in a.lamps:
         lit = bpy.data.lights.new('Lamp', 'POINT')
         lit.energy, lit.shadow_soft_size = cd * 6, 0.3

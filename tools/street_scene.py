@@ -607,6 +607,21 @@ def layout(scene):
             sides.append(best[1])
         if any(sides):
             walks.append([i, j, *sides])
+    # past the edge of the map the city has no streets nor buildings: only the trees stay, as a horizon, and what lines the drawn roads
+    edge = town['clip']
+    west, north, east, south = edge[0] - ox, edge[1] - oy, edge[2] - ox, edge[3] - oy
+    drawn = Grid(16.0)
+    for i, j, _k in graph['edges']:
+        a, b = graph['nodes'][i], graph['nodes'][j]
+        for q in range(int(math.dist(a, b) / 10) + 1):
+            t = min(1.0, q * 10 / max(math.dist(a, b), 0.1))
+            p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            if not (west < p[0] < east and north < p[1] < south):
+                drawn.add(p, 14.0)
+    for key in [k for k in out if not k.startswith('SM_Tree')]:
+        out[key] = [row for row in out[key] if (west < row[0] < east and north < row[1] < south) or not drawn.free(row, 0.0)]
+        if not out[key]:
+            del out[key]
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],
                   angle='degrees from east towards south: direction of the front of the model',
                   walks=walks, lights=[row for place in places for row in place.get('lights', ())],

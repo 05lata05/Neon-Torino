@@ -15,6 +15,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NeonTorinoPawn.h"
 #include "RaceRivals.h"
+#include "StuntRamps.h"
 #include "Transit/CityTraffic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -403,8 +404,21 @@ void ADeliverySystem::MindTheCar(float Dt, const FVector2D& P, const ANeonTorino
 		Extra = Prize;
 		ExtraTime = 3.f;
 		bRepaired = false;
+		Jump = 0.f;
 		Save();
 		UE_LOG(LogDeliveries, Log, TEXT("Slide: %d euros"), Prize);
+	}
+	FVector From;
+	if (const float Metres = Handling ? Handling->TakeJump(From) : 0.f; Metres > 0.f)
+	{
+		TActorIterator<AStuntRamps> Ramps(GetWorld());
+		Extra = FMath::Min(120, FMath::RoundToInt(Metres * 3.f)) + (Ramps ? Ramps->Flown(From, Metres) : 0);
+		Money += Extra;
+		ExtraTime = 4.f;
+		bRepaired = false;
+		Jump = Metres;
+		Save();
+		UE_LOG(LogDeliveries, Log, TEXT("Jump: %.1f m, %d euros"), Metres, Extra);
 	}
 	const bool bNeeded = Handling && Handling->GetHealth() < MechanicFrom;
 	if (bMechanic && (!bNeeded || FVector2D::Distance(P, Mechanic) > 45000.0))
@@ -450,6 +464,7 @@ void ADeliverySystem::MindTheCar(float Dt, const FVector2D& P, const ANeonTorino
 		Handling->Repair();
 		Extra = -RepairPrice;
 		bRepaired = true;
+		Jump = 0.f;
 		ExtraTime = 4.f;
 		Pay(RepairPrice);
 		bMechanic = false;

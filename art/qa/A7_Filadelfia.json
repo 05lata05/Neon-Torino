@@ -1,0 +1,34 @@
+[
+  {
+    "asset": "SM_Filadelfia",
+    "triangles": 63632,
+    "size_blender_m": [
+      198.8,
+      136.398,
+      14.724
+    ],
+    "bottom_m": -0.177,
+    "materials": [
+      "M_Turf_Mown_Light",
+      "M_Turf_Mown_Dark",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Panel_Granata",
+      "M_Chain_Link",
+      "M_Paving_Blocks",
+      "M_Polycarbonate",
+      "M_Seat_Granata",
+      "M_Metal_Grey",
+      "M_Concrete_Fair",
+      "M_Metal_DarkGreen",
+      "M_Concrete_Stadium",
+      "M_Brick_Turin",
+      "M_Paint_Black",
+      "M_Stone_Light",
+      "M_Plaster_Ochre",
+      "M_Glass_Dark",
+      "M_Light_White"
+    ],
+    "collision_boxes": 229
+  }
+]

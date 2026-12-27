@@ -40,8 +40,15 @@ public:
 	float GetDriftTime() const { return DriftTime; }
 	float GetDrift() const { return Drift; }
 	int32 TakeDrift();
+	// a jump that has just ended well: its length in metres and where it began; 0: none
+	float TakeJump(FVector& From);
+	float GetAirTime() const { return AirTime; }
 	// the car has been put somewhere else: the change of speed is not a crash
-	void Forget() { bKnown = false; }
+	void Forget()
+	{
+		bKnown = false;
+		AirTime = LandedFor = 0.f;
+	}
 	// C: behind, far, near, from the bonnet
 	void NextView();
 
@@ -126,12 +133,18 @@ private:
 	float Power = 1.f, Hold = 1.f, Torque = -1.f; // engine left near the top speed; grip; what the engine has been given
 	float Drift = 0.f, DriftTime = 0.f, DriftPause = 0.f; // points, seconds sideways, seconds straight again
 	int32 DriftPrize = 0;
+	float AirTime = 0.f, LandedFor = 0.f, JumpMetres = 0.f; // seconds with no wheel on the ground, seconds back on it, metres
+	FVector TookOff = FVector::ZeroVector, JumpEnd = FVector::ZeroVector;
+	bool bLanded = false;
+	void Jump(float Dt);
+	void Shake(float Strength, float Seconds) const; // the controller in the player's hands
 	float Health = 100.f, NextPuff = 0.f, NextTyre = 0.f;
 	FVector Before = FVector::ZeroVector; // speed at the last tick
 	FBox Struck(const FVector& Push) const; // where the car touches what has just thrown it back; not valid: nothing found
 	TArray<UStaticMeshComponent*> Shell() const; // the body that is seen; the car the game starts with has its glass apart
 	void Crash(float Dt);
 	void Slide(float Dt);
+	bool OnGround() const; // any wheel
 	void Smoke(float Dt);
 	void SetUp(); // brakes, drag, lock: lost every time the vehicle is made again
 	void SetEngine();

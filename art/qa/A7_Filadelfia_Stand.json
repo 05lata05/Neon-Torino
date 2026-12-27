@@ -1,0 +1,37 @@
+[
+  {
+    "asset": "SM_Filadelfia_Stand",
+    "triangles": 60192,
+    "size_blender_m": [
+      20.23,
+      87.8,
+      22.39
+    ],
+    "bottom_m": -3.78,
+    "materials": [
+      "M_Tiles_Grey",
+      "M_Concrete_Fair",
+      "M_Plaster_White",
+      "M_Metal_Grey",
+      "M_Panel_Granata",
+      "M_Glass_Dark",
+      "M_Paint_White",
+      "M_Wood_Bench",
+      "M_Light_White",
+      "M_Road_Paint_White",
+      "M_Seat_Granata",
+      "M_Seat_Grey",
+      "M_Paint_Black",
+      "M_Floor_Resin",
+      "M_Tiles_White",
+      "M_Paint_Blue",
+      "M_Paint_Sky",
+      "M_Tiles_Blue",
+      "M_Water_Pool",
+      "M_Rubber_Black",
+      "M_Paint_Silver",
+      "M_Cloth_Navy"
+    ],
+    "collision_boxes": 431
+  }
+]

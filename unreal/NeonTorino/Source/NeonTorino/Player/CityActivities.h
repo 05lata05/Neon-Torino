@@ -35,6 +35,7 @@ enum class EActivity : uint8
 	SwimNuoto,
 	ThrowsGym,
 	Sauna,
+	PenaltiesFiladelfia,
 	Num
 };
 

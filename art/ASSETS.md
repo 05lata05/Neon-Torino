@@ -61,6 +61,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Marble_Brown`, `M_Glass_Yellow`, `M_Concrete_Fair`, `M_Roof_Copper` | dark marble, yellow panes, light concrete with the marks of the boards, green copper sheets | Madonna delle Rose (A7) | model |
 | `M_Tiles_White`, `M_Tiles_Cream`, `M_Tiles_Grey`, `M_Wood_Glulam` | glazed white tiles, cream edge tiles, grey floor tiles, glued timber | public pools (A7) | model |
 | `M_Tiles_Beige`, `M_Tiles_Navy`, `M_Tiles_Blue`, `M_Floor_Beech` | pale floor tiles, dark blue tiles, light blue tiles, floor of a gym | Piscina Sebastopoli, Torino Nuoto (A7) | model |
+| `M_Seat_Granata`, `M_Panel_Granata`, `M_Turf_Mown_Light`, `M_Turf_Mown_Dark` | maroon seats, maroon metal panels, two stripes of mown grass | Stadio Filadelfia (A7) | model |
 | `M_Marble_Green`, `M_Marble_Cipollino`, `M_Marble_Rose`, `M_Marble_Cream`, `M_Mosaic_Gold`, `M_Mosaic_Virtues`, `M_Vault_Painted`, `M_Stained_Glass`, `M_Church_Paintings` | marbles, gold mosaic, painted vaults, windows and paintings, all generated | inside of the Santuario | model |
 | `M_Hall_Ceiling`, `M_Hall_Wall`, `M_Plaster_Red` | painted ceiling and walls of the hall, red plaster | inside of Villa Amoretti | model |
 | `M_Display` | dark LED panel, the code writes the line on it | tram | model |
@@ -186,6 +187,8 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Piscina_Sebastopoli` (two pools, foyer, gallery, changing rooms, spa, gym above) | `art/refs/Piscina_Sebastopoli/STUDY.md` | 90k | M | model |
 | `SM_Torino_Nuoto` (pool hall, foyer, porch) | `art/refs/Torino_Nuoto/STUDY.md` | 60k | M | model |
 | `SM_Torino_Nuoto_Street` (building along via Filadelfia: changing rooms, fitness, upper room) | same | 60k | M | model |
+| `SM_Filadelfia` (Stadio Filadelfia: both pitches, open terraces, square with steles, obelisk, ticket office, remains of the old curves, walls, masts) | `art/refs/Filadelfia/STUDY.md` | 90k | M | model |
+| `SM_Filadelfia_Stand` (the covered stand: seats, gallery, hall, gym, press room, changing rooms below ground, tunnel to the pitch) | same | 120k | M | model |
 | `SM_Armi_Basket` (basketball court repainted in 2021; its own pivot) | OSM, a photo | 30k | M | model |
 | `SM_SME_Polo` (Nuovo Polo Didattico: green roof, ramps, galleries, cistern, rooms on three floors down to 7.4 m) | OSM outline, list of rooms, photos | 120k | L | model |
 | `SM_SME_Seats` (seats, desks, tables, books, signs of the rooms; no collision: the other meshes have it) | seats per room of the university | 260k | S | model |

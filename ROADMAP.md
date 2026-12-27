@@ -111,7 +111,8 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
   - [x] Collisions (needs review): parked cars, bins, benches, railings, containers and street lamps move or fall when hit, each with its weight (`City/StreetPhysics`) (~1.5)
   - [x] Camera and feel, first part: the view widens with speed, black marks of the tyres (~0.5)
   - [x] Tyre smoke (~0.2)
-  - [ ] Camera and feel, second part: bumps, controller vibration (local) (~0.3)
+  - [x] Controller vibration: crashes, landings, driving on grass (needs review with a controller in hand) (~0.1)
+  - [ ] Camera and feel, second part: bumps (local) (~0.2)
 - [x] The four models there are (hatchback, city car, SUV, police) each with its engine and grip (`UCarHandling::Be`) (~0.3)
 - [ ] More vehicle types (sports, van, taxi, bus) with their own model, weight and handling (local) (~2)
 - [x] Traffic: a simpler traffic of our own on `santa_rita_data.json` rather than City Sample's MassTraffic (it needs lanes drawn by hand or a ZoneGraph, and gigabytes of assets); written from scratch (~1)
@@ -136,7 +137,7 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [x] Damage of the player's car (needs review): crashes take power from the engine, which smokes (`Player/CarHandling`, `Player/CarSmoke`) (~0.7)
 - [x] A mechanic (green light) mends a damaged car for money; long slides are paid (needs review) (~0.7)
 - [x] Dents and broken glass (`Player/CarDents`): the metal goes in where the blow lands, on the player's car and on those of the traffic; bonnets fold, panes and lamps crack, the mechanic mends them (needs review) (~0.7)
-- [ ] Jumps rewarded (local) (~0.3)
+- [x] Jumps rewarded (`Player/StuntRamps`): eight ramps on lawns (invented), every jump paid by its length, the first good one from each ramp 250 euros more, kept between games (needs review) (~0.3)
 
 ## U4 · Game, money and empire
 Goal: a reason to drive around and a district to conquer.
@@ -164,8 +165,12 @@ Goal: a reason to drive around and a district to conquer.
 
 ## U6 · Iconic Turin
 Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.md` checklist.**
-- [ ] Larger map in the exporter, loaded in pieces with World Partition (~1)
-- [ ] Borgo Filadelfia and Stadio Filadelfia (needs review) (~1–2)
+- [ ] Larger map in the exporter, loaded in pieces with World Partition (~1), in steps:
+  - [x] Towards the east to via Tunisi, via Giordano Bruno and the railway: 480 m more, 362 buildings (`CLIP` in `tools/build_map.py`)
+  - [ ] Loaded in pieces
+- [ ] Borgo Filadelfia and Stadio Filadelfia (needs review) (~1–2), in steps:
+  - [x] Stadio Filadelfia, outside and inside (`art/tools/build_filadelfia.py`)
+  - [ ] The former wholesale market and the red footbridge of 2006
 - [ ] Lingotto, with the track on the roof of the former factory (needs review) (~2)
 - [ ] Porta Nuova and the centre up to piazza Castello and the Mole (needs review) (~3)
 - [ ] The Po and the Murazzi, with the bridges (needs review) (~2)

@@ -30,6 +30,14 @@ class StreetSceneTest(unittest.TestCase):
             if paint:
                 self.assertTrue((ROOT / 'art/textures' / paint).is_dir(), paint)
 
+    def test_only_trees_past_the_edge_of_the_map(self):
+        """The city has no streets there; a few things line the avenues and tram lines that leave it."""
+        west, north, east, south = json.loads((ROOT / 'data/torino.json').read_text(encoding='utf-8'))['clip']
+        ox, oy = self.scene['coordinates']['originMapMetres']
+        past = [(k, p) for k, v in self.result['instances'].items() if not k.startswith('SM_Tree')
+                for p in v if not (west <= p[0] + ox <= east and north <= p[1] + oy <= south)]
+        self.assertLess(len(past), 5000)
+
     def test_parked_cars_leave_the_trams_free(self):
         tracks = street_scene.Segments()
         for line in json.loads(street_scene.GAMEPLAY.read_text(encoding='utf-8'))['tramTracks']:
@@ -44,7 +52,7 @@ class StreetSceneTest(unittest.TestCase):
     def test_street_lamps_stand_clear(self):
         """Lamps light the whole district and none stands in a parked car or on the tram tracks."""
         lamps = self.result['instances']['SM_Lamp_Turin_A']
-        self.assertGreater(len(lamps), 2500)
+        self.assertGreater(len(lamps), 2200)
         cars = street_scene.Grid()
         for key, places in self.result['instances'].items():
             if key.startswith('SM_Car'):

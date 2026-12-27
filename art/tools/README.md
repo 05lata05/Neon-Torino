@@ -23,6 +23,7 @@ or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow
 | `build_sme.py`, `sme_parts.py` | School of Management and Economics (A7): palace, north wing, Nuovo Polo Didattico, all lecture rooms; checks that every room is reached from the street (`ways()`); the second file has the walls, roofs, stairs and seats. After it: `npm run unreal`, `python tools/street_scene.py --layout`. `-- none`: only the files; `-- Hall Cistern`: only those pictures; `-- draft Hall`: small and quick |
 | `build_parco_rignon.py` | Parco Rignon (A7): park, Villa Amoretti, Arancera, Sala dei Centomila; checks that every path of the map and the villa's stairs are open. After it: `npm run unreal`, `python tools/street_scene.py --layout`. `-- none`: only the files; `-- Villa Gate`: only those pictures |
 | `build_tina_anselmi.py` | Giardino Tina Anselmi (A7) and the hedge; writes its trees and benches in `art/placements.json` |
+| `build_filadelfia.py` | Stadio Filadelfia (A7), grounds and stand; checks its ways on every run. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
 | `build_people.py` | passers-by |
 | `build_vehicles.py` | cars and the GTT bus |
 | `build_cars_turin.py` | the seven cars most common in Turin, by class; `-- none`: only the files, `-- draft`: small pictures. How they drive is in `unreal/NeonTorino/Config/DefaultGame.ini`, `[/Script/NeonTorino.CarSpecs]` |

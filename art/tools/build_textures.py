@@ -66,6 +66,8 @@ PAINT = {
     'Light_Off_Green': ('#0c3a1c', 0.3, 0.0, 0.0, 0.0),
     'Light_Amber': ('#5a3a08', 0.3, 0.0, 0.0, 0.0),
     'Light_Off_Red': ('#4a0f0d', 0.3, 0.0, 0.0, 0.0),
+    'Seat_Granata': ('#6a1c2c', 0.45, 0.0, 0.08, 0.05),
+    'Panel_Granata': ('#96182a', 0.38, 0.0, 0.1, 0.06),
     'Seat_Grey': ('#aeb3b6', 0.45, 0.0, 0.05, 0.05),
     'Metal_Bronze': ('#75664a', 0.38, 0.9, 0.1, 0.05),
     'Floor_Resin': ('#6d7274', 0.32, 0.0, 0.14, 0.05),
@@ -509,8 +511,8 @@ def clay():
     write('Clay_Court', 'ORM', np.dstack([0 * big + 1, 0.86 + 0.12 * fine, 0 * big]), 'jpg')
 
 
-def turf():
-    """Artificial grass: short upright blades with sand between them."""
+def turf(name='Turf_Sport', colour='#3a6e3c'):
+    """Grass of a playing field, mown short: upright blades with a little sand between them."""
     s = 1024
     rng = np.random.default_rng(81)
     fx, fy = np.meshgrid(np.fft.fftfreq(s) * s, np.fft.fftfreq(s) * s)
@@ -519,10 +521,10 @@ def turf():
     blades = np.fft.ifft2(np.fft.fft2(rng.normal(size=(s, s))) / f ** 0.35).real
     blades = np.clip(blades / (blades.std() * 5) + 0.5, 0, 1)
     big = noise(s, 2.4, 82)
-    a = rgb('#3a6e3c') * (0.55 + 0.7 * blades + 0.2 * big)[..., None]
-    write('Turf_Sport', 'BaseColor', a, 'jpg')
-    write('Turf_Sport', 'Normal', normal_from(blades, 1.6), 'jpg')
-    write('Turf_Sport', 'ORM', np.dstack([0.6 + 0.4 * blades, 0.9 + 0 * big, 0 * big]), 'jpg')
+    a = rgb(colour) * (0.55 + 0.7 * blades + 0.2 * big)[..., None]
+    write(name, 'BaseColor', a, 'jpg')
+    write(name, 'Normal', normal_from(blades, 1.6), 'jpg')
+    write(name, 'ORM', np.dstack([0.6 + 0.4 * blades, 0.9 + 0 * big, 0 * big]), 'jpg')
 
 
 def water(name, colour, seed):
@@ -1054,6 +1056,8 @@ SPECIAL = {
     'Steel_Embossed': (embossed_steel, 2.0),
     'Clay_Court': (clay, 4.0),
     'Turf_Sport': (turf, 2.0),
+    'Turf_Mown_Light': (lambda: turf('Turf_Mown_Light', '#5a8f3a'), 2.0),
+    'Turf_Mown_Dark': (lambda: turf('Turf_Mown_Dark', '#437a30'), 2.0),
     'Water_Pool': (lambda: water('Water_Pool', '#45b6cf', 111), 5.0),
     'Water_Deep': (lambda: water('Water_Deep', '#1b84b4', 121), 5.0),
     'Water_Pond': (lambda: water('Water_Pond', '#2c4f43', 133), 5.0),

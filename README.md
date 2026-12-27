@@ -30,6 +30,7 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 - **Work**: parcels, taxi passengers who dislike rough driving, street races against three cars, a heist with the police behind.
 - **Own** the district: eight businesses to buy that earn while you play, and a garage with six places.
 - **Mind the cars** on foot: a blow or a long fall costs health; faint and you wake up in front of the Santuario, 200 euros poorer.
+- **Jump**: eight ramps are hidden in the district; the longer the flight, the better it pays.
 - **Walk in**: the places below are open, with something to do in many of them.
 - **Look around**: trams on lines 4 and 10, traffic, people, day and night, rain, radio.
 
@@ -42,6 +43,7 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 | Aquatica | covered pool, 50 m pool with the roof open, small pool, changing rooms, sauna | swim fifty metres, sit in the sauna: health back |
 | Piscina Sebastopoli | two pools, gallery, changing rooms, spa, gym | five free throws |
 | Torino Nuoto | pool, foyer, changing rooms, fitness and upper room | swim a hundred metres |
+| Stadio Filadelfia | both pitches, covered stand up to the gallery, open terraces, square with the steles, gym, press room, changing rooms, the tunnel to the pitch | take five penalties |
 | Stadio Olimpico Grande Torino | changing rooms, press rooms, tunnel, pitch, stands | five penalties |
 | Parco Rignon | Villa Amoretti, the library, the Arancera, Sala dei Centomila | read a book |
 | Inalpi Arena | foyers, stands with 11,774 seats, court | |
