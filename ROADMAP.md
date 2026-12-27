@@ -90,6 +90,8 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
 - ⇄ A7: the places of Santa Rita, one by one (piazza Santa Rita, Parco Rignon, Circolo della Stampa Sporting, Giardino Tina Anselmi, via San Marino 11, Romo, then the other landmarks), in steps:
   - [ ] Outlines of the A7 places from OpenStreetMap as `.obj` in `art/refs/<Place>/`, as for the Santuario (`tools/landmark_refs.mjs`); Giardino Tina Anselmi and the grounds of the Circolo are not in `data/torino.json` as places yet (local) (~1)
   - [ ] Each delivered model placed in the level instead of its generated volume (`art/placements.json`) (local) (needs review) (~0.3 each)
+  - [ ] ⇄ Piazza d'Armi: after the art track's study of the park, its trees, paths and lawns checked against OpenStreetMap and placed in the level (local) (needs review) (~1)
+  - [ ] ⇄ Madonna delle Rose: check that the church is inside the exported map (`data/torino.json`), extend the map if not, then place the model (local) (needs review) (~0.5)
 - [x] Data export for real signs of mapped Santa Rita shops and venues
 - [x] Real shop and venue signs in C++: a board with the real name on the facade facing the nearest street, colour by category (~1)
 - [x] Street scene from OpenStreetMap: parked cars on the sides where one can park, zebra crossings, blue lines, traffic lights, toret, containers, railings → `unreal/import/santa_rita_scatter.json` (`tools/street_scene.py`) (~1)
@@ -145,6 +147,7 @@ Goal: a reason to drive around and a district to conquer.
   - [x] Heist: three guarded crates, the police angrier at each, a hideout (invented) (needs review) (~1)
 - [x] Businesses to buy (invented), earning while you play, saved (`Player/PropertySystem`) (needs review) (~1)
 - [x] Garage for the cars you take: six places, kept between games (`Player/CarGarage`) (needs review) (~1)
+- [x] Things to do inside the places, with F on a sea-green ring (`Player/CityActivities`): kebab, candle, penalties, free throws, swimming, diving, reading; records kept between games (needs review) (~1)
 
 ## U5 · GTA-style crime
 - Player health and armour, getting out of the car, on foot (~2), in steps:

@@ -4,6 +4,7 @@
 #include "Camera/CameraComponent.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "City/CityWeather.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "EngineUtils.h"
@@ -46,8 +47,8 @@ void UCarHandling::BeginPlay()
 	Arm->TargetArmLength = ViewDistance;
 	Arm->SocketOffset = FVector::ZeroVector;
 	Arm->TargetOffset.Z = ViewHeight; // over the roofs of the parked cars
-	Arm->bDoCollisionTest = true; // not through walls
-	Arm->ProbeSize = 15.f;
+	Arm->bDoCollisionTest = false; // RoomBehind looks for the walls
+	Behind = ViewDistance;
 	Car->GetFollowCamera()->SetFieldOfView(ViewSlow);
 	Car->GetFrontSpringArm()->SetRelativeLocation(FVector(105.f, 0.f, 128.f));
 }
@@ -59,8 +60,28 @@ void UCarHandling::NextView()
 	Car->GetFollowCamera()->SetActive(bBonnet);
 	Car->GetBackCamera()->SetActive(!bBonnet);
 	const float Far[] = {1.f, 1.6f, 0.72f, 1.f};
-	Car->GetBackSpringArm()->TargetArmLength = ViewDistance * Far[Mode];
+	Behind = ViewDistance * Far[Mode];
 	LookYaw = LookPitch = 0.f;
+}
+
+float UCarHandling::RoomBehind(const FVector& From, const FVector& To) const
+{
+	// only the walls of the city stop the view: trees, lamps and parked cars are instances, and too small to hide behind
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CarView), false, Car);
+	for (int32 Try = 0; Try < 8; ++Try)
+	{
+		FHitResult Hit;
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Camera, Params))
+		{
+			break;
+		}
+		if (Hit.GetComponent() && !Hit.GetComponent()->IsA<UInstancedStaticMeshComponent>() && Hit.GetComponent()->Mobility == EComponentMobility::Static)
+		{
+			return FMath::Max(300.f, Hit.Distance - 25.f); // never inside the car
+		}
+		Params.AddIgnoredComponent(Hit.GetComponent());
+	}
+	return float(FVector::Distance(From, To));
 }
 
 void UCarHandling::Look(float Dt, float Kmh)
@@ -92,6 +113,11 @@ void UCarHandling::Look(float Dt, float Kmh)
 	Arm->CameraRotationLagSpeed = LookedFor < 1.5f || bBehind ? 14.f : 5.f;
 	Arm->SetRelativeRotation(Way + FRotator(ViewPitch, 0.f, 0.f));
 	Car->GetFrontSpringArm()->SetRelativeRotation(Way);
+	const FVector From = Arm->GetComponentLocation() + Arm->TargetOffset;
+	const FVector Back = (Car->GetBackCamera()->GetComponentLocation() - From).GetSafeNormal();
+	const float Room = RoomBehind(From, From + Back * Behind);
+	// in at once, out slowly
+	Arm->TargetArmLength = Room < Arm->TargetArmLength ? Room : FMath::FInterpTo(Arm->TargetArmLength, Room, Dt, 4.f);
 }
 
 void UCarHandling::Be(int32 Model)

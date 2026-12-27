@@ -179,6 +179,7 @@ SET_WEATHER = {
     'Light_White': dict(Glow=4.0), 'Light_Red': dict(Glow=4.0), 'Light_Green': dict(Glow=5.0),
     'Light_Amber': dict(Glow=4.0), 'Light_Blue': dict(Glow=4.0), 'Display': dict(Glow=1.0),
     'Facade_Trim': dict(LitShare=1.0),
+    'Stained_Glass': dict(Glow=0.35),  # a faint light of its own: nothing shines through a mesh
 }
 # instances of a set with other values: name -> (set, values). VARIANT_SLOTS says where they go
 VARIANTS = {
@@ -212,7 +213,7 @@ def build_master(defaults, name=MASTER, masked=False):
     in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient
     occlusion, G -> roughness, B -> metallic. Rebuilt only when this function's layout version changes."""
     path = MATERIALS + '/' + name
-    version = weather_materials.version('5', masked, weather_materials.SURFACE)
+    version = weather_materials.version('6', masked, weather_materials.SURFACE)
     if lib.does_asset_exist(path):
         material = lib.load_asset(path)
         if lib.get_metadata_tag(material, VERSION_TAG) == version:
@@ -276,7 +277,11 @@ def build_master(defaults, name=MASTER, masked=False):
     mel.connect_material_property(nodes['ORM'], 'R', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
     mel.connect_material_property(nodes['ORM'], 'B', unreal.MaterialProperty.MP_METALLIC)
     if masked:
-        mel.connect_material_property(nodes['BaseColor'], 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
+        # leaves right in front of the camera open up, or a crown would hide the car that drives under it
+        near = weather_materials.custom(material, 'return Alpha * saturate((Depth - 350.0) / 450.0);', {
+            'Alpha': (nodes['BaseColor'], 'A'),
+            'Depth': (mel.create_material_expression(material, unreal.MaterialExpressionPixelDepth, -500, 700), '')}, {}, -100, 600)
+        mel.connect_material_property(near, '', unreal.MaterialProperty.MP_OPACITY_MASK)
     mel.recompile_material(material)
     lib.set_metadata_tag(material, VERSION_TAG, version)
     lib.save_loaded_asset(material, False)

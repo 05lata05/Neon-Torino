@@ -56,6 +56,8 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
+| `M_Marble_Green`, `M_Marble_Cipollino`, `M_Marble_Rose`, `M_Marble_Cream`, `M_Mosaic_Gold`, `M_Mosaic_Virtues`, `M_Vault_Painted`, `M_Stained_Glass`, `M_Church_Paintings` | marbles, gold mosaic, painted vaults, windows and paintings, all generated | inside of the Santuario | model |
+| `M_Hall_Ceiling`, `M_Hall_Wall`, `M_Plaster_Red` | painted ceiling and walls of the hall, red plaster | inside of Villa Amoretti | model |
 | `M_Display` | dark LED panel, the code writes the line on it | tram | model |
 | `M_Stop_Sign` | stop panel: lines, list of stops, generic text | GTT stops | model |
 
@@ -126,8 +128,10 @@ kit is drawn (`unreal/scripts/facade_materials.py`).
 | Asset | Based on | Detail | Status |
 |---|---|---|---|
 | `SM_Santuario_SantaRita` | OSM footprint (`art/refs/Santuario/`), 40 m bell tower, photos | L | model |
+| `SM_Santuario_Inside` (nave, aisles, dome, apses, high altar, organ, side altars, windows, mosaics, pews; shares the pivot of the church) | the parish's leaflet and history, MuseoTorino, photos; the windows' and paintings' subjects are simplified | L | model |
 | `SM_Stadio_Grande_Torino_Details` (stands, roof) | OSM outlines, photos | M | model |
 | `SM_Torre_Maratona` | OSM outline, 40 m, photo | M | model |
+| `SM_Stadio_Inside` (west side: atrium, corridor, changing rooms, press rooms, tunnel to the pitch, stairs to the tiers) | rooms from the drawings in a thesis of the Politecnico, photos; sizes and furniture partly invented | M | model |
 | `SM_Braciere_Olimpico` (2006 Olympic cauldron) | OSM position, 57 m | M | model |
 
 Pivot of the Santuario: middle of the front, front = Blender's −Y. The others lie along the city's axes (Blender +X =
@@ -147,6 +151,7 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Villa_Amoretti` (villa with its stairs, modern library behind it) | OSM outline, photos | 150k | M | model |
 | `SM_Arancera_Rignon` (half circle of glazed arches, court) | OSM outline, photos | 60k | M | model |
 | `SM_Centomila_Rignon` (Sala dei Centomila, Centro d'incontro, garage) | OSM outlines, one photo of the Centro d'incontro | 60k | S | model |
+| `SM_Rignon_Inside` (villa with its painted hall and stairs, library, reading room, Arancera, Sala dei Centomila, Centro d'incontro; shares the pivot of the park) | history of the villa by the city libraries, MuseoTorino, photos of the hall; the plan of the smaller rooms is invented | 60k | M | model |
 | `SM_Pala_Inalpi` (Inalpi Arena: steel box, glazed ground floor with foyers, bars and stairs, fence) | OSM outline; aerial photos, photos | 120k | M | model |
 | `SM_Pala_Inalpi_Bowl` (court 7.5 m below the street, stands, gallery, ceiling, scoreboard) | depth from Archweb; photos | 90k | M | model |
 | `SM_Pala_Inalpi_Seats` (11,774 seats, no collision: the bowl has it) | photos | 140k | S | model |

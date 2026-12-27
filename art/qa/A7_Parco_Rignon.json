@@ -41,7 +41,7 @@
   },
   {
     "asset": "SM_Villa_Amoretti",
-    "triangles": 45573,
+    "triangles": 45671,
     "size_blender_m": [
       54.0,
       70.19,
@@ -64,11 +64,11 @@
       "M_Light_White",
       "M_Roof_Flat"
     ],
-    "collision_boxes": 25
+    "collision_boxes": 58
   },
   {
     "asset": "SM_Arancera_Rignon",
-    "triangles": 5707,
+    "triangles": 5855,
     "size_blender_m": [
       20.4,
       36.301,
@@ -87,11 +87,11 @@
       "M_Gravel_Park",
       "M_Grass_Park"
     ],
-    "collision_boxes": 11
+    "collision_boxes": 21
   },
   {
     "asset": "SM_Centomila_Rignon",
-    "triangles": 24774,
+    "triangles": 24834,
     "size_blender_m": [
       114.305,
       50.255,
@@ -111,6 +111,55 @@
       "M_Plaster_Yellow",
       "M_Stone_Ashlar"
     ],
-    "collision_boxes": 22
+    "collision_boxes": 26
+  },
+  {
+    "asset": "SM_Rignon_Inside",
+    "triangles": 52323,
+    "size_blender_m": [
+      112.83,
+      266.141,
+      12.88
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Mosaic_Marble",
+      "M_Plaster_Cream",
+      "M_Stone_Light",
+      "M_Metal_Black",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Hall_Wall",
+      "M_Hall_Ceiling",
+      "M_Marble_Green",
+      "M_Glass_Dark",
+      "M_Plaster_Yellow",
+      "M_Wood_Bench",
+      "M_Plywood_Orange",
+      "M_Paint_White",
+      "M_Paint_Sky",
+      "M_Plaster_Ochre",
+      "M_Metal_Bronze",
+      "M_Plaster_White",
+      "M_Paint_Maroon",
+      "M_Paint_Red",
+      "M_GTT_Yellow",
+      "M_Paint_Green",
+      "M_Paint_Blue",
+      "M_Cloth_Beige",
+      "M_Panel_Dark",
+      "M_Floor_Resin",
+      "M_Gravel_Park",
+      "M_Grass_Park",
+      "M_Paint_Teal",
+      "M_Paint_Black",
+      "M_Cloth_Green",
+      "M_Cloth_Grey",
+      "M_Metal_DarkGreen",
+      "M_Marble_Cream",
+      "M_Marble_White",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 209
   }
 ]

@@ -21,6 +21,8 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	float Energy = 0.f; // seconds of faster running left (Player/CityActivities: something to eat)
+
 protected:
 	virtual void BeginPlay() override;
 

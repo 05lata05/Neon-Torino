@@ -6,6 +6,7 @@
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
 #include "CarGarage.h"
+#include "CityActivities.h"
 #include "PropertySystem.h"
 #include "RaceRivals.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
@@ -352,6 +353,27 @@ void AStreetHud::DrawHUD()
 			{
 				Say(FString::Printf(TEXT("%s   \u20AC %d   (+\u20AC %d %s)"), Name, One.Price, Properties->PerMinute(One), bItalian ? TEXT("al minuto") : TEXT("a minute")), Blue);
 				Say(Properties->IsTooDear() ? (bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money")) : (bItalian ? TEXT("B: compra") : TEXT("B: buy")), Blue);
+			}
+		}
+		if (!Activities)
+		{
+			if (TActorIterator<ACityActivities> It(GetWorld()); It)
+			{
+				Activities = *It;
+			}
+		}
+		if (Activities)
+		{
+			if (const FString Words = Activities->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(0.35f, 1.f, 0.8f));
+			}
+			if (float Mark = 0.f, From = 0.f, To = 0.f; Activities->GetAim(Mark, From, To))
+			{
+				const float Wide = 420.f * Scale, High = 22.f * Scale, X0 = (Canvas->ClipX - Wide) * 0.5f, Y0 = Canvas->ClipY * 0.8f;
+				DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.65f), X0 - 4.f * Scale, Y0 - 4.f * Scale, Wide + 8.f * Scale, High + 8.f * Scale);
+				DrawRect(FLinearColor(0.1f, 0.75f, 0.3f), X0 + Wide * From, Y0, Wide * (To - From), High);
+				DrawRect(FLinearColor::White, X0 + Wide * Mark - 3.f * Scale, Y0 - 8.f * Scale, 6.f * Scale, High + 16.f * Scale);
 			}
 		}
 		if (Garage && Garage->IsHere())

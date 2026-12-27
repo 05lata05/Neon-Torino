@@ -57,7 +57,8 @@ void AOnFootPlayer::Tick(float DeltaSeconds)
 		const FRotator Look(0.f, Keys->GetControlRotation().Yaw, 0.f);
 		AddMovementInput(Look.Vector(), Axis(EKeys::W, EKeys::S));
 		AddMovementInput(FRotator(0.f, Look.Yaw + 90.f, 0.f).Vector(), Axis(EKeys::D, EKeys::A));
-		GetCharacterMovement()->MaxWalkSpeed = Keys->IsInputKeyDown(EKeys::LeftShift) ? RunSpeed : WalkSpeed;
+		GetCharacterMovement()->MaxWalkSpeed = Keys->IsInputKeyDown(EKeys::LeftShift) ? RunSpeed * (Energy > 0.f ? 1.35f : 1.f) : WalkSpeed;
+		Energy = FMath::Max(0.f, Energy - DeltaSeconds);
 		if (Keys->WasInputKeyJustPressed(EKeys::SpaceBar))
 		{
 			Jump();

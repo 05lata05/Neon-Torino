@@ -26,6 +26,7 @@ PHOTO = {
     'Plaster_Ochre': ('painted_plaster_wall', 2.0, '#d9a66e', 1.0, 0.9, 1024),
     'Plaster_Yellow': ('painted_plaster_wall', 2.0, '#e8cf8e', 1.0, 0.9, 1024),
     'Plaster_Cream': ('painted_plaster_wall', 2.0, '#e8dabf', 1.0, 0.9, 1024),
+    'Plaster_Red': ('painted_plaster_wall', 2.0, '#a34a3a', 1.0, 0.9, 1024),  # the stadium's rooms
     'Plaster_Grey': ('painted_plaster_wall', 2.0, '#bdb8ae', 1.0, 0.9, 1024),
     'Plaster_White': ('painted_plaster_wall', 2.0, '#e6e3dc', 1.0, 0.9, 1024),
     'Brick_Turin': ('brick_wall_006', 3.0, '#a4634a', 0.6, 0.9, 2048),
@@ -599,7 +600,289 @@ def embossed_steel():
     write('Steel_Embossed', 'ORM', np.dstack([0.6 + 0.4 * pillow, 0.34 + 0.14 * big, 0 * big + 0.9]), 'jpg')
 
 
+# ---- the inside of the Santuario di Santa Rita ----
+def veined(name, colour, vein, seed, many=1.0):
+    """Polished marble: a colour, and veins of another one."""
+    s = 512
+    a, b, c = noise(s, 2.5, seed), noise(s, 2.0, seed + 1), noise(s, 2.8, seed + 2)
+    v = np.clip((np.exp(-np.abs(a - 0.5) * 34) * 0.7 + np.exp(-np.abs(b - 0.46) * 50) * 0.5) * many * (0.3 + c), 0, 1)[..., None]
+    write(name, 'BaseColor', (rgb(colour) * (1 - v) + rgb(vein) * v) * (0.82 + 0.36 * c)[..., None], 'jpg')
+    write(name, 'ORM', np.dstack([0 * a + 1, 0.22 + 0.14 * b, 0 * a]), 'jpg')
+
+
+def gold():
+    """Gold ground of the mosaics: small tesserae, each a little brighter or darker."""
+    s, n = 512, 64
+    y, x = np.mgrid[0:s, 0:s] * (n / s)
+    col, row = np.floor(x).astype(int) % n, np.floor(y).astype(int) % n
+    fx, fy = np.mod(x, 1), np.mod(y, 1)
+    top = np.clip(np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy)) / 0.14, 0, 1)
+    tone = np.random.default_rng(161).uniform(0.7, 1.15, (n, n))[row, col]
+    write('Mosaic_Gold', 'BaseColor', rgb('#c39a3c') * (tone * (0.55 + 0.45 * top))[..., None], 'jpg')
+    write('Mosaic_Gold', 'Normal', normal_from(top, 0.8), 'jpg')
+    write('Mosaic_Gold', 'ORM', np.dstack([0.7 + 0.3 * top, 0.45 - 0.12 * top, 0 * top + 0.35]), 'jpg')
+
+
+def vault():
+    """Painted vaults: warm ochre with small gold stars (the real ones count more than fifteen thousand)."""
+    s = 1024
+    big = noise(s, 2.4, 171)
+    img = Image.fromarray((np.clip(rgb('#8a7650') * (0.8 + 0.4 * big)[..., None], 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    for i in range(8):
+        for k in range(8):
+            cx, cy, r = (i + 0.25 + 0.5 * (k % 2)) * 128, (k + 0.5) * 128, 13
+            ring = [(cx + (r if j % 2 == 0 else r * 0.42) * np.sin(j * np.pi / 5), cy - (r if j % 2 == 0 else r * 0.42) * np.cos(j * np.pi / 5)) for j in range(10)]
+            d.polygon(ring, fill='#e0bd62')
+    write('Vault_Painted', 'BaseColor', img, 'jpg')
+    write('Vault_Painted', 'ORM', np.dstack([0 * big + 1, 0.75 + 0.1 * big, 0 * big]), 'jpg')
+
+
+def stained_glass():
+    """Leaded glass: a coloured scene without faces in the middle, pale small panes around, a red and blue border."""
+    s = 1024
+    rng = np.random.default_rng(181)
+    pts = rng.uniform(0, s, (420, 2))
+    y, x = np.mgrid[0:s, 0:s]
+    d1, d2, who = np.full((s, s), 1e9), np.full((s, s), 1e9), np.zeros((s, s), int)
+    for i, (px, py) in enumerate(pts):
+        d = np.hypot(x - px, y - py)
+        near = d < d1
+        d2 = np.where(near, d1, np.minimum(d2, d))
+        d1, who = np.where(near, d, d1), np.where(near, i, who)
+    pale = [rgb(c) for c in ('#e9e3c4', '#dcd9c2', '#e6cfc4', '#cfdccf', '#efe7d0')]
+    deep = [rgb(c) for c in ('#2b4fae', '#b3202c', '#2f8a55', '#e0a63a', '#6b3a8f', '#7fb6d8', '#c9662c')]
+    inside = np.hypot((pts[:, 0] - s / 2) / (s * 0.30), (pts[:, 1] - s * 0.55) / (s * 0.34)) < 1
+    tone = np.array([(deep if ok else pale)[rng.integers(7 if ok else 5)] for ok in inside]) * rng.uniform(0.75, 1.1, (420, 1))
+    a = tone[who]
+    edge = np.minimum(np.minimum(x, s - 1 - x), np.minimum(y, s - 1 - y))
+    step = ((x + y) // 64) % 2 == 0
+    a = np.where((edge < 70)[..., None], np.where(step[..., None], rgb('#a5232c'), rgb('#2a49a0')), a)
+    lead = (d2 - d1 < 5) & (edge >= 70) | (np.abs(edge - 70) < 5) | (edge < 8) | ((edge < 70) & ((x + y) % 64 < 6)) | (np.mod(y + 64, 256) < 7)
+    a = np.where(lead[..., None], 0.03, a)
+    write('Stained_Glass', 'BaseColor', a, 'jpg')
+    write('Stained_Glass', 'ORM', np.dstack([0 * d1 + 1, np.where(lead, 0.6, 0.12), 0 * d1]), 'jpg')
+
+
+def robed(d, cx, foot, h, robe, cloak, halo='#e2bd5a', arms=0.0):
+    """A standing figure in a long robe, without a face, drawn with a few shapes."""
+    w = h * 0.17
+    d.polygon([(cx - w, foot), (cx + w, foot), (cx + w * 0.62, foot - h * 0.78), (cx - w * 0.62, foot - h * 0.78)], fill=robe)
+    d.polygon([(cx - w * 1.15, foot - h * 0.06), (cx - w * 0.35, foot - h * 0.1), (cx - w * 0.2, foot - h * 0.8), (cx - w * 0.8, foot - h * 0.74)], fill=cloak)
+    d.polygon([(cx + w * 1.15, foot - h * 0.06), (cx + w * 0.35, foot - h * 0.1), (cx + w * 0.2, foot - h * 0.8), (cx + w * 0.8, foot - h * 0.74)], fill=cloak)
+    for k in (-1, 1):
+        d.line([(cx + k * w * 0.6, foot - h * 0.72), (cx + k * w * (0.9 + arms), foot - h * (0.55 + 0.28 * arms))], fill=cloak, width=max(2, int(w * 0.35)))
+    r = h * 0.075
+    d.ellipse([cx - r * 1.75, foot - h * 0.9 - r * 1.75, cx + r * 1.75, foot - h * 0.9 + r * 1.75], fill=halo)
+    d.ellipse([cx - r, foot - h * 0.9 - r, cx + r, foot - h * 0.9 + r], fill='#c99a7c')
+    d.pieslice([cx - r * 1.2, foot - h * 0.9 - r * 1.3, cx + r * 1.2, foot - h * 0.9 + r * 1.1], 180, 360, fill=cloak)
+
+
+def tesserae(img, seed, cells=256):
+    """The drawing turned into small stones: each takes one colour, with a dark joint."""
+    s = img.size[0]
+    a = np.asarray(img.convert('RGB').resize((cells, cells), Image.BOX).resize((s, s), Image.NEAREST), float) / 255
+    k = s // cells
+    tone = np.random.default_rng(seed).uniform(0.86, 1.1, (cells, cells)).repeat(k, 0).repeat(k, 1)
+    y, x = np.mgrid[0:s, 0:s] % k
+    return a * (tone * np.where((x == 0) | (y == 0), 0.72, 1))[..., None]
+
+
+def virtues():
+    """Four panels of the piers, side by side (1/4 of the width each): the subjects are the real ones, the drawing is new."""
+    s = 1024
+    img = Image.new('RGB', (s, s), '#1f4434')
+    d = ImageDraw.Draw(img)
+    looks = (('FIDES', '#5f93b8', '#8fb4c9'), ('SPES', '#3f7f4a', '#a9b86a'), ('CARITAS', '#b0312b', '#c97a2e'), ('SACRIFICIUM', '#a8262e', '#7a4a92'))
+    for i, (name, robe, cloak) in enumerate(looks):
+        x0, cx = i * 256, i * 256 + 128
+        for k in range(-20, 24):  # green lattice
+            d.line([(x0 + k * 32, 0), (x0 + k * 32 + s, s)], fill='#7b3a34', width=3)
+            d.line([(x0 + k * 32 + s, 0), (x0 + k * 32, s)], fill='#7d8a4a', width=3)
+    for i, (name, robe, cloak) in enumerate(looks):
+        x0, cx = i * 256, i * 256 + 128
+        d.rectangle([x0, 0, x0 + 255, 210], fill='#c39a3c')
+        d.ellipse([cx - 44, 60, cx + 44, 148], fill='#c99a7c')
+        d.pieslice([cx - 118, 70, cx + 4, 200], 120, 270, fill=cloak)
+        d.pieslice([cx - 4, 70, cx + 118, 200], 270, 60, fill=cloak)
+        d.rectangle([x0, 206, x0 + 255, 222], fill='#4a3a78')
+        for k in range(16):
+            u = k * np.pi / 8
+            d.line([(cx, 300), (cx + 62 * np.cos(u), 300 + 62 * np.sin(u))], fill='#d9b350', width=9)
+        d.ellipse([cx - 36, 264, cx + 36, 336], fill='#d9b350')
+        robed(d, cx, 900, 520, robe, cloak, arms=0.7 if i % 2 else 0.1)
+        d.rectangle([x0 + 8, 924, x0 + 247, 1000], fill='#c9b27a', outline='#2f5a86', width=8)
+        f = font(30)
+        d.text((cx - d.textlength(name, font=f) / 2, 944), name, fill='#4a1f1a', font=f)
+        d.rectangle([x0, 0, x0 + 255, s - 1], outline='#c39a3c', width=7)
+    write('Mosaic_Virtues', 'BaseColor', tesserae(img, 191, 512), 'jpg')
+    write('Mosaic_Virtues', 'ORM', np.dstack([np.ones((s, s)), np.full((s, s), 0.4), np.full((s, s), 0.08)]), 'jpg')
+
+
+def church_paintings():
+    """One sheet: left half, the Crucifixion of the apse; right half, Saint Rita, the Sacred Heart, two scenes of the transept."""
+    s = 2048
+    y, x = np.mgrid[0:s, 0:s] / s
+    sky = rgb('#6d5a35') + (rgb('#d2a855') - rgb('#6d5a35')) * np.exp(-((x - 0.25) ** 2 + (y - 0.45) ** 2) * 14)[..., None]
+    img = Image.fromarray((np.clip(sky * (0.85 + 0.3 * noise(s, 2.3, 201))[..., None], 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 1500, 1023, s], fill='#4d4427')
+    for cx, h in ((130, 620), (890, 620), (240, 420), (800, 420)):  # palms
+        d.line([(cx, 1560), (cx + 12, 1560 - h)], fill='#4a3a22', width=20)
+        for k in range(9):
+            u = np.pi * (0.05 + k / 8.9)
+            d.line([(cx + 12, 1560 - h), (cx + 12 + 130 * np.cos(u), 1560 - h - 70 * np.sin(u) + 50)], fill='#46522c', width=13)
+    d.rectangle([492, 560, 532, 1520], fill='#4a2c1c')
+    d.rectangle([300, 700, 724, 742], fill='#4a2c1c')
+    d.line([(330, 712), (512, 800), (694, 712)], fill='#d9b08c', width=34)
+    d.polygon([(470, 790), (554, 790), (540, 1010), (548, 1300), (476, 1300), (484, 1010)], fill='#d9b08c')
+    d.polygon([(470, 990), (554, 990), (560, 1100), (464, 1100)], fill='#e6dfcf')
+    d.ellipse([462, 668, 562, 768], fill='#e2bd5a')
+    d.ellipse([484, 686, 540, 750], fill='#c99a7c')
+    for cx, robe, cloak, h in ((330, '#3c4f7d', '#26345c', 460), (225, '#7a4b3a', '#54362c', 380), (700, '#8a3a34', '#5c6b3c', 460), (805, '#4b4a58', '#7d6a42', 390)):
+        robed(d, cx, 1640, h, robe, cloak)
+    # Saint Rita, black habit and white veil, with the roses
+    d.rectangle([1024, 0, 1535, 1023], fill='#6e6a4e')
+    for k in range(70):
+        u, v = 1030 + (k * 97) % 500, 40 + (k * 61) % 420
+        d.ellipse([u, v, u + 90, v + 60], fill='#8d8659' if k % 2 else '#7c7a5c')
+    d.polygon([(1130, 1010), (1430, 1010), (1372, 420), (1200, 420)], fill='#17161a')
+    d.polygon([(1185, 640), (1240, 440), (1235, 900)], fill='#232127')
+    d.ellipse([1180, 170, 1392, 382], fill='#d8bf6d')
+    d.pieslice([1200, 200, 1372, 460], 170, 370, fill='#17161a')
+    d.ellipse([1236, 236, 1336, 366], fill='#d2a587')
+    d.polygon([(1226, 330), (1346, 330), (1366, 450), (1206, 450)], fill='#ece7da')
+    d.line([(1286, 560), (1286, 760)], fill='#8a5a34', width=16)
+    d.line([(1236, 620), (1336, 620)], fill='#8a5a34', width=16)
+    for k in range(9):
+        u, v = 1050 + (k % 3) * 36, 560 + (k // 3) * 60 + 14 * (k % 2)
+        d.ellipse([u, v, u + 40, v + 40], fill='#b32536')
+    # the Sacred Heart among saints
+    d.rectangle([1536, 0, s, 1023], fill='#b88a3a')
+    d.ellipse([1640, 60, 1944, 700], fill='#e8c877')
+    robed(d, 1792, 820, 640, '#e3dccb', '#b0312b', arms=1.0)
+    for cx, robe in ((1590, '#5a4a7a'), (1670, '#3f6f58'), (1914, '#7a3a3a'), (1994, '#39577f')):
+        robed(d, cx, 1000, 330, robe, '#6a5a3a')
+    # two scenes: the Annunciation, the Visitation
+    for x0, sky_, a_, b_ in ((1024, '#5b87b8', ('#e6dfcf', '#d2a05a'), ('#3c5fa8', '#e6dfcf')), (1536, '#7f9fc0', ('#3c5fa8', '#a8b7cf'), ('#b0702e', '#6b7a44'))):
+        d.rectangle([x0, 1024, x0 + 511, s], fill=sky_)
+        d.rectangle([x0, 1700, x0 + 511, s], fill='#8a7a4c')
+        d.polygon([(x0 + 20, 1700), (x0 + 200, 1500), (x0 + 340, 1640), (x0 + 500, 1540), (x0 + 511, 1700)], fill='#6c7f5a')
+        robed(d, x0 + 150, 1960, 640, *a_, arms=0.6)
+        robed(d, x0 + 370, 1960, 600, *b_, arms=0.2)
+        d.rectangle([x0, 1024, x0 + 511, s - 1], outline='#c39a3c', width=26)
+    soft = np.asarray(img.filter(ImageFilter.GaussianBlur(1.6)), float) / 255
+    write('Church_Paintings', 'BaseColor', soft * (0.88 + 0.24 * noise(s, 1.6, 202))[..., None], 'jpg')
+    write('Church_Paintings', 'ORM', np.dstack([np.ones((s, s)), np.full((s, s), 0.6), np.zeros((s, s))]), 'jpg')
+
+
+def hall_ceiling():
+    """The painted ceiling of the hall of Villa Amoretti: four cream lobes full of blue quatrefoils with gold stars, garlands between them,
+    a rosette in the middle, gold leaves in the corners (own drawing after photographs)."""
+    s = 1024
+    img = Image.new('RGB', (s, s), '#b39c92')
+    d = ImageDraw.Draw(img)
+    c = s / 2
+
+    def turned(pts, q):
+        a = q * np.pi / 2
+        return [(c + (x - c) * np.cos(a) - (y - c) * np.sin(a), c + (x - c) * np.sin(a) + (y - c) * np.cos(a)) for x, y in pts]
+    d.rectangle((0, 0, s, s), outline='#6f5548', width=22)
+    for q in range(4):
+        d.polygon(turned([(30, 30), (250, 30), (200, 110), (110, 200), (30, 250)], q), fill='#93a5ad')
+        for k in range(7):  # gold leaves in the corner
+            a = (k + 0.5) / 7 * np.pi / 2
+            d.line(turned([(48, 48), (48 + 150 * np.cos(a), 48 + 150 * np.sin(a))], q), fill='#c19a3f', width=13)
+    lobe = [(230, 60), (330, 44), (400, 74), (624, 74), (694, 44), (794, 60), (800, 130), (740, 210), (660, 300), (610, 372), (560, 390), (512, 362),
+            (464, 390), (414, 372), (364, 300), (284, 210), (224, 130)]
+    for q in range(4):
+        d.polygon(turned(lobe, q), fill='#8b6f66')
+        d.polygon(turned([(c + (x - c) * 0.965, 212 + (y - 212) * 0.95) for x, y in lobe], q), fill='#efe6c4')
+    inside = Image.new('L', (s, s), 0)
+    e = ImageDraw.Draw(inside)
+    for q in range(4):
+        e.polygon(turned([(c + (x - c) * 0.84, 205 + (y - 205) * 0.78) for x, y in lobe], q), fill=255)
+    for i in range(-1, 24):
+        for k in range(-1, 24):
+            x, y = (i + 0.5 * (k % 2)) * 46, k * 40
+            if 0 < x < s and 0 < y < s and inside.getpixel((int(x), int(y))):
+                for dx, dy in ((-7, 0), (7, 0), (0, -6), (0, 6)):
+                    d.ellipse((x + dx - 9, y + dy - 8, x + dx + 9, y + dy + 8), fill='#7f97a8')
+                for a in range(4):
+                    u = a * np.pi / 4
+                    d.line((x - 8 * np.cos(u), y - 8 * np.sin(u), x + 8 * np.cos(u), y + 8 * np.sin(u)), fill='#d9b24c', width=3)
+    for q in range(4):  # garlands of leaves and flowers along the diagonals
+        for k in range(46):
+            t = k / 45
+            x, y = 200 + 200 * t, 200 + 200 * t + 26 * np.sin(t * 9)
+            for (px, py), col in zip(turned([(x, y), (x + 9, y - 7)], q), ('#55663f', ('#a8453a', '#d9b24c', '#55663f')[k % 3])):
+                d.ellipse((px - 7, py - 7, px + 7, py + 7), fill=col)
+    for r, col in ((128, '#8b6f66'), (120, '#d8bfb4'), (84, '#efe6c4'), (30, '#d9b24c')):
+        d.ellipse((c - r, c - r, c + r, c + r), fill=col)
+    for k in range(16):
+        a = k * np.pi / 8
+        r = 76 if k % 2 == 0 else 50
+        d.polygon([(c + r * np.cos(a), c + r * np.sin(a)), (c + 26 * np.cos(a + 0.3), c + 26 * np.sin(a + 0.3)), (c + 26 * np.cos(a - 0.3), c + 26 * np.sin(a - 0.3))], fill='#c19a3f')
+        d.ellipse((c + 102 * np.cos(a) - 8, c + 102 * np.sin(a) - 8, c + 102 * np.cos(a) + 8, c + 102 * np.sin(a) + 8), fill='#d9b24c')
+    old = np.asarray(img.filter(ImageFilter.GaussianBlur(0.8)), dtype=float) / 255 * (0.86 + 0.24 * noise(s, 1.8, 211))[..., None]
+    write('Hall_Ceiling', 'BaseColor', old, 'jpg')
+    write('Hall_Ceiling', 'ORM', np.dstack([np.ones((s, s)), np.full((s, s), 0.8), np.zeros((s, s))]), 'jpg')
+
+
+def hall_wall():
+    """One bay of the painted walls of the same hall: brown architecture, green fluted columns with gold capitals, a niche with a shell,
+    a medallion, the dark cornice, the row of the upper windows left empty (own drawing after photographs)."""
+    s = 1024
+    img = Image.new('RGB', (s, s), '#94785f')
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 900, s, s), fill='#6d5443')
+    for x in (0, 512):
+        d.rectangle((x + 40, 925, x + 472, 1000), outline='#b39a7c', width=8)
+    d.rectangle((0, 890, s, 904), fill='#c2aa88')
+    d.rectangle((300, 420, 724, 880), fill='#7d634e', outline='#c2aa88', width=10)  # niche
+    d.pieslice((300, 250, 724, 640), 180, 360, fill='#7d634e', outline='#c2aa88', width=10)
+    d.rectangle((310, 440, 714, 870), fill='#87705a')
+    for k in range(9):  # the shell
+        a = np.pi * (k + 0.5) / 9
+        d.line((512, 440, 512 - 178 * np.cos(a), 440 - 160 * np.sin(a)), fill='#c9ae7d' if k % 2 else '#a98c63', width=30)
+    d.ellipse((480, 405, 544, 465), fill='#d8b968')
+    d.ellipse((420, 540, 604, 780), fill='#594437', outline='#d0b06a', width=14)
+    d.ellipse((470, 585, 554, 690), fill='#cbb794')
+    d.polygon([(445, 765), (480, 690), (545, 690), (580, 765)], fill='#cbb794')
+    for x in (70, 834):  # fluted columns
+        d.rectangle((x, 400, x + 120, 880), fill='#5d7763')
+        for k in range(6):
+            d.rectangle((x + 8 + 19 * k, 400, x + 15 + 19 * k, 872), fill='#87a08a' if k < 3 else '#425a49')
+        d.rectangle((x - 14, 866, x + 134, 892), fill='#c2aa88')
+        d.polygon([(x - 22, 300), (x + 142, 300), (x + 118, 402), (x + 2, 402)], fill='#b9923f')
+        for k in range(5):
+            d.ellipse((x - 12 + 30 * k, 316, x + 12 + 30 * k, 390), fill='#d8b968', outline='#7d5f2a', width=3)
+    d.rectangle((0, 236, s, 296), fill='#5a463a')
+    d.rectangle((0, 226, s, 240), fill='#c2aa88')
+    for k in range(32):
+        d.rectangle((k * 32 + 4, 208, k * 32 + 22, 226), fill='#c2aa88')
+    d.rectangle((0, 0, s, 200), fill='#8a705b')
+    d.rectangle((0, 0, s, 14), fill='#c2aa88')
+    for x in (60, 900):
+        d.rectangle((x, 26, x + 64, 190), fill='#6b5344', outline='#b39a7c', width=5)
+        d.ellipse((x + 12, 60, x + 52, 120), fill='#c49b45')
+    old = np.asarray(img.filter(ImageFilter.GaussianBlur(1.2)), dtype=float) / 255 * (0.84 + 0.28 * noise(s, 1.7, 212))[..., None]
+    write('Hall_Wall', 'BaseColor', old, 'jpg')
+    write('Hall_Wall', 'ORM', np.dstack([np.ones((s, s)), np.full((s, s), 0.8), np.zeros((s, s))]), 'jpg')
+
+
 SPECIAL = {
+    'Hall_Ceiling': (hall_ceiling, 1.0),
+    'Hall_Wall': (hall_wall, 1.0),
+    'Marble_Green': (lambda: veined('Marble_Green', '#1f2f29', '#8ea096', 151, 0.8), 1.5),
+    'Marble_Cipollino': (lambda: veined('Marble_Cipollino', '#83918a', '#b9c2b8', 152), 1.8),
+    'Marble_Rose': (lambda: veined('Marble_Rose', '#c79b80', '#e6d2bf', 153), 1.2),
+    'Marble_Cream': (lambda: veined('Marble_Cream', '#d8c7a8', '#b59a74', 154, 0.6), 1.5),
+    'Mosaic_Gold': (gold, 1.0),
+    'Vault_Painted': (vault, 2.4),
+    'Stained_Glass': (stained_glass, 1.0),
+    'Mosaic_Virtues': (virtues, 1.0),
+    'Church_Paintings': (church_paintings, 1.0),
     'Mosaic_Marble': (mosaic, 2.0),
     'Stone_Rubble': (rubble, 3.0),
     'Steel_Embossed': (embossed_steel, 2.0),

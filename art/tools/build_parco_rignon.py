@@ -21,7 +21,8 @@ Invented details: heights, measured on the photos against the width of the outli
 photos about 13); which shutters are closed; the back of the villa; walls and windows of the library, of the Sala dei
 Centomila, the garage and the kiosks; the play equipment, carousel horses and dog fence; plain walls towards the
 neighbours; the patterns of the ironwork; the width of the paths. The copper beeches of the photos are drawn with the
-plane tree, whose leaves are green: the project has no purple foliage. The buildings cannot be entered.
+plane tree, whose leaves are green: the project has no purple foliage. The buildings are hollow: what is inside is in
+rignon_inside.py, with its own sources.
 
 Frame: x along the front of the villa (towards the Arancera), y away from corso Orbassano, z = 0 the street; pivot in the
 middle of the villa's front. All the models of the park share pivot and direction.
@@ -198,6 +199,8 @@ def dress(a, side, u0, u1, z0, z1, windows, wall=CREAM):
     """Wall with its windows: (centre, width, bottom, top, state, arched)."""
     side.wall(a, u0, u1, z0, z1, [(c - w / 2, c + w / 2, b, t) for c, w, b, t, state, _f in windows if state != 'closed'], wall)
     for c, w, b, t, state, arched in windows:
+        if state == 'hole':
+            continue
         window(a, side, c, w, b, t, state, wall, arched)
 
 
@@ -237,6 +240,7 @@ def quad_roof(a, c, z, h, mat=TILES, over=0.45):
 FLOOR, BAND1, BAND2, EAVES = 2.2, 6.75, 9.55, 13.1
 WC, WM, WE = 7.6, 15.8, 26.0       # half widths: middle body, the bodies beside it, the ends
 YM, YE, YB = 1.95, 8.55, 19.8      # their fronts, the back
+BACK_DOOR = (5.65, 1.1)  # from the villa to the glass passage: middle, width
 TALL, LOW, TOP = (2.75, 5.95), (7.35, 8.65), (10.25, 11.85)
 
 
@@ -279,12 +283,14 @@ def villa_walls(a):
     back = Side('x', YB, 1)
     dress(a, back, -WE, WE, FLOOR - 0.6, EAVES,
           [w for c in (-23.5, -20.5, -17.5, -14, -11.4, 11.4, 14, 17.5, 20.5, 23.5) for w in column(rnd, c)]
-          + [w for c in (-8, -4.6, -1.5, 1.5, 4.6, 8) for w in column(rnd, c)[1:]])
+          + [w for c in (-8, -4.6, -1.5, 1.5, 4.6, 8) for w in column(rnd, c)[1:]] + [(*BACK_DOOR, FLOOR - 0.6, 2.35, 'hole', False)])
     parts.append((back, -WE, WE, (-20.5, -14, 14, 20.5)))
     # basement, string courses, cornice
     for side, u0, u1, cellars in parts:
-        side.box(a, (u0, u1), (0, FLOOR - 0.6), (-0.3, 0.07), 'M_Plaster_Grey')
-        side.box(a, (u0, u1), (FLOOR - 0.6, FLOOR - 0.45), (-0.05, 0.12), PALE)
+        cut = (BACK_DOOR[0] - BACK_DOOR[1] / 2, BACK_DOOR[0] + BACK_DOOR[1] / 2)
+        for b0, b1 in ((u0, cut[0]), (cut[1], u1)) if side is back else ((u0, u1),):
+            side.box(a, (b0, b1), (0, FLOOR - 0.6), (-0.3, 0.07), 'M_Plaster_Grey')
+            side.box(a, (b0, b1), (FLOOR - 0.6, FLOOR - 0.45), (-0.05, 0.12), PALE)
         for z in (BAND1, BAND2):
             side.box(a, (u0, u1), (z, z + 0.16), (-0.05, 0.05), WHITE)
         for lo, hi, d in ((EAVES - 0.75, EAVES - 0.62, 0.06), (EAVES - 0.45, EAVES - 0.2, 0.16), (EAVES - 0.2, EAVES, 0.34)):
@@ -329,7 +335,8 @@ def villa_door(a):
     outline += list(reversed(arc(0, r, spring, 14)))
     outline += [(r, FLOOR), (2.25, FLOOR), (2.25, 7.05), (3.0, 7.05), (3.0, FLOOR), (3.2, FLOOR), (3.2, 9.4), (-3.2, 9.4)]
     a.prism(outline, 0.3, CREAM, axis='y', at=(0, 0.15, 0))
-    face(a, [(-3.2, 0.42, FLOOR), (3.2, 0.42, FLOOR), (3.2, 0.42, 9.4), (-3.2, 0.42, 9.4)], (0, -1, 0), GLASS)
+    for u0, u1, z in ((-3.2, -1.0, FLOOR), (1.0, 3.2, FLOOR), (-1.0, 1.0, 4.6)):
+        face(a, [(u0, 0.42, z), (u1, 0.42, z), (u1, 0.42, 9.4), (u0, 0.42, 9.4)], (0, -1, 0), GLASS)
     for x in (-1.92, 1.92, -3.2, 3.2):
         a.lathe([(0.25, FLOOR), (0.25, FLOOR + 0.2), (0.2, FLOOR + 0.28), (0.165, 6.7), (0.24, 6.85), (0.26, 7.05)], (x, -0.14, 0), PALE, seg=14)
         a.box((0.62, 0.5, 0.3), (x, -0.08, 7.2), PALE)
@@ -338,7 +345,8 @@ def villa_door(a):
         a.prism([outer[i], outer[i + 1], inner[i + 1], inner[i]], 0.14, PALE, axis='y', at=(0, -0.05, 0))
     a.prism([(-0.22, 8.85), (0.22, 8.85), (0.34, 9.5), (-0.34, 9.5)], 0.3, PALE, axis='y', at=(0, -0.12, 0))
     for x in (-1.0, -0.33, 0.33, 1.0):
-        a.box((0.05, 0.05, spring + 1.15 - FLOOR), (x, 0.36, (FLOOR + spring + 1.15) / 2), GREY)
+        z = 4.6 if abs(x) < 0.5 else FLOOR  # the door is open
+        a.box((0.05, 0.05, spring + 1.15 - z), (x, 0.36, (z + spring + 1.15) / 2), GREY)
     for z in (4.6, 5.9, spring):
         a.box((2 * r, 0.05, 0.06), (0, 0.36, z), GREY)
     a.box((2.4, 0.85, 0.16), (0, -0.4, 9.62), PALE, bevel=0.03)
@@ -401,11 +409,17 @@ def villa_stairs(a):
     a.tube([(WE + 1.35, y1, 0.98), (WE + 1.35, y0, FLOOR + 0.98), (WE + 1.55, 19.2, FLOOR + 0.98), (WE, 19.2, FLOOR + 0.98)], 0.025, IRON, seg=6)
 
 
+COURT = (-4.0, 1.6, 22.6, 27.8)  # the little court inside the glass passage
+LINK = (-3.03, 2.23)  # opening from the white body to the reading room
+
+
 def library(a):
     """The modern part behind the villa: glass passage, low white body with louvres on it, reading room."""
     # passage
     x0, x1, y0, y1, h = -10.0, 9.6, YB, 30.0, 3.7
-    face(a, [(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], (0, 0, 1), FLAT)
+    u0, u1, v0, v1 = COURT
+    for r in ((x0, x1, y0, v0), (x0, x1, v1, y1), (x0, u0, v0, v1), (u1, x1, v0, v1)):
+        span(a, r[:2], r[2:], (h - 0.12, h), FLAT)
     for x, o in ((x0, -1), (x1, 1)):
         side = Side('y', x, o)
         side.box(a, (y0, y1), (0, 0.45), (-0.15, 0.03), CONCRETE)
@@ -415,10 +429,17 @@ def library(a):
             u = y0 + (y1 - y0) * i / 7
             side.box(a, (u - 0.04, u + 0.04), (0.45, h), (-0.05, 0.06), GREY)
         side.box(a, (y1 - 1.45, y1), (2.35, 2.43), (0, 0.06), GREY)
-    a.collide((x1 - x0, y1 - y0, h), ((x0 + x1) / 2, (y0 + y1) / 2, h / 2))
-    # white body
+    for x in (x0, x1):
+        a.collide((0.2, y1 - y0, h), (x, (y0 + y1) / 2, h / 2))
+    # white body: a shell, open in the middle towards the passage and the reading room
     x0, x1, y0, y1, h = -10.6, 9.8, 30.0, 42.0, 3.9
-    span(a, (x0, x1), (y0, y1), (0, h), WHITE, solid=True)
+    span(a, (x0, x1), (y0, y1), (h - 0.25, h), WHITE)
+    for x in (x0, x1 - 0.25):
+        span(a, (x, x + 0.25), (y0, y1), (0, h - 0.25), WHITE, solid=True)
+    for y in (y0, y1 - 0.25):
+        for u in ((x0 + 0.25, LINK[0]), (LINK[1], x1 - 0.25)):
+            span(a, u, (y, y + 0.25), (0, h - 0.25), WHITE, solid=True)
+        span(a, LINK, (y, y + 0.25), (2.7, h - 0.25), WHITE)
     for x, o in ((x0, -1), (x1, 1)):
         side = Side('y', x, o)
         for c in (32.0, 34.0, 37.0, 39.0):
@@ -442,21 +463,41 @@ def library(a):
         d = math.dist(p, q)
         if d < 0.5:
             continue
+        if p in bow and q in bow and LINK[0] - 0.1 < min(p[0], q[0]) and max(p[0], q[0]) < LINK[1] + 0.1:  # the way in
+            upright(a, p, q, 2.7, h - 0.5, 0.05, GLASS, solid=False)
+            continue
+        upright(a, p, q, 0, h, 0.2)
         upright(a, p, q, 0, 1.15, 0.22, WHITE, solid=False)
         upright(a, p, q, 1.15, h - 0.5, 0.05, GLASS, solid=False)
         m = max(1, round(d / 2.6))
         for i in range(m + 1):
             a.cyl(0.13 if i % 2 == 0 else 0.05, h - 0.5, (p[0] + (q[0] - p[0]) * i / m, p[1] + (q[1] - p[1]) * i / m, (h - 0.5) / 2), GREY, seg=8, cap=False)
         upright(a, p, q, 3.35, 3.42, 0.09, GREY, solid=False)
-    a.collide((x1 - x0, y1 - 43, h), ((x0 + x1) / 2, (y1 + 43) / 2, h / 2))
+    y = 42 + 2.6 * math.sin(math.pi * 5 / 12)  # the short link between the two
+    span(a, (LINK[0], LINK[1]), (42, 44.6), (2.95, 3.15), WHITE)
+    for x in LINK:
+        span(a, (x - 0.06, x + 0.06), (42, y), (0.0, 2.95), GLASS, solid=True)
 
 
 def villa():
     a = Church('SM_Villa_Amoretti', 'Landmarks', 150000)
     for part in (villa_walls, villa_roofs, villa_door, villa_stairs, library):
         part(a)
-    for x, y0 in ((WC, 0.0), (WM, YM), (WE, YE)):
-        a.collide((2 * x, YB - y0, EAVES), (0, (y0 + YB) / 2, EAVES / 2))
+    w, h = 0.35, EAVES
+    for s in (-1, 1):
+        def hard(x, y, z0=0.0, z1=h, s=s):
+            x = sorted((s * x[0], s * x[1]))
+            a.collide((x[1] - x[0], y[1] - y[0], z1 - z0), ((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z0 + z1) / 2))
+        hard((1.0, WC), (0, w + 0.1))
+        hard((WC - w, WC), (0, YM + w))
+        hard((WC - w, WM), (YM, YM + w))
+        hard((WM - w, WM), (YM, YE + w))
+        hard((WM - w, WE), (YE, YE + w))
+        hard((WE - w, WE), (YE, YB))
+    a.collide((2.2, w, h - 4.6), (0, w / 2, (h + 4.6) / 2))
+    u0, u1 = BACK_DOOR[0] - BACK_DOOR[1] / 2, BACK_DOOR[0] + BACK_DOOR[1] / 2
+    for x0, x1, z0 in ((-WE, u0, 0), (u1, WE, 0), (u0, u1, 2.35)):
+        a.collide((x1 - x0, w, h - z0), ((x0 + x1) / 2, YB - w / 2, (z0 + h) / 2))
     a.collide((13.4, 12.4, 4.5), (0, 11.2, EAVES + 2.2))
     return a
 
@@ -472,14 +513,18 @@ def arancera():
     a = Church('SM_Arancera_Rignon', 'Landmarks', 60000)
     eave = 4.9
 
-    def glazed(half, r, spring, depth=0.35):
+    def glazed(half, r, spring, depth=0.35, door=False):
         a.arcade(-half, half, 0.35, eave, depth / 2, depth, [(0, r, spring)], WHITE)
-        a.block(-half, half, -0.06, depth, 0, 0.36, 'M_Plaster_Grey')
-        a.prism([(-r, 0.35)] + list(reversed(arc(0, r, spring, 10))) + [(r, 0.35)], 0.03, GLASS, axis='y', at=(0, depth - 0.05, 0))
-        for x in (-r / 3, r / 3):
-            a.block(x - 0.025, x + 0.025, depth - 0.12, depth - 0.06, 0.35, spring + r * 0.9, GREY)
+        d = 0.75 if door else 0.0
+        for u0, u1 in ((-half, -d), (d, half)):
+            a.block(u0, u1, -0.06, depth, 0, 0.36, 'M_Plaster_Grey')
+        pane = [(-r, 0.35)] + ([(-d, 0.35), (-d, 2.5), (d, 2.5), (d, 0.35)] if door else []) + [(r, 0.35)] + arc(0, r, spring, 10)
+        a.prism(pane, 0.03, GLASS, axis='y', at=(0, depth - 0.05, 0))
+        for x in (-d, d) if door else (-r / 3, r / 3):
+            a.block(x - 0.025, x + 0.025, depth - 0.12, depth - 0.06, 0.35, spring + r * 0.78, GREY)
         for z in (1.4, 2.5, spring):
-            a.block(-r, r, depth - 0.12, depth - 0.06, z, z + 0.05, GREY)
+            for u0, u1 in ((-r, -d), (d, r)) if door and z < 2 else ((-r, r),):
+                a.block(u0, u1, depth - 0.12, depth - 0.06, z, z + 0.05, GREY)
         o, i_ = arc(0, r + 0.16, spring, 10), arc(0, r, spring, 10)
         for i in range(10):
             a.prism([o[i], o[i + 1], i_[i + 1], i_[i]], 0.1, PALE, axis='y', at=(0, -0.03, 0))
@@ -489,7 +534,7 @@ def arancera():
         th = -math.pi / 2 + math.pi * (i + 0.5) / n
         flat_r = R0 * math.cos(math.pi / n / 2)
         a.on(ARC[0] + flat_r * math.cos(th), ARC[1] + flat_r * math.sin(th), 0, math.degrees(th) - 90)
-        glazed(R0 * math.sin(math.pi / n / 2) + 0.02, 1.25, 3.0)
+        glazed(R0 * math.sin(math.pi / n / 2) + 0.02, 1.25, 3.0, door=i == 3)
     for i in range(1, n):
         th = -math.pi / 2 + math.pi * i / n
         a.on(ARC[0] + R0 * math.cos(th), ARC[1] + R0 * math.sin(th), 0, math.degrees(th) - 90)
@@ -507,7 +552,10 @@ def arancera():
     for i in range(n):
         t0, t1 = -math.pi / 2 + math.pi * i / n, -math.pi / 2 + math.pi * (i + 1) / n
         mid = (t0 + t1) / 2
-        a.collide_hull([polar(r, t, z) for z in (0, eave) for r, t in ((R0, t0), (R0, t1), (R1, t0), (R1, t1), (R1 / math.cos(math.pi / n / 2) * 0.99, mid))])
+        k = (t1 - t0) * 0.42
+        for u0, u1, z0 in ((t0, mid - k / 2.4, 0), (mid + k / 2.4, t1, 0), (mid - k / 2.4, mid + k / 2.4, 2.5)) if i == 3 else ((t0, t1, 0),):
+            a.collide_hull([polar(r, t, z) for z in (z0, eave) for r in (R0, R0 + 0.32) for t in (u0, u1)])
+        a.collide_hull([polar(r, t, z) for z in (0, eave) for r, t in ((R1 - 0.12, t0), (R1 - 0.12, t1), (R1 + 0.1, t0), (R1 + 0.1, t1), (R1 + 0.45, mid))])
     x0, x1 = 58.9, 65.2
     for yc in (ARC[1] - 14.6, ARC[1] + 14.6):  # pavilions
         half = 3.2
@@ -551,32 +599,48 @@ def on_edge(a, p, q, centre):
     return d / 2
 
 
+WAYS_IN = []  # open doors of the houses: middle, direction outwards
+
+
 def house(a, ring, eaves, wall, rnd, floors=2, door=None):
     """Plain plastered house on an outline: grey base, shuttered windows, pale corners."""
     for k, (p, q) in enumerate(zip(ring, ring[1:] + ring[:1])):
         half = on_edge(a, p, q, ring)
         side = Side('x', 0.0, -1)
         n = int((2 * half - 0.8) / 2.9)
-        ws = []
+        ws, way = [], None
         for i in range(n):
             c = (i + 0.5 - n / 2) * 2 * half / max(n, 1) * 0.94
             for f in range(floors):
                 z = 1.1 + 3.2 * f
                 if f == 0 and door == (k, i):
-                    side.box(a, (c - 0.65, c + 0.65), (0.1, 2.5), (0.0, 0.06), WINE)
-                    side.box(a, (c - 0.8, c + 0.8), (2.5, 2.65), (0.0, 0.09), PALE)
+                    ws.append((c, 1.4, 0.0, 2.5, 'hole', False))
+                    way = c
+                    side.box(a, (c - 0.85, c + 0.85), (2.5, 2.65), (0.0, 0.09), PALE)
+                    for s in (-1, 1):  # both leaves open against the wall
+                        side.box(a, sorted((c + s * 0.7, c + s * 1.38)), (0.12, 2.5), (0.05, 0.1), WINE)
                 else:
                     ws.append((c, 1.0, z, z + 1.55, 'open' if rnd.random() < 0.4 else 'closed', False))
         dress(a, side, -half, half, 0, eaves, ws, wall)
-        side.box(a, (-half, half), (0, 0.8), (-0.05, 0.05), 'M_Plaster_Grey')
+        for u0, u1 in ((-half, half),) if way is None else ((-half, way - 0.7), (way + 0.7, half)):
+            side.box(a, (u0, u1), (0, 0.8), (-0.05, 0.05), 'M_Plaster_Grey')
         side.box(a, (-half, half), (eaves - 0.3, eaves), (-0.05, 0.14), PALE)
         for s in (-1, 1):
             side.box(a, sorted((s * half, s * (half - 0.45))), (0.8, eaves - 0.3), (-0.02, 0.03), WHITE)
+        turned = a.T.col[0][:2]
         a.on()
         inward = Vector((q[1] - p[1], p[0] - q[0], 0)).normalized() * 0.3
         if not inside(((p[0] + q[0]) / 2 + inward.x, (p[1] + q[1]) / 2 + inward.y), ring):
             inward = -inward
-        a.collide_hull([(e[0] + i * inward.x, e[1] + i * inward.y, z) for e in (p, q) for i in (0, 1) for z in (0, eaves)])
+        parts = [(p, q, 0)]
+        if way is not None:
+            m, u = Vector(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)), Vector((-inward.y, inward.x)).normalized()
+            u = -u if u.dot(Vector((turned[0], turned[1]))) < 0 else u
+            ends = [m + u * v for v in (-half, way - 0.7, way + 0.7, half)]
+            parts = [(ends[0], ends[1], 0), (ends[2], ends[3], 0), (ends[1], ends[2], 2.5)]
+            WAYS_IN.append((tuple(m + u * way), tuple(-inward.normalized())))
+        for e0, e1, low in parts:
+            a.collide_hull([(e[0] + i * inward.x, e[1] + i * inward.y, z) for e in (e0, e1) for i in (0, 1) for z in (low, eaves)])
 
 
 def houses():
@@ -1135,12 +1199,24 @@ def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []  # views to draw; `none`: only the files
     nt.reset()
     models = [park(), villa(), arancera(), houses()]
+    import rignon_inside
+    models.append(rignon_inside.build(sys.modules[__name__]))
     things = props()
-    check(models, things)
+    draft = 'draft' in args  # small pictures of the rooms, nothing written
+    if not draft:
+        check(models, things)
+    rignon_inside.check(models)
+    print('  ', models[-1].name, sum(len(f.verts) - 2 for f in models[-1].bm.faces), 'triangles,', len(models[-1].ucx), 'collision shapes')
+    if draft:
+        for m in models:
+            m.place()
+        rignon_inside.pictures([v for v in args if v != 'draft'], True)
+        return
     if not args or 'none' in args:
         for m in models:
             m.export()
         placement([m.name for m in models], things)
+        rignon_inside.placement()
     for m in models:
         m.place()
     if not args or 'none' in args:

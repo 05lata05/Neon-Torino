@@ -10,6 +10,7 @@ edge; outside, the leaning concrete underside of the stands with its ribs, a gla
 cables that hold the roof ("Piazza d'Armi visioni" and three more photos of
 the category, one from piazzale Grande Torino); the tower as a tall block with
 light corners and a dark ribbed middle over a base with an arched door ("Piazza d'Armi visioni").
+The stands can be walked on and the west side is hollow: what is inside is in stadio_inside.py, with its own sources.
 Invented details: every height of the stands and of the roof, stairs, gates, the cauldron as a bundle of leaning tubes.
 
 City-aligned models: Blender +X = east, +Y = north. Positions: art/placements.json.
@@ -82,14 +83,27 @@ def band(a, f0, z0, f1, z1, mat, flip=False, first=0, last=N, **kw):
     return a.grid(rows, mat, flip=flip, **kw)
 
 
-def terrace(a, f0, z0, f1, z1, rows, aisles=6):
+TUNNEL, STAIR, DOOR = 35, 41, 36  # segments of the ring: way to the pitch, stairs to the second tier, main door
+
+
+def terrace(a, f0, z0, f1, z1, rows, aisles=6, cut=()):
     """Steps with rows of seats; a stair without seats every `aisles` segments."""
     for r in range(rows):
         fa, fb = f0 + (f1 - f0) * r / rows, f0 + (f1 - f0) * (r + 1) / rows
         z = z0 + (z1 - z0) * (r + 1) / rows
         zp = z0 + (z1 - z0) * r / rows
-        band(a, fa, zp, fa, z, CONCRETE, smooth=False)
-        band(a, fa, z, fb, z, CONCRETE, smooth=False)
+        spans, start = [], 0
+        for i, until in cut:  # (segment, up to which fraction it is open)
+            if fa < until:
+                spans, start = spans + [(start, i)], i + 1
+        for first, last in spans + [(start, N)]:
+            band(a, fa, zp, fa, z, CONCRETE, smooth=False, first=first, last=last)
+            band(a, fa, z, fb, z, CONCRETE, smooth=False, first=first, last=last)
+            for i in range(first, last):  # the stairs between the seats: a half step on every row
+                if i % aisles == aisles - 1:
+                    h, m = zp + (z - zp) / 2, fa - (fb - fa) * 0.45
+                    band(a, m, zp, m, h, SEATS, smooth=False, first=i, last=i + 1)
+                    band(a, m, h, fa, h, CONCRETE, smooth=False, first=i, last=i + 1)
         fs, ft = fa + (fb - fa) * 0.45, fa + (fb - fa) * 0.8
         for i in range(0, N, aisles):
             band(a, fs, z + 0.42, ft, z + 0.42, SEATS, first=i, last=i + aisles - 1, smooth=False)
@@ -99,17 +113,19 @@ def terrace(a, f0, z0, f1, z1, rows, aisles=6):
 def stadium():
     a = Asset('SM_Stadio_Grande_Torino_Details', 'Landmarks', 90000)
     # glass barrier and the three rings
-    band(a, 0.0, 0, 0.0, 2.2, GLASS, smooth=False)
-    band(a, 0.0, 2.2, 0.0, 2.3, STEEL, smooth=False)
-    terrace(a, 0.05, 1.0, 0.36, 6.4, 11)
+    for first, last in ((0, 29), (30, TUNNEL), (TUNNEL + 1, STAIR), (STAIR + 1, N)):  # open: tunnel, two stairs to the seats
+        band(a, 0.0, 0, 0.0, 2.2, GLASS, smooth=False, first=first, last=last)
+        band(a, 0.0, 2.2, 0.0, 2.3, STEEL, smooth=False, first=first, last=last)
+    terrace(a, 0.05, 1.0, 0.36, 6.4, 11, cut=[(TUNNEL, 0.18)])
     band(a, 0.36, 6.4, 0.36, 8.2, CONCRETE, smooth=False)
     band(a, 0.36, 8.2, 0.40, 8.2, CONCRETE, smooth=False)
-    terrace(a, 0.40, 8.2, 0.72, 15.4, 13)
+    terrace(a, 0.40, 8.2, 0.72, 15.4, 13, cut=[(STAIR, 0.5)])
     band(a, 0.72, 15.4, 0.72, 17.4, 'M_Paint_Red', smooth=False)
     terrace(a, 0.735, 17.0, 0.93, 21.8, 8)
     # outside (photo from piazzale Grande Torino): gates and walls under a thin canopy, a strip of glass between the
     # ribs, a red band, the leaning concrete underside of the top ring, an open gallery with a railing
-    band(a, 0.93, 0, 0.93, 4.4, 'M_Paint_White', flip=True, smooth=False)
+    band(a, 0.93, 0, 0.93, 4.4, 'M_Paint_White', flip=True, smooth=False, last=DOOR)
+    band(a, 0.93, 0, 0.93, 4.4, 'M_Paint_White', flip=True, smooth=False, first=DOOR + 1)
     band(a, 0.93, 4.4, 1.02, 4.4, CONCRETE, flip=True, smooth=False)
     band(a, 1.02, 4.4, 1.02, 4.8, CONCRETE, flip=True, smooth=False)
     band(a, 0.93, 4.8, 1.02, 4.8, CONCRETE, smooth=False)
@@ -141,11 +157,12 @@ def stadium():
         for k in range(5):
             m = (k + 1) % 5
             a.quad([sides[0][m], sides[0][k], sides[1][k], sides[1][m]], CONCRETE)
-        if i % 4 == 0:  # gates of the ground floor
+        if i % 4 == 0 and i != DOOR:  # gates of the ground floor
             p, q = at(i, 0.933, 0), at(i + 1, 0.933, 0)
             c = [(p[0] * (1 - m) + q[0] * m, p[1] * (1 - m) + q[1] * m) for m in (0.35, 0.95)]
             a.quad([(*c[0], 0), (*c[1], 0), (*c[1], 3.4), (*c[0], 3.4)], 'M_Metal_Black', both=True)
             # white mast with its cables
+        if i % 4 == 0:
             top_ = at(i, 0.95, 36.0)
             for m in (-1, 1):
                 x, y, z = at(i, 0.97, 21.6)
@@ -185,10 +202,21 @@ def stadium():
         ux, uy = (x1 - x0) / math.hypot(x1 - x0, y1 - y0), (y1 - y0) / math.hypot(x1 - x0, y1 - y0)
         g = [(mx - ux * 3.66, my - uy * 3.66), (mx + ux * 3.66, my + uy * 3.66)]
         a.tube([(*g[0], 0), (*g[0], 2.44), (*g[1], 2.44), (*g[1], 0)], 0.06, SEATS, seg=8)
-    for i in range(0, N, 3):  # collision: boxes along the outside wall
-        x, y, _ = at(i, 0.72, 0)
-        length = math.dist(at(i, 0.44, 0), at(i, 1.0, 0))
-        a.collide((length if abs(x) > abs(y) else 9, 9 if abs(x) > abs(y) else length, 14), (x, y, 7))
+    # collision: outside wall, glass round the pitch, slopes on the two lower tiers and the gangway between them
+    def hull(i, *section):
+        a.collide_hull([at(k, f, z) for k in (i, i + 1) for f, z in section])
+    for i in range(N):
+        hull(i, *((f, z) for f in (0.925, 0.96) for z in (0 if i != DOOR else 3.4, 21)))
+        if i not in (29, TUNNEL, STAIR):
+            hull(i, *((f, z) for f in (-0.004, 0.004) for z in (0, 2.3)))
+        g = 0.18 if i == TUNNEL else 0.05
+        zg = 1.0 + (g - 0.05) * 5.4 / 0.31
+        hull(i, (g, zg), (0.36, 6.4), (0.36, 6.1), (g, zg - 0.3))
+        hull(i, (0.355, 6.0), (0.355, 8.2), (0.4, 6.0), (0.4, 8.2))
+        g = 0.5 if i == STAIR else 0.4
+        zg = 8.2 + (g - 0.4) * 7.2 / 0.32
+        hull(i, (g, zg), (0.72, 15.4), (0.72, 15.1), (g, zg - 0.3))
+        hull(i, (0.72, 15.1), (0.72, 17.4), (0.74, 15.1), (0.74, 17.4))
     return a
 
 
@@ -271,8 +299,19 @@ def local(p):
 
 def main():
     nt.reset()
-    s, (t, tc), c = stadium(), tower(), cauldron()
-    for a in (s, t, c):
+    import stadio_inside as inside
+    s, (t, tc), c, n = stadium(), tower(), cauldron(), inside.build()
+    for a in (s, n):
+        print('  ', a.name, sum(len(f.verts) - 2 for f in a.bm.faces), 'triangles,', len(a.ucx), 'collision shapes')
+    inside.check([s, n])
+    args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []  # draft: small pictures, nothing written; or the views to draw
+    draft = 'draft' in args
+    if draft:
+        s.place()
+        n.place()
+        inside.pictures([v for v in args if v != 'draft'], True)
+        return
+    for a in (s, t, c, n):
         a.export()
     places = nt.ART / 'placements.json'
     old = json.loads(places.read_text(encoding='utf-8'))
@@ -280,8 +319,10 @@ def main():
     for asset, p in ((s, C), (t, tc), (c, DATA['cauldron']['pos'])):
         old['landmarks'][asset.name]['at'] = local(p)
         old['landmarks'][asset.name]['front'] = south
+    inside.placement(old, local(C))
     places.write_text(json.dumps(old, indent=2) + '\n', encoding='utf-8')
     s.place()
+    n.place()
     t.place((tc[0] - C[0], C[1] - tc[1], 0))
     q = DATA['cauldron']['pos']
     c.place((q[0] - C[0], C[1] - q[1], 0))
@@ -296,8 +337,9 @@ def main():
     nt.render(nt.ART / 'renders' / 'A5_Stadio_Street.jpg', (1300, 700), 16)
     nt.camera((0, 60, 16), (-8, -52, 9), 24)
     nt.render(nt.ART / 'renders' / 'A5_Stadio_Inside.jpg', (1300, 750), 16)
+    inside.pictures([], False)
     nt.save('Stadio_Grande_Torino')
-    nt.write_qa('A5_Stadio', [s, t, c])
+    nt.write_qa('A5_Stadio', [s, t, c, n])
 
 
 if __name__ == '__main__':

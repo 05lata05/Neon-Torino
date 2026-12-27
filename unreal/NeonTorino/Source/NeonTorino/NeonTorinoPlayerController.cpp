@@ -20,6 +20,7 @@
 #include "Player/CarGarage.h"
 #include "Player/CarSkin.h"
 #include "Player/OnFootPlayer.h"
+#include "Player/CityActivities.h"
 #include "Player/PropertySystem.h"
 #include "Player/StreetHud.h"
 #include "Transit/CarModels.h"
@@ -136,6 +137,13 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 		if (TActorIterator<APropertySystem> Properties(GetWorld()); Properties)
 		{
 			Properties->Buy();
+		}
+	}
+	if (WasInputKeyJustPressed(EKeys::F))
+	{
+		if (TActorIterator<ACityActivities> Activities(GetWorld()); Activities)
+		{
+			Activities->Press();
 		}
 	}
 	if (WasInputKeyJustPressed(EKeys::E))

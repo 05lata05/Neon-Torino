@@ -114,7 +114,9 @@ private:
 	float Asked = 0.f, Wheel = 0.f, View = 90.f;
 	float LookYaw = 0.f, LookPitch = 0.f, LookedFor = 10.f; // where the player looks, seconds since the mouse moved
 	int32 Mode = 0;
+	float Behind = 690.f; // cm, how far the view would like to be; walls shorten it
 	void Look(float Dt, float Kmh);
+	float RoomBehind(const FVector& From, const FVector& To) const;
 	bool bHandbrake = false, bKnown = false;
 	float Power = 1.f, Hold = 1.f; // of this model
 	float Drift = 0.f, DriftTime = 0.f, DriftPause = 0.f; // points, seconds sideways, seconds straight again
