@@ -13,6 +13,7 @@
 #include "Player/CarGarage.h"
 #include "Player/CityActivities.h"
 #include "Player/PropertySystem.h"
+#include "Player/RoofTrack.h"
 #include "Player/StuntRamps.h"
 #include "Player/Weaponry.h"
 #include "Engine/World.h"
@@ -60,6 +61,7 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		InWorld.SpawnActor<APropertySystem>(APropertySystem::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACarGarage>(ACarGarage::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<AStuntRamps>(AStuntRamps::StaticClass(), FTransform::Identity);
+		InWorld.SpawnActor<ARoofTrack>(ARoofTrack::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<AWeaponry>(AWeaponry::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACityActivities>(ACityActivities::StaticClass(), FTransform::Identity);
 	}

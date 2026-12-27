@@ -1,0 +1,23 @@
+[
+  {
+    "asset": "SM_Mercati_Generali",
+    "triangles": 48508,
+    "size_blender_m": [
+      110.35,
+      267.0,
+      31.5
+    ],
+    "bottom_m": -0.3,
+    "materials": [
+      "M_Tiles_Grey",
+      "M_Concrete_Fair",
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Plaster_Cream",
+      "M_Roof_Flat",
+      "M_Plaster_Ochre"
+    ],
+    "collision_boxes": 586
+  }
+]

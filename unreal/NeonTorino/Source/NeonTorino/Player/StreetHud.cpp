@@ -9,6 +9,7 @@
 #include "CityActivities.h"
 #include "PropertySystem.h"
 #include "RaceRivals.h"
+#include "RoofTrack.h"
 #include "StuntRamps.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Dom/JsonObject.h"
@@ -399,6 +400,13 @@ void AStreetHud::DrawHUD()
 			for (const FString& Offer : Offers)
 			{
 				Say(Offer, FLinearColor(1.f, 0.62f, 0.35f));
+			}
+		}
+		if (TActorIterator<ARoofTrack> Track(GetWorld()); Track)
+		{
+			if (const FString Words = Track->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(1.f, 0.7f, 0.2f));
 			}
 		}
 		if (Weapons && Weapons->IsForbidden())

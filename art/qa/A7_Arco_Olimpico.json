@@ -1,0 +1,24 @@
+[
+  {
+    "asset": "SM_Arco_Olimpico",
+    "triangles": 11082,
+    "size_blender_m": [
+      516.905,
+      150.024,
+      70.788
+    ],
+    "bottom_m": -0.464,
+    "materials": [
+      "M_Tiles_Grey",
+      "M_Metal_Grey",
+      "M_Paint_Silver",
+      "M_Paint_Red",
+      "M_Concrete_Fair",
+      "M_Glass_Dark",
+      "M_Plaster_White",
+      "M_Polycarbonate",
+      "M_Light_White"
+    ],
+    "collision_boxes": 483
+  }
+]

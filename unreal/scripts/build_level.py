@@ -176,6 +176,9 @@ def place_city(actors, meshes):
         component = actor.static_mesh_component
         if component.static_mesh != mesh:
             component.set_static_mesh(mesh)
+        if mesh.get_name() == 'Ground' and actor.get_editor_property('is_spatially_loaded') is not False:
+            actor.modify()  # one mesh under the whole map: World Partition must not unload it far from its middle
+            actor.set_editor_property('is_spatially_loaded', False)
         if actor.get_actor_location() != unreal.Vector(0, 0, 0):
             actor.set_actor_location(unreal.Vector(0, 0, 0), False, False)
     stale = list(old.values()) + extra  # meshes no longer in the .glb, duplicates

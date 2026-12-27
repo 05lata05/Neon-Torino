@@ -189,6 +189,11 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Torino_Nuoto_Street` (building along via Filadelfia: changing rooms, fitness, upper room) | same | 60k | M | model |
 | `SM_Filadelfia` (Stadio Filadelfia: both pitches, open terraces, square with steles, obelisk, ticket office, remains of the old curves, walls, masts) | `art/refs/Filadelfia/STUDY.md` | 90k | M | model |
 | `SM_Filadelfia_Stand` (the covered stand: seats, gallery, hall, gym, press room, changing rooms below ground, tunnel to the pitch) | same | 120k | M | model |
+| `SM_Arco_Olimpico` (red arch of 2006 with its stays, footbridge over the railway, spiral stair, covered walkway to the Lingotto) | `art/refs/Passerella_Olimpica/STUDY.md` | 60k | M | model |
+| `SM_Mercati_Generali` (former wholesale market of 1934: two halls of parabolic arches, entrance with the tower, middle pavilion) | `art/refs/Mercati_Generali/STUDY.md` | 90k | M | model |
+| `SM_Lingotto` (the long factory: five storeys, courts, inner garden, hall of the ground floor, stair to the roof, head building) | `art/refs/Lingotto/STUDY.md` | 200k | M | model |
+| `SM_Lingotto_Track` (its roof: test track with the banked curves, islands of plants, gallery box with canopy, dome, helipad) | same | 90k | M | model |
+| `SM_Lingotto_Ramps` (the two spiral ramps, from the street to the track) | same | 90k | M | model |
 | `SM_Armi_Basket` (basketball court repainted in 2021; its own pivot) | OSM, a photo | 30k | M | model |
 | `SM_SME_Polo` (Nuovo Polo Didattico: green roof, ramps, galleries, cistern, rooms on three floors down to 7.4 m) | OSM outline, list of rooms, photos | 120k | L | model |
 | `SM_SME_Seats` (seats, desks, tables, books, signs of the rooms; no collision: the other meshes have it) | seats per room of the university | 260k | S | model |

@@ -24,6 +24,9 @@ or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow
 | `build_parco_rignon.py` | Parco Rignon (A7): park, Villa Amoretti, Arancera, Sala dei Centomila; checks that every path of the map and the villa's stairs are open. After it: `npm run unreal`, `python tools/street_scene.py --layout`. `-- none`: only the files; `-- Villa Gate`: only those pictures |
 | `build_tina_anselmi.py` | Giardino Tina Anselmi (A7) and the hedge; writes its trees and benches in `art/placements.json` |
 | `build_filadelfia.py` | Stadio Filadelfia (A7), grounds and stand; checks its ways on every run. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
+| `build_arco_olimpico.py` | red arch and footbridge of 2006 (A8), covered walkway to the Lingotto; checks its ways on every run. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
+| `build_mercati_generali.py` | former wholesale market (A8): arcades, entrance, tower; checks its ways. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
+| `build_lingotto.py` | Lingotto (A8): building, roof with the test track, ramps; checks the ways of cars and people. The numbers of the track are also in `Player/RoofTrack.cpp`. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
 | `build_people.py` | passers-by |
 | `build_weapons.py` | what the player holds: bat, pistol, shotgun, vest (no real make) |
 | `build_vehicles.py` | cars and the GTT bus |

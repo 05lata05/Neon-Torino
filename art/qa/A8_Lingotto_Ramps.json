@@ -1,0 +1,20 @@
+[
+  {
+    "asset": "SM_Lingotto_Ramps",
+    "triangles": 9820,
+    "size_blender_m": [
+      565.0,
+      46.9,
+      30.747
+    ],
+    "bottom_m": -0.5,
+    "materials": [
+      "M_Concrete_Fair",
+      "M_Plaster_Cream",
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Light_White"
+    ],
+    "collision_boxes": 1210
+  }
+]

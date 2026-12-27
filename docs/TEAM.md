@@ -24,7 +24,7 @@ Checked before adopting it (November 2026).
   no merge conflicts, and each person owns their binary files (`.blend`, textures) so Git LFS's "cannot merge" limit
   never bites.
 - **The city is generated from data.** The artist never places buildings, trees or lamps by hand: the code places
-  the 2189 buildings, 666 trees, 477 signs and hundreds of props from OpenStreetMap. One good model of a tree, a lamp
+  the 2964 buildings, 666 trees, 477 signs and hundreds of props from OpenStreetMap. One good model of a tree, a lamp
   or a balcony is reused hundreds or thousands of times: every hour in Blender has a large effect on screen.
 - **Placeholders already exist.** Trams, trees, lamps, benches, bins, stops and signs are on screen today as boxes
   (`Transit/`, `City/CityProps`). Swapping them for real meshes is a small, known step for each.

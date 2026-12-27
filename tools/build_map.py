@@ -28,8 +28,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGIN = [45.0571, 7.6282]                 # lat, lon of the north-west corner
 K = [78653.96734960107, 111132]            # metres per degree [lon, lat] at this latitude
 QB = 2                                     # resolution (m) of buildings and areas
-# playable area in map metres: x0, y0, x1, y1 (version 1 was [500, 400, 2300, 2050]; the east edge was 2300 until Borgo Filadelfia)
-CLIP = [500, 400, 2780, 2400]
+# playable area in map metres: x0, y0, x1, y1 (version 1 was [500, 400, 2300, 2050]; the east and south edges were 2300 and 2400 until
+# Borgo Filadelfia and Lingotto)
+CLIP = [500, 400, 3180, 3120]
 
 # ---------------------------------------------------------------- reading OSM
 def load_osm(paths):

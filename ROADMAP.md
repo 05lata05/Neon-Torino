@@ -170,8 +170,10 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
   - [ ] Loaded in pieces
 - [ ] Borgo Filadelfia and Stadio Filadelfia (needs review) (~1–2), in steps:
   - [x] Stadio Filadelfia, outside and inside (`art/tools/build_filadelfia.py`)
-  - [ ] The former wholesale market and the red footbridge of 2006
-- [ ] Lingotto, with the track on the roof of the former factory (needs review) (~2)
+  - [x] The former wholesale market and the red footbridge of 2006 (`art/tools/build_mercati_generali.py`, `art/tools/build_arco_olimpico.py`):
+    the map reaches via Nizza and the whole Lingotto (2,964 buildings)
+- [x] Lingotto, with the track on the roof of the former factory (needs review) (~2): `art/tools/build_lingotto.py`, up by either spiral ramp,
+  timed lap with three prizes (`Player/RoofTrack`)
 - [ ] Porta Nuova and the centre up to piazza Castello and the Mole (needs review) (~3)
 - [ ] The Po and the Murazzi, with the bridges (needs review) (~2)
 - [ ] Superga and the hill, with real terrain from Regione Piemonte (needs review) (~2)

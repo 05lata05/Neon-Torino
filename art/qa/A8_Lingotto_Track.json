@@ -1,0 +1,32 @@
+[
+  {
+    "asset": "SM_Lingotto_Track",
+    "triangles": 15768,
+    "size_blender_m": [
+      501.1,
+      81.2,
+      16.945
+    ],
+    "bottom_m": 28.1,
+    "materials": [
+      "M_Road_Paint_White",
+      "M_Asphalt_City",
+      "M_Plaster_Cream",
+      "M_Tiles_Grey",
+      "M_Roof_Flat",
+      "M_Metal_DarkGreen",
+      "M_Concrete_Fair",
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Floor_Beech",
+      "M_Plaster_White",
+      "M_Metal_Bronze",
+      "M_Cloth_Beige",
+      "M_Light_White",
+      "M_Polycarbonate",
+      "M_Grass_Park",
+      "M_Wood_Bench"
+    ],
+    "collision_boxes": 953
+  }
+]

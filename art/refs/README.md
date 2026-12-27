@@ -89,3 +89,8 @@ The studies, with sources, what is known and what is missing: [Aquatica/STUDY.md
 ## Stadio Filadelfia
 
 The study, with sources, what is known and what is missing: [Filadelfia/STUDY.md](Filadelfia/STUDY.md). Drawings and photographs were only looked at.
+
+## Lingotto, former wholesale market and the Olympic footbridge
+
+The studies, with sources, what is known and what is missing: [Lingotto/STUDY.md](Lingotto/STUDY.md), [Passerella_Olimpica/STUDY.md](Passerella_Olimpica/STUDY.md),
+[Mercati_Generali/STUDY.md](Mercati_Generali/STUDY.md).

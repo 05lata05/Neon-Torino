@@ -465,6 +465,9 @@ def dress_city(instances, sets):
     return changed
 
 
+SEEN_FROM_AFAR = ('SM_Arco_Olimpico', 'SM_Lingotto')  # always loaded: they stand out over the roofs
+
+
 def place_landmarks():
     """Puts the landmark models in the open level (created once, then only corrected) and hides the volumes of the
     export they replace. The city lies with X = east, Y = south, in centimetres (glTF import)."""
@@ -506,6 +509,10 @@ def place_landmarks():
         if (actor.get_actor_location() - where).length() > 1.0 or abs(actor.get_actor_rotation().yaw - turn.yaw) % 360.0 > 0.1:
             actor.modify()  # or the new place is not saved
             actor.set_actor_location_and_rotation(where, turn, False, False)
+            changed = True
+        if name.startswith(SEEN_FROM_AFAR) and actor.get_editor_property('is_spatially_loaded') is not False:
+            actor.modify()
+            actor.set_editor_property('is_spatially_loaded', False)
             changed = True
         if not info.get('hides'):
             continue  # it stands on open ground: no generated volume to replace

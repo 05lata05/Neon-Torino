@@ -1,0 +1,33 @@
+[
+  {
+    "asset": "SM_Lingotto",
+    "triangles": 42038,
+    "size_blender_m": [
+      568.265,
+      200.4,
+      38.672
+    ],
+    "bottom_m": -0.3,
+    "materials": [
+      "M_Plaster_Cream",
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Concrete_Fair",
+      "M_Plaster_White",
+      "M_Grass_Park",
+      "M_Gravel_Park",
+      "M_Wood_Bench",
+      "M_Tiles_Grey",
+      "M_Light_White",
+      "M_Floor_Resin",
+      "M_Polycarbonate",
+      "M_Tiles_White",
+      "M_Paint_Blue",
+      "M_Paint_Green",
+      "M_Paint_Teal",
+      "M_Paint_Red",
+      "M_Roof_Flat"
+    ],
+    "collision_boxes": 274
+  }
+]

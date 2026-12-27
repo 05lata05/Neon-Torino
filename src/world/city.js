@@ -366,6 +366,35 @@ export function inst(geo, mat, items, cast, colored) {
   scene.add(m);
   return m;
 }
+// The city is split in square tiles; those wholly behind the fog are not drawn (the whole map is 2.7 km wide).
+const FAR_TILE = 1200;
+const tileKey = (x, z) => `${Math.floor(x / FAR_TILE)},${Math.floor(z / FAR_TILE)}`;
+const farTiles = []; // [mesh, bounding box]
+function addFarTile(m, box) {
+  farTiles.push([m, box]);
+}
+function instTiled(geo, mat, items, cast, colored) {
+  const by = {};
+  for (const it of items) (by[tileKey(it[0], it[2])] ||= []).push(it);
+  for (const k in by) {
+    const m = inst(geo, mat, by[k], cast, colored);
+    m.computeBoundingBox();
+    addFarTile(m, m.boundingBox);
+  }
+}
+const _dir = new THREE.Vector3();
+export function hideFarTiles(camera, far) {
+  camera.getWorldDirection(_dir);
+  const p = camera.position;
+  for (const [m, b] of farTiles) {
+    // depth of the nearest corner along the view: the fog of three.js depends on it alone
+    const depth =
+      (_dir.x > 0 ? b.min.x - p.x : b.max.x - p.x) * _dir.x +
+      (_dir.y > 0 ? b.min.y - p.y : b.max.y - p.y) * _dir.y +
+      (_dir.z > 0 ? b.min.z - p.z : b.max.z - p.z) * _dir.z;
+    m.visible = depth < far;
+  }
+}
 export function buildCity() {
   const WA = {},
     roofA = { p: [], n: [], c: [] };
@@ -647,22 +676,35 @@ export function buildCity() {
         }
       }
   }
+  const mkTiled = (o, mat) => {
+    const by = {};
+    for (let i = 0; i < o.p.length; i += 9) {
+      const t = (by[tileKey(o.p[i], o.p[i + 2])] ||= { p: [], n: [], u: o.u && [], c: [] });
+      for (let k = i; k < i + 9; k++) {
+        t.p.push(o.p[k]);
+        t.n.push(o.n[k]);
+        t.c.push(o.c[k]);
+      }
+      if (o.u) for (let k = (i / 3) * 2; k < (i / 3) * 2 + 6; k++) t.u.push(o.u[k]);
+    }
+    for (const k in by) mk(by[k], mat);
+  };
   const mk = (o, mat) => {
-    if (!o.p.length) return null;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3));
     if (o.u) g.setAttribute('uv', new THREE.Float32BufferAttribute(o.u, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3));
     g.computeBoundingSphere();
+    g.computeBoundingBox();
     const m = new THREE.Mesh(g, mat);
+    addFarTile(m, g.boundingBox);
     m.castShadow = true;
     m.receiveShadow = true;
     scene.add(m);
-    return m;
   };
-  for (const k in WA) mk(WA[k], FAC_M[k]);
-  mk(roofA, roofM);
+  for (const k in WA) mkTiled(WA[k], FAC_M[k]);
+  mkTiled(roofA, roofM);
   inst(new THREE.BoxGeometry(1, 1, 1), STD('#c9c4ba'), torr, true);
   inst(new THREE.CylinderGeometry(0.35, 0.35, 1, 4), STD('#9aa0a6', { metalness: 0.6, roughness: 0.4 }), tvp, false);
   inst(new THREE.BoxGeometry(1, 1, 1), STD('#9aa0a6', { metalness: 0.6, roughness: 0.4 }), tvx, false);
@@ -736,7 +778,7 @@ export function buildCity() {
     }
   }
   inst(new THREE.CylinderGeometry(2, 2.6, 16, 7), STD('#6d4c41'), trunks, true);
-  inst(new THREE.IcosahedronGeometry(1, 1), STD('#ffffff'), crowns, true, true);
+  instTiled(new THREE.IcosahedronGeometry(1, 1), STD('#ffffff'), crowns, true, true);
   // street lamps
   const posts = [],
     heads = [],

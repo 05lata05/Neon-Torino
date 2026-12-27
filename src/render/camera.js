@@ -7,7 +7,7 @@ import { angDiff } from '../core/util.js';
 import { _v } from '../entities/spawn.js';
 import { tramWinM } from '../entities/trams.js';
 import { headDecalM } from './models.js';
-import { FAC_M, bulbM, envHooks, lampDecalM, neonM } from '../world/city.js';
+import { FAC_M, bulbM, envHooks, hideFarTiles, lampDecalM, neonM } from '../world/city.js';
 import { asphMat } from '../world/ground.js';
 import { SUN_OFF, hemi, sun } from '../world/lights.js';
 import { SPAWN, WORLD, heightAt } from '../world/map.js';
@@ -31,6 +31,7 @@ export function updateCamera(dt, snap) {
     camera.fov = o.fov || 55;
     camera.updateProjectionMatrix();
     camera.lookAt(o.lx, o.ly || 0, o.lz);
+    hideFarTiles(camera, scene.fog.far);
     sun.position.set(o.lx + SUN_OFF.x, SUN_OFF.y, o.lz + SUN_OFF.z);
     sun.target.position.set(o.lx, 0, o.lz);
     return;
@@ -81,6 +82,7 @@ export function updateCamera(dt, snap) {
   if (shake > 0.05)
     camera.position.add(_v.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake));
   camera.lookAt(camLook);
+  hideFarTiles(camera, scene.fog.far);
   sun.position.set(camLook.x + SUN_OFF.x, SUN_OFF.y, camLook.z + SUN_OFF.z);
   sun.target.position.set(camLook.x, 0, camLook.z);
 }

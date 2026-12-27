@@ -31,6 +31,7 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 - **Own** the district: eight businesses to buy that earn while you play, and a garage with six places.
 - **Mind the cars** on foot: a blow or a long fall costs health; faint and you wake up in front of the Santuario, 200 euros poorer.
 - **Fight**: fists, a bat, a pistol and a shotgun from an invented gun shop; people run, the police shoot back, a vest helps. Weapons stay in the pocket inside the real places.
+- **Race on a roof**: a lap of the Lingotto's test track, 28 metres above the street, against the clock.
 - **Jump**: eight ramps are hidden in the district; the longer the flight, the better it pays.
 - **Walk in**: the places below are open, with something to do in many of them.
 - **Look around**: trams on lines 4 and 10, traffic, people, day and night, rain, radio.
@@ -44,6 +45,9 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 | Aquatica | covered pool, 50 m pool with the roof open, small pool, changing rooms, sauna | swim fifty metres, sit in the sauna: health back |
 | Piscina Sebastopoli | two pools, gallery, changing rooms, spa, gym | five free throws |
 | Torino Nuoto | pool, foyer, changing rooms, fitness and upper room | swim a hundred metres |
+| Lingotto | up the spiral ramps by car to the test track on the roof, banked curves and all; hall, garden, the stair to the gallery box | a timed lap: three prizes |
+| Olympic arch and footbridge | 364 m over the railway under the red arch, then the covered walkway into the Lingotto | |
+| Former wholesale market (1934) | two halls of seven aisles of parabolic arches, entrance with the tower | |
 | Stadio Filadelfia | both pitches, covered stand up to the gallery, open terraces, square with the steles, gym, press room, changing rooms, the tunnel to the pitch | take five penalties |
 | Stadio Olimpico Grande Torino | changing rooms, press rooms, tunnel, pitch, stands | five penalties |
 | Parco Rignon | Villa Amoretti, the library, the Arancera, Sala dei Centomila | read a book |

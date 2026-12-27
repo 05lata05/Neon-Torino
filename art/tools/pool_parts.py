@@ -7,6 +7,7 @@ slope in one corner.
 import json
 import math
 
+import bmesh
 import bpy
 
 import build_pala_inalpi as pala
@@ -34,6 +35,33 @@ class Place(Asset):
             n = (v[1] - v[0]).cross(v[2] - v[0]).normalized() * -0.015
             super().quad([tuple(p + n) for p in v][::-1], mat, uvs=uvs[::-1] if uvs else None, **kw)
         return self
+
+    def face(self, points, mat, toward=(0, 0, 1), **kw):
+        """A flat face that looks `toward`, whatever the order of its points."""
+        v = [Vector(p) for p in points]
+        n = sum(((v[i] - v[0]).cross(v[i + 1] - v[0]) for i in range(1, len(v) - 1)), Vector())
+        return self.quad(points if n.dot(Vector(toward)) >= 0 else points[::-1], mat, **kw)
+
+    def loft(self, rows, mat, **kw):
+        """A closed section carried along a line; the faces look outwards, whatever the order of the points."""
+        a, b = [Vector(p) for p in rows[0]], [Vector(p) for p in rows[1]]
+        middle = sum(a, Vector()) / len(a)
+        out = 0.0
+        for i in range(len(a)):
+            j = (i + 1) % len(a)
+            n = (a[j] - a[i]).cross(b[j] - a[i])
+            out += n.dot((a[i] + a[j]) / 2 - middle)
+        return self.grid(rows, mat, smooth=False, close_u=True, flip=out < 0, **kw)
+
+    def collide_hull(self, points):
+        """Points that a slight twist leaves inside the shape are dropped (Unreal wants corners only)."""
+        b = bmesh.new()
+        for p in points:
+            b.verts.new(p)
+        inside = bmesh.ops.convex_hull(b, input=b.verts)['geom_interior']
+        gone = {tuple(round(c, 4) for c in v.co) for v in inside if isinstance(v, bmesh.types.BMVert)}
+        b.free()
+        return super().collide_hull([p for p in points if tuple(round(c, 4) for c in Vector(p)) not in gone])
 
     def flight(self, x0, x1, y0, y1, z0, z1, n, axis, mat):
         """Steps from z0 to z1; climbs from x0 to x1 (axis 'x') or from y0 to y1 (axis 'y'); open underneath."""
@@ -309,7 +337,7 @@ def place(name, frame, world, hides, landmarks, opening, instead, lamps, keep=()
         return [[round(v, 2) for v in world(*p)] for p in points]
     old['landmarks'][name] = dict(at=list(frame[0]), front=list(frame[1]),
                                   **(dict(hides=hides, replacesLandmarks=landmarks, opening=out(opening)) if hides else {}))
-    old['props'][name] = dict(instead=out(instead), keepClear=[[*out([p])[0], r] for p, r in keep],
+    old['props'][name] = dict(**(dict(instead=out(instead)) if instead else {}), keepClear=[[*out([p])[0], r] for p, r in keep],
                               lights=[[*out([(x, y)])[0], round(z, 2), cd, reach] for x, y, z, cd, reach in lamps], instances={})
     path.write_text(json.dumps(old, indent=2) + '\n', encoding='utf-8')
 
