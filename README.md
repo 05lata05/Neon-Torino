@@ -1,103 +1,106 @@
-# Neon Torino
+<h1 align="center">Neon Torino</h1>
 
-GTA-style open-world game in the **Santa Rita district of Turin**, made with **Unreal Engine 5** for PC. Streets,
-buildings, parks and tram lines come from real **OpenStreetMap** data and Arpa Piemonte building heights; the city
-is generated from that data, and the district's landmarks are modelled on their real shapes.
+<p align="center"><b>An open-world game in the real streets of Santa Rita, Turin.</b><br>
+Drive, take taxi fares, race, rob, buy the bar on the corner. Then park and walk into the places themselves.</p>
 
-- **Unreal version (the game):** `unreal/`, start from [`unreal/README.md`](unreal/README.md).
-  To play the latest version on Windows: double-click **`play.bat`** in the repository folder (it updates from
-  GitHub, builds the C++ if needed and starts the game; needs Unreal Engine 5.8 and Visual Studio 2022).
-- **Browser version (first prototype, frozen):** Three.js 0.160, ES modules, no build step; Italian and English
-  (**L** switches language). Described below.
+<p align="center"><img src="docs/images/cover.jpg" alt="Santa Rita in the game" width="100%"></p>
 
-## Quick start (browser game)
+<p align="center">Unreal Engine 5.8 &nbsp;·&nbsp; Windows &nbsp;·&nbsp; C++ and Python &nbsp;·&nbsp; Italian and English &nbsp;·&nbsp; in development</p>
 
-```bash
-npm run dev          # local server on http://localhost:8080
-```
+The district is not drawn by hand. Streets, buildings, parks and tram lines come from
+[OpenStreetMap](https://www.openstreetmap.org), the heights of the buildings from Arpa Piemonte; scripts turn that data into the
+city. On top of it, the landmarks are modelled one by one in Blender, from photographs, drawings and archive papers.
 
-A server is needed, double-clicking `index.html` is not enough: the game loads `data/torino.json` and ES modules.
+<table>
+<tr><td width="50%"><img src="docs/images/santuario.jpg" alt="The nave of the Santuario di Santa Rita"></td><td width="50%"><img src="docs/images/stadium.jpg" alt="The stadium"></td></tr>
+<tr><td>Santuario di Santa Rita</td><td>Stadio Olimpico Grande Torino</td></tr>
+<tr><td><img src="docs/images/villa.jpg" alt="The painted hall of Villa Amoretti"></td><td><img src="docs/images/arena.jpg" alt="Inalpi Arena"></td></tr>
+<tr><td>The hall of Villa Amoretti, Parco Rignon</td><td>Inalpi Arena</td></tr>
+<tr><td><img src="docs/images/street.jpg" alt="A street of Santa Rita by day"></td><td><img src="docs/images/night.jpg" alt="Santa Rita at night"></td></tr>
+<tr><td>Santa Rita by day</td><td>and by night</td></tr>
+</table>
 
-Controls: **WASD** drive/walk · **Space** handbrake · **Shift** nitro/run · **E** get in/out/steal ·
-**M** map · **R** radio · **C** camera · **H** horn · **V** audio · **Q** graphics · **I** performance · **L** language · **P** pause.
+<sub>All pictures are taken in the game.</sub>
 
-## Santa Rita landmarks
+## What you can do
 
-All built on the real OSM footprint (OSM ids in `tools/build_map.py`, `LANDMARKS`).
+- **Drive** nearly any car you find parked, each kind with its own weight, grip and brakes; slide, smash, get it mended.
+- **Work**: parcels, taxi passengers who dislike rough driving, street races against three cars, a heist with the police behind.
+- **Own** the district: eight businesses to buy that earn while you play, and a garage with six places.
+- **Walk in**: the places below are open, with something to do in many of them.
+- **Look around**: trams on lines 4 and 10, traffic, people, day and night, rain, radio.
 
-| Landmark | Real data used | Added details |
+## Places you can enter
+
+| Place | Inside | To do there |
 |---|---|---|
-| **Stadio Olimpico Grande Torino** | outer and inner ring, pitch (artificial turf) | estimated stand and roof heights, pitch-side LEDs, big screen |
-| **Torre Maratona** | footprint, 40 m height | flag |
-| **Braciere Olimpico** (Turin 2006 cauldron) | position, 57 m height | stylised lattice shape |
-| **Inalpi Arena** (former Palasport Olimpico) | footprint, 12 m height | rooftop plant |
-| **Pools**: Stadio Monumentale, Nuova Piscina Olimpica, Aquatica, outdoor pool, Piscina Sebastopoli, Torino Nuoto | footprints, levels | signs, canopies, pool lanes |
-| **Centrale del Latte di Torino** | area, 7 buildings with levels and roofs, 18 m barrel-vault shed, 22 m water tower | fence, signs, tankers in the yard |
-| **Scuola di Management ed Economia** (UniTo) | area, buildings with levels, colours and roofs | plaza, flagpoles, bike racks |
-| **Parco Rignon** and **Villa Amoretti** | boundary, 36 paths, lime-tree rows, 25 trees, 94 benches and bins, playground, dog area, skating rink, carousel, historic buildings with colours and roofs | painted baroque façade, extra trees on the lawns, playground equipment |
+| Santuario di Santa Rita | nave, aisles, dome, altars, organ | light a candle |
+| Stadio Olimpico Grande Torino | changing rooms, press rooms, tunnel, pitch, stands | five penalties |
+| Parco Rignon | Villa Amoretti, the library, the Arancera, Sala dei Centomila | read a book |
+| Inalpi Arena | foyers, stands with 11,774 seats, court | |
+| Piscina Monumentale (1933) | hall, stands, pool | dive from the ten metres |
+| Palazzo del Nuoto | hall, stand, 50 m pool | swim two lengths |
+| Giardino Tina Anselmi | paths, playground, basketball court | five free throws |
+| Romo | the kebab shop | eat a kebab, then run faster |
+| School of Management and Economics | halls, stairs, lecture rooms, library | |
+| Circolo della Stampa Sporting | club house, courts, stadium, pool | |
+| Centrale del Latte | the hall under the ten parabolic arches | |
+| Via San Marino 11 | open ground floor, garden, garage | |
 
-## Layout
+Where no photograph or plan was found, rooms and furniture are invented, and the header of each script in
+[`art/tools/`](art/tools/) says so. If you know one of these places and something is wrong, open an issue: that is the best help.
 
-```
-index.html                 page: canvases, Three.js import map, loads src/main.js
-src/main.js                start-up and game loop
-src/core/ world/ entities/ gameplay/ render/ ui/ audio/   the engine, split by topic
-src/i18n/                  player-facing text in Italian and English
-src/landmarks/             hand-modelled landmarks (shared kit + one module per area)
-src/config.js              balance numbers (rewards, prices, speeds, difficulty)
-data/torino.json           generated map (do not edit by hand)
-tools/                     OSM download, map generator, dev server
-tests/smoke.mjs            test: start-up, landmark pictures, simulated play, performance
-docs/ARCHITECTURE.md       how modules are built and where new things go
-docs/REALISM.md            rules for realistic zones (sources, checklist, real shops)
-docs/AUTOMATION.md         how the nightly automatic work runs
-unreal/                    Unreal Engine prototype: Santa Rita as glTF, import guide and editor scripts
-ROADMAP.md                 project milestones and what to do next
+## Play it
+
+There is no download yet: for now the game is built from this repository, on Windows, with
+[Unreal Engine 5.8](https://www.unrealengine.com), Visual Studio 2022 (C++ game tools) and [Git LFS](https://git-lfs.com).
+
+```powershell
+git lfs install
+git clone https://github.com/05lata05/Neon-Torino.git
 ```
 
-## Regenerating the map
+1. Double-click **`import_art.bat`** once: it builds the city and imports the models (it takes a while).
+2. Double-click **`play.bat`**: it updates from GitHub, compiles if needed and starts the game.
 
-```bash
-python3 tools/fetch_osm.py     # downloads OSM tiles into .osm-cache/ (ignored by git)
-python3 tools/fetch_heights.py # real building heights from Arpa Piemonte
-python3 tools/build_map.py     # writes data/torino.json
+**`package.bat`** makes a version for a PC without Unreal. Problems and details: [`unreal/README.md`](unreal/README.md).
+
+| Key | | Key | |
+|---|---|---|---|
+| `W A S D` | drive, walk | `F` | do something, on a sea-green ring |
+| `Space` | handbrake, jump | `B` | buy a business, put the car in the garage |
+| `Shift` | run | `1`–`6` | take a car out of the garage |
+| `E` | get out, take a car | `R` `V` | radio, sound |
+| mouse, `C`, `X` | look around, camera, behind | `T` `P` | one hour later, rain |
+| `Esc` | menu | | |
+
+## How it is made
+
+```
+OpenStreetMap + Arpa Piemonte ─► tools/build_map.py ─► data/torino.json ─► npm run unreal ─► unreal/import/
+photographs, plans, archives  ─► Blender scripts in art/tools/ ─► art/exports/ ─► import_art.bat ─► the level
+game logic                    ─► C++ in unreal/NeonTorino/Source/
 ```
 
-To enlarge the play area change `CLIP` in `tools/build_map.py` (metres from a fixed origin, x towards east
-and y towards south): the engine derives the world bounds from it.
+| Folder | |
+|---|---|
+| [`unreal/`](unreal/README.md) | the game: C++ project, generated city, import scripts |
+| [`art/`](art/README.md) | models and textures, the Blender scripts that build them, [the contract with the code](art/ASSETS.md) |
+| [`tools/`](tools), [`data/`](data) | from OpenStreetMap to the map |
+| [`docs/`](docs) | [realism](docs/REALISM.md), [team](docs/TEAM.md), [credits](docs/CREDITS.md), [how it is built](docs/ARCHITECTURE.md) |
+| `src/`, `index.html` | the first prototype, [a browser game](docs/BROWSER_GAME.md) in Three.js: frozen, still playable |
 
-## Tests
+## Where it stands, and helping
 
-```bash
-npm install          # first time only: local three for offline tests, Prettier
-npm test             # needs Playwright with Chromium
-```
+It runs and can be played; it is unfinished. What is done and what comes next is in [`ROADMAP.md`](ROADMAP.md) (code) and
+[`ROADMAP-ART.md`](ROADMAP-ART.md) (Blender). You do not need Unreal to help: photographs, OpenStreetMap corrections, Blender models
+and testing count as much. Start from [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-Code formatting: `npm run format`.
+## Data, credits, real places
 
-Pictures end up in `tests/out/` (one per landmark, day and night for stadium, arena and park, plus the
-performance views `perf-*.png` and the numbers in `perf.json`).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL: `data/torino.json` is derived from it and
+stays under the same licence. Building heights: Arpa Piemonte - Geoportale, CC BY 2.5 Italia. Textures: Poly Haven (CC0) and our own. Full
+list in [`docs/CREDITS.md`](docs/CREDITS.md).
 
-On GitHub the same test runs by itself on every push and pull request (`.github/workflows/test.yml`,
-with a Prettier check); the pictures can be downloaded from the run's `test-pictures` artifact.
-
-## Adding a landmark
-
-1. Find the ids on openstreetmap.org (way `w…`, relation `r…`, node `n…`) and add them to `LANDMARKS` in `tools/build_map.py`.
-2. Regenerate the map: the building disappears from the generic list and its shapes end up in `DATA.L.<id>`.
-3. Create `src/landmarks/<name>.js` with `export default function build(kit, L) { … }` and register it in `src/landmarks/index.js`.
-4. Use the kit: `kit.tagBuilding()` builds a whole building from OSM tags; for details there are `walls`, `roof`,
-   `insetRoof`, `box`, `sign`, `fence`, `trees`, `solid` (collisions), `mini` (minimap), `onTick`, `lit` (windows at night).
-5. Run `npm test` and check the picture in `tests/out/`.
-
-## Working together
-
-Two parallel tracks: **code** ([`ROADMAP.md`](ROADMAP.md)) and **art in Blender** ([`ROADMAP-ART.md`](ROADMAP-ART.md),
-[`art/`](art/README.md)); how they fit together in [`docs/TEAM.md`](docs/TEAM.md).
-Not everybody needs Unreal: there are roles for Unreal developers, data and tools, OpenStreetMap mappers, Blender
-artists and testers. Roles, branches, how to claim a roadmap box and how to merge: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
-
-## Data and licences
-
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL licence. Building heights: Arpa Piemonte - Geoportale, CC BY 2.5 Italia. Full list in `docs/CREDITS.md`.
-`data/torino.json` is a derivative work of that data and stays under ODbL.
+A fan project about a district we like: it is not affiliated with the places, clubs, shops or companies it shows, and what happens
+in them in the game is invented.

@@ -64,7 +64,7 @@ the `init()`s and in the game loop.
 | a new vehicle type | `VEHICLES` in `src/config.js`, its name in `src/i18n/strings.js`, the model in `render/models.js` |
 | a mission | `gameplay/missions.js` (in future: data in `data/missions/`) |
 | a HUD element | `ui/hud.js` (text in `src/i18n/strings.js`) |
-| a famous building | a module in `src/landmarks/` (see README) |
+| a famous building | a module in `src/landmarks/` (see `BROWSER_GAME.md`) |
 | a new mechanic (e.g. weapons) | a new module in `gameplay/` with its own `init()`, registered in `main.js` |
 
 ## Coordinates
