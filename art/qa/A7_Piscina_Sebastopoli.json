@@ -1,0 +1,49 @@
+[
+  {
+    "asset": "SM_Piscina_Sebastopoli",
+    "triangles": 25538,
+    "size_blender_m": [
+      57.96,
+      47.815,
+      16.23
+    ],
+    "bottom_m": -0.23,
+    "materials": [
+      "M_Plaster_Cream",
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Concrete_Fair",
+      "M_Roof_Flat",
+      "M_Metal_Black",
+      "M_Tiles_Beige",
+      "M_Water_Pool",
+      "M_Paint_White",
+      "M_Water_Deep",
+      "M_Paint_Sky",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_GTT_Yellow",
+      "M_Tiles_Navy",
+      "M_Panel_Dark",
+      "M_Tiles_White",
+      "M_Paint_Teal",
+      "M_Cloth_Beige",
+      "M_Plywood_Orange",
+      "M_Light_White",
+      "M_Wood_Bench",
+      "M_Floor_Resin",
+      "M_Luserna_Stone",
+      "M_Cloth_Navy",
+      "M_Paint_Black",
+      "M_Floor_Beech",
+      "M_Wood_Glulam",
+      "M_Tiles_Grey",
+      "M_Rubber_Play",
+      "M_Rubber_Black",
+      "M_Tiles_Cream"
+    ],
+    "collision_boxes": 400
+  }
+]

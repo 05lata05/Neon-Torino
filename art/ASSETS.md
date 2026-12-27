@@ -58,6 +58,8 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
 | `M_Marble_Brown`, `M_Glass_Yellow`, `M_Concrete_Fair`, `M_Roof_Copper` | dark marble, yellow panes, light concrete with the marks of the boards, green copper sheets | Madonna delle Rose (A7) | model |
+| `M_Tiles_White`, `M_Tiles_Cream`, `M_Tiles_Grey`, `M_Wood_Glulam` | glazed white tiles, cream edge tiles, grey floor tiles, glued timber | public pools (A7) | model |
+| `M_Tiles_Beige`, `M_Tiles_Navy`, `M_Tiles_Blue`, `M_Floor_Beech` | pale floor tiles, dark blue tiles, light blue tiles, floor of a gym | Piscina Sebastopoli, Torino Nuoto (A7) | model |
 | `M_Marble_Green`, `M_Marble_Cipollino`, `M_Marble_Rose`, `M_Marble_Cream`, `M_Mosaic_Gold`, `M_Mosaic_Virtues`, `M_Vault_Painted`, `M_Stained_Glass`, `M_Church_Paintings` | marbles, gold mosaic, painted vaults, windows and paintings, all generated | inside of the Santuario | model |
 | `M_Hall_Ceiling`, `M_Hall_Wall`, `M_Plaster_Red` | painted ceiling and walls of the hall, red plaster | inside of Villa Amoretti | model |
 | `M_Display` | dark LED panel, the code writes the line on it | tram | model |
@@ -179,6 +181,10 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Armi_Play` (playgrounds, rides, bowls, dog areas, cat colony, kiosks, the monument, "Punti di vista") | OSM, photos | 160k | M | model |
 | `SM_Madonna_Rose` (church of 1961-63: walls, roof, forecourt, ramp, low side buildings) | `art/refs/Madonna_delle_Rose/STUDY.md` | 60k | M | model |
 | `SM_Madonna_Rose_Inside` (upper church, lower church, sacristy; same pivot) | same | 90k | M | model |
+| `SM_Aquatica` (municipal pool "Galileo Ferraris": both pools, small pool, changing rooms, fence) | `art/refs/Aquatica/STUDY.md` | 90k | M | model |
+| `SM_Piscina_Sebastopoli` (two pools, foyer, gallery, changing rooms, spa, gym above) | `art/refs/Piscina_Sebastopoli/STUDY.md` | 90k | M | model |
+| `SM_Torino_Nuoto` (pool hall, foyer, porch) | `art/refs/Torino_Nuoto/STUDY.md` | 60k | M | model |
+| `SM_Torino_Nuoto_Street` (building along via Filadelfia: changing rooms, fitness, upper room) | same | 60k | M | model |
 | `SM_Armi_Basket` (basketball court repainted in 2021; its own pivot) | OSM, a photo | 30k | M | model |
 | `SM_SME_Polo` (Nuovo Polo Didattico: green roof, ramps, galleries, cistern, rooms on three floors down to 7.4 m) | OSM outline, list of rooms, photos | 120k | L | model |
 | `SM_SME_Seats` (seats, desks, tables, books, signs of the rooms; no collision: the other meshes have it) | seats per room of the university | 260k | S | model |

@@ -29,6 +29,7 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 - **Drive** nearly any car you find parked, each kind with its own weight, grip and brakes; slide, smash, get it mended.
 - **Work**: parcels, taxi passengers who dislike rough driving, street races against three cars, a heist with the police behind.
 - **Own** the district: eight businesses to buy that earn while you play, and a garage with six places.
+- **Mind the cars** on foot: a blow or a long fall costs health; faint and you wake up in front of the Santuario, 200 euros poorer.
 - **Walk in**: the places below are open, with something to do in many of them.
 - **Look around**: trams on lines 4 and 10, traffic, people, day and night, rain, radio.
 
@@ -38,13 +39,16 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 |---|---|---|
 | Santuario di Santa Rita | nave, aisles, dome, altars, organ | light a candle |
 | Madonna delle Rose | upper church, lower church, sacristy | |
+| Aquatica | covered pool, 50 m pool with the roof open, small pool, changing rooms, sauna | |
+| Piscina Sebastopoli | two pools, gallery, changing rooms, spa, gym | |
+| Torino Nuoto | pool, foyer, changing rooms, fitness and upper room | |
 | Stadio Olimpico Grande Torino | changing rooms, press rooms, tunnel, pitch, stands | five penalties |
 | Parco Rignon | Villa Amoretti, the library, the Arancera, Sala dei Centomila | read a book |
 | Inalpi Arena | foyers, stands with 11,774 seats, court | |
 | Piscina Monumentale (1933) | hall, stands, pool | dive from the ten metres |
 | Palazzo del Nuoto | hall, stand, 50 m pool | swim two lengths |
 | Giardino Tina Anselmi | paths, playground, basketball court | five free throws |
-| Romo | the kebab shop | eat a kebab, then run faster |
+| Romo | the kebab shop | eat a kebab: health back, then run faster |
 | School of Management and Economics | halls, stairs, lecture rooms, library | |
 | Piazza d'Armi | the whole park, its pond and pools, the military sports ground (closed in reality), riding hall, hide for watching birds | |
 | Circolo della Stampa Sporting | club house, courts, stadium, pool | |

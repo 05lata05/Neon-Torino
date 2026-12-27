@@ -1,0 +1,36 @@
+[
+  {
+    "asset": "SM_Torino_Nuoto",
+    "triangles": 20515,
+    "size_blender_m": [
+      46.764,
+      37.59,
+      8.23
+    ],
+    "bottom_m": -0.23,
+    "materials": [
+      "M_Tiles_Grey",
+      "M_Water_Pool",
+      "M_Tiles_Blue",
+      "M_Paint_White",
+      "M_Metal_Grey",
+      "M_Water_Deep",
+      "M_Paint_Red",
+      "M_Paint_Blue",
+      "M_Paint_Sky",
+      "M_Plaster_Grey",
+      "M_Tiles_White",
+      "M_Brick_Turin",
+      "M_Plaster_White",
+      "M_Roof_Flat",
+      "M_Concrete_Fair",
+      "M_Polycarbonate",
+      "M_Light_White",
+      "M_Wood_Bench",
+      "M_GTT_Yellow",
+      "M_Paint_Black",
+      "M_Luserna_Stone"
+    ],
+    "collision_boxes": 157
+  }
+]

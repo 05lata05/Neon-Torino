@@ -574,6 +574,37 @@ def copper_roof():
     write('Roof_Copper', 'ORM', np.dstack([np.ones((s, s)), 0.6 + 0.2 * big, np.zeros((s, s))]), 'png')
 
 
+def tiles(name, colour, joint, nx, ny, seed, rough=0.18):
+    """Ceramic tiles, nx by ny, with their joints."""
+    s = 1024
+    y, x = np.mgrid[0:s, 0:s] / s
+    u, v = x * nx, y * ny
+    tone = np.random.default_rng(seed).uniform(0.95, 1.04, (ny, nx))[v.astype(int), u.astype(int)]
+    gap = np.minimum(np.minimum(u % 1, 1 - u % 1) / nx, np.minimum(v % 1, 1 - v % 1) / ny) < 0.0024
+    a = rgb(colour) * (tone * (0.95 + 0.1 * noise(s, 2.4, seed)))[..., None]
+    write(name, 'BaseColor', np.where(gap[..., None], rgb(joint), a), 'jpg')
+    write(name, 'Normal', normal_from(np.where(gap, 0.0, 1.0), 0.8), 'jpg')
+    write(name, 'ORM', np.dstack([np.where(gap, 0.8, 1.0), np.where(gap, 0.9, rough), np.zeros((s, s))]), 'png')
+
+
+def glulam(name, colour, n, seed):
+    """Varnished timber in n boards per metre: glued beams, floor of a gym."""
+    s = 1024
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:s, 0:s] / s
+    row = (y * n).astype(int)
+    fx, fy = np.meshgrid(np.fft.fftfreq(s) * s, np.fft.fftfreq(s) * s)
+    f = np.hypot(fx * 7, fy)
+    f[0, 0] = 1
+    grain = np.fft.ifft2(np.fft.fft2(rng.normal(size=(s, s))) / f ** 1.1).real
+    grain = np.clip(grain / (grain.std() * 5) + 0.5, 0, 1)
+    seam = np.minimum(y * n % 1, 1 - y * n % 1) < 0.03
+    a = rgb(colour) * (rng.uniform(0.88, 1.1, n)[row] * (0.78 + 0.42 * grain))[..., None]
+    write(name, 'BaseColor', np.where(seam[..., None], a * 0.62, a), 'jpg')
+    write(name, 'Normal', normal_from(np.where(seam, 0.0, 0.7 + 0.3 * grain), 0.6), 'jpg')
+    write(name, 'ORM', np.dstack([np.ones((s, s)), 0.42 + 0.2 * grain, np.zeros((s, s))]), 'png')
+
+
 def polycarbonate():
     """Multiwall sheets, translucent: ribs 4 cm apart. The masked set lets the light through (nothing is cut)."""
     s = 512
@@ -965,6 +996,14 @@ SPECIAL = {
     'Glass_Yellow': (lambda: panes('Glass_Yellow', '#f0a417', 211), 1.5),
     'Concrete_Fair': (lambda: fair_concrete(), 3.0),
     'Roof_Copper': (lambda: copper_roof(), 2.0),
+    'Tiles_White': (lambda: tiles('Tiles_White', '#e6e6e0', '#a9aaa5', 12, 6, 241), 1.2),
+    'Tiles_Cream': (lambda: tiles('Tiles_Cream', '#dcbf8a', '#9d8a66', 6, 12, 251), 1.4),
+    'Tiles_Navy': (lambda: tiles('Tiles_Navy', '#2b2e55', '#8a8a92', 8, 8, 281, 0.15), 1.2),
+    'Tiles_Blue': (lambda: tiles('Tiles_Blue', '#8fc3e2', '#5b6f7e', 5, 5, 291, 0.15), 1.2),
+    'Tiles_Beige': (lambda: tiles('Tiles_Beige', '#d5c9b4', '#94897a', 4, 4, 301, 0.4), 1.6),
+    'Floor_Beech': (lambda: glulam('Floor_Beech', '#c99a63', 14, 311), 1.0),
+    'Tiles_Grey': (lambda: tiles('Tiles_Grey', '#a9a8a0', '#74736d', 10, 10, 261, 0.55), 1.5),
+    'Wood_Glulam': (lambda: glulam('Wood_Glulam', '#b06a34', 24, 271), 1.0),
     'Mosaic_Virtues': (virtues, 1.0),
     'Church_Paintings': (church_paintings, 1.0),
     'Mosaic_Marble': (mosaic, 2.0),

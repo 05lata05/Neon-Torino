@@ -80,3 +80,8 @@ The study, with what is known and what is missing: [Piazza_Armi/STUDY.md](Piazza
 - Monument: https://www.open.online/2021/08/21/torino-distrutto-monumento-caduti-nassiriya/ ,
   https://finestresullarte.info/en/news/turin-nassiriya-war-memorial-vandalized
 - Maples: https://www.italpress.com/?p=436006
+
+## Public pools
+
+The studies, with sources, what is known and what is missing: [Aquatica/STUDY.md](Aquatica/STUDY.md),
+[Piscina_Sebastopoli/STUDY.md](Piscina_Sebastopoli/STUDY.md), [Torino_Nuoto/STUDY.md](Torino_Nuoto/STUDY.md). Photographs were only looked at.
