@@ -219,7 +219,7 @@ def build_master(defaults, name=MASTER, masked=False):
     in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient
     occlusion, G -> roughness, B -> metallic. Rebuilt only when this function's layout version changes."""
     path = MATERIALS + '/' + name
-    version = weather_materials.version('6', masked, weather_materials.SURFACE)
+    version = weather_materials.version('7' if masked else '6', masked, weather_materials.SURFACE)
     if lib.does_asset_exist(path):
         material = lib.load_asset(path)
         if lib.get_metadata_tag(material, VERSION_TAG) == version:
@@ -270,6 +270,10 @@ def build_master(defaults, name=MASTER, masked=False):
             mel.connect_material_property(less, '', pin)
         mel.connect_material_property(nodes['Normal'], 'RGB', unreal.MaterialProperty.MP_NORMAL)
         mel.connect_material_property(nodes['ORM'], 'G', unreal.MaterialProperty.MP_ROUGHNESS)
+        # almost no mirror: against the sun the edges of the crowns went white
+        dull = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -100, 150)
+        dull.set_editor_property('r', 0.05)
+        mel.connect_material_property(dull, '', unreal.MaterialProperty.MP_SPECULAR)
     else:
         look = weather_materials.weather(material, metres, nodes)
         shade = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, 200, 200)

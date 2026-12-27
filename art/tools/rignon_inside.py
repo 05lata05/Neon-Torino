@@ -334,9 +334,10 @@ def villa(a):
     lamp(a, -2.5, 18.4, top, 1.0, 45, 9, 1.4)
     lamp(a, 4.0, 18.4, top, 1.0, 45, 9, 1.4)
     # floors of the raised storey
-    for x in ((-25.8, -6.35), (6.35, 25.8), (-6.36, 6.36)):
-        y = (0.3 if abs(x[0]) < 7 else 2.0, 17.45 if abs(x[0]) < 7 else 19.6)
-        span(a, x, y, (F - 0.3, F), None, True)
+    for s in (-1, 1):
+        for x0, x1, y0 in ((6.35, 15.6, 2.0), (15.6, 25.8, 8.6)):  # the ends stand back
+            span(a, sorted((s * x0, s * x1)), (y0, 19.6), (F - 0.3, F), None, True)
+    span(a, (-6.36, 6.36), (0.3, 17.45), (F - 0.3, F), None, True)
     span(a, (-7.3, 7.3), (0.0, 5.2), (F - 0.3, F), None, True)
     span(a, (-6.4, 1.2), (17.4, 19.6), (F - 0.3, F), None, True)
 
