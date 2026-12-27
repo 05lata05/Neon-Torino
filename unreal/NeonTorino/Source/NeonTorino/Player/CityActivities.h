@@ -1,6 +1,7 @@
 // Things to do inside the places one can enter, on foot, with F on a ring of light: a kebab at Romo (then one runs faster for a while),
 // a candle to Santa Rita, five penalties in the stadium, five free throws on the court of via Tina Anselmi, two lengths in
-// the Palazzo del Nuoto, a dive from the ten metres of the Piscina Monumentale, an hour with a book in the library of Parco Rignon.
+// the Palazzo del Nuoto, a dive from the ten metres of the Piscina Monumentale, an hour with a book in the library of Parco Rignon,
+// fifty metres at Aquatica, a hundred at Torino Nuoto, free throws in the gym of Piscina Sebastopoli, the sauna of Aquatica.
 // Penalties, throws and dive: F again when the mark is in the green. The swim: A and D in turn, one stroke each.
 //
 // Spawned automatically in the SantaRita level by UTransitSubsystem. A record beaten is paid; records are saved.
@@ -30,6 +31,10 @@ enum class EActivity : uint8
 	Swim,
 	Dive,
 	Book,
+	SwimAquatica, // the records are saved by number: new ones go at the end
+	SwimNuoto,
+	ThrowsGym,
+	Sauna,
 	Num
 };
 

@@ -39,9 +39,9 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 |---|---|---|
 | Santuario di Santa Rita | nave, aisles, dome, altars, organ | light a candle |
 | Madonna delle Rose | upper church, lower church, sacristy | |
-| Aquatica | covered pool, 50 m pool with the roof open, small pool, changing rooms, sauna | |
-| Piscina Sebastopoli | two pools, gallery, changing rooms, spa, gym | |
-| Torino Nuoto | pool, foyer, changing rooms, fitness and upper room | |
+| Aquatica | covered pool, 50 m pool with the roof open, small pool, changing rooms, sauna | swim fifty metres, sit in the sauna: health back |
+| Piscina Sebastopoli | two pools, gallery, changing rooms, spa, gym | five free throws |
+| Torino Nuoto | pool, foyer, changing rooms, fitness and upper room | swim a hundred metres |
 | Stadio Olimpico Grande Torino | changing rooms, press rooms, tunnel, pitch, stands | five penalties |
 | Parco Rignon | Villa Amoretti, the library, the Arancera, Sala dei Centomila | read a book |
 | Inalpi Arena | foyers, stands with 11,774 seats, court | |

@@ -29,19 +29,27 @@ namespace
 		double East, South, Up;	   // where the ring lies, metres
 		double ToEast, ToSouth, ToUp; // goal, hoop, end of the lane, water
 		int32 Price;
+		EActivity Kind;		// the game that is played there
+		int32 Lengths = 2;	// swimming
+		double Water = 0.0; // swimming: metres from the ring to the water
 	};
 	const FPlace Places[int32(EActivity::Num)] = {
-		{TEXT("Kebab da Romo"), TEXT("A kebab at Romo"), -541.67, 761.65, 0.17, 0, 0, 0, 6},
-		{TEXT("Accendi una candela"), TEXT("Light a candle"), 7.83, 42.5, 0.36, 7.0, 40.4, 1.35, 1},
-		{TEXT("Cinque rigori"), TEXT("Five penalties"), 246.8, 488.0, 0.1, 246.5, 477.0, 1.1, 0},
-		{TEXT("Cinque tiri liberi"), TEXT("Five free throws"), -843.77, 738.94, 0.1, -840.08, 741.13, 3.05, 0},
-		{TEXT("Due vasche"), TEXT("Two lengths"), 274.08, 786.34, 0.72, 255.11, 771.47, 0.66, 0},
-		{TEXT("Tuffo dai dieci metri"), TEXT("Dive from ten metres"), 413.5, 736.65, 10.42, 418.0, 738.83, 0.42, 0},
-		{TEXT("Leggi per un'ora"), TEXT("Read for an hour"), -812.14, 298.8, 0.12, 0, 0, 0, 0},
+		{TEXT("Kebab da Romo"), TEXT("A kebab at Romo"), -541.67, 761.65, 0.17, 0, 0, 0, 6, EActivity::Kebab},
+		{TEXT("Accendi una candela"), TEXT("Light a candle"), 7.83, 42.5, 0.36, 7.0, 40.4, 1.35, 1, EActivity::Candle},
+		{TEXT("Cinque rigori"), TEXT("Five penalties"), 246.8, 488.0, 0.1, 246.5, 477.0, 1.1, 0, EActivity::Penalties},
+		{TEXT("Cinque tiri liberi"), TEXT("Five free throws"), -843.77, 738.94, 0.1, -840.08, 741.13, 3.05, 0, EActivity::Throws},
+		{TEXT("Due vasche"), TEXT("Two lengths"), 274.08, 786.34, 0.72, 255.11, 771.47, 0.66, 0, EActivity::Swim},
+		{TEXT("Tuffo dai dieci metri"), TEXT("Dive from ten metres"), 413.5, 736.65, 10.42, 418.0, 738.83, 0.42, 0, EActivity::Dive},
+		{TEXT("Leggi per un'ora"), TEXT("Read for an hour"), -812.14, 298.8, 0.12, 0, 0, 0, 0, EActivity::Book},
+		{TEXT("Cinquanta metri ad Aquatica"), TEXT("Fifty metres at Aquatica"), 495.50, 598.33, 0.15, 473.32, 643.48, 0.07, 0, EActivity::Swim, 1, 1.6},
+		{TEXT("Cento metri alla Torino Nuoto"), TEXT("A hundred metres at Torino Nuoto"), -910.09, 19.04, 0.15, -884.71, 20.03, 0.07, 0, EActivity::Swim, 4, 1.8},
+		{TEXT("Tiri liberi in palestra"), TEXT("Free throws in the gym"), -801.38, -238.72, 7.37, -799.35, -242.88, 10.4, 0, EActivity::Throws},
+		{TEXT("Sauna"), TEXT("Sauna"), 444.93, 714.98, 0.15, 0, 0, 0, 15, EActivity::Sauna},
 	};
 
 	FVector From(const FPlace& P) { return FVector(P.East, P.South, P.Up) * 100.0; }
 	FVector To(const FPlace& P) { return FVector(P.ToEast, P.ToSouth, P.ToUp) * 100.0; }
+	EActivity KindOf(EActivity A) { return A == EActivity::Num ? A : Places[int32(A)].Kind; }
 	bool Aims(EActivity A) { return A == EActivity::Penalties || A == EActivity::Throws || A == EActivity::Dive; }
 	float Green(EActivity A) { return A == EActivity::Penalties ? 0.26f : A == EActivity::Throws ? 0.18f : 0.5f; } // width; the dive gives marks
 }
@@ -108,17 +116,17 @@ FVector ACityActivities::GetPlaceOf(int32 Index) const
 
 int32 ACityActivities::Rounds() const
 {
-	return Now == EActivity::Dive ? 1 : 5;
+	return KindOf(Now) == EActivity::Dive ? 1 : 5;
 }
 
 bool ACityActivities::GetAim(float& Mark, float& FromHere, float& ToHere) const
 {
-	if (!IsPlaying() || !Aims(Now))
+	if (!IsPlaying() || !Aims(KindOf(Now)))
 	{
 		return false;
 	}
 	Mark = Flight >= 0.f ? Aimed : 0.5f + 0.5f * FMath::Sin(Clock * (2.6f + 0.45f * Round));
-	const float Half = Green(Now) * 0.5f;
+	const float Half = Green(KindOf(Now)) * 0.5f;
 	FromHere = 0.5f - Half;
 	ToHere = 0.5f + Half;
 	return true;
@@ -128,7 +136,7 @@ FVector ACityActivities::Target() const
 {
 	const FPlace& P = Places[int32(Now)];
 	const FVector Along = (To(P) - From(P)).GetSafeNormal2D(), Across(-Along.Y, Along.X, 0.0);
-	if (Now == EActivity::Penalties)
+	if (KindOf(Now) == EActivity::Penalties)
 	{
 		// in the corner, or where the keeper is, or over the bar
 		return To(P) + Across * (Side * (bIn ? 270.f : 175.f)) + FVector(0.f, 0.f, bIn ? 0.f : FMath::Abs(Aimed - 0.5f) > 0.4f ? 240.f : -20.f);
@@ -140,7 +148,7 @@ bool ACityActivities::Press()
 {
 	if (IsPlaying())
 	{
-		if (Aims(Now) && Flight < 0.f)
+		if (Aims(KindOf(Now)) && Flight < 0.f)
 		{
 			Shoot();
 		}
@@ -166,11 +174,14 @@ bool ACityActivities::Press()
 		Purse->Pay(P.Price);
 	}
 	UE_LOG(LogActivities, Log, TEXT("%s"), P.English);
-	switch (Here)
+	switch (KindOf(Here))
 	{
 	case EActivity::Kebab:
 		Player->Energy = 180.f;
 		Player->Heal(50.f);
+		return true;
+	case EActivity::Sauna:
+		Player->Heal(100.f);
 		return true;
 	case EActivity::Candle:
 		++Candles;
@@ -198,9 +209,9 @@ bool ACityActivities::Press()
 	Player->SetActorLocationAndRotation(From(P) + FVector(0.f, 0.f, Feet), FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
 	if (AController* Eyes = Player->GetController())
 	{
-		Eyes->SetControlRotation(FRotator(Now == EActivity::Dive ? -25.f : -8.f, Yaw, 0.f));
+		Eyes->SetControlRotation(FRotator(KindOf(Now) == EActivity::Dive ? -25.f : -8.f, Yaw, 0.f));
 	}
-	Keeper->SetVisibility(Now == EActivity::Penalties, true);
+	Keeper->SetVisibility(KindOf(Now) == EActivity::Penalties, true);
 	return true;
 }
 
@@ -211,7 +222,7 @@ void ACityActivities::Shoot()
 	bIn = Aimed >= A && Aimed <= B;
 	Side = FMath::RandBool() ? 1 : -1;
 	Flight = 0.f;
-	if (Now == EActivity::Dive)
+	if (KindOf(Now) == EActivity::Dive)
 	{
 		Score = FMath::Clamp(FMath::RoundToInt(10.f - FMath::Abs(Aimed - 0.5f) * 20.f), 0, 10); // the mark of the jury
 	}
@@ -223,7 +234,7 @@ void ACityActivities::Shoot()
 
 void ACityActivities::Stroke(bool bLeft)
 {
-	if (Now == EActivity::Swim && bLeft == bLeftNext)
+	if (KindOf(Now) == EActivity::Swim && bLeft == bLeftNext)
 	{
 		bLeftNext = !bLeftNext;
 		Pace = FMath::Min(Pace + 38.f, 230.f); // cm/s
@@ -232,18 +243,19 @@ void ACityActivities::Stroke(bool bLeft)
 
 void ACityActivities::Swim(float DeltaSeconds)
 {
-	const FPlace& P = Places[int32(EActivity::Swim)];
-	const FVector A(P.East * 100, P.South * 100, P.ToUp * 100), B = To(P);
+	const FPlace& P = Places[int32(Now)];
+	const FVector B = To(P), Ring(P.East * 100, P.South * 100, P.ToUp * 100), A = Ring + (B - Ring).GetSafeNormal2D() * (P.Water * 100.0);
 	const float Length = float(FVector::Dist2D(A, B));
 	Pace = FMath::Max(Pace - Pace * 0.55f * DeltaSeconds, 0.f);
 	Swum += Pace * DeltaSeconds;
-	const bool bBack = Swum > Length;
-	const float At = FMath::Clamp(bBack ? 2.f * Length - Swum : Swum, 0.f, Length) / Length;
+	const int32 Lap = FMath::Min(int32(Swum / Length), P.Lengths - 1);
+	const bool bBack = Lap % 2 == 1;
+	const float Done = FMath::Clamp(Swum / Length - Lap, 0.f, 1.f), At = bBack ? 1.f - Done : Done;
 	const float Yaw = float((bBack ? A - B : B - A).Rotation().Yaw);
 	const FVector Spot = FMath::Lerp(A, B, double(At)) + (B - A).GetSafeNormal2D() * 60.0;
 	// lying in the water, a little roll with every stroke
 	Player->SetActorLocationAndRotation(Spot, FRotator(-82.f, Yaw, FMath::Sin(Swum * 0.02f) * 14.f), false, nullptr, ETeleportType::TeleportPhysics);
-	if (Swum >= 2.f * Length)
+	if (Swum >= P.Lengths * Length)
 	{
 		Score = FMath::Max(1, FMath::RoundToInt(Clock * 10.f));
 		Finish();
@@ -253,11 +265,11 @@ void ACityActivities::Swim(float DeltaSeconds)
 void ACityActivities::Finish()
 {
 	const int32 K = int32(Now);
-	const bool bTime = Now == EActivity::Swim;
+	const bool bTime = KindOf(Now) == EActivity::Swim;
 	const bool bRecord = bTime ? Best[K] == 0 || Score < Best[K] : Score > Best[K];
 	if (bRecord)
 	{
-		Prize = bTime ? 30 : (Score - Best[K]) * (Now == EActivity::Dive ? 5 : 10);
+		Prize = bTime ? 30 : (Score - Best[K]) * (KindOf(Now) == EActivity::Dive ? 5 : 10);
 		Best[K] = Score;
 		Purse->Earn(Prize);
 		if (UNeonTorinoRecords* Saved = Cast<UNeonTorinoRecords>(UGameplayStatics::CreateSaveGameObject(UNeonTorinoRecords::StaticClass())))
@@ -321,7 +333,7 @@ void ACityActivities::Tick(float DeltaSeconds)
 		return;
 	}
 	Clock += DeltaSeconds;
-	if (Now == EActivity::Swim)
+	if (KindOf(Now) == EActivity::Swim)
 	{
 		if (Controller->WasInputKeyJustPressed(EKeys::A))
 		{
@@ -336,7 +348,7 @@ void ACityActivities::Tick(float DeltaSeconds)
 	}
 	const FPlace& P = Places[int32(Now)];
 	const FVector Along = (To(P) - From(P)).GetSafeNormal2D();
-	if (Now == EActivity::Dive)
+	if (KindOf(Now) == EActivity::Dive)
 	{
 		if (Flight >= 0.f)
 		{
@@ -356,7 +368,7 @@ void ACityActivities::Tick(float DeltaSeconds)
 		return;
 	}
 	// penalties and free throws
-	const bool bFoot = Now == EActivity::Penalties;
+	const bool bFoot = KindOf(Now) == EActivity::Penalties;
 	const FVector Across(-Along.Y, Along.X, 0.0);
 	const FVector Rest = From(P) + (bFoot ? Along * 60.0 + FVector(0.f, 0.f, 11.f) : Along * 35.0 + FVector(0.f, 0.f, 205.f));
 	Ball->SetVisibility(true);
@@ -404,12 +416,12 @@ FString ACityActivities::GetWords(bool bItalian) const
 	auto Seconds = [](int32 Tenths) { return FString::Printf(TEXT("%d.%d s"), Tenths / 10, Tenths % 10); };
 	if (IsPlaying())
 	{
-		if (Now == EActivity::Swim)
+		if (KindOf(Now) == EActivity::Swim)
 		{
 			return FString::Printf(TEXT("%s   %s"), bItalian ? TEXT("A e D, a turno: nuota!") : TEXT("A and D in turn: swim!"), *Seconds(int32(Clock * 10.f)));
 		}
 		const TCHAR* const How = bItalian ? TEXT("F quando il segno \u00E8 nel verde") : TEXT("F when the mark is in the green");
-		return Now == EActivity::Dive ? FString(How) : FString::Printf(TEXT("%s   %d/%d   %s %d"), How, FMath::Min(Round + 1, Rounds()), Rounds(), bItalian ? TEXT("segnati") : TEXT("scored"), Score);
+		return KindOf(Now) == EActivity::Dive ? FString(How) : FString::Printf(TEXT("%s   %d/%d   %s %d"), How, FMath::Min(Round + 1, Rounds()), Rounds(), bItalian ? TEXT("segnati") : TEXT("scored"), Score);
 	}
 	if (SayTime > 0.f && Last != EActivity::Num)
 	{
@@ -417,10 +429,12 @@ FString ACityActivities::GetWords(bool bItalian) const
 		{
 			return bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money");
 		}
-		switch (Last)
+		switch (KindOf(Last))
 		{
 		case EActivity::Kebab:
 			return bItalian ? TEXT("Buono! Per tre minuti corri pi\u00F9 forte") : TEXT("Tasty! For three minutes you run faster");
+		case EActivity::Sauna:
+			return bItalian ? TEXT("Che caldo! Ora stai benissimo") : TEXT("So hot! Now you feel great");
 		case EActivity::Candle:
 			return bItalian ? TEXT("Hai acceso una candela") : TEXT("You lit a candle");
 		case EActivity::Book:
@@ -429,8 +443,8 @@ FString ACityActivities::GetWords(bool bItalian) const
 			break;
 		}
 		const int32 K = int32(Last);
-		const FString Mine = Last == EActivity::Swim ? Seconds(Score) : Last == EActivity::Dive ? FString::Printf(TEXT("%d/10"), Score) : FString::Printf(TEXT("%d/5"), Score);
-		const FString Top = Last == EActivity::Swim ? Seconds(Best[K]) : FString::FromInt(Best[K]);
+		const FString Mine = KindOf(Last) == EActivity::Swim ? Seconds(Score) : KindOf(Last) == EActivity::Dive ? FString::Printf(TEXT("%d/10"), Score) : FString::Printf(TEXT("%d/5"), Score);
+		const FString Top = KindOf(Last) == EActivity::Swim ? Seconds(Best[K]) : FString::FromInt(Best[K]);
 		return Prize > 0 ? FString::Printf(TEXT("%s: %s   %s  +\u20AC %d"), bItalian ? Places[K].Italian : Places[K].English, *Mine, bItalian ? TEXT("record!") : TEXT("a record!"), Prize)
 						 : FString::Printf(TEXT("%s: %s   (%s %s)"), bItalian ? Places[K].Italian : Places[K].English, *Mine, bItalian ? TEXT("record") : TEXT("best"), *Top);
 	}
