@@ -15,7 +15,10 @@
 // lights. Out of their sight for a while the stars go; stopped next to one of them, the player is fined and let go.
 // Rules and numbers from the browser game (POLICE in src/config.js). Invented: no real police force is portrayed.
 //
-// Real data: the roads, their direction and speed limits, which junctions have traffic lights (the ones mapped, as
+// Buses: 12 m long, mostly on the streets at least 9 m wide or with a bus stop; they halt at the real bus stops of OpenStreetMap. Their lines are
+// not followed: at a junction they choose like the others. No doors open yet. Taxis and vans drive as cars do.
+//
+// Real data: the roads, the bus stops, their direction and speed limits, which junctions have traffic lights (the ones mapped, as
 // placed by tools/street_scene.py). Invented details: number and kind of cars, colours, speeds below the limit,
 // lane positions (derived from the width rule of tools/export_gltf.mjs, inside the parked cars), light phases (17 s
 // per direction, 3 of them all red), who goes first at a junction.
@@ -44,7 +47,7 @@ struct FTrafficCar
 	TArray<TObjectPtr<UStaticMeshComponent>> Wheels; // front left, front right, rear left, rear right
 
 	int32 Model = 0;
-	bool bPolice = false;
+	bool bPolice = false, bBus = false;
 	int32 Edge = INDEX_NONE, Next = INDEX_NONE;
 	float Lane = 0.f;        // -1 … 1: which half of a wide one-way street
 	bool bTurning = false;   // on the curve between Edge and Next
@@ -56,7 +59,11 @@ struct FTrafficCar
 	float Stuck = 0.f;       // seconds standing still
 	float Strength = 100.f;  // what is left before it stops for good (Player/Weaponry)
 	float WreckedAt = -1.f;  // world time of the crash, -1: driving
-	FVector2D P = FVector2D::ZeroVector, Dir = FVector2D(1, 0);
+	FVector2D P = FVector2D::ZeroVector, Dir = FVector2D(1, 0); // on its path: the middle of a car, the front axle of a bus
+	FVector2D Middle = FVector2D::ZeroVector, Heading = FVector2D(1, 0); // of the body: a bus drags its tail through the bends
+	FVector2D Tail = FVector2D::ZeroVector; // rear axle of a bus
+	int32 Served = INDEX_NONE; // last stop of this edge where the bus has been
+	float Halt = 0.f;          // seconds left at the stop
 };
 
 UCLASS()
@@ -75,7 +82,11 @@ public:
 	FString ScatterFile = TEXT("../import/santa_rita_scatter.json");
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic", meta = (ClampMin = "0", ClampMax = "200"))
-	int32 NumCars = 45;
+	int32 NumCars = 50;
+
+	// how many of them are buses, mostly on the wide streets, halting at the real bus stops
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic", meta = (ClampMin = "0", ClampMax = "30"))
+	int32 NumBuses = 6;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic")
 	float SpawnDistance = 11000.f; // cm: cars appear at least this far from the player
@@ -128,6 +139,9 @@ private:
 		float Spread = 0.f;       // cm from the axis for each half of a wide one-way street
 		float Limit = 1150.f;     // cm/s
 		float Trim = 0.f;         // cm cut at both ends, where the junction curves start
+		bool bBus = false;        // wide enough for a bus, and part of a way that does not end
+		bool bBusy = false;       // where buses mostly go: at least 9 m wide, or with a bus stop
+		TArray<float> Stops;      // bus stops on its right: cm from A
 	};
 
 	struct FNode
@@ -193,7 +207,10 @@ private:
 	void MakeCar(FTrafficCar& Car);
 	bool Spawn(int32 Index, bool bAnywhere);
 	void Drive(int32 Index, float Dt, const FVector& Player);
-	int32 ChooseNext(int32 Edge);
+	int32 ChooseNext(int32 Edge, bool bBus = false);
+	void ReadStops(const FSantaRitaData& Data);
+	static void Follow(FTrafficCar& Car); // Middle and Heading from P and Dir
+	static float Nose(const FTrafficCar& Car); // cm from P to its front
 	// police: the edge that leads to the player by the shortest way
 	int32 ChooseChase(int32 Edge) const;
 	void UpdatePolice(float Dt, const APawn* Pawn);

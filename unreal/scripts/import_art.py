@@ -391,7 +391,7 @@ START_CAR = ('/Game/Vehicles/SportsCar/SM_SportsCar', '/Game/Vehicles/SportsCar/
 
 
 def is_car_body(entry):
-    return entry['name'].startswith('SM_Car_') and entry['name'].endswith('_Body')
+    return entry['name'].startswith(('SM_Car_', 'SM_GTT_Bus')) and entry['name'].endswith('_Body')
 
 
 def keep_triangles(mesh):

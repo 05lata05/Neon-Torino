@@ -163,13 +163,36 @@
   },
   {
     "asset": "SM_GTT_Bus",
-    "triangles": 8076,
+    "triangles": 8148,
     "size_blender_m": [
       2.96,
       12.232,
       3.285
     ],
     "bottom_m": 0.0,
+    "materials": [
+      "M_GTT_Yellow",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Rubber_Black",
+      "M_GTT_Blue",
+      "M_Light_White",
+      "M_Display",
+      "M_Paint_White",
+      "M_Light_Red",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT_Bus_Body",
+    "triangles": 3764,
+    "size_blender_m": [
+      2.96,
+      12.232,
+      3.085
+    ],
+    "bottom_m": 0.2,
     "materials": [
       "M_GTT_Yellow",
       "M_Glass_Dark",

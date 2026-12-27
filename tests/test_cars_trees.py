@@ -23,7 +23,7 @@ FIELDS = ('Mass', 'Torque', 'TopSpeed', 'Drive', 'Grip', 'Brakes', 'Lock', 'Stee
 
 
 def models():
-    rows = re.findall(r'\{TEXT\("(SM_Car_\w+)"\), ([^}]+)\}', read(*CPP, 'Transit', 'CarModels.cpp'))
+    rows = re.findall(r'\{TEXT\("(SM_\w+)"\), ([^}]+)\}', read(*CPP, 'Transit', 'CarModels.cpp'))
     return {name: [float(x.strip().rstrip('f')) for x in numbers.split(',')] for name, numbers in rows}
 
 

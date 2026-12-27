@@ -18,6 +18,11 @@ namespace
 		{TEXT("SM_Car_Crossover"), 121.5f, -134.2f, 77.3f, 34.5f, 204.2f},
 		{TEXT("SM_Car_Offroad"), 132.15f, -133.65f, 78.7f, 34.5f, 217.15f},
 		{TEXT("SM_Car_Old_4x4"), 107.f, -109.f, 61.5f, 28.5f, 169.f},
+		// art/tools/build_work_vehicles.py
+		{TEXT("SM_Car_Van"), 175.85f, -169.15f, 91.f, 34.3f, 270.65f},
+		{TEXT("SM_Car_Taxi"), 122.5f, -137.9f, 76.15f, 31.1f, 204.4f},
+		// art/tools/build_vehicles.py
+		{TEXT("SM_GTT_Bus"), 295.f, -305.f, 110.5f, 48.f, 600.f},
 	};
 
 	template <class T>

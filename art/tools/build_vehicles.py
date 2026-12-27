@@ -283,9 +283,9 @@ CARS = [
 CARS.append(Car('SM_Car_Police', 'M_Paint_Police', CARS[0].stations, CARS[0].axles, CARS[0].r, CARS[0].w, police=True))
 
 
-def bus():
+def bus(wheels=True):
     """GTT city bus, 12 m, low floor, three double doors on its right side (Blender -X)."""
-    a = Asset('SM_GTT_Bus', 'Vehicles', 40000)
+    a = Asset('SM_GTT_Bus' + ('' if wheels else '_Body'), 'Vehicles', 40000)
     L, W, H = 12.0, 2.55, 3.05
     Y, B = 'M_GTT_Yellow', 'M_GTT_Blue'
     hw = W / 2
@@ -301,7 +301,7 @@ def bus():
         zs = [z0] + [z for z, _ in prof if z0 + 1e-6 < z < z1 - 1e-6] + [z1]
         n = max(1, round((f1 - f0) / step))
         rows = [[(s * (half(z) + out), -(f0 + (f1 - f0) * i / n), z) for i in range(n + 1)] for z in zs]
-        a.grid(rows, mat, flip=s < 0)
+        a.grid(rows, mat, flip=s > 0)
     r, axles = 0.48, (-3.05, 2.95)
     end, f0, f1 = 0.35, -L / 2 + 0.35, L / 2 - 0.35
     doors = (4.55, -0.05, -4.55)
@@ -321,6 +321,8 @@ def bus():
                     panel(s, c0 + 0.03, c0 + 0.55, 0.46, 2.34, GLASS, -0.03)
                     panel(s, c0 + 0.55, c0 + 0.57, 0.36, 2.40, TYRE, -0.02)
                 panel(s, p, q, 2.42, 2.55, BLACK)
+                for e in (p, q):  # jambs: the doors lie a little inside the skin
+                    a.box((0.09, 0.03, 2.12), (s * (hw - 0.055), -e, 1.42), BLACK)
             else:
                 if is_arch:
                     c, n = m, 14
@@ -357,7 +359,7 @@ def bus():
                 else:
                     mat = GLASS if 1.5 < z < 2.55 and e > 0.40 else B if z > 1.15 else Y
                 q = [p(ta, za), p(tb, za), p(tb, zb), p(ta, zb)]
-                a.quad(q if g > 0 else q[::-1], mat, smooth=True)
+                a.quad(q if g < 0 else q[::-1], mat, smooth=True)
         for s in (-1, 1):
             def on(t, z, s=s):
                 x, y, h = p(t if s > 0 else math.pi - t, z)
@@ -366,12 +368,12 @@ def bus():
                 t0 = 0.50 + 0.07 * k
                 z0, z1, mat = (0.80, 0.98, WHITE) if g > 0 else (0.62, 1.05, RED)
                 q = [on(t0, z0), on(t0 + 0.066, z0), on(t0 + 0.066, z1), on(t0, z1)]
-                a.quad(q if (s > 0) == (g > 0) else q[::-1], mat)
+                a.quad(q if (s > 0) != (g > 0) else q[::-1], mat)
         z0, z1 = (2.50, 2.76) if g > 0 else (2.60, 2.80)
         ts = [math.pi / 2 - 0.55 + 1.1 * k / 8 for k in range(9)]
         for k, (ta, tb) in enumerate(zip(ts, ts[1:])):
             q = [(x, y - g * 0.016, z) for x, y, z in (p(ta, z0), p(tb, z0), p(tb, z1), p(ta, z1))]
-            a.quad(q if g > 0 else q[::-1], 'M_Display')
+            a.quad(q if g < 0 else q[::-1], 'M_Display')
         a.box((0.52, 0.02, 0.11), (0, -g * (base + end + 0.012), 0.55), 'M_Paint_White')
     for s in (-1, 1):  # mirrors on long arms, wipers
         a.tube([(s * 1.1, -(L / 2 - 0.22), 2.62), (s * 1.32, -(L / 2 + 0.10), 2.66), (s * 1.38, -(L / 2 + 0.16), 2.45)], 0.022, BLACK, seg=6)
@@ -382,7 +384,7 @@ def bus():
     for f, ln in ((3.2, 2.2), (-0.6, 2.6), (-3.9, 2.4)):
         a.box((1.7, ln, 0.24), (0, -f, H + 0.09), B, bevel=0.05, seg=2)
         a.box((1.3, ln - 0.5, 0.03), (0, -f, H + 0.22), GREY, bevel=0.01)
-    for f in axles:
+    for f in axles if wheels else ():
         for s in (-1, 1):
             wheel(a, r, (s * (hw - 0.17), -f, r), s)
     return a.collide((W, L, 2.9), (0, 0, 1.6))
@@ -391,8 +393,8 @@ def bus():
 def main():
     nt.reset()
     built = [c.build() for c in CARS]
-    b, w = bus(), shared_wheel()
-    for a in [x for pair in built for x in pair] + [b, w]:
+    b, bare, w = bus(), bus(wheels=False), shared_wheel()
+    for a in [x for pair in built for x in pair] + [b, bare, w]:
         a.export()
     built[0][0].place((-3.1, 0, 0))
     built[1][0].place((0, 0, 0))
@@ -406,7 +408,7 @@ def main():
     nt.camera((-14, 0, 1.5), (-22.5, -12.5, 2.4), 36)
     nt.render(nt.ART / 'renders' / 'A6_Bus.jpg', (1400, 800), 20)
     nt.save('Vehicles')
-    nt.write_qa('A6', [x for pair in built for x in pair] + [b, w])
+    nt.write_qa('A6', [x for pair in built for x in pair] + [b, bare, w])
 
 
 if __name__ == '__main__':

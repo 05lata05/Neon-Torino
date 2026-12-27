@@ -64,7 +64,7 @@ def car_shares():
     """{model: how often it is seen}, from the game's own table of cars."""
     lines = re.findall(r'^\+Cars=\((.*)\)', CONFIG.read_text(encoding='utf-8'), re.M)
     shares = {re.search(r'Name="(\w+)"', x)[1]: float(re.search(r'Traffic=([\d.]+)', x)[1]) for x in lines}
-    return {k: v for k, v in shares.items() if v > 0}
+    return {k: v for k, v in shares.items() if v > 0 and k != 'SM_Car_Taxi'}  # taxis wait at their ranks, not along the kerb
 
 
 def gameplay():
@@ -390,7 +390,7 @@ def layout(scene):
                     put(*tree)
             run -= length
 
-    models = car_shares()
+    models, vans = car_shares(), []
 
     def park(p, angle, n, length, front_free=None):
         ends = [(p[0] + math.cos(angle) * k, p[1] + math.sin(angle) * k) for k in (-1.35, 0, 1.35)]
@@ -401,7 +401,14 @@ def layout(scene):
         for e in ends:
             cars.add(e, 0.86)
         if rnd.random() < TAKEN:
-            put(rnd.choices(list(models), list(models.values()))[0] + '|' + rnd.choice(PAINTS), (p[0] + rnd.gauss(0, 0.06), p[1] + rnd.gauss(0, 0.06)),
+            model, paint = rnd.choices(list(models), list(models.values()))[0], rnd.choice(PAINTS)
+            if model == 'SM_Car_Van':
+                if length < 3.3 or any(math.dist(p, q) < 6 for q in vans):
+                    model = 'SM_Car_Supermini'  # too long for a place across the kerb, or for two in a row
+                else:
+                    vans.append(p)
+                    paint = PAINTS[0] if len(vans) % 4 else paint
+            put(model + '|' + paint, (p[0] + rnd.gauss(0, 0.06), p[1] + rnd.gauss(0, 0.06)),
                 angle + rnd.gauss(0, 0.018) + (math.pi if rnd.random() < 0.12 and length < 4 else 0))
         return True
 

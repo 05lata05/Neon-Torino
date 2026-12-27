@@ -1,0 +1,88 @@
+[
+  {
+    "asset": "SM_Car_Van",
+    "triangles": 20792,
+    "size_blender_m": [
+      2.336,
+      5.443,
+      2.522
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Rubber_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Amber",
+      "M_Light_Red",
+      "M_Road_Paint_Blue"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_Van_Body",
+    "triangles": 16408,
+    "size_blender_m": [
+      2.336,
+      5.443,
+      2.307
+    ],
+    "bottom_m": 0.215,
+    "materials": [
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Rubber_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Amber",
+      "M_Light_Red",
+      "M_Road_Paint_Blue"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_Taxi",
+    "triangles": 19602,
+    "size_blender_m": [
+      2.019,
+      4.114,
+      1.639
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Rubber_Black",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Light_Red",
+      "M_Road_Paint_Blue"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_Taxi_Body",
+    "triangles": 15218,
+    "size_blender_m": [
+      2.019,
+      4.114,
+      1.474
+    ],
+    "bottom_m": 0.165,
+    "materials": [
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Rubber_Black",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Light_Red",
+      "M_Road_Paint_Blue"
+    ],
+    "collision_boxes": 2
+  }
+]

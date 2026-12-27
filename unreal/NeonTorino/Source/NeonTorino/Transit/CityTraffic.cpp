@@ -82,7 +82,8 @@ void ACityTraffic::BeginPlay()
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		Cars[i].bPolice = i >= NumCars;
-		Cars[i].Model = Cars[i].bPolice ? CarModels::Police : UCarSpecs::Pick(Random.FRand());
+		Cars[i].bBus = i < FMath::Min(NumBuses, NumCars) && BodyMeshes[CarModels::Bus];
+		Cars[i].Model = Cars[i].bPolice ? CarModels::Police : Cars[i].bBus ? CarModels::Bus : UCarSpecs::Pick(Random.FRand());
 		MakeCar(Cars[i]);
 		if (Cars[i].bPolice)
 		{
@@ -178,6 +179,8 @@ bool ACityTraffic::ReadRoads()
 		{
 			Edge.Spread = Usable / 2;
 		}
+		Edge.bBus = W >= 7.5f; // the parked cars leave a lane as wide as on the streets of 9 m
+		Edge.bBusy = W >= 9.f;
 		Edge.Limit = Streets[Street].Limit > 0 ? FMath::Min(CruiseSpeed, Streets[Street].Limit * 0.9f) : CruiseSpeed;
 		Edge.Trim = FMath::Min(Edge.Length * 0.35f, 700.f);
 		Nodes[Edge.From].Out.Add(Edges.Num());
@@ -203,6 +206,8 @@ bool ACityTraffic::ReadRoads()
 			Nodes[i].Axis = Edges[Nodes[i].Out[0]].Dir;
 		}
 	}
+
+	ReadStops(Data);
 
 	// junctions with traffic lights: the ones within 25 m of a light of the street scene
 	FSantaRitaData Scatter;
@@ -267,6 +272,63 @@ bool ACityTraffic::ReadRoads()
 	return true;
 }
 
+void ACityTraffic::ReadStops(const FSantaRitaData& Data)
+{
+	// a bus cannot turn round: ways that end in a narrow street or at the edge of the map are not for it
+	for (bool bChanged = true; bChanged;)
+	{
+		bChanged = false;
+		for (FEdge& Edge : Edges)
+		{
+			if (Edge.bBus && !Nodes[Edge.To].Out.ContainsByPredicate([&](int32 Out) { return Edges[Out].bBus && Edges[Out].To != Edge.From; }))
+			{
+				Edge.bBus = false;
+				bChanged = true;
+			}
+		}
+	}
+	int32 Ways = 0, Stops = 0;
+	for (const FEdge& Edge : Edges)
+	{
+		Ways += Edge.bBus;
+	}
+	for (const TSharedPtr<FJsonValue>& V : Data.Array(TEXT("busStops")))
+	{
+		const TSharedPtr<FJsonObject>* Stop = nullptr;
+		double E = 0, S = 0;
+		if (!V->TryGetObject(Stop) || !FSantaRitaData::ReadPoint((*Stop)->TryGetField(TEXT("position")), E, S))
+		{
+			continue;
+		}
+		const FVector W = Data.ToWorld(E, S);
+		int32 Best = INDEX_NONE;
+		double BestSide = 1400.0, BestAlong = 0.0;
+		for (int32 i = 0; i < Edges.Num(); ++i)
+		{
+			const FEdge& Edge = Edges[i];
+			const FVector2D To = FVector2D(W.X, W.Y) - Edge.A;
+			const double Along = FVector2D::DotProduct(To, Edge.Dir), Side = Edge.Dir.X * To.Y - Edge.Dir.Y * To.X; // positive: on the right
+			if (Edge.bBus && Side > 0.0 && Side < BestSide && Along > Edge.Trim + 300.0 && Along < Edge.Length - Edge.Trim)
+			{
+				Best = i;
+				BestSide = Side;
+				BestAlong = Along;
+			}
+		}
+		if (Best != INDEX_NONE)
+		{
+			Edges[Best].Stops.Add(float(BestAlong));
+			Edges[Best].bBusy = true;
+			++Stops;
+		}
+	}
+	for (FEdge& Edge : Edges)
+	{
+		Edge.Stops.Sort();
+	}
+	UE_LOG(LogCityTraffic, Log, TEXT("Traffic: buses can use %d edges of %d, with %d stops"), Ways, Edges.Num(), Stops);
+}
+
 void ACityTraffic::FindArt()
 {
 	for (int32 i = 0; i < CarModels::Num; ++i)
@@ -294,9 +356,11 @@ void ACityTraffic::MakeCar(FTrafficCar& Car)
 	{
 		Car.Body->SetRelativeScale3D(FVector(Model.HalfLength / 50.f, 1.7f, 1.4f));
 	}
-	else if (!Paints.IsEmpty() && !Car.bPolice)
+	else if (!Paints.IsEmpty() && !Car.bPolice && !Car.bBus)
 	{
-		Car.Body->SetMaterial(0, Paints[Random.RandRange(0, Paints.Num() - 1)]); // the paint is the first slot
+		// the paint is the first slot, white the first paint: Turin's taxis and most vans
+		const bool bWhite = Car.Model == CarModels::Taxi || (Car.Model == CarModels::Van && Random.FRand() < 0.75f);
+		Car.Body->SetMaterial(0, Paints[bWhite ? 0 : Random.RandRange(0, Paints.Num() - 1)]);
 	}
 	Car.Body->SetCustomPrimitiveDataFloat(0, 1.f); // lights on (CarOn in unreal/scripts/weather_materials.py)
 	// a moving obstacle for the player, the people and the trams' look-ahead
@@ -322,15 +386,39 @@ void ACityTraffic::MakeCar(FTrafficCar& Car)
 	}
 }
 
-int32 ACityTraffic::ChooseNext(int32 Index)
+float ACityTraffic::Nose(const FTrafficCar& Car)
+{
+	const FCarModel& Model = CarModels::Get(Car.Model);
+	return Model.HalfLength - (Car.bBus ? Model.FrontAxle : 0.f);
+}
+
+void ACityTraffic::Follow(FTrafficCar& Car)
+{
+	Car.Heading = Car.Dir;
+	Car.Middle = Car.P;
+	if (Car.bBus)
+	{
+		const FCarModel& Model = CarModels::Get(Car.Model);
+		const FVector2D Along = Car.P - Car.Tail;
+		Car.Heading = Along.SizeSquared() > 1.0 ? Along.GetSafeNormal() : Car.Dir;
+		Car.Tail = Car.P - Car.Heading * (Model.FrontAxle - Model.RearAxle);
+		Car.Middle = Car.P - Car.Heading * Model.FrontAxle;
+	}
+}
+
+int32 ACityTraffic::ChooseNext(int32 Index, bool bBus)
 {
 	const FEdge& Edge = Edges[Index];
 	const FNode& Node = Nodes[Edge.To];
 	TArray<int32, TInlineAllocator<8>> Options;
 	for (int32 Out : Node.Out)
 	{
-		if (Edges[Out].To != Edge.From)
+		if (Edges[Out].To != Edge.From && (!bBus || Edges[Out].bBus))
 		{
+			for (int32 k = 0; bBus && Edges[Out].bBusy && k < 6; ++k)
+			{
+				Options.Add(Out); // the side streets only to get from one to the next
+			}
 			Options.Add(Out);
 			if (FVector2D::DotProduct(Edges[Out].Dir, Edge.Dir) > 0.8)
 			{
@@ -558,12 +646,12 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 	for (int32 Try = 0; Try < 60; ++Try)
 	{
 		const int32 E = Random.RandRange(0, Edges.Num() - 1);
-		if (Edges[E].Length < 1500.f)
+		if (Edges[E].Length < 1500.f || (Car.bBus && !(Edges[E].bBus && Edges[E].bBusy)))
 		{
 			continue;
 		}
 		FVector2D A, B;
-		const float Lane = Random.RandRange(0, 1) ? 1.f : -1.f;
+		const float Lane = Car.bBus || Random.RandRange(0, 1) ? 1.f : -1.f; // buses keep to the right
 		LaneOf(E, Lane, A, B);
 		const float Length = float(FVector2D::Distance(A, B));
 		const float S = Random.FRandRange(0.f, Length * 0.8f);
@@ -579,7 +667,7 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 			continue;
 		}
 		if (Cars.ContainsByPredicate([&](const FTrafficCar& Other)
-			{ return &Other != &Car && Other.Edge != INDEX_NONE && FVector2D::DistSquared(Other.P, P) < FMath::Square(1400.0); }))
+			{ return &Other != &Car && Other.Edge != INDEX_NONE && FVector2D::DistSquared(Other.Middle, P) < FMath::Square(Car.bBus || Other.bBus ? 2000.0 : 1400.0); }))
 		{
 			continue;
 		}
@@ -587,7 +675,7 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 		UCarDents::Clear(Car.Body);
 		Car.Body->SetSimulatePhysics(false);
 		Car.Edge = E;
-		Car.Next = Car.bPolice ? ChooseChase(E) : ChooseNext(E);
+		Car.Next = Car.bPolice ? ChooseChase(E) : ChooseNext(E, Car.bBus);
 		Car.Lane = Lane;
 		Car.bTurning = false;
 		Car.S = S;
@@ -595,9 +683,13 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 		Car.Clear = 1e9f;
 		Car.Stuck = 0.f;
 		Car.WreckedAt = -1.f;
-		Car.Strength = 100.f;
+		Car.Strength = Car.bBus ? 300.f : 100.f;
 		Car.P = P;
 		Car.Dir = Edges[E].Dir;
+		Car.Tail = P - Car.Dir * 1000.0;
+		Car.Served = INDEX_NONE;
+		Car.Halt = 0.f;
+		Follow(Car);
 		Car.Body->SetVisibility(true, true);
 		Car.Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		Pose(Car, 0.f);
@@ -636,7 +728,9 @@ void ACityTraffic::GetDrivingCars(TArray<FTransform>& Out) const
 	{
 		if (Car.Body && Car.Edge != INDEX_NONE && Car.WreckedAt < 0.f)
 		{
-			Out.Emplace(Car.Body->GetComponentRotation(), Car.Body->GetComponentLocation());
+			// where the middle of a car with the same front would be
+			const float Longer = CarModels::Get(Car.Model).HalfLength - 200.f;
+			Out.Emplace(Car.Body->GetComponentRotation(), Car.Body->GetComponentLocation() + Car.Body->GetForwardVector() * FMath::Max(0.f, Longer));
 		}
 	}
 }
@@ -645,7 +739,7 @@ float ACityTraffic::SweepAhead(const FTrafficCar& Car) const
 {
 	const float Reach = 600.f + Car.Speed * 2.f;
 	const FVector Dir(Car.Dir.X, Car.Dir.Y, 0.f);
-	const FVector Start = FVector(Car.P.X, Car.P.Y, RoadZ + 80.f) + Dir * (CarModels::Get(Car.Model).HalfLength + 40.f);
+	const FVector Start = FVector(Car.P.X, Car.P.Y, RoadZ + 80.f) + Dir * (Nose(Car) + 40.f);
 	FCollisionObjectQueryParams Objects;
 	Objects.AddObjectTypesToQuery(ECC_Pawn);
 	Objects.AddObjectTypesToQuery(ECC_Vehicle);
@@ -655,7 +749,7 @@ float ACityTraffic::SweepAhead(const FTrafficCar& Car) const
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(TrafficAhead), false, this);
 	FHitResult Hit;
 	if (GetWorld()->SweepSingleByObjectType(Hit, Start, Start + Dir * Reach, Dir.ToOrientationQuat(), Objects,
-			FCollisionShape::MakeBox(FVector(20.f, 95.f, 50.f)), Params))
+			FCollisionShape::MakeBox(FVector(20.f, Car.bBus ? 130.f : 95.f, 50.f)), Params))
 	{
 		return Hit.Distance;
 	}
@@ -664,9 +758,10 @@ float ACityTraffic::SweepAhead(const FTrafficCar& Car) const
 
 void ACityTraffic::Pose(FTrafficCar& Car, float Dt)
 {
-	const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(float(Car.Dir.Y), float(Car.Dir.X)));
+	Follow(Car);
+	const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(float(Car.Heading.Y), float(Car.Heading.X)));
 	const bool bModel = BodyMeshes[Car.Model] != nullptr;
-	const FVector At(Car.P.X, Car.P.Y, RoadZ + (bModel ? 0.f : 75.f)); // the models have their pivot on the ground
+	const FVector At(Car.Middle.X, Car.Middle.Y, RoadZ + (bModel ? 0.f : 75.f)); // the models have their pivot on the ground
 	const float Before = float(Car.Body->GetComponentRotation().Yaw);
 	Car.Body->SetWorldLocationAndRotation(At, FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::None);
 	const FCarModel& Model = CarModels::Get(Car.Model);
@@ -692,7 +787,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 	if (Car.WreckedAt >= 0.f)
 	{
 		const FVector At = Car.Body->GetComponentLocation();
-		Car.P = FVector2D(At.X, At.Y);
+		Car.P = Car.Middle = FVector2D(At.X, At.Y);
 		if (Now - Car.WreckedAt > WreckTime && Away > 4000.0)
 		{
 			Spawn(Index, false);
@@ -720,7 +815,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 	const FEdge& NextEdge = Edges[Car.Next];
 	FNode& Node = Nodes[Edge.To];
 	const float LaneLength = FMath::Max(1.f, float(FVector2D::Distance(A, B)));
-	const float HalfLength = CarModels::Get(Car.Model).HalfLength;
+	const float Front = Nose(Car);
 	const float Bend = float(FVector2D::DotProduct(Edge.Dir, NextEdge.Dir));
 	const float Cruise = Car.bPolice ? ChaseSpeed : Edge.Limit;
 	const float InCurve = Car.bPolice ? ChaseCurveSpeed : CurveSpeed;
@@ -739,7 +834,23 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 			// slow down for the bend
 			Target = FMath::Min(Target, FMath::Sqrt(InCurve * InCurve + 2.f * Braking * 0.5f * FMath::Max(0.f, ToEnd)));
 		}
-		const float ToLine = ToEnd - HalfLength;
+		const float ToLine = ToEnd - Front;
+		// the bus and its next stop: the front door at the pole
+		for (int32 k = 0; Car.bBus && k < Edge.Stops.Num(); ++k)
+		{
+			const float ToStop = Edge.Stops[k] - Edge.Trim - 150.f - Car.S;
+			if (k <= Car.Served || ToStop < -150.f)
+			{
+				continue;
+			}
+			StopWithin(ToStop - 10.f);
+			if (ToStop < 60.f && Car.Speed < 40.f)
+			{
+				Car.Served = k;
+				Car.Halt = Random.FRandRange(6.f, 11.f);
+			}
+			break;
+		}
 		if (Node.Degree > 2 && ToLine < 2500.f && !Car.bPolice)
 		{
 			if (Node.bLights)
@@ -770,6 +881,12 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 		}
 	}
 
+	Car.Halt = FMath::Max(0.f, Car.Halt - Dt);
+	if (Car.Halt > 0.f)
+	{
+		Target = 0.f;
+	}
+
 	// the cars of the traffic ahead, going more or less the same way
 	for (int32 k = 0; k < Cars.Num(); ++k)
 	{
@@ -778,13 +895,13 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 		{
 			continue;
 		}
-		const FVector2D To = Other.P - Car.P;
+		const FVector2D To = Other.Middle - Car.P;
 		const double Ahead = FVector2D::DotProduct(To, Car.Dir);
-		if (Ahead <= 0.0 || Ahead > 3500.0 || FMath::Abs(To.X * Car.Dir.Y - To.Y * Car.Dir.X) > 170.0)
+		if (Ahead <= 0.0 || Ahead > 3500.0 || FMath::Abs(To.X * Car.Dir.Y - To.Y * Car.Dir.X) > (Car.bBus || Other.bBus ? 210.0 : 170.0))
 		{
 			continue;
 		}
-		const double Same = FVector2D::DotProduct(Other.Dir, Car.Dir);
+		const double Same = FVector2D::DotProduct(Other.Heading, Car.Dir);
 		if (Other.WreckedAt < 0.f && Same < -0.3)
 		{
 			continue; // coming the other way
@@ -795,7 +912,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 		{
 			continue;
 		}
-		StopWithin(float(Ahead) - HalfLength - CarModels::Get(Other.Model).HalfLength - 180.f);
+		StopWithin(float(Ahead) - Front - CarModels::Get(Other.Model).HalfLength - 180.f);
 	}
 	// everything else: the player, people, trams, wrecks of others
 	if (Now >= Car.NextSweep)
@@ -813,7 +930,7 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 	}
 
 	Car.Speed = Car.Speed < Target ? FMath::Min(Target, Car.Speed + Acceleration * (Car.bPolice ? 2.f : 1.f) * Dt) : FMath::Max(Target, Car.Speed - Braking * 1.6f * Dt);
-	Car.Stuck = Car.Speed < 20.f ? Car.Stuck + Dt : 0.f;
+	Car.Stuck = Car.Speed < 20.f && Car.Halt <= 0.f ? Car.Stuck + Dt : 0.f;
 	if (Car.Stuck > 60.f && Away > 5000.0)
 	{
 		Spawn(Index, false); // a knot nobody sees
@@ -847,7 +964,8 @@ void ACityTraffic::Drive(int32 Index, float Dt, const FVector& Player)
 			Car.S -= Length;
 			Car.bTurning = false;
 			Car.Edge = Car.Next;
-			Car.Next = Car.bPolice ? ChooseChase(Car.Edge) : ChooseNext(Car.Edge);
+			Car.Next = Car.bPolice ? ChooseChase(Car.Edge) : ChooseNext(Car.Edge, Car.bBus);
+			Car.Served = INDEX_NONE;
 			Car.P = NA + NextEdge.Dir * Car.S;
 			Car.Dir = NextEdge.Dir;
 		}
@@ -889,7 +1007,7 @@ bool ACityTraffic::TakeCar(const FVector& At, float Reach, FTransform& OutPlace,
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		const double D = FVector2D::Distance(Cars[i].P, FVector2D(At.X, At.Y));
-		if (!Cars[i].bPolice && Cars[i].Edge != INDEX_NONE && Cars[i].WreckedAt < 0.f && Cars[i].Speed < 300.f && D < BestD)
+		if (!Cars[i].bPolice && !Cars[i].bBus && Cars[i].Edge != INDEX_NONE && Cars[i].WreckedAt < 0.f && Cars[i].Speed < 300.f && D < BestD)
 		{
 			Best = i;
 			BestD = D;
@@ -981,7 +1099,10 @@ void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActo
 		{
 			AddHeat(Car.bPolice ? 2 : 1);
 		}
-		Wreck(i, Mine);
+		if (!Car.bBus || Push.Size() > 1400.f) // a bus takes more than a knock
+		{
+			Wreck(i, Mine);
+		}
 		return;
 	}
 }
