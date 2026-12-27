@@ -107,9 +107,9 @@ The other landmarks, still plain volumes:
   - [x] Study first, no modelling: what is in the park, starting from its trees (species, positions, sizes, rows), then paths, lawns, water, playgrounds, sports areas, monuments, benches, lamps, gates; every item with its source, gaps listed → `art/refs/Piazza_Armi/` (~1)
   - [x] Tree models still missing after the study: willow, Japanese maple, reeds (~1)
   - [x] The park in Blender from the study, with the military strip open to walk in (~3)
-- [ ] Church of the Madonna delle Rose, outside and inside (needs review):
-  - [ ] Study first, no modelling: photographs of outside and inside, plans, drawings, texts, existing 3D models with their licences (reuse what may be reused) → `art/refs/Madonna_delle_Rose/`, sources in `art/refs/README.md` (~0.5)
-  - [ ] The church in Blender from the study, to walk into (~2)
+- [x] Church of the Madonna delle Rose, outside and inside (needs review):
+  - [x] Study first, no modelling: photographs of outside and inside, plans, drawings, texts, existing 3D models with their licences (reuse what may be reused) → `art/refs/Madonna_delle_Rose/`, sources in `art/refs/README.md` (~0.5)
+  - [x] The church in Blender from the study, to walk into (~2)
 - [ ] ⇄ Code places each one in place of its generated volume, as it is delivered (needs review)
 
 ---

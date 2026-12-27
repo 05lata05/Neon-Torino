@@ -57,6 +57,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
+| `M_Marble_Brown`, `M_Glass_Yellow`, `M_Concrete_Fair`, `M_Roof_Copper` | dark marble, yellow panes, light concrete with the marks of the boards, green copper sheets | Madonna delle Rose (A7) | model |
 | `M_Marble_Green`, `M_Marble_Cipollino`, `M_Marble_Rose`, `M_Marble_Cream`, `M_Mosaic_Gold`, `M_Mosaic_Virtues`, `M_Vault_Painted`, `M_Stained_Glass`, `M_Church_Paintings` | marbles, gold mosaic, painted vaults, windows and paintings, all generated | inside of the Santuario | model |
 | `M_Hall_Ceiling`, `M_Hall_Wall`, `M_Plaster_Red` | painted ceiling and walls of the hall, red plaster | inside of Villa Amoretti | model |
 | `M_Display` | dark LED panel, the code writes the line on it | tram | model |
@@ -176,6 +177,8 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Armi_Pond` (pond to wade in, broken wooden fence, hide for watching birds) | OSM outline, city council papers | 60k | S | model |
 | `SM_Armi_Sport` (military sports ground, open in the game: track, pitches, riding field and hall, 15 buildings to walk into) | OSM, aerial photos | 260k | M | model |
 | `SM_Armi_Play` (playgrounds, rides, bowls, dog areas, cat colony, kiosks, the monument, "Punti di vista") | OSM, photos | 160k | M | model |
+| `SM_Madonna_Rose` (church of 1961-63: walls, roof, forecourt, ramp, low side buildings) | `art/refs/Madonna_delle_Rose/STUDY.md` | 60k | M | model |
+| `SM_Madonna_Rose_Inside` (upper church, lower church, sacristy; same pivot) | same | 90k | M | model |
 | `SM_Armi_Basket` (basketball court repainted in 2021; its own pivot) | OSM, a photo | 30k | M | model |
 | `SM_SME_Polo` (Nuovo Polo Didattico: green roof, ramps, galleries, cistern, rooms on three floors down to 7.4 m) | OSM outline, list of rooms, photos | 120k | L | model |
 | `SM_SME_Seats` (seats, desks, tables, books, signs of the rooms; no collision: the other meshes have it) | seats per room of the university | 260k | S | model |

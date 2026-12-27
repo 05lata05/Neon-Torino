@@ -1,0 +1,70 @@
+[
+  {
+    "asset": "SM_Madonna_Rose",
+    "triangles": 13442,
+    "size_blender_m": [
+      30.4,
+      79.15,
+      30.4
+    ],
+    "bottom_m": -1.6,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Concrete_Fair",
+      "M_Glass_Dark",
+      "M_Glass_Yellow",
+      "M_Marble_White",
+      "M_Wood_Bench",
+      "M_Paint_Maroon",
+      "M_Glass_Bronze",
+      "M_Luserna_Stone",
+      "M_Plaster_White",
+      "M_Roof_Copper",
+      "M_Panel_Dark",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_Paint_Blue",
+      "M_Grass_Park",
+      "M_Paving_Blocks",
+      "M_Marble_Cipollino"
+    ],
+    "collision_boxes": 117
+  },
+  {
+    "asset": "SM_Madonna_Rose_Inside",
+    "triangles": 21812,
+    "size_blender_m": [
+      27.8,
+      64.827,
+      27.6
+    ],
+    "bottom_m": -1.7,
+    "materials": [
+      "M_Concrete_Fair",
+      "M_Metal_Bronze",
+      "M_Stained_Glass",
+      "M_Marble_Cream",
+      "M_Marble_Brown",
+      "M_Marble_White",
+      "M_Paint_White",
+      "M_Brick_Turin",
+      "M_Mosaic_Gold",
+      "M_Light_White",
+      "M_Wood_Bench",
+      "M_Paint_Maroon",
+      "M_Paint_Silver",
+      "M_Plaster_Cream",
+      "M_Paint_Teal",
+      "M_Paint_Black",
+      "M_Metal_Grey",
+      "M_Cloth_Wine",
+      "M_Marble_Cipollino",
+      "M_Plaster_White",
+      "M_Plaster_Grey",
+      "M_Metal_Black",
+      "M_Church_Paintings",
+      "M_Paint_Red"
+    ],
+    "collision_boxes": 205
+  }
+]

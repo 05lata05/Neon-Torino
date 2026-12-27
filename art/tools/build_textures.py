@@ -539,6 +539,41 @@ def water(name, colour, seed):
     write(name, 'ORM', np.dstack([1 + 0 * warp, 0.05 + 0 * warp, 0 * warp]), 'png')
 
 
+def panes(name, colour, seed):
+    """Panes of coloured glass between thin black bars, no two of the same tone."""
+    s, n = 512, 3
+    y, x = np.mgrid[0:s, 0:s] / s * n
+    tone = np.random.default_rng(seed).uniform(0.78, 1.12, (n, n))[y.astype(int), x.astype(int)]
+    bar = np.minimum(np.minimum(y % 1, 1 - y % 1), np.minimum(x % 1, 1 - x % 1)) < 0.025
+    a = rgb(colour) * (tone * (0.9 + 0.2 * noise(s, 2.2, seed)))[..., None]
+    write(name, 'BaseColor', np.where(bar[..., None], 0.05, a), 'jpg')
+    write(name, 'Normal', normal_from(np.where(bar, 1.0, 0.1 * noise(s, 2.0, seed + 1)), 1.0), 'jpg')
+    write(name, 'ORM', np.dstack([np.ones((s, s)), np.where(bar, 0.6, 0.15), np.zeros((s, s))]), 'png')
+
+
+def fair_concrete():
+    """Light concrete with the marks of the boards."""
+    s = 1024
+    big, fine = noise(s, 2.4, 221), noise(s, 1.2, 222)
+    x = np.arange(s) / s * 12
+    joint = np.clip(1 - np.abs(x % 1 - 0.5) * 60, 0, 1)[None, :] * np.ones((s, 1))
+    board = np.random.default_rng(223).uniform(-0.02, 0.02, 12)[x.astype(int)][None, :]
+    write('Concrete_Fair', 'BaseColor', rgb('#b9b6ad') * (0.9 + 0.14 * big + 0.05 * fine + board - 0.05 * joint)[..., None], 'jpg')
+    write('Concrete_Fair', 'Normal', normal_from(fine * 0.3 - joint * 0.5, 1.0), 'jpg')
+    write('Concrete_Fair', 'ORM', np.dstack([np.ones((s, s)), 0.82 + 0.1 * fine, np.zeros((s, s))]), 'png')
+
+
+def copper_roof():
+    """Old copper sheets with standing seams, green."""
+    s = 1024
+    big, fine = noise(s, 2.6, 231), noise(s, 1.4, 232)
+    x = np.arange(s) / s * 4
+    seam = np.clip(1 - np.abs(x % 1 - 0.5) * 25, 0, 1)[None, :] * np.ones((s, 1))
+    write('Roof_Copper', 'BaseColor', rgb('#7fa896') * (0.82 + 0.26 * big + 0.08 * fine - 0.12 * seam)[..., None], 'jpg')
+    write('Roof_Copper', 'Normal', normal_from(seam + 0.1 * fine, 1.5), 'jpg')
+    write('Roof_Copper', 'ORM', np.dstack([np.ones((s, s)), 0.6 + 0.2 * big, np.zeros((s, s))]), 'png')
+
+
 def polycarbonate():
     """Multiwall sheets, translucent: ribs 4 cm apart. The masked set lets the light through (nothing is cut)."""
     s = 512
@@ -926,6 +961,10 @@ SPECIAL = {
     'Mosaic_Gold': (gold, 1.0),
     'Vault_Painted': (vault, 2.4),
     'Stained_Glass': (stained_glass, 1.0),
+    'Marble_Brown': (lambda: veined('Marble_Brown', '#4a2b24', '#8a6a5c', 158, 0.25), 1.5),
+    'Glass_Yellow': (lambda: panes('Glass_Yellow', '#f0a417', 211), 1.5),
+    'Concrete_Fair': (lambda: fair_concrete(), 3.0),
+    'Roof_Copper': (lambda: copper_roof(), 2.0),
     'Mosaic_Virtues': (virtues, 1.0),
     'Church_Paintings': (church_paintings, 1.0),
     'Mosaic_Marble': (mosaic, 2.0),

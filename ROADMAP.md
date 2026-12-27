@@ -91,7 +91,7 @@ Goal: anyone who knows Santa Rita recognises it. Everything according to `docs/R
   - [ ] Outlines of the A7 places from OpenStreetMap as `.obj` in `art/refs/<Place>/`, as for the Santuario (`tools/landmark_refs.mjs`); Giardino Tina Anselmi and the grounds of the Circolo are not in `data/torino.json` as places yet (local) (~1)
   - [ ] Each delivered model placed in the level instead of its generated volume (`art/placements.json`) (local) (needs review) (~0.3 each)
   - [x] ⇄ Piazza d'Armi: after the art track's study of the park, its trees, paths and lawns checked against OpenStreetMap and placed in the level (local) (needs review) (~1)
-  - [ ] ⇄ Madonna delle Rose: check that the church is inside the exported map (`data/torino.json`), extend the map if not, then place the model (local) (needs review) (~0.5)
+  - [x] ⇄ Madonna delle Rose: check that the church is inside the exported map (`data/torino.json`), extend the map if not, then place the model (local) (needs review) (~0.5)
 - [x] Data export for real signs of mapped Santa Rita shops and venues
 - [x] Real shop and venue signs in C++: a board with the real name on the facade facing the nearest street, colour by category (~1)
 - [x] Street scene from OpenStreetMap: parked cars on the sides where one can park, zebra crossings, blue lines, traffic lights, toret, containers, railings → `unreal/import/santa_rita_scatter.json` (`tools/street_scene.py`) (~1)

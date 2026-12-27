@@ -37,6 +37,7 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 | Place | Inside | To do there |
 |---|---|---|
 | Santuario di Santa Rita | nave, aisles, dome, altars, organ | light a candle |
+| Madonna delle Rose | upper church, lower church, sacristy | |
 | Stadio Olimpico Grande Torino | changing rooms, press rooms, tunnel, pitch, stands | five penalties |
 | Parco Rignon | Villa Amoretti, the library, the Arancera, Sala dei Centomila | read a book |
 | Inalpi Arena | foyers, stands with 11,774 seats, court | |

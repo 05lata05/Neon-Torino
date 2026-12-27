@@ -57,6 +57,11 @@ downloaded: with it every tree could have its real species.
 Still missing, for whoever walks in Santa Rita with a phone: a bench, a toret, a lamp of a side street, a GTT bus, shop
 fronts, all with something of known size next to them.
 
+## Madonna delle Rose
+
+The study, with sources, what is known and what is missing: [Madonna_delle_Rose/STUDY.md](Madonna_delle_Rose/STUDY.md). Photographs
+were only looked at, nothing copied. Outline: OpenStreetMap (ODbL), Arpa Piemonte Edifici 3D 2017 (CC BY 2.5).
+
 ## Piazza d'Armi (parco Cavalieri di Vittorio Veneto)
 
 The study, with what is known and what is missing: [Piazza_Armi/STUDY.md](Piazza_Armi/STUDY.md). Everything was looked at, nothing copied.
