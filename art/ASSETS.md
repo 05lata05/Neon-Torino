@@ -53,6 +53,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black`                                                                                                                                                                                                                                | wooden slats, painted and galvanised metal                                                                    | street furniture                                          | model  |
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Maroon`, `M_Paint_Police`                                                                                                                                 | vehicle and sign paints                                                                                       | tram, stops, cars                                         | model  |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin`                                                                                                                                | glass, tyres, lamps lit and off, people                                                                       |
+| `M_Shop_Goods`, `M_Shop_Tiles_Light`, `M_Shop_Tiles_Dark`                                                                                                                                                                                                                                           | fronts of 64 invented packages (plain nouns, no brands), floor tiles                                          | shops one can enter (A4)                                  | model  |
 | `M_Glass_Cracked`                                                                                                                                                                                                                                                                                   | car window with a web of cracks from the middle, 2 m across; put on by the game (`Player/CarDents`)           | broken panes and lamps of the cars                        | code   |
 | `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Cloth_Black`, `M_Cloth_White`, `M_Cloth_Red`, `M_Cloth_Sky`, `M_Denim`, `M_Leather_Brown`, `M_Hair_Dark`, `M_Hair_Brown`, `M_Hair_Blond`, `M_Hair_Grey`, `M_Skin_Fair`, `M_Skin_Dark`, `M_Lips`, `M_Eye_White` | clothes, shoes, hair, skin, eyes                                                                              | people                                                    | model  |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue`                                                                                                                                                                                                                                                           | worn road paint                                                                                               | crossings, paid parking                                   | model  |
@@ -134,8 +135,35 @@ bottom-left corner, front = street side. One trim sheet for all pieces.
 | `SM_Facade_Ground_Entrance` (building entrance)                                                                     | 3.0                 | 3k     | L      | model                                                   |
 | `SM_Facade_Blank`, `SM_Facade_Corner`, `SM_Facade_Cornice`                                                          | 1.5 / – / per metre | 0.5k   | S      | not needed for now: the building's own wall shows there |
 
+Shops one can enter (`art/tools/build_shop_kit.py`, exports in `Shops/`, placed by `tools/shop_interiors.mjs`): `SM_Shop_Front` has the
+pivot and the bay of `SM_Facade_Ground_Shop`, with an open door and no glass (the panes are in the exported city). The furniture has its
+pivot on the floor and its front +X; what stands against a wall has the pivot on its back edge. Sizes: `PIECES` in `tools/shop_interiors.mjs`.
+
+| Asset                                                                                                                                                                                                                                                                   | Size (m)     | Budget | Status |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------ | ------ |
+| `SM_Shop_Shutter` (in front of a closed shop, same pivot) | 4.5 × 2.8 | 4k | model |
+| `SM_Shop_Front`                                                                                                                                                                                                                                                         | 4.5 × 4.0    | 4k     | model  |
+| `SM_Shop_Shelf_Food`, `SM_Shop_Shelf_Home` (goods on both sides)                                                                                                                                                                                                        | 1.25 × 0.92  | 14k    | model  |
+| `SM_Shop_Wall_Food`, `SM_Shop_Wall_Drinks`, `SM_Shop_Wall_Pharmacy`, `SM_Shop_Wall_Books`, `SM_Shop_Wall_Home`, `SM_Shop_Wall_Glasses`, `SM_Shop_Wall_Boxes`                                                                                                            | 1.25 × 0.36  | 9k     | model  |
+| `SM_Shop_Fridge`, `SM_Shop_Freezer`, `SM_Shop_Checkout`, `SM_Shop_Counter`, `SM_Shop_Bar_Counter`, `SM_Shop_Washing_Machine`, `SM_Shop_Barber_Place`, `SM_Shop_Table_Set`, `SM_Shop_Clothes_Rail`, `SM_Shop_Mannequin`, `SM_Shop_Window_Goods`, `SM_Shop_Window_Pharmacy`, `SM_Shop_Ceiling_Light` | see `PIECES` | 9k     | model  |
+| `SM_Shop_Display_Bread`, `SM_Shop_Display_Cakes`, `SM_Shop_Display_Deli`, `SM_Shop_Display_IceCream`, `SM_Shop_Bottle_Wall`, `SM_Shop_Fruit_Stand`                                                                                                                      | see `PIECES` | 14k    | model  |
+
 The pieces have no wall of their own: the city's facade material hides its painted windows near the camera, where the
 kit is drawn (`unreal/scripts/facade_materials.py`).
+
+Street life (`art/tools/build_street_life.py`, exports in `Life/`, used by `City/CityPeople` and `City/CityEvents`). Front -Y in Blender.
+What is held has its pivot in the hand; dog, pram, bicycle and stall stand on the ground; exact points in the header of the script.
+
+| Asset                                                                                            | Size (m)     | Budget | Status |
+| ------------------------------------------------------------------------------------------------ | ------------ | ------ | ------ |
+| `SM_Life_Briefcase`, `SM_Life_Backpack`, `SM_Life_Shopping`, `SM_Life_Umbrella`, `SM_Life_Phone` | hand held    | 4k     | model  |
+| `SM_Life_Dog` with four `SM_Life_Dog_Leg`                                                        | 0.2 × 1.1    | 4k     | model  |
+| `SM_Life_Pram`                                                                                   | 0.5 × 0.9    | 6k     | model  |
+| `SM_Life_Bicycle` with two `SM_Life_Wheel`                                                       | 0.6 × 1.8    | 5k     | model  |
+| `SM_Life_Football`                                                                               | 0.22         | 1.2k   | model  |
+| `SM_Life_Stall_Fruit`, `SM_Life_Stall_Clothes`                                                   | 3.6 × 2.9    | 9k     | model  |
+| `SM_Life_Lights` (Christmas lights across a street, scaled to its width)                         | 14 × 1.5     | 6k     | model  |
+| `SM_Life_Mountains` (`build_mountains.py`: the horizon, summits at their real bearing)           | ring of 9 km | 40k    | model  |
 
 ## Landmarks (A5)
 

@@ -1,0 +1,556 @@
+[
+  {
+    "asset": "SM_Shop_Front",
+    "triangles": 492,
+    "size_blender_m": [
+      4.5,
+      0.825,
+      4.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Facade_Trim",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 3
+  },
+  {
+    "asset": "SM_Shop_Shutter",
+    "triangles": 408,
+    "size_blender_m": [
+      4.02,
+      0.081,
+      2.84
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Shelf_Food",
+    "triangles": 1160,
+    "size_blender_m": [
+      1.25,
+      0.92,
+      1.75
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Panel_Dark",
+      "M_Paint_Red",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Shelf_Home",
+    "triangles": 984,
+    "size_blender_m": [
+      1.25,
+      0.92,
+      1.75
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Panel_Dark",
+      "M_Paint_Red",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Wall_Food",
+    "triangles": 760,
+    "size_blender_m": [
+      1.25,
+      0.36,
+      2.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Wall_Drinks",
+    "triangles": 628,
+    "size_blender_m": [
+      1.25,
+      0.36,
+      2.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Wall_Pharmacy",
+    "triangles": 1968,
+    "size_blender_m": [
+      1.25,
+      0.28,
+      2.3
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Wall_Books",
+    "triangles": 360,
+    "size_blender_m": [
+      1.25,
+      0.36,
+      2.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Wall_Home",
+    "triangles": 552,
+    "size_blender_m": [
+      1.25,
+      0.36,
+      2.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Fridge",
+    "triangles": 404,
+    "size_blender_m": [
+      1.25,
+      0.825,
+      2.115
+    ],
+    "bottom_m": -0.005,
+    "materials": [
+      "M_Paint_White",
+      "M_Light_White",
+      "M_Metal_Grey",
+      "M_Shop_Goods",
+      "M_Paint_Blue"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Freezer",
+    "triangles": 232,
+    "size_blender_m": [
+      1.9,
+      0.91,
+      0.86
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Shop_Goods",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Checkout",
+    "triangles": 216,
+    "size_blender_m": [
+      1.28,
+      2.125,
+      2.28
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Panel_Granata",
+      "M_Rubber_Black",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_Blue",
+      "M_Light_White",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Counter",
+    "triangles": 192,
+    "size_blender_m": [
+      1.9,
+      0.7,
+      1.341
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Paint_White",
+      "M_Panel_Dark",
+      "M_Metal_Black",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Bar_Counter",
+    "triangles": 2420,
+    "size_blender_m": [
+      3.1,
+      0.925,
+      1.65
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Panel_Granata",
+      "M_Marble_Green",
+      "M_Metal_Bronze",
+      "M_Metal_Grey",
+      "M_Paint_Red",
+      "M_Metal_Black",
+      "M_Paint_White",
+      "M_Cloth_Beige",
+      "M_Panel_Dark"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Bottle_Wall",
+    "triangles": 3880,
+    "size_blender_m": [
+      2.44,
+      0.54,
+      2.6
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Glass_Dark",
+      "M_Marble_Green",
+      "M_Glass_Yellow",
+      "M_Shop_Goods",
+      "M_Glass_Bronze",
+      "M_Paint_Maroon",
+      "M_Paint_Silver",
+      "M_Light_White"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Display_Bread",
+    "triangles": 832,
+    "size_blender_m": [
+      1.8,
+      0.965,
+      1.626
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Panel_Dark",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Leather_Brown",
+      "M_Cloth_Beige",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Display_Cakes",
+    "triangles": 2936,
+    "size_blender_m": [
+      1.8,
+      0.965,
+      1.626
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Panel_Dark",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Leather_Brown",
+      "M_Cloth_White",
+      "M_Cloth_Beige",
+      "M_Lips",
+      "M_Paint_Red",
+      "M_Cloth_Red",
+      "M_Glass_Yellow",
+      "M_Eye_White",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Display_Deli",
+    "triangles": 2072,
+    "size_blender_m": [
+      1.8,
+      0.965,
+      1.626
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Panel_Dark",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Lips",
+      "M_Cloth_Wine",
+      "M_Glass_Yellow",
+      "M_Seat_Granata",
+      "M_Cloth_Beige",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Display_IceCream",
+    "triangles": 1512,
+    "size_blender_m": [
+      1.8,
+      0.965,
+      1.626
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Panel_Dark",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Leather_Brown",
+      "M_Cloth_White",
+      "M_Lips",
+      "M_Paint_Green",
+      "M_Glass_Yellow",
+      "M_Cloth_Beige",
+      "M_Hair_Dark",
+      "M_Cloth_Wine",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Table_Set",
+    "triangles": 644,
+    "size_blender_m": [
+      0.72,
+      1.64,
+      0.88
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Marble_Cream",
+      "M_Metal_Black",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Cloth_White"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Clothes_Rail",
+    "triangles": 668,
+    "size_blender_m": [
+      1.34,
+      0.5,
+      1.47
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Cloth_Sky",
+      "M_Cloth_Green",
+      "M_Cloth_Grey",
+      "M_Cloth_Wine",
+      "M_Cloth_Beige",
+      "M_Cloth_White",
+      "M_Cloth_Navy"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Fruit_Stand",
+    "triangles": 3684,
+    "size_blender_m": [
+      1.4,
+      0.98,
+      0.96
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Paint_Red",
+      "M_Paint_White",
+      "M_Hard_Court_Orange",
+      "M_Glass_Yellow",
+      "M_Paint_Green",
+      "M_Leather_Brown",
+      "M_Seat_Granata"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Barber_Place",
+    "triangles": 644,
+    "size_blender_m": [
+      1.0,
+      1.39,
+      2.125
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Paint_Silver",
+      "M_Marble_Cream",
+      "M_Shop_Goods",
+      "M_Metal_Grey",
+      "M_Panel_Granata",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Shop_Washing_Machine",
+    "triangles": 264,
+    "size_blender_m": [
+      0.7,
+      0.775,
+      1.75
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Metal_Grey",
+      "M_Glass_Dark",
+      "M_Panel_Dark",
+      "M_Light_Blue",
+      "M_Paint_Blue"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Wall_Glasses",
+    "triangles": 2700,
+    "size_blender_m": [
+      1.25,
+      0.22,
+      2.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Leather_Brown",
+      "M_Light_White"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Wall_Boxes",
+    "triangles": 756,
+    "size_blender_m": [
+      1.25,
+      0.36,
+      2.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Leather_Brown",
+      "M_Cloth_Beige",
+      "M_Paint_Red",
+      "M_Paint_Blue",
+      "M_Metal_Grey",
+      "M_Paint_Teal"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Mannequin",
+    "triangles": 720,
+    "size_blender_m": [
+      0.589,
+      0.374,
+      1.765
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Cloth_Beige",
+      "M_Cloth_Navy",
+      "M_Eye_White"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Window_Goods",
+    "triangles": 220,
+    "size_blender_m": [
+      1.1,
+      0.45,
+      1.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Window_Pharmacy",
+    "triangles": 220,
+    "size_blender_m": [
+      1.1,
+      0.45,
+      1.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Shop_Goods"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Ceiling_Light",
+    "triangles": 24,
+    "size_blender_m": [
+      1.2,
+      0.3,
+      0.059
+    ],
+    "bottom_m": -0.059,
+    "materials": [
+      "M_Paint_White",
+      "M_Light_White"
+    ],
+    "collision_boxes": 0
+  }
+]

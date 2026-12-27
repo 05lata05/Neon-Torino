@@ -1,0 +1,16 @@
+[
+  {
+    "asset": "SM_Life_Mountains",
+    "triangles": 39606,
+    "size_blender_m": [
+      18530.226,
+      18460.181,
+      754.693
+    ],
+    "bottom_m": -113.566,
+    "materials": [
+      "M_Stone_Light"
+    ],
+    "collision_boxes": 0
+  }
+]

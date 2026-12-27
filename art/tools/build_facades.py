@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402,F401 (first: it makes bmesh importable)
 import nt_art as nt  # noqa: E402
-from build_textures import TRIM  # noqa: E402
+from trim import TRIM  # noqa: E402
 from nt_art import Asset  # noqa: E402
 
 M = 'M_Facade_Trim'

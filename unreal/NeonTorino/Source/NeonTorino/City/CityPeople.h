@@ -8,15 +8,20 @@
 // by a vehicle falls (the capsule becomes a physics body) and is replaced after a while. Whoever sees a fight or hears
 // a shot runs the other way.
 //
+// Each has an errand that suits the day, the hour and the weather (City/CityCalendar): to work, to school, shopping, with the dog, with a
+// pram, running, by bicycle, on the phone; umbrellas come out in the rain, and how many people are about changes too.
+//
 // Real data: the streets (OpenStreetMap road graph). From tools/street_scene.py (`walks` in santa_rita_scatter.json):
 // how far from the axis of each street there is a strip free of parked cars, trees and houses.
-// Invented details: number, looks and speed of the people; they never cross the road, enter shops or wait at stops.
-// Models: SM_Person_A…H with their limbs (art/ASSETS.md, A6), in eight colours of clothes each, found under /Game/Art; without them nobody is
+// Invented details: number, looks, speed and errands of the people; bicycles ride slowly on the sidewalk; they never cross the road, enter shops or wait at stops.
+// Models: SM_Life_* (what they carry, art/tools/build_street_life.py), SM_Person_A…H with their limbs (art/ASSETS.md, A6), in eight colours of clothes each, found under /Game/Art; without them nobody is
 // drawn and the actor switches itself off.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "CityCalendar.h"
+#include "PeopleTalk.h"
 #include "SantaRitaData.h"
 #include "WalkingBody.h"
 #include "CityPeople.generated.h"
@@ -34,6 +39,17 @@ struct FCityPerson
 	UPROPERTY()
 	FWalkingBody Body;
 
+	UPROPERTY()
+	TArray<TObjectPtr<class UStaticMeshComponent>> Things; // what they carry, push, ride
+
+	UPROPERTY()
+	TObjectPtr<class UStaticMeshComponent> Umbrella = nullptr;
+
+	EErrand Errand = EErrand::Stroll;
+	ECharacter Character = ECharacter::Cheerful;
+	int32 Spoken = 0;		 // times the player spoke to them
+	float StandsUntil = -1.f; // seconds: they have stopped to talk
+	bool bWet = false; // the umbrella is open
 	int32 Look = 0;
 	int32 Path = INDEX_NONE, Next = INDEX_NONE;
 	FVector2D From = FVector2D::ZeroVector, To = FVector2D::ZeroVector; // the straight stretch being walked
@@ -62,7 +78,7 @@ public:
 	FString ScatterFile = TEXT("../import/santa_rita_scatter.json");
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|People", meta = (ClampMin = "0", ClampMax = "300"))
-	int32 NumPeople = 60;
+	int32 NumPeople = 80;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|People")
 	float SpawnDistance = 6000.f; // cm: people appear at least this far from the player
@@ -81,6 +97,19 @@ public:
 	void Scare(const FVector& At, float Radius);
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
 	int32 CountRunning() const;
+
+	// key G: speak to who is in front. False: there is nobody
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
+	bool Talk();
+	// what they say, or the offer to speak; empty when there is nobody
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
+	FString GetWords(bool bItalian) const;
+
+	// for the tests: how many are about, and with which errand (as EErrand; -1: all)
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
+	int32 CountErrand(int32 Errand) const;
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
+	FVector FindErrand(int32 Errand, FVector Near, FVector& Forward) const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -114,6 +143,16 @@ private:
 	// where a strip meets the next one
 	FVector2D CornerOf(int32 Path, int32 Next) const;
 	void Pose(FCityPerson& Person);
+	void Equip(FCityPerson& Person);
+	void Handle(FCityPerson& Person);
+
+	UPROPERTY()
+	TObjectPtr<class ACityWeather> Weather;
+	int32 Facing = INDEX_NONE, Speaker = INDEX_NONE; // who one could speak to; who speaks
+	FSaid Said;
+	float SaidUntil = -1.f;
+	int32 Wanted = 0; // people about now, of NumPeople
+	float NextCount = 0.f;
 	void TurnBack(FCityPerson& Person);
 	void Fall(FCityPerson& Person, const FVector& Push);
 

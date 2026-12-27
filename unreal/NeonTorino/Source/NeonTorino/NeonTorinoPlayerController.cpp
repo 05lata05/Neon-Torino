@@ -2,6 +2,7 @@
 
 
 #include "NeonTorinoPlayerController.h"
+#include "City/CityPeople.h"
 #include "NeonTorinoPawn.h"
 #include "Player/CarHandling.h"
 #include "NeonTorinoUI.h"
@@ -20,6 +21,7 @@
 #include "Player/CarGarage.h"
 #include "Player/CarSkin.h"
 #include "Player/OnFootPlayer.h"
+#include "City/ShopInteriors.h"
 #include "Player/CityActivities.h"
 #include "Player/PropertySystem.h"
 #include "Player/Weaponry.h"
@@ -151,9 +153,27 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	}
 	if (WasInputKeyJustPressed(EKeys::F))
 	{
-		if (TActorIterator<ACityActivities> Activities(GetWorld()); Activities)
+		TActorIterator<ACityActivities> Activities(GetWorld());
+		if (!Activities || !Activities->Press())
 		{
-			Activities->Press();
+			if (TActorIterator<AShopInteriors> Shops(GetWorld()); Shops)
+			{
+				Shops->Press();
+			}
+		}
+	}
+	if (WasInputKeyJustPressed(EKeys::G))
+	{
+		if (TActorIterator<ACityPeople> Someone(GetWorld()); Someone)
+		{
+			Someone->Talk();
+		}
+	}
+	if (WasInputKeyJustPressed(EKeys::N))
+	{
+		if (TActorIterator<ACityWeather> Days(GetWorld()); Days)
+		{
+			Days->SetDay(Days->GetDayIndex() + (IsInputKeyDown(EKeys::LeftShift) ? 30 : 1)); // tomorrow, or a month on
 		}
 	}
 	if (WasInputKeyJustPressed(EKeys::E))

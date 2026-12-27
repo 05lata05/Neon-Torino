@@ -1,9 +1,13 @@
 #include "CityPeople.h"
 
+#include "CityWeather.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Player/OnFootPlayer.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Transit/CityTraffic.h"
@@ -14,6 +18,10 @@ namespace
 {
 	constexpr float CapsuleRadius = 28.f, CapsuleHalfHeight = 86.f;
 	constexpr float RunSpeed = 430.f, FearTime = 14.f; // cm/s, seconds
+	UStaticMesh* Thing(const TCHAR* Name)
+	{
+		return LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Art/Life/SM_Life_%s.SM_Life_%s"), Name, Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	constexpr float FallTime = 25.f;   // seconds someone stays on the ground
 }
 
@@ -34,6 +42,7 @@ void ACityPeople::BeginPlay()
 		return;
 	}
 	People.SetNum(NumPeople);
+	Wanted = NumPeople;
 	int32 Placed = 0;
 	for (int32 i = 0; i < People.Num(); ++i)
 	{
@@ -198,6 +207,13 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 	}
 	const FVector2D Player(Eye.X, Eye.Y), Look(View.Vector().X, View.Vector().Y);
 	Person.Capsule->SetSimulatePhysics(false);
+	if (Index >= Wanted)
+	{
+		Person.Path = INDEX_NONE;
+		Person.Capsule->SetVisibility(false, true);
+		Person.Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		return false;
+	}
 	for (int32 Try = 0; Try < 200; ++Try)
 	{
 		const int32 i = Random.RandRange(0, Paths.Num() - 1);
@@ -221,6 +237,7 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 		Person.Fear = 0.f;
 		Person.Yaw = FMath::RadiansToDegrees(FMath::Atan2(float(Path.Dir.Y), float(Path.Dir.X)));
 		Person.Capsule->SetVisibility(true, true);
+		Equip(Person);
 		Person.Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		Pose(Person);
 		return true;
@@ -231,11 +248,162 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 	return false;
 }
 
+void ACityPeople::Equip(FCityPerson& Person)
+{
+	// a new errand each time they come into the scene, from the hour and the weather
+	const float Rain = Weather ? Weather->GetRainAmount() : 0.f, Hour = Weather ? Weather->GetHour() : 12.f;
+	const FCityDay Day = Weather ? Weather->GetDay() : CityCalendar::Get(CityCalendar::FirstDay);
+	Person.Errand = CityCalendar::Errand(Day, Hour, Rain, Random.FRand());
+	Person.Character = ECharacter(Random.RandRange(0, int32(ECharacter::Num) - 1));
+	Person.Spoken = 0;
+	Person.StandsUntil = -1.f;
+	const bool bOld = FWalkingBody::IsOld(Person.Look);
+	if (bOld && (Person.Errand == EErrand::Run || Person.Errand == EErrand::School || Person.Errand == EErrand::Bike))
+	{
+		Person.Errand = EErrand::Shop;
+	}
+	const float Pace = Random.FRandRange(105.f, 150.f) * (bOld ? 0.7f : 1.f);
+	Person.Speed = Person.Errand == EErrand::Run ? Random.FRandRange(250.f, 330.f) : Person.Errand == EErrand::Bike ? Random.FRandRange(300.f, 380.f)
+		: Person.Errand == EErrand::Work															   ? Pace * 1.2f
+		: Person.Errand == EErrand::Pram || Person.Errand == EErrand::Dog							   ? Pace * 0.85f
+																									   : Pace;
+	Person.bWet = false;
+	while (Person.Things.Num() < 5)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetupAttachment(Person.Capsule);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->RegisterComponent();
+		Person.Things.Add(C);
+	}
+	if (!Person.Umbrella)
+	{
+		Person.Umbrella = NewObject<UStaticMeshComponent>(this);
+		Person.Umbrella->SetupAttachment(Person.Capsule);
+		Person.Umbrella->SetMobility(EComponentMobility::Movable);
+		Person.Umbrella->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Person.Umbrella->SetStaticMesh(Thing(TEXT("Umbrella")));
+		Person.Umbrella->RegisterComponent();
+	}
+	auto Give = [&Person](int32 Index, const TCHAR* Name, USceneComponent* To, const FVector& At)
+	{
+		UStaticMeshComponent* C = Person.Things[Index];
+		C->SetStaticMesh(Thing(Name));
+		C->AttachToComponent(To, FAttachmentTransformRules::KeepRelativeTransform);
+		C->SetRelativeLocationAndRotation(At, FRotator::ZeroRotator);
+	};
+	for (UStaticMeshComponent* C : Person.Things)
+	{
+		C->SetStaticMesh(nullptr);
+		C->SetRelativeScale3D(FVector::OneVector);
+	}
+	const FVector Hand(0.f, 0.f, -FWalkingBody::HandAt);
+	const float Floor = -CapsuleHalfHeight;
+	switch (Person.Errand)
+	{
+	case EErrand::Work:
+		Give(0, TEXT("Briefcase"), Person.Body.Lower[FWalkingBody::LeftArm], Hand);
+		break;
+	case EErrand::School:
+		Give(0, TEXT("Backpack"), Person.Body.Trunk, FVector(0.f, 0.f, Person.Body.Shoulder(true).Z - Floor));
+		break;
+	case EErrand::Shop:
+		Give(0, TEXT("Shopping"), Person.Body.Lower[FWalkingBody::LeftArm], Hand);
+		if (Random.FRand() < 0.4f && Rain < 0.1f)
+		{
+			Give(1, TEXT("Shopping"), Person.Body.Lower[FWalkingBody::RightArm], Hand);
+		}
+		break;
+	case EErrand::Phone:
+		Give(0, TEXT("Phone"), Person.Body.Lower[FWalkingBody::LeftArm], Hand);
+		Person.Things[0]->SetRelativeRotation(FRotator(-60.f, 180.f, 0.f));
+		break;
+	case EErrand::Dog:
+		Give(0, TEXT("Dog"), Person.Capsule, FVector(95.f, -42.f, Floor));
+		for (int32 i = 0; i < 4; ++i)
+		{
+			Give(1 + i, TEXT("Dog_Leg"), Person.Things[0], FVector(i < 2 ? 20.f : -19.f, i % 2 ? 7.f : -7.f, 30.f));
+		}
+		break;
+	case EErrand::Pram:
+		Give(0, TEXT("Pram"), Person.Capsule, FVector(87.f, 0.f, Floor));
+		break;
+	case EErrand::Bike:
+		Give(0, TEXT("Bicycle"), Person.Capsule, FVector(20.f, 0.f, Floor));
+		Give(1, TEXT("Wheel"), Person.Things[0], FVector(53.f, 0.f, 34.f));
+		Give(2, TEXT("Wheel"), Person.Things[0], FVector(-50.f, 0.f, 34.f));
+		break;
+	default:
+		break;
+	}
+}
+
+void ACityPeople::Handle(FCityPerson& Person)
+{
+	FWalkingBody& Body = Person.Body;
+	if (Person.Fear > 0.f && Person.Errand != EErrand::Bike)
+	{
+		return; // they run with the arms free
+	}
+	const float Phase = Person.Walked / 70.f * PI;
+	switch (Person.Errand)
+	{
+	case EErrand::Work:
+	case EErrand::Shop:
+		Body.Hold(FWalkingBody::LeftArm, FRotator(4.f * FMath::Sin(Phase), 0.f, 3.f), 4.f); // the weight keeps the arm down
+		break;
+	case EErrand::Phone:
+		Body.Reach(FWalkingBody::LeftArm, 26.f, 14.f);
+		break;
+	case EErrand::Dog:
+		Body.Reach(FWalkingBody::LeftArm, 34.f, 34.f);
+		for (int32 i = 0; i < 4; ++i)
+		{
+			const float Way = (i == 0 || i == 3) ? 1.f : -1.f;
+			Person.Things[1 + i]->SetRelativeRotation(FRotator(26.f * Way * FMath::Sin(Person.Walked / 22.f), 0.f, 0.f));
+		}
+		break;
+	case EErrand::Pram:
+	{
+		const float Below = Body.Shoulder(true).Z + CapsuleHalfHeight - 102.f;
+		Body.Reach(FWalkingBody::LeftArm, 42.f, Below);
+		Body.Reach(FWalkingBody::RightArm, 42.f, Below);
+		break;
+	}
+	case EErrand::Bike:
+		Body.Ride(94.f, -Person.Walked * 1.25f);
+		Body.Reach(FWalkingBody::LeftArm, 42.f, 38.f);
+		Body.Reach(FWalkingBody::RightArm, 42.f, 38.f);
+		Person.Things[1]->SetRelativeRotation(FRotator(-FMath::Fmod(Person.Walked * 1.685f, 360.f), 0.f, 0.f));
+		Person.Things[2]->SetRelativeRotation(FRotator(-FMath::Fmod(Person.Walked * 1.685f, 360.f), 0.f, 0.f));
+		break;
+	default:
+		break;
+	}
+	if (Person.bWet)
+	{
+		Body.Reach(FWalkingBody::RightArm, 24.f, 14.f);
+	}
+}
+
 void ACityPeople::Pose(FCityPerson& Person)
 {
 	Person.Capsule->SetWorldLocationAndRotation(FVector(Person.P.X, Person.P.Y, GroundZ + CapsuleHalfHeight), FRotator(0.f, Person.Yaw, 0.f),
 		false, nullptr, ETeleportType::None);
-	Person.Body.Swing(Person.Walked, Person.Fear > 0.f ? 1.6f : 1.f);
+	Person.Body.Swing(Person.Walked, Person.Fear > 0.f || Person.Errand == EErrand::Run ? 1.6f : 1.f);
+	const bool bHands = Person.Errand != EErrand::Run && Person.Errand != EErrand::Bike && Person.Errand != EErrand::Pram;
+	const bool bOpen = bHands && Person.Fear <= 0.f && Weather && Weather->GetRainAmount() > 0.3f && Person.Look % 8 != 5; // one in eight never has one
+	if (Person.Umbrella && (bOpen != Person.bWet || Person.Umbrella->IsVisible() != bOpen))
+	{
+		Person.bWet = bOpen;
+		Person.Umbrella->SetVisibility(bOpen);
+		Person.Umbrella->SetRelativeLocation(Person.Body.Shoulder(false) + FVector(24.f, 0.f, -14.f));
+	}
+	if (Person.Things.Num())
+	{
+		Handle(Person);
+	}
 }
 
 void ACityPeople::Tick(float DeltaSeconds)
@@ -247,12 +415,28 @@ void ACityPeople::Tick(float DeltaSeconds)
 	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
 	const FVector At = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
 	const FVector2D Player(At.X, At.Y);
+	if (!Weather)
+	{
+		if (TActorIterator<ACityWeather> It(GetWorld()); It)
+		{
+			Weather = *It;
+		}
+	}
+	if ((NextCount -= Dt) <= 0.f && Weather)
+	{
+		NextCount = 1.f;
+		Wanted = FMath::RoundToInt(People.Num() * FMath::Min(1.f, CityCalendar::Crowd(Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount())));
+	}
+	const FVector Ahead = Pawn ? Pawn->GetActorForwardVector() : FVector::ForwardVector;
+	const bool bOnFoot = Pawn && Pawn->IsA(AOnFootPlayer::StaticClass());
+	double Nearest = 260.0;
+	Facing = INDEX_NONE;
 	for (int32 i = 0; i < People.Num(); ++i)
 	{
 		FCityPerson& Person = People[i];
 		if (Person.Path == INDEX_NONE)
 		{
-			if (Random.FRand() < Dt)
+			if (i < Wanted && Random.FRand() < Dt)
 			{
 				Spawn(i, false); // about once a second
 			}
@@ -267,14 +451,37 @@ void ACityPeople::Tick(float DeltaSeconds)
 			}
 			continue;
 		}
-		if (Away > DespawnDistance)
+		if (Away > DespawnDistance || (i >= Wanted && Away > SpawnDistance)) // too far, or gone home
 		{
 			Spawn(i, false);
 			continue;
 		}
 		Person.Fear = FMath::Max(0.f, Person.Fear - Dt);
+		if (bOnFoot && Away < Nearest && FVector2D::DotProduct((Person.P - Player).GetSafeNormal(), FVector2D(Ahead)) > 0.3)
+		{
+			Nearest = Away;
+			Facing = i;
+		}
+		if (Now < Person.StandsUntil && Person.Fear <= 0.f)
+		{
+			// stopped to talk, looking at the player
+			if (Away > 500.0)
+			{
+				Person.StandsUntil = -1.f;
+			}
+			const FVector2D To = Player - Person.P;
+			const float Turn = FMath::FindDeltaAngleDegrees(Person.Yaw, FMath::RadiansToDegrees(FMath::Atan2(float(To.Y), float(To.X))));
+			Person.Yaw += FMath::Clamp(Turn, -240.f * Dt, 240.f * Dt);
+			Pose(Person);
+			if (i == Speaker && Now < SaidUntil - 1.f && Person.Errand != EErrand::Pram && !Person.bWet)
+			{
+				const float Beat = Now * (Person.Character == ECharacter::Shy ? 1.5f : 3.2f); // the hand goes with the words
+				Person.Body.Reach(FWalkingBody::RightArm, 28.f + 7.f * FMath::Sin(Beat), 30.f + 9.f * FMath::Cos(Beat * 0.7f));
+			}
+			continue;
+		}
 		const float Step = (Person.Fear > 0.f ? RunSpeed : Person.Speed) * Dt;
-		Person.Walked += Step * (Person.Fear > 0.f ? 0.62f : 1.f); // longer steps when running
+		Person.Walked += Step * (Person.Fear > 0.f ? 0.62f : Person.Errand == EErrand::Run ? 0.68f : 1.f); // longer steps when running
 		Person.S += Step;
 		const float Length = float(FVector2D::Distance(Person.From, Person.To));
 		if (Person.S >= Length)
@@ -381,4 +588,57 @@ void ACityPeople::OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherAc
 			return;
 		}
 	}
+}
+
+int32 ACityPeople::CountErrand(int32 Errand) const
+{
+	int32 Count = 0;
+	for (const FCityPerson& Person : People)
+	{
+		Count += Person.Path != INDEX_NONE && (Errand < 0 || int32(Person.Errand) == Errand);
+	}
+	return Count;
+}
+
+FVector ACityPeople::FindErrand(int32 Errand, FVector Near, FVector& Forward) const
+{
+	double Least = 1e12;
+	FVector Found = FVector::ZeroVector;
+	for (const FCityPerson& Person : People)
+	{
+		const double D = Person.Capsule ? FVector::Dist(Person.Capsule->GetComponentLocation(), Near) : 1e12;
+		if (Person.Path != INDEX_NONE && Person.FallenAt < 0.f && (Errand < 0 || int32(Person.Errand) == Errand) && D < Least)
+		{
+			Least = D;
+			Found = Person.Capsule->GetComponentLocation();
+			Forward = Person.Capsule->GetForwardVector();
+		}
+	}
+	return Found;
+}
+
+bool ACityPeople::Talk()
+{
+	if (!People.IsValidIndex(Facing) || !Weather)
+	{
+		return false;
+	}
+	FCityPerson& Person = People[Facing];
+	const float Now = float(GetWorld()->GetTimeSeconds());
+	Speaker = Facing;
+	Said = PeopleTalk::Answer(Person.Character, Person.Spoken, Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount(), Person.Errand, Person.Fear > 0.f || Person.Strength < 100.f, Speaker);
+	++Person.Spoken;
+	SaidUntil = Now + 5.f;
+	Person.StandsUntil = Said.bLast ? Now + 1.2f : Now + 6.f; // on their way again if nobody answers
+	return true;
+}
+
+FString ACityPeople::GetWords(bool bItalian) const
+{
+	if (Speaker != INDEX_NONE && GetWorld()->GetTimeSeconds() < SaidUntil)
+	{
+		const FString& Words = bItalian ? Said.Italian : Said.English;
+		return FString::Printf(TEXT("\u00AB%s\u00BB%s"), *Words, Said.bLast ? TEXT("") : TEXT("   G"));
+	}
+	return Facing != INDEX_NONE && People[Facing].Fear <= 0.f ? FString(bItalian ? TEXT("G: parla") : TEXT("G: talk")) : FString();
 }

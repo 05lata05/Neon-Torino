@@ -173,6 +173,8 @@ CITY_SLOTS = {
     'Kerb': 'Luserna_Stone', 'Ground': 'Concrete_Stadium',
     'Grass': 'Grass_Park', 'Pitch': 'Grass_Park', 'Path': 'Gravel_Park', 'Rail': 'Gravel_Park',
     'Concrete': 'Concrete_Stadium', 'Roof': 'Roof_Flat', 'Roof_Tiles': 'RoofTiles_Coppi', 'Tree_Trunk': 'Bark_Tilia',
+    'Shop_Floor_Light': 'Shop_Tiles_Light', 'Shop_Floor_Dark': 'Shop_Tiles_Dark', 'Shop_Floor_Wood': 'Wood_Bench',
+    'Shop_Wall_White': 'Plaster_White', 'Shop_Wall_Cream': 'Plaster_Cream', 'Shop_Wall_Ochre': 'Plaster_Ochre',
 }
 
 

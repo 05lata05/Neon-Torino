@@ -60,6 +60,7 @@ bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, flo
 	}
 	Size = PersonHeights[Who] / 175.f;
 	Ground = Feet;
+	Side = ShoulderSides[Who];
 	auto Part = [Owner, Clothes](UStaticMesh* Mesh, USceneComponent* On, const FVector& At, bool bMirror)
 	{
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Owner);
@@ -129,5 +130,58 @@ void FWalkingBody::Hold(int32 Limb, const FRotator& Turn, float Bend)
 	{
 		Limbs[Limb]->SetRelativeRotation(Turn);
 		Lower[Limb]->SetRelativeRotation(FRotator(Limb < 2 ? -Bend : Bend, 0.f, 0.f));
+	}
+}
+
+FVector FWalkingBody::Shoulder(bool bLeft) const { return FVector(0.f, bLeft ? -Side * Size : Side * Size, Ground + ShoulderUp * Size); }
+
+void FWalkingBody::Reach(int32 Arm, float Front, float Below)
+{
+	const float A = UpperArm * Size, B = HandAt * Size;
+	const float Far = FMath::Clamp(FMath::Sqrt(Front * Front + Below * Below), 12.f, A + B - 0.5f);
+	const float Elbow = FMath::Acos((A * A + B * B - Far * Far) / (2.f * A * B)), Before = FMath::Acos((A * A + Far * Far - B * B) / (2.f * A * Far));
+	Hold(Arm, FRotator(FMath::RadiansToDegrees(FMath::Atan2(Front, Below) - Before), 0.f, 0.f), 180.f - FMath::RadiansToDegrees(Elbow));
+}
+
+void FWalkingBody::HipsAt(float Up, float Lean)
+{
+	const FVector Hip(0.f, 0.f, HipUp * Size);
+	const FRotator Turn(-Lean, 0.f, 0.f);
+	Trunk->SetRelativeLocationAndRotation(FVector(0.f, 0.f, Ground + Up) - Turn.RotateVector(Hip), Turn);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		FVector At = Limbs[i]->GetRelativeLocation();
+		At.Z = Ground + Up;
+		Limbs[i]->SetRelativeLocation(At);
+	}
+}
+
+void FWalkingBody::Sit(float Seat, float Lean)
+{
+	if (Limbs.Num() < 4)
+	{
+		return;
+	}
+	HipsAt(Seat + 9.f, Lean); // the hip joint is above the seat
+	Hold(0, FRotator(86.f, 0.f, 0.f), 86.f);
+	Hold(1, FRotator(84.f, 0.f, 0.f), 80.f);
+}
+
+void FWalkingBody::Ride(float Seat, float Turned)
+{
+	if (Limbs.Num() < 4)
+	{
+		return;
+	}
+	HipsAt(Seat + 9.f, 14.f);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		// the foot goes round with the pedal: 17 cm around the axle, 25 cm ahead of the hip
+		const float Angle = FMath::DegreesToRadians(Turned + 180.f * i);
+		const float Front = 18.f + 15.f * FMath::Cos(Angle), Below = Seat + 9.f - 29.f - 9.f - 12.f * FMath::Sin(Angle);
+		const float A = Thigh * Size, C = (HipUp - Thigh) * Size - 7.f;
+		const float Far = FMath::Clamp(FMath::Sqrt(Front * Front + Below * Below), 20.f, A + C - 0.5f);
+		const float Knee = FMath::Acos((A * A + C * C - Far * Far) / (2.f * A * C)), Before = FMath::Acos((A * A + Far * Far - C * C) / (2.f * A * Far));
+		Hold(i, FRotator(FMath::RadiansToDegrees(FMath::Atan2(Front, Below) + Before), 0.f, 0.f), 180.f - FMath::RadiansToDegrees(Knee));
 	}
 }

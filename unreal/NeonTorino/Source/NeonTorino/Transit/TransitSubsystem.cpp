@@ -4,6 +4,8 @@
 #include "CityTraffic.h"
 #include "CityProps.h"
 #include "FacadeKit.h"
+#include "ShopInteriors.h"
+#include "CityEvents.h"
 #include "StreetScene.h"
 #include "CityPeople.h"
 #include "CityWeather.h"
@@ -43,6 +45,10 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		InWorld.SpawnActor<AFacadeKit>(AFacadeKit::StaticClass(), FTransform::Identity);
 	}
+	if (!TActorIterator<AShopInteriors>(&InWorld))
+	{
+		InWorld.SpawnActor<AShopInteriors>(AShopInteriors::StaticClass(), FTransform::Identity);
+	}
 	if (!TActorIterator<ACityProps>(&InWorld))
 	{
 		InWorld.SpawnActor<ACityProps>(ACityProps::StaticClass(), FTransform::Identity);
@@ -64,6 +70,7 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		InWorld.SpawnActor<ARoofTrack>(ARoofTrack::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<AWeaponry>(AWeaponry::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACityActivities>(ACityActivities::StaticClass(), FTransform::Identity);
+		InWorld.SpawnActor<ACityEvents>(ACityEvents::StaticClass(), FTransform::Identity);
 	}
 	if (!TActorIterator<AStreetScene>(&InWorld))
 	{

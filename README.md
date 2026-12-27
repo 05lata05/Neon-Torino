@@ -34,7 +34,12 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 - **Race on a roof**: a lap of the Lingotto's test track, 28 metres above the street, against the clock.
 - **Jump**: eight ramps are hidden in the district; the longer the flight, the better it pays.
 - **Walk in**: the places below are open, with something to do in many of them.
-- **Look around**: trams on lines 4 and 10, traffic, people, day and night, rain, radio.
+- **Go shopping**: 407 shops one can enter, 29 supermarkets among them, each with its hours, its day off and its holidays in August.
+- **Live the year**: a calendar of 365 days with its weather and holidays. Yellow leaves, bare trees, Christmas lights, snow on the
+  ground and on the Alps, muggy August; people go to work, to school, shopping, run, cycle, walk the dog, open umbrellas; the market of
+  corso Sebastopoli in the morning, a kickabout in piazza d'Armi, supporters outside the stadium on match days.
+- **Talk** to people: six characters, and answers that depend on the day, the weather and on how you behave.
+- **Look around**: trams on lines 4 and 10, buses, traffic, day and night, radio.
 
 ## Places you can enter
 
@@ -87,6 +92,7 @@ git clone https://github.com/05lata05/Neon-Torino.git
 | `Shift` | run | `1`–`6` | take a car out of the garage |
 | `E` | get out, take a car | `R` `V` | radio, sound |
 | mouse, `C`, `X` | look around, camera, behind | `T` `P` | one hour later, rain |
+| `G` | talk to who is in front of you | `N`, `Shift`+`N` | next day, a month later |
 | `Esc` | menu | | |
 
 ## How it is made

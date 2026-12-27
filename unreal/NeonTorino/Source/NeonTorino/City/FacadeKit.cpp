@@ -86,7 +86,56 @@ TSet<FString> AFacadeKit::ShopsOnShopFronts(UWorld* World)
 			}
 		}
 	}
+	FSantaRitaData Fronts;
+	if (Fronts.Load(World, Kit->ShopFile, 0))
+	{
+		for (const TSharedPtr<FJsonValue>& S : Fronts.Array(TEXT("shops")))
+		{
+			FString Id;
+			bool bOwn = false;
+			if (S->AsObject().IsValid() && S->AsObject()->TryGetBoolField(TEXT("ownFront"), bOwn) && bOwn && S->AsObject()->TryGetStringField(TEXT("osmId"), Id))
+			{
+				Out.Add(Id);
+			}
+		}
+	}
 	return Out;
+}
+
+int32 AFacadeKit::PlaceOwnFronts()
+{
+	FSantaRitaData Fronts;
+	int32 Count = 0;
+	if (!Fronts.Load(GetWorld(), ShopFile, Layout.AxisMode))
+	{
+		return 0;
+	}
+	for (const TSharedPtr<FJsonValue>& V : Fronts.Array(TEXT("shops")))
+	{
+		const TSharedPtr<FJsonObject> Shop = V->AsObject();
+		double E, S, RE, RS, OE, OS, F0, F1;
+		bool bOwn = false;
+		FString Name, Category;
+		if (!Shop.IsValid() || !Shop->TryGetBoolField(TEXT("ownFront"), bOwn) || !bOwn || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("corner")), E, S) ||
+			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("right")), RE, RS) || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("out")), OE, OS) ||
+			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("front")), F0, F1))
+		{
+			continue;
+		}
+		Shop->TryGetStringField(TEXT("name"), Name);
+		Shop->TryGetStringField(TEXT("category"), Category);
+		const FVector Corner = Layout.ToWorld(E, S);
+		const FVector Along = (Layout.ToWorld(E + RE, S + RS) - Corner).GetSafeNormal(), Out = (Layout.ToWorld(E + OE, S + OS) - Corner).GetSafeNormal();
+		const FVector Left = Corner + Along * (F0 * 100.0);
+		const float Width = float(F1 - F0) * 100.f;
+		PlacePiece(TEXT('D'), true, Left, Along, Out, Width, 400.f);
+		if (bShopSigns)
+		{
+			PlaceSign(Name, Category, Left, Along, Out, Width);
+		}
+		++Count;
+	}
+	return Count;
 }
 
 void AFacadeKit::BeginPlay()
@@ -118,6 +167,7 @@ void AFacadeKit::ReadPieces()
 	Slot(TEXT('W'), &WindowMesh, TEXT("SM_Facade_Window_Shutter"), 1);
 	Slot(TEXT('B'), &BalconyMesh, TEXT("SM_Facade_FrenchWindow_Balcony"), 2);
 	Slot(TEXT('S'), &ShopMesh, TEXT("SM_Facade_Ground_Shop"), 3);
+	Slot(TEXT('D'), &OpenShopMesh, TEXT("SM_Shop_Front"), 3);
 	Slot(TEXT('E'), &EntranceMesh, TEXT("SM_Facade_Ground_Entrance"), 2);
 	Slot(TEXT('X'), &BlankMesh, TEXT("SM_Facade_Blank"), 1);
 	const TSharedPtr<FJsonObject>* Table = nullptr;
@@ -298,6 +348,7 @@ void AFacadeKit::PlacePlaceholder(TCHAR Letter, const FVector& Left, const FVect
 		Queue(Slabs, WallBox(Mid + Out * 55.f + Up * 7.5f, Face, 110.f, Width - 30.f, 15.f));
 		Queue(Railings, WallBox(Mid + Out * 108.f + Up * 65.f, Face, 4.f, Width - 30.f, 100.f));
 		break;
+	case TEXT('D'):
 	case TEXT('S'): // shop front: dark shop window up to the sign band
 		if (!Glass)
 		{
@@ -463,6 +514,7 @@ void AFacadeKit::PlaceBuildings()
 		}
 	}
 
+	Signs += PlaceOwnFronts();
 	for (TPair<UHierarchicalInstancedStaticMeshComponent*, TArray<FTransform>>& Batch : Pending)
 	{
 		Batch.Key->AddInstances(Batch.Value, false, true);

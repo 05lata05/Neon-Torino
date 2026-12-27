@@ -57,6 +57,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit")
 	FString DataFile = TEXT("../import/santa_rita_data.json");
 
+	// the shops one can enter: the supermarkets in buildings without the kit get their front from here
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit")
+	FString ShopFile = TEXT("../import/santa_rita_shops.json");
+
 	// -1: automatic (see SantaRitaData.h); 0..7: forced
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit")
 	int32 AxisMode = -1;
@@ -88,6 +92,10 @@ public:
 	// S: SM_Facade_Ground_Shop, 4.5 m bay, ground floor (4.0 m) with the 0.6 m sign band at the top
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit|Meshes")
 	TObjectPtr<UStaticMesh> ShopMesh;
+
+	// D: SM_Shop_Front, the same bay with an open door, in front of a room (City/ShopInteriors)
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit|Meshes")
+	TObjectPtr<UStaticMesh> OpenShopMesh;
 
 	// E: SM_Facade_Ground_Entrance, 3.0 m bay, ground floor
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit|Meshes")
@@ -146,4 +154,5 @@ private:
 	void PlacePlaceholder(TCHAR Letter, const FVector& Left, const FVector& Along, const FVector& Out, float Width, float Height);
 	void PlaceSign(const FString& Name, const FString& Category, const FVector& Left, const FVector& Along, const FVector& Out, float Width);
 	void PlaceBuildings();
+	int32 PlaceOwnFronts(); // of the shops of ShopFile marked `ownFront`
 };

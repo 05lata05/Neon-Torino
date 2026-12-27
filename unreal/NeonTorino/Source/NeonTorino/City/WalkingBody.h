@@ -38,8 +38,18 @@ struct FWalkingBody
 	// one limb held still, turned from where it hangs (pitch 90: straight ahead), its elbow or knee bent; after Swing
 	void Hold(int32 Limb, const FRotator& Turn, float Bend = 0.f);
 
+	// the hand of an arm (2, 3) brought to a point in front of its shoulder and below it (cm)
+	void Reach(int32 Arm, float Front, float Below);
+	// on a chair whose seat is Seat cm up; Lean: forwards, degrees. After it Reach moves the arms
+	void Sit(float Seat, float Lean = 0.f);
+	// on a bicycle, its saddle at Seat cm; Turned: of the pedals, degrees
+	void Ride(float Seat, float Turned);
+	float GetSize() const { return Size; }
+	FVector Shoulder(bool bLeft) const; // from the origin of the parent, standing
+
 	static bool IsOld(int32 Look) { return Look % NumLooks == 3 || Look % NumLooks == 6; }
 
 private:
-	float Size = 1.f, Ground = 0.f;
+	float Size = 1.f, Ground = 0.f, Side = 18.f;
+	void HipsAt(float Up, float Lean);
 };

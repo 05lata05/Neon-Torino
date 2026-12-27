@@ -189,6 +189,19 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
         the map reaches via Nizza and the whole Lingotto (2,964 buildings)
 - [x] Lingotto, with the track on the roof of the former factory (needs review) (~2): `art/tools/build_lingotto.py`, up by either spiral ramp,
       timed lap with three prizes (`Player/RoofTrack`)
+- [x] Shops one can enter (`tools/shop_interiors.mjs`, `art/tools/build_shop_kit.py`, `City/ShopInteriors`): a room with furniture of its
+      kind, a shopkeeper and something to buy behind 407 real shop fronts, 29 of the 31 supermarkets among them
+  - [x] Shops with their own opening hours (shutters down when closed), customers at the tables (~1)
+  - [ ] Goods taken from the shelves and paid at the till; shoppers in the aisles (~1)
+- [x] The diary of the city (author's wish, 27 December 2026): the next big piece of work, before the map grows (~3), in steps:
+  - [x] A calendar of one year: seasons, weather of each day from the averages of Caselle (climatestotravel.com), holidays; everything that happens is a
+        function of date, hour and person, so each day differs, the year repeats and nothing has to be saved (~1)
+  - [x] People with a role and a typical day: to work, to school, by bicycle, with the dog, with a pram, running, eating at a bar; only those
+        near the player are simulated, the diary tells where the others are (~1)
+  - [x] Events: Sunday matches at the stadium, the market of Santa Rita set up in the morning, football and runners in piazza d'Armi (~1)
+  - [x] Characters (shy, chatty, quarrelsome, kind…) and talking to people: greet, ask the way, joke, provoke; the answer depends on
+        character, role, hour and on what the player did before (~1)
+- [ ] The diary, next steps: people who keep their place in the day (home, office, school), queues in the shops, the same faces met again (~2)
 - [ ] Wanted by the author (27 December 2026), before the boxes below: grow the map towards the centre, roughly along trams 4 and 10; on
       one side as far as the Po, on the other as far as Comala and piazza Bernini. First step: the new borders of the map, loaded in pieces (~3)
 - [ ] Porta Nuova and the centre up to piazza Castello and the Mole (needs review) (~3)

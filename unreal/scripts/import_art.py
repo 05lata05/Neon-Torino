@@ -57,6 +57,7 @@ MATERIALS = DEST + '/Materials'
 TEXTURES = DEST + '/Textures'
 MASTER = 'M_ArtPBR'
 FOLIAGE = 'M_ArtFoliage'
+TURNS = 'Turns'  # parameter of the leaves that turn yellow and fall
 COAT = 'M_ArtCarPaint'  # M_ArtPBR under a layer of clear varnish
 CITY_FOLDER, LANDMARK_FOLDER = 'SantaRita', 'Landmarks'  # outliner folders (CITY_FOLDER: build_level.py)
 CITY = '/Game/SantaRita'  # the city imported by build_level.py
@@ -219,7 +220,7 @@ def build_master(defaults, name=MASTER, masked=False):
     in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient
     occlusion, G -> roughness, B -> metallic. Rebuilt only when this function's layout version changes."""
     path = MATERIALS + '/' + name
-    version = weather_materials.version('7' if masked else '6', masked, weather_materials.SURFACE)
+    version = weather_materials.version('9' if masked else '6', masked, weather_materials.SURFACE)
     if lib.does_asset_exist(path):
         material = lib.load_asset(path)
         if lib.get_metadata_tag(material, VERSION_TAG) == version:
@@ -263,10 +264,17 @@ def build_master(defaults, name=MASTER, masked=False):
         nodes[map_name] = node
     if masked:
         # darker than the texture, and less light through the leaves: whole crowns went yellow in the sun
+        rand = mel.create_material_expression(material, unreal.MaterialExpressionPerInstanceRandom, -1000, -600)
+        turns = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -1000, -500)
+        turns.set_editor_property('parameter_name', TURNS)
+        turns.set_editor_property('default_value', 0.0)
+        leaf = weather_materials.custom(material, weather_materials.LEAF_CODE, {
+            'Base': (nodes['BaseColor'], 'RGB'), 'Rand': (rand, ''), 'Turns': (turns, ''),
+            'Autumn': (weather_materials.value(material, 'Autumn', -1000, -700), '')}, {}, -300, -600)
         for y, (share, pin) in enumerate(((0.75, unreal.MaterialProperty.MP_BASE_COLOR), (0.4, unreal.MaterialProperty.MP_SUBSURFACE_COLOR))):
             less = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -100, -300 + 150 * y)
             less.set_editor_property('const_b', share)
-            mel.connect_material_expressions(nodes['BaseColor'], 'RGB', less, 'A')
+            mel.connect_material_expressions(leaf, '', less, 'A')
             mel.connect_material_property(less, '', pin)
         mel.connect_material_property(nodes['Normal'], 'RGB', unreal.MaterialProperty.MP_NORMAL)
         mel.connect_material_property(nodes['ORM'], 'G', unreal.MaterialProperty.MP_ROUGHNESS)
@@ -290,9 +298,19 @@ def build_master(defaults, name=MASTER, masked=False):
     mel.connect_material_property(nodes['ORM'], 'B', unreal.MaterialProperty.MP_METALLIC)
     if masked:
         # leaves right in front of the camera open up, or a crown would hide the car that drives under it
-        near = weather_materials.custom(material, 'return Alpha * saturate((Depth - 350.0) / 450.0);', {
+        # (their shadow stays whole: seen from the sun the depth is another one)
+        depth = mel.create_material_expression(material, unreal.MaterialExpressionShadowReplace, -300, 700)
+        far = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -500, 800)
+        far.set_editor_property('r', 10000.0)
+        pixel = mel.create_material_expression(material, unreal.MaterialExpressionPixelDepth, -500, 700)
+        ok = mel.connect_material_expressions(pixel, '', depth, 'Default') and mel.connect_material_expressions(far, '', depth, 'Shadow')
+        if not ok:
+            unreal.log_error('Art: the shadow of the leaves is not connected')
+        near = weather_materials.custom(material, weather_materials.FALL_CODE, {
+            'P': (mel.create_material_expression(material, unreal.MaterialExpressionWorldPosition, -500, 900), ''),
+            'Rand': (rand, ''), 'Turns': (turns, ''), 'Bare': (weather_materials.value(material, 'Bare', -500, 1000), ''),
             'Alpha': (nodes['BaseColor'], 'A'),
-            'Depth': (mel.create_material_expression(material, unreal.MaterialExpressionPixelDepth, -500, 700), '')}, {}, -100, 600)
+            'Depth': (depth, '')}, {}, -100, 600)
         mel.connect_material_property(near, '', unreal.MaterialProperty.MP_OPACITY_MASK)
     mel.recompile_material(material)
     lib.set_metadata_tag(material, VERSION_TAG, version)
@@ -325,7 +343,12 @@ def build_instance(name, textures, master, defaults, set_name=None, values=None)
     if abs(mel.get_material_instance_scalar_parameter_value(mi, UV_SCALE) - uv_scale) > 1e-4:
         mel.set_material_instance_scalar_parameter_value(mi, UV_SCALE, uv_scale)
         dirty = True
-    if not TABLE.get(set_name, {}).get('masked'):
+    if TABLE.get(set_name, {}).get('masked'):
+        falls = 1.0 if set_name.startswith('Leaves_') and set_name != 'Leaves_Cedrus' else 0.0
+        if abs(mel.get_material_instance_scalar_parameter_value(mi, TURNS) - falls) > 1e-4:
+            mel.set_material_instance_scalar_parameter_value(mi, TURNS, falls)
+            dirty = True
+    else:
         values = SET_WEATHER.get(set_name, {}) if values is None else values
         for key in (*WEATHER, SHADE):
             if abs(mel.get_material_instance_scalar_parameter_value(mi, key) - values.get(key, float(key == SHADE))) > 1e-4:
@@ -456,6 +479,11 @@ def dress_city(instances, sets):
             slot_name = str(slot.material_slot_name)
             set_name = art_contract.city_set(slot_name, sets)
             set_name = set_name and variant(set_name, city_slot=slot_name)
+            if slot_name.endswith('Shop_Glass'):
+                pane = lib.load_asset('{}/{}'.format(weather_materials.FOLDER, weather_materials.PANE))
+                if slot.material_interface != pane:
+                    mesh.set_material(index, pane)
+                    dirty = True
             if set_name and slot.material_interface != instances[set_name]:
                 mesh.set_material(index, instances[set_name])
                 dirty = True

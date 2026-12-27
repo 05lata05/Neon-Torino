@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { ShapeUtils, Vector2 } from 'three';
 import { buildGameplayData } from './gameplay_data.mjs';
 import { buildFacadeLayout } from './facade_kit.mjs';
+import { buildShops, CEILING, FLOOR, FRONT, OPEN } from './shop_interiors.mjs';
 import { findSantuario } from './landmark_refs.mjs';
 import { bays, FACADE_MATERIALS, facadeMaterial, facadeType, floorsOf, floorV } from './facades.mjs';
 import { clipConvex, roofModel, splitEdge } from './roofs.mjs';
@@ -27,6 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = process.argv[2] || path.join(ROOT, 'unreal', 'import', 'santa_rita.glb');
 const DATA_OUT = process.argv[3] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_data.json'));
 const FACADES_OUT = process.argv[4] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_facades.json'));
+const SHOPS_OUT = process.argv[5] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_shops.json'));
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 'utf8'));
 // Buildings that no longer stand (data/removed_buildings.json), and the landmarks of the art track: `replaces` is a point
 // inside the generated building the model takes the place of (or a list of them, when it stands for several), `opening`
@@ -35,6 +37,7 @@ const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 
 const REMOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'removed_buildings.json'), 'utf8')).buildings;
 const PLACED = JSON.parse(fs.readFileSync(path.join(ROOT, 'art', 'placements.json'), 'utf8'));
 const LANDMARKS = Object.values(PLACED.landmarks);
+const SHOPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_shop_signs.json'), 'utf8'));
 const TILE = 250; // metres: meshes are split in tiles, so Unreal can cull and stream them
 
 // ---------------------------------------------------------------- data decoding (same format as src/world/map.js)
@@ -133,6 +136,13 @@ const MATERIALS = {
   Concrete: ['#c9ccd2', 0.85],
   Roof: ['#77736d', 0.95],
   Roof_Tiles: ['#a3472f', 0.9],
+  Shop_Floor_Light: ['#d5d0c4', 0.3],
+  Shop_Floor_Dark: ['#6b5f55', 0.3],
+  Shop_Floor_Wood: ['#7a5233', 0.5],
+  Shop_Wall_White: ['#e6e3dc', 0.9],
+  Shop_Wall_Cream: ['#e8dabf', 0.9],
+  Shop_Wall_Ochre: ['#d9a66e', 0.9],
+  Shop_Glass: ['#9fb4b0', 0.05],
   Tree_Trunk: ['#5b4330', 0.95],
   Tree_Leaves: ['#3f6f2e', 0.95],
 };
@@ -194,7 +204,7 @@ function flat(group, mat, outer, holes, y) {
 }
 // extruded footprint: walls for the outer ring and the courtyards, roof (flat, or the model from tools/roofs.mjs).
 // Wall UVs: with floors ({g, f} from tools/facades.mjs) U counts window bays and V floors, else both are metres.
-function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, floors = null, isOpen = () => false) {
+function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, floors = null, isOpen = () => false, cutsOf = () => []) {
   outer = clean(outer);
   if (!outer) return;
   holes = holes.map(clean).filter(Boolean);
@@ -220,16 +230,18 @@ function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, 
       }
       const a = W(p),
         b = W(q);
-      for (let k = isOpen(p, q) ? 1 : 0; k + 1 < bands.length; k++) {
-        const lo = bands[k],
-          hi = bands[k + 1];
+      // one piece of wall: from s0 to s1 metres along it, from lo to hi
+      const piece = (s0, s1, lo, hi) => {
+        const at = s => [a[0] + ((b[0] - a[0]) * s) / len, a[1] + ((b[1] - a[1]) * s) / len];
+        const [c, d] = [at(s0), at(s1)],
+          [u0, u1] = [u + (ul * s0) / len, u + (ul * s1) / len];
         addTris(
           P,
           [
-            [a[0], y0 + lo, a[1]],
-            [b[0], y0 + lo, b[1]],
-            [b[0], y0 + hi, b[1]],
-            [a[0], y0 + hi, a[1]],
+            [c[0], y0 + lo, c[1]],
+            [d[0], y0 + lo, d[1]],
+            [d[0], y0 + hi, d[1]],
+            [c[0], y0 + hi, c[1]],
           ],
           [
             [0, 1, 2],
@@ -237,12 +249,27 @@ function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, 
           ],
           [nx, 0, nz],
           [
-            [u, V(lo)],
-            [u + ul, V(lo)],
-            [u + ul, V(hi)],
-            [u, V(hi)],
+            [u0, V(lo)],
+            [u1, V(lo)],
+            [u1, V(hi)],
+            [u0, V(hi)],
           ],
         );
+      };
+      const cuts = cutsOf(p, q);
+      for (let k = isOpen(p, q) ? 1 : 0; k + 1 < bands.length; k++) {
+        if (k || !cuts.length) {
+          piece(0, len, bands[k], bands[k + 1]);
+          continue;
+        }
+        // shops one can enter: the wall goes around their fronts
+        let from = 0;
+        for (const [t0, t1] of cuts) {
+          if (t0 > from + 1e-3) piece(from, t0, bands[k], bands[k + 1]);
+          piece(t0, t1, OPEN, bands[k + 1]);
+          from = t1;
+        }
+        if (len > from + 1e-3) piece(from, len, bands[k], bands[k + 1]);
       }
       // gables: the wall goes up to meet a pitched roof
       if (roof) {
@@ -631,6 +658,8 @@ const openFrontOf = (p, q) => {
   return openFronts.find(({ ends: [a, b] }) => (same(p, a) && same(q, b)) || (same(p, b) && same(q, a)));
 };
 const found = new Set();
+const walls = []; // what draws the walls of each building
+const MARKETS = SHOPS.filter(s => s[2] === 'shop=supermarket').map(s => s[4]);
 const kitBuildings = []; // every building, for the facade kit layout
 for (const [i, b] of DATA.B.entries()) {
   const outer = decPoly(b[2], DATA.qb),
@@ -651,7 +680,9 @@ for (const [i, b] of DATA.B.entries()) {
     model = roofModel(outer, holes, info, small),
     use = DATA.BF ? DATA.BF[i] : 'u',
     type = facadeType(use, kind, levels, !!model),
-    h = heightOf(levels, kind);
+    ring = clean(outer),
+    // a supermarket needs a tall ground floor
+    h = Math.max(heightOf(levels, kind), ring && MARKETS.some(m => inPoly(m, outer, holes)) ? 4.6 : 0);
   roofStats[model ? (info ? 'tagged' : 'small') : 'flat']++;
   facadeStats[type] = (facadeStats[type] || 0) + 1;
   const wall = facadeMaterial(type, use !== use.toLowerCase(), centroid(outer));
@@ -664,9 +695,13 @@ for (const [i, b] of DATA.B.entries()) {
     if (front) found.add(front);
     return !!front;
   };
-  extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h), isOpen);
-  const ring = clean(outer);
-  if (ring && !model && h >= 6 && type !== 'industrial') cornice(group, ring, h);
+  walls.push(() => {
+    const cuts = shopRooms.cuts.get(i) || [];
+    extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h), isOpen, (p, q) =>
+      cutsOn(cuts, p, q),
+    );
+    if (ring && !model && h >= 6 && type !== 'industrial') cornice(group, ring, h);
+  });
   if (ring)
     kitBuildings.push({
       index: i,
@@ -677,8 +712,69 @@ for (const [i, b] of DATA.B.entries()) {
       material: wall,
       block: type === 'block' && kind === 0 && !model3d,
       floors: floorsOf(levels, kind, h),
+      landmark: !!model3d || i === santuario,
     });
   nb++;
+}
+
+// the walls are drawn when it is known where the shops one can enter are
+const facades = buildFacadeLayout(kitBuildings, roadReach, SHOPS, O, W, (p, q) => !!openFrontOf(p, q));
+const shopRooms = buildShops(facades.layout, kitBuildings, roads, SHOPS, O, W);
+// the holes [from, to] in the wall p-q, metres from p
+function cutsOn(cuts, p, q) {
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.02;
+  return cuts
+    .filter(c => same(c.p, p) && same(c.q, q))
+    .map(c => [c.t0, c.t1])
+    .sort((a, b) => a[0] - b[0]);
+}
+for (const draw of walls) draw();
+// the rooms: floor, ceiling, walls seen from inside, glass of the front
+for (const r of shopRooms.shells) {
+  const at = (x, y, z) => {
+    const p = W([r.corner[0] + r.right[0] * x - r.n[0] * y, r.corner[1] + r.right[1] * x - r.n[1] * y]);
+    return [p[0], z, p[1]];
+  };
+  const [cx, cz] = [r.corner[0] + (r.right[0] * r.w) / 2, r.corner[1] + (r.right[1] * r.w) / 2];
+  const face = (mat, v, normal, uv) =>
+    addTris(
+      prim('Shops', cx, cz, mat),
+      v,
+      [
+        [0, 1, 2],
+        [0, 2, 3],
+      ],
+      normal,
+      uv,
+    );
+  const box = (a, b, c, d) => [
+    [a, c],
+    [b, c],
+    [b, d],
+    [a, d],
+  ];
+  const [f, c, w, d, t] = [FLOOR, CEILING, r.w, r.d, 0.25];
+  const level = (mat, x0, x1, y0, y1, z, up) =>
+    face(mat, [at(x0, y0, z), at(x1, y0, z), at(x1, y1, z), at(x0, y1, z)], [0, up, 0], box(x0, x1, y0, y1));
+  level(r.floor, 0, w, t, d, f, 1);
+  level(r.floor, r.f0 + 0.05, r.f1 - 0.05, 0, t, f, 1); // the threshold
+  level('Shop_Wall_White', 0, w, t, d, c, -1);
+  const across = (mat, x0, x1, y, z0, z1, way) =>
+    x1 - x0 > 0.02 &&
+    face(mat, [at(x0, y, z0), at(x1, y, z0), at(x1, y, z1), at(x0, y, z1)], [r.n[0] * way, 0, r.n[1] * way], box(x0, x1, z0, z1));
+  const along = (x, way) =>
+    face(r.wall, [at(x, t, f), at(x, d, f), at(x, d, c), at(x, t, c)], [r.right[0] * way, 0, r.right[1] * way], box(t, d, f, c));
+  along(0, 1);
+  along(w, -1);
+  across(r.wall, 0, w, d, f, c, 1);
+  across(r.wall, 0, r.f0, t, f, c, -1);
+  across(r.wall, r.f1, w, t, f, c, -1);
+  // the panes: two windows, what is over the door, the two leaves folded inwards
+  const k = (r.f1 - r.f0) / FRONT,
+    g = v => r.f0 + v * k;
+  across('Shop_Glass', g(0.28), g(1.6), 0.03, 0.4, 2.78, 1);
+  across('Shop_Glass', g(2.9), g(4.22), 0.03, 0.4, 2.78, 1);
+  across('Shop_Glass', g(1.6), g(2.9), 0.03, 2.28, 2.78, 1);
 }
 for (const l of [...REMOVED, ...replaced, ...openFronts]) if (!found.has(l)) throw new Error(`No building of data/torino.json at ${l.at}`);
 
@@ -846,8 +942,7 @@ console.log(
 );
 
 if (DATA_OUT) {
-  const shopSigns = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_shop_signs.json'), 'utf8'));
-  const gameplay = buildGameplayData(DATA, roads, O, W, shopSigns, p => OWN_TREES.some(r => inPoly(p, r, [])));
+  const gameplay = buildGameplayData(DATA, roads, O, W, SHOPS, p => OWN_TREES.some(r => inPoly(p, r, [])));
   fs.mkdirSync(path.dirname(DATA_OUT), { recursive: true });
   fs.writeFileSync(DATA_OUT, JSON.stringify(gameplay) + '\n');
   console.log(
@@ -856,13 +951,21 @@ if (DATA_OUT) {
 }
 
 if (FACADES_OUT) {
-  const shopSigns = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_shop_signs.json'), 'utf8'));
-  const { layout, stats } = buildFacadeLayout(kitBuildings, roadReach, shopSigns, O, W, (p, q) => !!openFrontOf(p, q));
+  const { layout, stats } = facades;
   fs.mkdirSync(path.dirname(FACADES_OUT), { recursive: true });
   fs.writeFileSync(FACADES_OUT, JSON.stringify(layout) + '\n');
   console.log(
     `wrote ${path.relative(ROOT, FACADES_OUT)}: ${(fs.statSync(FACADES_OUT).size / 1e6).toFixed(1)} MB, ${stats.buildings} blocks, ` +
       `${stats.walls} walls (${stats.street} on the street, ${stats.party} party walls), ${stats.shops} shop fronts` +
       (stats.unplacedShops ? ` (${stats.unplacedShops} shops without room)` : ''),
+  );
+}
+
+if (SHOPS_OUT) {
+  fs.writeFileSync(SHOPS_OUT, JSON.stringify(shopRooms.file) + '\n');
+  const list = shopRooms.file.shops;
+  console.log(
+    `wrote ${path.relative(ROOT, SHOPS_OUT)}: ${list.length} shops one can enter, ${list.filter(s => s.category === 'shop=supermarket').length} supermarkets, ` +
+      `${list.reduce((n, s) => n + s.items.length, 0)} pieces of furniture (${shopRooms.closed.small} rooms too tight)`,
   );
 }

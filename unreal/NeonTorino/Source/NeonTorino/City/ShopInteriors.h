@@ -1,0 +1,134 @@
+// The shops one can enter: furniture, shopkeepers, light and what one can buy, from unreal/import/santa_rita_shops.json (written by
+// tools/shop_interiors.mjs, which holds the rules of what stands where). The rooms themselves (floor, walls, panes) are the `Shops`
+// meshes of the exported city, the fronts are pieces of City/FacadeKit.
+//
+// Spawned automatically in the SantaRita level by UTransitSubsystem. The furniture is drawn as instances, up to DrawDistance. People and
+// lights are few and move to the shops nearest to the player.
+//
+// Each shop opens and closes by the hour and the day (ShopHours): a closed one has its shutter down, no light and nobody inside. The hours
+// follow the custom of Turin: lunch break, closed on Sunday, on Monday morning what is not food, supermarkets all day long, bars from
+// early morning with a day of rest, small shops on holiday around Ferragosto.
+//
+// Real data: which shops there are, names, categories, places. Invented details: the furniture, the people, what is sold and its price;
+// the customers at the tables; the hours of each shop, which are not the real ones.
+#pragma once
+
+#include "City/CityCalendar.h"
+#include "City/WalkingBody.h"
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "ShopInteriors.generated.h"
+
+class ACityWeather;
+class ADeliverySystem;
+class UHierarchicalInstancedStaticMeshComponent;
+
+namespace ShopHours
+{
+	// opening hours of a day: up to two spells; false: closed all day
+	bool Of(const FString& Sells, bool bBig, int32 Shop, const FCityDay& Day, FVector2D& Morning, FVector2D& Afternoon);
+	bool IsOpen(const FString& Sells, bool bBig, int32 Shop, const FCityDay& Day, float Hour);
+}
+class UPointLightComponent;
+
+struct FShopRoom
+{
+	FString Name, Sells;
+	FVector Corner;			// left end of the room seen from the street, on the face of the wall (cm)
+	FVector Right, In;		// unit vectors: along the wall, into the room
+	FVector2D Size;			// cm
+	FVector Till;			// where F buys something
+	TArray<TPair<FVector, FVector>> Keepers; // where they stand and where they look
+	TArray<FVector> Lamps;
+	TArray<TPair<FVector, FVector>> Seats; // floor under the chair, way to the table
+	FTransform Shutter;
+	FVector Door;		// middle of the entrance
+	bool bBig = false;	// a supermarket
+	bool bOpen = true;
+};
+
+UCLASS()
+class AShopInteriors : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AShopInteriors();
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	// F at the till: buys what the shop sells. False: no till here
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	bool Press();
+
+	// for the HUD, in the language of the player; empty: nothing
+	FString GetWords(bool bItalian) const;
+
+	// for the tests
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	int32 GetNumShops() const { return Rooms.Num(); }
+
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	FString GetShop(int32 Index, FVector& Door, FVector& Till, FVector& In) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	bool IsShopOpen(int32 Index) const { return Rooms.IsValidIndex(Index) && Rooms[Index].bOpen; }
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	int32 CountOpen() const;
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Shops")
+	FString ShopFile = TEXT("../import/santa_rita_shops.json");
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Shops")
+	float DrawDistance = 6000.f; // cm
+
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Shops")
+	float Brightness = 14.f; // candelas of one lamp
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	static constexpr int32 NumKeepers = 6, NumGuests = 10, NumLights = 10;
+
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<USceneComponent> Root;
+
+	UPROPERTY()
+	TArray<TObjectPtr<USceneComponent>> Stands;
+
+	UPROPERTY()
+	TArray<FWalkingBody> People;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UPointLightComponent>> Lights;
+
+	UPROPERTY()
+	TObjectPtr<ADeliverySystem> Purse;
+
+	UPROPERTY()
+	TObjectPtr<ACityWeather> Weather;
+
+	UPROPERTY()
+	TObjectPtr<UHierarchicalInstancedStaticMeshComponent> Shutters;
+
+	// customers at the tables: which seats are taken depends on day, hour and shop only
+	UPROPERTY()
+	TArray<TObjectPtr<USceneComponent>> Chairs;
+
+	UPROPERTY()
+	TArray<FWalkingBody> Guests;
+
+	void Seat(const FVector& Eye);
+
+	int32 Shut = INDEX_NONE; // closed shop whose door is in front of the player
+	void OpenAndClose(const FVector& Eye);
+
+	TArray<FShopRoom> Rooms;
+	TArray<FString> PieceNames;
+	int32 Here = INDEX_NONE, Last = INDEX_NONE; // room whose till is within reach; room of the last purchase
+	float NextLook = 0.f, SayTime = 0.f, Clock = 0.f;
+	bool bPoor = false;
+
+	void Place(const FVector& Eye);
+};

@@ -1,11 +1,15 @@
 """Unreal Editor script: what the materials need for night and rain. Used by import_art.py and facade_materials.py.
 
 - MPC_City, a parameter collection that City/CityWeather writes while playing: Night (0 day, 1 night), Windows (share of
-  the lit windows), Wet (0 dry, 1 soaked), Rain (0 none, 1 pouring);
+  the lit windows), Wet (0 dry, 1 soaked), Rain (0 none, 1 pouring), Autumn (0 green leaves, 1 brown,
+  -1 the light green of spring), Bare (0 all the leaves, 1 none), Snow (lying on the ground, 0 to 1), Snowline (metres, on the
+  mountains) and Murk (0 clear air, 1 the horizon is hidden);
 - M_CityGlow: plain colour that shines (shop signs), more at night;
 - M_CitySkid: the black marks of tyres on the road, soft at the edges (City/StreetPhysics);
+- M_CityPane: the panes of the shops, clear from the front and milky when seen along them;
 - M_CityLetters: the engine's text material, with letters that shine at night (names on the shop signs);
-- M_CityRain: post process, falling drops. Four layers at fixed distances from the camera, each hidden by what is nearer;
+- M_CityMountains: the Alps on the horizon (art/tools/build_mountains.py), snow above the snow line;
+- M_CityRain: post process, falling drops, or flakes (Flakes 1). Four layers at fixed distances from the camera, each hidden by what is nearer;
 - weather(): the node that import_art.py puts in the art materials (wet asphalt with puddles, lamps, lit windows).
 
 Invented details: every number here (how dark wet asphalt is, puddles, which windows are lit, colours of their light).
@@ -17,9 +21,10 @@ import unreal
 
 FOLDER = '/Game/Art/Materials'
 COLLECTION, GLOW, LETTERS, RAIN = 'MPC_City', 'M_CityGlow', 'M_CityLetters', 'M_CityRain'
-SKID, SMOKE = 'M_CitySkid', 'M_CitySmoke'
+SKID, SMOKE, PANE, MOUNTAINS = 'M_CitySkid', 'M_CitySmoke', 'M_CityPane', 'M_CityMountains'
 BEACON = 'M_CityBeacon'
-VALUES = ('Night', 'Windows', 'Wet', 'Rain')
+VALUES = ('Night', 'Windows', 'Wet', 'Rain', 'Autumn', 'Bare', 'Snow', 'Snowline', 'Murk')
+ON_SURFACES = VALUES[:4] + ('Snow',)
 TAG = 'NeonTorinoWeatherVersion'
 
 # UV in metres. Up: the vertex normal's z. Rand: one number per instance (a window of the facade kit).
@@ -43,6 +48,12 @@ float2 ripple = gf / max(r, 0.01) * ring * 0.25;
 Normal = normalize(lerp(Nor, float3(ripple, 1.0), puddle));
 Rough = lerp(lerp(Ruf, Ruf * 0.45, soak * up), 0.04, puddle);
 float3 col = Base * lerp(1.0, 0.55, soak * (0.4 + 0.6 * up));
+// snow stays on what is open to the sky; on asphalt it is trodden and driven away first
+float lies = Snow * 1.5 - lerp(0.25, 0.85, step(0.95, WetScale)) * n - 0.35 * step(0.95, WetScale);
+float white = saturate(lies * 4.0) * up * step(0.01, WetScale);
+col = lerp(col, float3(0.78, 0.81, 0.86) * (0.9 + 0.1 * H(floor(UV * 40.0))), white);
+Rough = lerp(Rough, 0.75, white);
+Normal = normalize(lerp(Normal, float3(0.0, 0.0, 1.0), white * 0.7));
 float lamp = (Glow + GlowCar * CarOn) * lerp(0.35, 1.0, Night);
 float glass = step(Ruf, 0.2) * LitShare;
 float lit = glass * Night * step(Rand, min(1.0, Windows * LitShare));
@@ -51,8 +62,46 @@ Emissive = Base * lamp + warm * lit * (0.18 + 0.3 * frac(Rand * 13.7)) * (0.7 + 
 return col;
 '''
 
+# leaves: how they turn yellow and brown, each tree at its own time; Turns 0: evergreen
+LEAF_CODE = r'''
+float t = saturate(Autumn * 1.6 - 0.6 * Rand) * Turns;
+float g = dot(Base, float3(0.3, 0.6, 0.1));
+float3 gold = g * lerp(float3(2.1, 1.35, 0.25), float3(1.7, 0.75, 0.25), frac(Rand * 5.7));
+return lerp(Base * lerp(float3(1, 1, 1), float3(1.35, 1.3, 0.75), saturate(-Autumn) * Turns), gold, t);
+'''
+# and how they fall: by handfuls of 20 cm, the last ones stay on
+FALL_CODE = r'''
+float3 c = floor(P / 20.0);
+float h = frac(sin(dot(c, float3(12.9898, 78.233, 37.719))) * 43758.5453);
+return Alpha * saturate((Depth - 350.0) / 450.0) * step(saturate(Bare * 1.3 - 0.3 * Rand) * Turns * 1.01, h);
+'''
+
 LETTERS_CODE = r'''
 return Color * Night * 1.2;
+'''
+
+PANE_CODE = r'''
+return 0.10 + 0.55 * saturate(Edge);
+'''
+
+# u: bearing / 30 degrees, v: height / 5000 m
+MOUNTAINS_CODE = r'''
+#define H2(p) frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453)
+float high = UV.y * 5000.0;
+float n = 0.0, w = 0.5;
+float2 q = UV * float2(60.0, 9.0);
+for (int i = 0; i < 4; i++)
+{
+    float2 c = floor(q), f = frac(q);
+    f = f * f * (3.0 - 2.0 * f);
+    n += w * lerp(lerp(H2(c), H2(c + float2(1, 0)), f.x), lerp(H2(c + float2(0, 1)), H2(c + float2(1, 1)), f.x), f.y);
+    q = q * 2.03 + 7.1;
+    w *= 0.5;
+}
+float snow = smoothstep(-250.0, 250.0, high - Snowline + (n - 0.5) * 1100.0) * smoothstep(0.25, 0.45, n + 0.12);
+Alpha = saturate((high - 260.0) / 120.0) * lerp(0.86, 0.0, saturate(Murk));
+float3 ground = lerp(float3(0.10, 0.15, 0.16), float3(0.20, 0.22, 0.25), saturate((high - 900.0) / 1300.0)) * (0.7 + 0.6 * n);
+return lerp(ground, float3(0.80, 0.84, 0.92), snow);
 '''
 
 GLOW_CODE = r'''
@@ -87,6 +136,26 @@ float3 d = -normalize(Dir);
 float flat_ = max(length(d.xy), 0.05);
 float az = atan2(d.y, d.x) * 0.15915494;
 float sum = 0.0;
+if (Flakes > 0.5)
+{
+    for (int j = 0; j < 6; j++)
+    {
+        float R = 110.0 * pow(1.75, j), gap = 34.0 + 5.0 * j;
+        float count = floor(6.2832 * R / gap);
+        float h = d.z / flat_ * R;
+        float a = az * count + 0.7 * sin(Time * 0.6 + h / 130.0 + j * 2.0) + Time * 0.15;
+        float cell = floor(a);
+        cell = cell - count * floor(cell / count);
+        float k = frac(sin(cell * 12.9898 + j * 78.233) * 43758.5453);
+        float y = (h + Time * (85.0 + 45.0 * k)) / gap + k * 17.0;
+        float k2 = frac(sin(cell * 3.7 + floor(y) * 57.3 + j) * 9631.7);
+        float2 p = (float2(frac(a), frac(y)) - 0.5 - 0.6 * (float2(k2, frac(k2 * 7.7)) - 0.5)) * gap;
+        float size = 0.55 + 0.0016 * R + 0.5 * frac(k2 * 3.3);
+        sum += step(0.35, frac(k2 * 5.1)) * smoothstep(size, size * 0.4, length(p)) * step(R / flat_, Depth) * (0.95 - 0.08 * j);
+    }
+    sum = saturate(sum) * saturate((0.97 - abs(d.z)) * 5.0) * Amount;
+    return lerp(Scene, Scene * 0.35 + Light * 2.6, sum * 0.85);
+}
 for (int i = 0; i < 4; i++)
 {
     float R = 180.0 * pow(2.1, i);
@@ -120,7 +189,17 @@ def version(*parts):
 def collection():
     path = FOLDER + '/' + COLLECTION
     if lib.does_asset_exist(path):
-        return lib.load_asset(path)
+        made = lib.load_asset(path)
+        rows = list(made.get_editor_property('scalar_parameters'))
+        missing = [n for n in VALUES if n not in [str(r.get_editor_property('parameter_name')) for r in rows]]
+        for name in missing:
+            row = unreal.CollectionScalarParameter()
+            row.set_editor_property('parameter_name', name)
+            rows.append(row)
+        if missing:
+            made.set_editor_property('scalar_parameters', rows)
+            lib.save_loaded_asset(made, False)
+        return made
     made = tools.create_asset(COLLECTION, FOLDER, unreal.MaterialParameterCollection,
                               unreal.MaterialParameterCollectionFactoryNew())
     rows = []
@@ -192,7 +271,7 @@ def weather(material, uv_metres, textures):
     }
     for k, name in enumerate(('WetScale', 'Glow', 'GlowCar', 'LitShare')):
         inputs[name] = (scalar(material, name, 0.0, -800, 700 + 90 * k), '')
-    for k, name in enumerate(VALUES):
+    for k, name in enumerate(ON_SURFACES):
         inputs[name] = (value(material, name, -800, 1100 + 90 * k), '')
     return custom(material, SURFACE, inputs, {'Normal': 3, 'Rough': 1, 'Emissive': 3}, 0, 300)
 
@@ -245,6 +324,39 @@ def ensure():
         mel.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY)
         finish(material, tag)
         made += 1
+    tag = version(PANE_CODE, 1)
+    material = fresh(PANE, tag)
+    if material:
+        material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+        material.set_editor_property('two_sided', True)
+        material.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE)
+        colour = mel.create_material_expression(material, unreal.MaterialExpressionConstant3Vector, -600, 0)
+        colour.set_editor_property('constant', unreal.LinearColor(0.02, 0.03, 0.03, 1))
+        rough = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -600, 120)
+        rough.set_editor_property('r', 0.04)
+        look = mel.create_material_expression(material, unreal.MaterialExpressionFresnel, -600, 240)
+        node = custom(material, PANE_CODE, {'Edge': (look, '')}, {}, -200, 200)
+        mel.connect_material_property(colour, '', unreal.MaterialProperty.MP_BASE_COLOR)
+        mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+        mel.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY)
+        finish(material, tag)
+        made += 1
+    tag = version(MOUNTAINS_CODE, 1)
+    material = fresh(MOUNTAINS, tag)
+    if material:
+        material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+        material.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE)
+        material.set_editor_property('use_translucency_vertex_fog', False)  # it would vanish: its haze is in the code
+        uv = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -600, 0)
+        rough = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -600, 120)
+        rough.set_editor_property('r', 1.0)
+        node = custom(material, MOUNTAINS_CODE, {
+            'UV': (uv, ''), 'Snowline': (value(material, 'Snowline', -600, 200), ''), 'Murk': (value(material, 'Murk', -600, 300), '')}, {'Alpha': 1}, -200, 100)
+        mel.connect_material_property(node, 'return', unreal.MaterialProperty.MP_BASE_COLOR)
+        mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+        mel.connect_material_property(node, 'Alpha', unreal.MaterialProperty.MP_OPACITY)
+        finish(material, tag)
+        made += 1
     tag = version(SMOKE_CODE, 1)
     material = fresh(SMOKE, tag)
     if material:
@@ -294,7 +406,7 @@ def ensure():
         mel.connect_material_property(node, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
         finish(material, tag)
         made += 1
-    tag = version(RAIN_CODE, 3)
+    tag = version(RAIN_CODE, 4)
     material = fresh(RAIN, tag)
     if material:
         material.set_editor_property('material_domain', unreal.MaterialDomain.MD_POST_PROCESS)
@@ -312,6 +424,7 @@ def ensure():
             'Time': (mel.create_material_expression(material, unreal.MaterialExpressionTime, -700, 400), ''),
             'Amount': (scalar(material, 'Amount', 0.0, -700, 500), ''),
             'Light': (scalar(material, 'Light', 0.1, -700, 600), ''),
+            'Flakes': (scalar(material, 'Flakes', 0.0, -700, 800), ''),
             'Slant': (scalar(material, 'Slant', 0.12, -700, 700), '')}, {}, -200, 100)
         mel.connect_material_property(node, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
         finish(material, tag)

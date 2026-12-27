@@ -1,0 +1,649 @@
+#include "ShopInteriors.h"
+
+#include "CityWeather.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "Player/DeliverySystem.h"
+#include "Player/OnFootPlayer.h"
+#include "SantaRitaData.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogShops, Log, All);
+
+namespace
+{
+	constexpr float Reach = 130.f, SaySeconds = 5.f;
+
+	struct FGoods
+	{
+		const TCHAR* Key;
+		const TCHAR* Italian;
+		const TCHAR* English;
+		const TCHAR* ItalianAfter;
+		const TCHAR* EnglishAfter;
+		int32 Price;
+		float Health, Energy; // points; seconds of faster running
+	};
+	const FGoods Goods[] = {
+		{TEXT("coffee"), TEXT("un caff\u00E8"), TEXT("a coffee"), TEXT("Che buon caff\u00E8! Per un minuto corri pi\u00F9 forte"), TEXT("Good coffee! For a minute you run faster"), 1, 10.f, 60.f},
+		{TEXT("meal"), TEXT("un piatto caldo"), TEXT("a hot meal"), TEXT("Buonissimo! Ti senti molto meglio"), TEXT("Delicious! You feel much better"), 12, 60.f, 90.f},
+		{TEXT("bread"), TEXT("una focaccia"), TEXT("a focaccia"), TEXT("Ancora calda!"), TEXT("Still warm!"), 2, 20.f, 0.f},
+		{TEXT("cake"), TEXT("una fetta di torta"), TEXT("a slice of cake"), TEXT("Una vera golosit\u00E0"), TEXT("A real treat"), 4, 25.f, 0.f},
+		{TEXT("icecream"), TEXT("un gelato"), TEXT("an ice cream"), TEXT("Gianduia e nocciola: perfetto"), TEXT("Gianduia and hazelnut: perfect"), 3, 15.f, 30.f},
+		{TEXT("groceries"), TEXT("la spesa"), TEXT("groceries"), TEXT("Spesa fatta: hai mangiato qualcosa"), TEXT("Shopping done: you had a bite"), 8, 40.f, 0.f},
+		{TEXT("fruit"), TEXT("due mele"), TEXT("two apples"), TEXT("Fresche fresche"), TEXT("Nice and fresh"), 2, 20.f, 0.f},
+		{TEXT("medicine"), TEXT("medicazioni"), TEXT("first aid"), TEXT("Come nuovo"), TEXT("As good as new"), 15, 100.f, 0.f},
+		{TEXT("haircut"), TEXT("un taglio di capelli"), TEXT("a haircut"), TEXT("Stai benissimo"), TEXT("You look great"), 18, 5.f, 0.f},
+		{TEXT("laundry"), TEXT("un lavaggio"), TEXT("a wash"), TEXT("Vestiti puliti e profumati"), TEXT("Clean clothes"), 5, 0.f, 0.f},
+		{TEXT("clothes"), TEXT("una maglia"), TEXT("a top"), TEXT("Ti sta proprio bene"), TEXT("It suits you"), 25, 0.f, 0.f},
+		{TEXT("book"), TEXT("un giallo"), TEXT("a crime novel"), TEXT("Buona lettura!"), TEXT("Enjoy the book!"), 10, 0.f, 0.f},
+		{TEXT("things"), TEXT("un regalo"), TEXT("a present"), TEXT("Che bel pensiero"), TEXT("How thoughtful"), 12, 0.f, 0.f},
+	};
+
+	const FGoods& GoodsOf(const FString& Key)
+	{
+		for (const FGoods& One : Goods)
+		{
+			if (Key == One.Key)
+			{
+				return One;
+			}
+		}
+		return Goods[UE_ARRAY_COUNT(Goods) - 1];
+	}
+
+	double Number(const TArray<TSharedPtr<FJsonValue>>& List, int32 Index) { return List.IsValidIndex(Index) ? List[Index]->AsNumber() : 0.0; }
+}
+
+bool ShopHours::Of(const FString& Sells, bool bBig, int32 Shop, const FCityDay& Day, FVector2D& Morning, FVector2D& Afternoon)
+{
+	const bool bSunday = CityCalendar::IsFeast(Day), bFerragosto = Day.Month == 8 && Day.Date == 15, bChristmas = (Day.Month == 12 && Day.Date == 25) || (Day.Month == 1 && Day.Date == 1);
+	const bool bEve = Day.Month == 12 && Day.Date >= 8 && Day.Date <= 24;	   // open on Sundays too
+	const float Early = 0.5f * FMath::RoundToFloat(2.f * (CityCalendar::Chance(1, Shop, 40) - 0.5f)); // each shop half an hour one way or the other
+	const int32 Rest = int32(CityCalendar::Chance(1, Shop, 41) * 5);							   // weekly day off of bars and restaurants
+	auto Two = [&](float A, float B, float C, float D)
+	{
+		Morning = FVector2D(A + Early, B);
+		Afternoon = FVector2D(C, D + Early);
+		return true;
+	};
+	auto All = [&](float A, float B)
+	{
+		Morning = FVector2D(A, B);
+		Afternoon = FVector2D::ZeroVector;
+		return true;
+	};
+	if (bChristmas)
+	{
+		return false;
+	}
+	if (bBig)
+	{
+		return bFerragosto ? All(8.5f, 13.f) : bSunday ? All(9.f, 20.f) : All(8.f, 21.f);
+	}
+	// closed for the holidays: two or three weeks around the middle of August
+	if (Day.Month == 8 && Day.Date >= 7 && Day.Date <= 25 && CityCalendar::Chance(1, Shop, 42) < (Sells == TEXT("medicine") ? 0.25f : 0.6f))
+	{
+		return false;
+	}
+	if (Sells == TEXT("coffee"))
+	{
+		return Day.Weekday == Rest || (bSunday && CityCalendar::Chance(1, Shop, 43) < 0.35f) ? false : All((bSunday ? 8.f : 6.5f) + Early, 20.f + 4.f * FMath::RoundToFloat(CityCalendar::Chance(1, Shop, 44)) - 0.5f);
+	}
+	if (Sells == TEXT("meal"))
+	{
+		return Day.Weekday == Rest / 2 ? false : Two(12.f, 14.5f, 19.f, 23.f);
+	}
+	if (Sells == TEXT("icecream"))
+	{
+		const bool bCold = Day.Month <= 2 || Day.Month >= 11;
+		return bCold && Day.Weekday < 3 ? false : All(12.f, bCold ? 19.5f : 23.5f);
+	}
+	if (Sells == TEXT("bread") || Sells == TEXT("cake"))
+	{
+		return bSunday ? (Sells == TEXT("cake") ? All(8.f, 13.f) : false) : Two(7.5f, 13.f, 16.f, 19.5f);
+	}
+	if (Sells == TEXT("laundry"))
+	{
+		return All(7.f, 22.f); // by the coin
+	}
+	if (bSunday && !bEve)
+	{
+		return false;
+	}
+	if (Sells == TEXT("medicine"))
+	{
+		return Day.Weekday == 5 ? All(9.f, 12.5f) : Two(9.f, 12.5f, 15.f, 19.5f);
+	}
+	if (Sells == TEXT("haircut"))
+	{
+		return Day.Weekday == 0 ? false : All(9.f + Early, 19.f);
+	}
+	if (Sells == TEXT("groceries") || Sells == TEXT("fruit"))
+	{
+		return Two(8.5f, 13.f, 15.5f, 19.5f);
+	}
+	Two(9.5f, 12.5f, 15.5f, 19.5f);
+	if (Day.Weekday == 0 && !bEve)
+	{
+		Morning = FVector2D::ZeroVector;
+	}
+	return true;
+}
+
+bool ShopHours::IsOpen(const FString& Sells, bool bBig, int32 Shop, const FCityDay& Day, float Hour)
+{
+	FVector2D A, B;
+	return Of(Sells, bBig, Shop, Day, A, B) && ((Hour >= A.X && Hour < A.Y) || (Hour >= B.X && Hour < B.Y));
+}
+
+AShopInteriors::AShopInteriors()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComponent = Root;
+	for (int32 i = 0; i < NumLights; ++i)
+	{
+		UPointLightComponent* Light = CreateDefaultSubobject<UPointLightComponent>(*FString::Printf(TEXT("Light%d"), i));
+		Light->SetupAttachment(Root);
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->SetIntensityUnits(ELightUnits::Candelas);
+		Light->SetLightColor(FLinearColor(1.f, 0.93f, 0.82f));
+		Light->SetIntensity(0.f);
+		Light->SetAttenuationRadius(650.f);
+		Light->SetSourceRadius(40.f);
+		Light->SetCastShadows(false);
+		Light->SetVisibility(false);
+		Lights.Add(Light);
+	}
+	for (int32 i = 0; i < NumGuests; ++i)
+	{
+		USceneComponent* Chair = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Chair%d"), i));
+		Chair->SetupAttachment(Root);
+		Chair->SetMobility(EComponentMobility::Movable);
+		Chairs.Add(Chair);
+	}
+	for (int32 i = 0; i < NumKeepers; ++i)
+	{
+		USceneComponent* Stand = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Stand%d"), i));
+		Stand->SetupAttachment(Root);
+		Stand->SetMobility(EComponentMobility::Movable);
+		Stands.Add(Stand);
+	}
+}
+
+void AShopInteriors::BeginPlay()
+{
+	Super::BeginPlay();
+	FSantaRitaData Data, File;
+	if (!Data.Load(GetWorld()) || !File.Load(GetWorld(), ShopFile, Data.AxisMode))
+	{
+		return;
+	}
+	double Floor = 0.08;
+	File.Root->TryGetNumberField(TEXT("floor"), Floor);
+	TArray<UStaticMesh*> Meshes;
+	TArray<TArray<FTransform>> Places;
+	for (const TSharedPtr<FJsonValue>& V : File.Array(TEXT("pieces")))
+	{
+		const FString Name = V->AsString();
+		PieceNames.Add(Name);
+		Meshes.Add(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Art/Shops/%s.%s"), *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet));
+	}
+	Places.SetNum(Meshes.Num());
+	const int32 Table = PieceNames.Find(TEXT("SM_Shop_Table_Set"));
+	const int32 Lamp = PieceNames.Find(TEXT("SM_Shop_Ceiling_Light"));
+	for (const TSharedPtr<FJsonValue>& V : File.Array(TEXT("shops")))
+	{
+		const TSharedPtr<FJsonObject> Shop = V->AsObject();
+		double E, S, RE, RS, OE, OS, W, D, TX, TY;
+		if (!Shop.IsValid() || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("corner")), E, S) || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("right")), RE, RS) ||
+			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("out")), OE, OS) || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("size")), W, D) ||
+			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("till")), TX, TY))
+		{
+			continue;
+		}
+		FShopRoom Room;
+		Shop->TryGetStringField(TEXT("name"), Room.Name);
+		Shop->TryGetStringField(TEXT("sells"), Room.Sells);
+		Room.Corner = File.ToWorld(E, S, Floor);
+		Room.Right = (File.ToWorld(E + RE, S + RS, Floor) - Room.Corner).GetSafeNormal();
+		Room.In = -(File.ToWorld(E + OE, S + OS, Floor) - Room.Corner).GetSafeNormal();
+		Room.Size = FVector2D(W, D) * 100.0;
+		auto At = [&Room](double X, double Y) { return Room.Corner + Room.Right * (X * 100.0) + Room.In * (Y * 100.0); };
+		const FVector Faces[] = {-Room.In, Room.Right, Room.In, -Room.Right}; // the street, right, the back, left
+		Room.Till = At(TX, TY);
+		double F0 = 0.0, F1 = W;
+		FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("front")), F0, F1);
+		Room.Door = At((F0 + F1) * 0.5, 0.0);
+		Room.bBig = Room.Sells == TEXT("groceries") && Room.Size.X > 950.0;
+		// as the pieces of City/FacadeKit: x along the wall from its left end, front +X outwards
+		Room.Shutter = FTransform(FRotationMatrix::MakeFromXZ(-Room.In, FVector::UpVector).Rotator(), At(F0, 0.0), FVector(1.0, (F1 - F0) / 4.5, 1.0));
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (Shop->TryGetArrayField(TEXT("keepers"), List))
+		{
+			for (const TSharedPtr<FJsonValue>& K : *List)
+			{
+				const TArray<TSharedPtr<FJsonValue>>& N = K->AsArray();
+				Room.Keepers.Emplace(At(Number(N, 0), Number(N, 1)), Faces[int32(Number(N, 2)) & 3]);
+			}
+		}
+		if (Shop->TryGetArrayField(TEXT("items"), List))
+		{
+			for (const TSharedPtr<FJsonValue>& I : *List)
+			{
+				const TArray<TSharedPtr<FJsonValue>>& N = I->AsArray();
+				const int32 Piece = int32(Number(N, 0));
+				if (!Places.IsValidIndex(Piece))
+				{
+					continue;
+				}
+				FVector Spot = At(Number(N, 1), Number(N, 2));
+				if (Piece == Lamp)
+				{
+					Spot.Z += (3.3 - Floor) * 100.0;
+					Room.Lamps.Add(Spot - FVector(0.0, 0.0, 45.0));
+				}
+				if (Piece == Table)
+				{
+					const FVector Way = Faces[int32(Number(N, 3)) & 3]; // the two chairs are before and behind it
+					Room.Seats.Emplace(Spot + Way * 62.0, -Way);
+					Room.Seats.Emplace(Spot - Way * 62.0, Way);
+				}
+				// the front of a model is its +X
+				Places[Piece].Add(FTransform(FRotationMatrix::MakeFromXZ(Faces[int32(Number(N, 3)) & 3], FVector::UpVector).Rotator(), Spot));
+			}
+		}
+		Rooms.Add(MoveTemp(Room));
+	}
+	int32 Pieces = 0, Missing = 0;
+	for (int32 i = 0; i < Meshes.Num(); ++i)
+	{
+		if (Places[i].IsEmpty())
+		{
+			continue;
+		}
+		if (!Meshes[i])
+		{
+			++Missing;
+			UE_LOG(LogShops, Warning, TEXT("Shops: %s is not imported"), *PieceNames[i]);
+			continue;
+		}
+		UHierarchicalInstancedStaticMeshComponent* C = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+		C->SetupAttachment(Root);
+		C->SetStaticMesh(Meshes[i]);
+		C->SetCollisionProfileName(i == Lamp ? TEXT("NoCollision") : TEXT("BlockAll"));
+		C->SetCullDistances(int32(DrawDistance * 0.8f), int32(DrawDistance));
+		C->bAffectDistanceFieldLighting = false;
+		C->RegisterComponent();
+		C->AddInstances(Places[i], false, true);
+		Pieces += Places[i].Num();
+	}
+	Shutters = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+	Shutters->SetupAttachment(Root);
+	Shutters->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Art/Shops/SM_Shop_Shutter.SM_Shop_Shutter"), nullptr, LOAD_NoWarn | LOAD_Quiet));
+	Shutters->SetCollisionProfileName(TEXT("BlockAll"));
+	Shutters->SetCullDistances(25000, 30000);
+	Shutters->RegisterComponent();
+	for (int32 i = 0; i < NumKeepers; ++i)
+	{
+		People.AddDefaulted_GetRef().Build(this, Stands[i], i * 3 + 1, 0.f, i);
+		Stands[i]->SetVisibility(false, true);
+	}
+	for (int32 i = 0; i < NumGuests; ++i)
+	{
+		Guests.AddDefaulted_GetRef().Build(this, Chairs[i], i * 5 + 2, 0.f, i * 3 + 1);
+		Chairs[i]->SetVisibility(false, true);
+	}
+	UE_LOG(LogShops, Log, TEXT("Shops: %d one can enter, %d pieces of furniture (%d models missing)"), Rooms.Num(), Pieces, Missing);
+}
+
+FString AShopInteriors::GetShop(int32 Index, FVector& Door, FVector& Till, FVector& In) const
+{
+	if (!Rooms.IsValidIndex(Index))
+	{
+		return FString();
+	}
+	const FShopRoom& Room = Rooms[Index];
+	Door = Room.Door;
+	Till = Room.Till;
+	In = Room.In;
+	return FString::Printf(TEXT("%s (%s, %.1f x %.1f m)"), *Room.Name, *Room.Sells, Room.Size.X / 100.0, Room.Size.Y / 100.0);
+}
+
+int32 AShopInteriors::CountOpen() const
+{
+	int32 Count = 0;
+	for (const FShopRoom& Room : Rooms)
+	{
+		Count += Room.bOpen;
+	}
+	return Count;
+}
+
+void AShopInteriors::OpenAndClose(const FVector& Eye)
+{
+	if (!Weather)
+	{
+		if (TActorIterator<ACityWeather> It(GetWorld()); It)
+		{
+			Weather = *It;
+		}
+		return;
+	}
+	bool bChanged = false;
+	for (int32 i = 0; i < Rooms.Num(); ++i)
+	{
+		FShopRoom& Room = Rooms[i];
+		bool bOpen = ShopHours::IsOpen(Room.Sells, Room.bBig, i, Weather->GetDay(), Weather->GetHour());
+		if (!bOpen && Room.bOpen)
+		{
+			// nobody is locked in: the shop waits for its last customer
+			const FVector From = Eye - Room.Corner;
+			const double X = From | Room.Right, Y = From | Room.In;
+			bOpen = X > -100.0 && X < Room.Size.X + 100.0 && Y > -150.0 && Y < Room.Size.Y + 50.0 && FMath::Abs(From.Z) < 300.0;
+		}
+		bChanged |= bOpen != Room.bOpen;
+		Room.bOpen = bOpen;
+	}
+	if (bChanged)
+	{
+		TArray<FTransform> Down;
+		for (const FShopRoom& Room : Rooms)
+		{
+			if (!Room.bOpen)
+			{
+				Down.Add(Room.Shutter);
+			}
+		}
+		Shutters->ClearInstances();
+		Shutters->AddInstances(Down, false, true);
+	}
+}
+
+void AShopInteriors::Place(const FVector& Eye)
+{
+	OpenAndClose(Eye);
+	TArray<int32> Near;
+	for (int32 i = 0; i < Rooms.Num(); ++i)
+	{
+		if (Rooms[i].bOpen && FVector::Dist2D(Rooms[i].Corner, Eye) < DrawDistance)
+		{
+			Near.Add(i);
+		}
+	}
+	TArray<TPair<float, FVector>> Lamps;
+	TArray<TPair<float, TPair<FVector, FVector>>> Keepers;
+	for (const int32 i : Near)
+	{
+		for (const FVector& One : Rooms[i].Lamps)
+		{
+			Lamps.Emplace(float(FVector::Dist(One, Eye)), One);
+		}
+		for (const TPair<FVector, FVector>& One : Rooms[i].Keepers)
+		{
+			Keepers.Emplace(float(FVector::Dist(One.Key, Eye)), One);
+		}
+	}
+	Lamps.Sort([](const auto& A, const auto& B) { return A.Key < B.Key; });
+	Keepers.Sort([](const auto& A, const auto& B) { return A.Key < B.Key; });
+	// a lamp close to one already lit gives nothing more: the light reaches 6.5 m
+	TArray<FVector> Lit;
+	for (int32 i = 0; i < Lamps.Num() && Lit.Num() < Lights.Num(); ++i)
+	{
+		if (!Lit.ContainsByPredicate([&](const FVector& L) { return FVector::Dist(L, Lamps[i].Value) < 340.0; }))
+		{
+			Lit.Add(Lamps[i].Value);
+		}
+	}
+	for (int32 i = 0; i < Lights.Num(); ++i)
+	{
+		Lights[i]->SetVisibility(Lit.IsValidIndex(i));
+		if (Lit.IsValidIndex(i))
+		{
+			Lights[i]->SetWorldLocation(Lit[i]);
+			Lights[i]->SetIntensity(Brightness);
+		}
+	}
+	// who already stands at one of the nearest tills stays there: the baker does not change while one looks
+	TArray<int32> Free;
+	const int32 Wanted = FMath::Min(Keepers.Num(), Stands.Num());
+	TArray<bool> Served;
+	Served.Init(false, Wanted);
+	for (int32 k = 0; k < Stands.Num(); ++k)
+	{
+		int32 Found = INDEX_NONE;
+		for (int32 i = 0; i < Wanted && Stands[k]->IsVisible(); ++i)
+		{
+			if (!Served[i] && Stands[k]->GetComponentLocation().Equals(Keepers[i].Value.Key, 1.0))
+			{
+				Found = i;
+			}
+		}
+		if (Found != INDEX_NONE)
+		{
+			Served[Found] = true;
+		}
+		else
+		{
+			Free.Add(k);
+		}
+	}
+	for (int32 i = 0; i < Wanted; ++i)
+	{
+		if (!Served[i] && !Free.IsEmpty())
+		{
+			USceneComponent* Stand = Stands[Free.Pop()];
+			Stand->SetWorldLocationAndRotation(Keepers[i].Value.Key, Keepers[i].Value.Value.Rotation());
+			Stand->SetVisibility(true, true);
+		}
+	}
+	for (const int32 k : Free)
+	{
+		Stands[k]->SetVisibility(false, true);
+	}
+}
+
+void AShopInteriors::Seat(const FVector& Eye)
+{
+	if (!Weather)
+	{
+		return;
+	}
+	const float Hour = Weather->GetHour();
+	auto Rush = [Hour](float At, float Wide) { return FMath::Exp(-FMath::Square((Hour - At) / Wide)); };
+	struct FTaken
+	{
+		double Away;
+		FVector At, Way;
+	};
+	TArray<FTaken> Taken;
+	for (int32 i = 0; i < Rooms.Num(); ++i)
+	{
+		const FShopRoom& Room = Rooms[i];
+		if (!Room.bOpen || Room.Seats.IsEmpty() || FVector::Dist2D(Room.Corner, Eye) > DrawDistance * 0.7f)
+		{
+			continue;
+		}
+		const bool bMeal = Room.Sells == TEXT("meal");
+		const float Full = bMeal ? 0.75f * FMath::Max(Rush(13.f, 0.9f), Rush(20.7f, 1.4f)) : 0.12f + 0.5f * FMath::Max3(Rush(8.3f, 1.2f), Rush(13.f, 1.f), Rush(18.8f, 1.2f));
+		for (int32 k = 0; k < Room.Seats.Num(); ++k)
+		{
+			// they come and go: each one stays half an hour or so
+			if (CityCalendar::Chance(Weather->GetDay().Index * 48 + int32(Hour * 2.f + CityCalendar::Chance(1, k, 61)), i * 64 + k, 60) < Full)
+			{
+				Taken.Add({FVector::Dist(Room.Seats[k].Key, Eye), Room.Seats[k].Key, Room.Seats[k].Value});
+			}
+		}
+	}
+	Taken.Sort([](const FTaken& A, const FTaken& B) { return A.Away < B.Away; });
+	Taken.SetNum(FMath::Min(Taken.Num(), Chairs.Num()));
+	TArray<int32> Free;
+	for (int32 k = 0; k < Chairs.Num(); ++k)
+	{
+		const int32 Found = Chairs[k]->IsVisible() ? Taken.IndexOfByPredicate([&](const FTaken& T) { return T.At.Equals(Chairs[k]->GetComponentLocation(), 1.0); }) : INDEX_NONE;
+		if (Found != INDEX_NONE)
+		{
+			Taken.RemoveAt(Found);
+		}
+		else
+		{
+			Free.Add(k);
+		}
+	}
+	for (const FTaken& T : Taken)
+	{
+		if (!Free.IsEmpty())
+		{
+			USceneComponent* Chair = Chairs[Free.Pop()];
+			Chair->SetWorldLocationAndRotation(T.At, T.Way.Rotation());
+			Chair->SetVisibility(true, true);
+		}
+	}
+	for (const int32 k : Free)
+	{
+		Chairs[k]->SetVisibility(false, true);
+	}
+}
+
+void AShopInteriors::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	SayTime = FMath::Max(0.f, SayTime - DeltaSeconds);
+	Clock += DeltaSeconds;
+	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+	if (!Pawn || Rooms.IsEmpty())
+	{
+		return;
+	}
+	if (!Purse)
+	{
+		if (TActorIterator<ADeliverySystem> It(GetWorld()); It)
+		{
+			Purse = *It;
+		}
+	}
+	const FVector At = Pawn->GetActorLocation();
+	if ((NextLook -= DeltaSeconds) <= 0.f)
+	{
+		NextLook = 0.5f;
+		Place(At);
+		Seat(At);
+	}
+	Here = Shut = INDEX_NONE;
+	if (Pawn->IsA(AOnFootPlayer::StaticClass()))
+	{
+		for (int32 i = 0; i < Rooms.Num(); ++i)
+		{
+			if (FVector::Dist2D(Rooms[i].Till, At) < Reach && FMath::Abs(At.Z - Rooms[i].Till.Z) < 200.0)
+			{
+				Here = i;
+			}
+			else if (!Rooms[i].bOpen && FVector::Dist2D(Rooms[i].Door, At) < 260.0 && FMath::Abs(At.Z - Rooms[i].Till.Z) < 200.0)
+			{
+				Shut = i;
+			}
+		}
+	}
+	for (int32 k = 0; k < Guests.Num(); ++k)
+	{
+		if (Chairs[k]->IsVisible())
+		{
+			// eating and drinking: the right hand goes from the table to the mouth
+			FWalkingBody& Body = Guests[k];
+			Body.Sit(47.f, 6.f);
+			const float Bite = FMath::SmoothStep(0.55f, 0.85f, FMath::Sin(Clock * (0.9f + 0.07f * k) + 1.7f * k));
+			Body.Reach(FWalkingBody::RightArm, FMath::Lerp(38.f, 22.f, Bite), FMath::Lerp(22.f, -8.f, Bite));
+			Body.Reach(FWalkingBody::LeftArm, 38.f, 23.f);
+		}
+	}
+	for (int32 k = 0; k < People.Num(); ++k)
+	{
+		if (Stands[k]->IsVisible())
+		{
+			// busy with the hands
+			People[k].Swing(0.f, 0.f);
+			const float Beat = Clock * (1.3f + 0.17f * k) + k;
+			People[k].Hold(FWalkingBody::RightArm, FRotator(28.f + 9.f * FMath::Sin(Beat), 0.f, 0.f), 62.f + 14.f * FMath::Sin(Beat * 1.7f));
+			People[k].Hold(FWalkingBody::LeftArm, FRotator(24.f + 7.f * FMath::Cos(Beat * 0.8f), 0.f, 0.f), 58.f);
+		}
+	}
+}
+
+bool AShopInteriors::Press()
+{
+	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+	AOnFootPlayer* Player = Controller ? Cast<AOnFootPlayer>(Controller->GetPawn()) : nullptr;
+	if (!Rooms.IsValidIndex(Here) || !Player || !Purse)
+	{
+		return false;
+	}
+	const FGoods& One = GoodsOf(Rooms[Here].Sells);
+	Last = Here;
+	SayTime = SaySeconds;
+	bPoor = Purse->GetMoney() < One.Price;
+	if (!bPoor)
+	{
+		Purse->Pay(One.Price);
+		Player->Heal(One.Health);
+		Player->Energy = FMath::Max(Player->Energy, One.Energy);
+	}
+	return true;
+}
+
+FString AShopInteriors::GetWords(bool bItalian) const
+{
+	if (SayTime > 0.f && Rooms.IsValidIndex(Last))
+	{
+		const FGoods& One = GoodsOf(Rooms[Last].Sells);
+		return bPoor ? (bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money")) : (bItalian ? One.ItalianAfter : One.EnglishAfter);
+	}
+	if (Rooms.IsValidIndex(Here))
+	{
+		const FGoods& One = GoodsOf(Rooms[Here].Sells);
+		return FString::Printf(TEXT("%s   F: %s  \u20AC %d"), *Rooms[Here].Name, bItalian ? One.Italian : One.English, One.Price);
+	}
+	if (Rooms.IsValidIndex(Shut) && Weather)
+	{
+		// when it opens next
+		const FShopRoom& Room = Rooms[Shut];
+		for (int32 Later = 0; Later < 30; ++Later)
+		{
+			const FCityDay Day = CityCalendar::Get(Weather->GetDay().Index + Later);
+			FVector2D A, B;
+			if (!ShopHours::Of(Room.Sells, Room.bBig, Shut, Day, A, B))
+			{
+				continue;
+			}
+			for (const FVector2D& One : {A, B})
+			{
+				if (One.Y > One.X && (Later > 0 || One.X > Weather->GetHour()))
+				{
+					const int32 Minutes = FMath::RoundToInt(One.X * 60.0);
+					FString When;
+					if (Later == 1)
+					{
+						When = bItalian ? TEXT("domani ") : TEXT("tomorrow ");
+					}
+					else if (Later > 1)
+					{
+						When = CityCalendar::Name(Day, bItalian);
+						if (int32 Comma; When.FindChar(TEXT(','), Comma))
+						{
+							When.LeftInline(Comma);
+						}
+						When += TEXT(" ");
+					}
+					return bItalian ? FString::Printf(TEXT("%s: chiuso, apre %salle %d:%02d"), *Room.Name, *When, Minutes / 60, Minutes % 60)
+									: FString::Printf(TEXT("%s: closed, opens %sat %d:%02d"), *Room.Name, *When, Minutes / 60, Minutes % 60);
+				}
+			}
+		}
+	}
+	return FString();
+}

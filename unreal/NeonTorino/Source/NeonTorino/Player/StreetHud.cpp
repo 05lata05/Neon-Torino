@@ -1,11 +1,13 @@
 #include "StreetHud.h"
 
+#include "City/CityPeople.h"
 #include "City/CityAudio.h"
 #include "City/CityWeather.h"
 #include "CarHandling.h"
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
 #include "CarGarage.h"
+#include "City/ShopInteriors.h"
 #include "CityActivities.h"
 #include "PropertySystem.h"
 #include "RaceRivals.h"
@@ -393,6 +395,20 @@ void AStreetHud::DrawHUD()
 				DrawRect(FLinearColor::White, X0 + Wide * Mark - 3.f * Scale, Y0 - 8.f * Scale, 6.f * Scale, High + 16.f * Scale);
 			}
 		}
+		if (TActorIterator<AShopInteriors> Shops(GetWorld()); Shops)
+		{
+			if (const FString Words = Shops->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(0.35f, 1.f, 0.8f));
+			}
+		}
+		if (TActorIterator<ACityPeople> Someone(GetWorld()); Someone)
+		{
+			if (const FString Words = Someone->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(1.f, 0.95f, 0.75f));
+			}
+		}
 		if (Weapons && Weapons->IsHere())
 		{
 			TArray<FString> Offers;
@@ -554,7 +570,9 @@ void AStreetHud::DrawHUD()
 	{
 		// the clock, above the map
 		const int32 Minutes = int32(Weather->GetHour() * 60.f);
-		const FString Clock = FString::Printf(TEXT("%02d:%02d%s"), Minutes / 60, Minutes % 60, !Weather->IsRaining() ? TEXT("") : bItalian ? TEXT("  pioggia") : TEXT("  rain"));
+		const FString Clock = FString::Printf(TEXT("%02d:%02d%s"), Minutes / 60, Minutes % 60, !Weather->IsRaining() ? TEXT("") : Weather->IsSnowing() ? (bItalian ? TEXT("  neve") : TEXT("  snow")) : bItalian ? TEXT("  pioggia") : TEXT("  rain"));
+		Write(FString::Printf(TEXT("%s   %d\u00B0"), *CityCalendar::Name(Weather->GetDay(), bItalian), FMath::RoundToInt(Weather->GetTemperature())), FLinearColor(0.85f, 0.9f, 1.f),
+			C.X - R, C.Y - R - 66.f * Scale, Font, 1.25f * Scale);
 		Write(Clock, FLinearColor::White, C.X - R, C.Y - R - 40.f * Scale, Font, 1.7f * Scale);
 	}
 	if (!Audio)

@@ -1,0 +1,242 @@
+[
+  {
+    "asset": "SM_Life_Briefcase",
+    "triangles": 196,
+    "size_blender_m": [
+      0.105,
+      0.4,
+      0.338
+    ],
+    "bottom_m": -0.34,
+    "materials": [
+      "M_Leather_Brown",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Backpack",
+    "triangles": 408,
+    "size_blender_m": [
+      0.291,
+      0.422,
+      0.497
+    ],
+    "bottom_m": -0.41,
+    "materials": [
+      "M_Cloth_Navy",
+      "M_Cloth_Red"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Shopping",
+    "triangles": 298,
+    "size_blender_m": [
+      0.18,
+      0.3,
+      0.507
+    ],
+    "bottom_m": -0.5,
+    "materials": [
+      "M_Cloth_White",
+      "M_Cloth_Beige",
+      "M_Paint_Green"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Umbrella",
+    "triangles": 164,
+    "size_blender_m": [
+      1.04,
+      1.04,
+      0.915
+    ],
+    "bottom_m": -0.1,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Leather_Brown",
+      "M_Cloth_Navy"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Phone",
+    "triangles": 56,
+    "size_blender_m": [
+      0.072,
+      0.012,
+      0.148
+    ],
+    "bottom_m": -0.044,
+    "materials": [
+      "M_Metal_Black",
+      "M_Light_Blue"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Dog",
+    "triangles": 882,
+    "size_blender_m": [
+      0.224,
+      1.063,
+      0.441
+    ],
+    "bottom_m": 0.288,
+    "materials": [
+      "M_Hair_Brown",
+      "M_Metal_Black",
+      "M_Hair_Dark",
+      "M_Paint_Red"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Dog_Leg",
+    "triangles": 140,
+    "size_blender_m": [
+      0.095,
+      0.1,
+      0.382
+    ],
+    "bottom_m": -0.298,
+    "materials": [
+      "M_Hair_Brown",
+      "M_Hair_Dark"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Pram",
+    "triangles": 1262,
+    "size_blender_m": [
+      0.534,
+      0.896,
+      1.036
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Cloth_Navy",
+      "M_Cloth_White",
+      "M_Cloth_Grey",
+      "M_Skin_Fair",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Bicycle",
+    "triangles": 812,
+    "size_blender_m": [
+      0.61,
+      1.773,
+      0.87
+    ],
+    "bottom_m": 0.16,
+    "materials": [
+      "M_Paint_Green",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Leather_Brown",
+      "M_Light_White",
+      "M_Light_Red"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Wheel",
+    "triangles": 736,
+    "size_blender_m": [
+      0.09,
+      0.682,
+      0.682
+    ],
+    "bottom_m": -0.341,
+    "materials": [
+      "M_Rubber_Black",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Football",
+    "triangles": 1168,
+    "size_blender_m": [
+      0.233,
+      0.233,
+      0.233
+    ],
+    "bottom_m": -0.116,
+    "materials": [
+      "M_Paint_White",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Life_Stall_Fruit",
+    "triangles": 6596,
+    "size_blender_m": [
+      3.6,
+      2.912,
+      2.62
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Cloth_White",
+      "M_Paint_Green",
+      "M_Wood_Bench",
+      "M_Paint_Red",
+      "M_Glass_Yellow",
+      "M_Cloth_Green",
+      "M_Leather_Brown",
+      "M_Hard_Court_Orange",
+      "M_Seat_Granata"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Life_Stall_Clothes",
+    "triangles": 1764,
+    "size_blender_m": [
+      3.6,
+      2.912,
+      2.62
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Cloth_White",
+      "M_Paint_Red",
+      "M_Wood_Bench",
+      "M_Cloth_Green",
+      "M_Cloth_Grey",
+      "M_Cloth_Wine",
+      "M_Cloth_Sky",
+      "M_Cloth_Red",
+      "M_Cloth_Beige",
+      "M_Cloth_Navy"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Life_Lights",
+    "triangles": 3586,
+    "size_blender_m": [
+      14.004,
+      0.052,
+      1.543
+    ],
+    "bottom_m": -0.985,
+    "materials": [
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 0
+  }
+]

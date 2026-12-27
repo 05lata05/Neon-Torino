@@ -122,7 +122,10 @@ settings in the Details panel):
 | `City/CityAudio` | plays the sounds computed in `City/CitySound.h` (tried without Unreal by `tests/city_sound.cpp`) | `Volume` |
 | `City/StreetPhysics` | parked cars, bins, benches, railings and lamps that move when the player hits them, marks of the tyres | `MaxBodies` |
 | `Player/CarHandling` | how the player's car drives | numbers in `NeonTorino/Config/DefaultGame.ini` |
-| `City/CityPeople` | people on the sidewalks | `NumPeople` |
+| `City/CityPeople` | people on the sidewalks, each with an errand that suits day, hour and weather; talking to them (`City/PeopleTalk`) | `NumPeople` |
+| `City/CityCalendar` | the year: weather, holidays, school, matches, market, snow, leaves, how many people go out and why; pure functions of the date | |
+| `City/CityEvents` | market, football in the park, supporters, Christmas lights | |
+| `City/ShopInteriors` | furniture, shopkeepers, customers, opening hours and shutters of the shops one can enter | `DrawDistance` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against three cars; money | rewards, speeds for times and medals |
 | `Player/CarSpecs` | how each model of car drives (weight, engine, top speed, driven wheels, grip, brakes, steering) and how often it is seen | `[/Script/NeonTorino.CarSpecs]` in `NeonTorino/Config/DefaultGame.ini` |
 | `Player/CarGarage` | the player's garage: a green ring, `B` puts the car away, `1`–`6` on foot takes one out | place (top of the .cpp), radius |
@@ -146,7 +149,7 @@ the Blender models and materials into `Content/Art` (not in Git: every PC import
 level. It saves changes to the level and to the city's materials: commit those only on purpose.
 
 A day lasts 48 minutes and starts in the late afternoon; rain comes and goes. **T** moves the clock one hour ahead, **P** turns the
-rain on or off.
+rain on or off, **N** goes to the next day and **Shift+N** a month ahead. The date is saved between games.
 
 ## A version for friends without Unreal
 

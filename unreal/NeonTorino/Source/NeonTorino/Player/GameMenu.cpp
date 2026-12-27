@@ -229,19 +229,20 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 		{TEXT("Spazio|freno a mano, salta"), TEXT("Space|handbrake, jump")},
 		{TEXT("E|scendi, sali su un'auto"), TEXT("E|get out, take a car")},
 		{TEXT("F|fai qualcosa, sui cerchi verde acqua dentro i posti"), TEXT("F|do something, on the sea-green rings inside the places")},
+		{TEXT("G|parla con chi hai davanti"), TEXT("G|talk to who is in front of you")},
 		{TEXT("Mouse sx  dx  Q|colpisci, mira, cambia arma (a piedi)"), TEXT("Mouse L  R  Q|strike, aim, next weapon (on foot)")},
 		{TEXT("Maiusc|corri"), TEXT("Shift|run")},
 		{TEXT("Mouse  C  X|guardati intorno, telecamera, dietro"), TEXT("Mouse  C  X|look around, camera, behind")},
 		{TEXT("R   V|radio, suono"), TEXT("R   V|radio, sound")},
-		{TEXT("T   P|un'ora avanti, pioggia"), TEXT("T   P|one hour later, rain")},
+		{TEXT("T   N   P|un'ora, un giorno avanti; pioggia"), TEXT("T   N   P|one hour, one day later; rain")},
 	};
 	Hud->DrawText(bIt ? TEXT("Comandi") : TEXT("Keys"), Blue, Right, 360.f * K, Font, 1.9f * K);
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Lines); ++i)
 	{
 		FString Key, What;
 		FString(Lines[i][bIt ? 0 : 1]).Split(TEXT("|"), &Key, &What);
-		Hud->DrawText(Key, FLinearColor::White, Right, (416.f + 33.f * i) * K, Font, 1.4f * K);
-		Hud->DrawText(What, Pale, Right + 210.f * K, (416.f + 33.f * i) * K, Font, 1.4f * K);
+		Hud->DrawText(Key, FLinearColor::White, Right, (412.f + 30.f * i) * K, Font, 1.35f * K);
+		Hud->DrawText(What, Pale, Right + 210.f * K, (412.f + 30.f * i) * K, Font, 1.35f * K);
 	}
 	const TPair<FLinearColor, const TCHAR*> Jobs[] = {
 		{FLinearColor(1.f, 0.75f, 0.05f), bIt ? TEXT("giallo: un pacco da consegnare") : TEXT("yellow: a parcel to deliver")},

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import validator from 'gltf-validator';
 import { buildGameplayData } from '../tools/gameplay_data.mjs';
+import { footprint, PIECE_NAMES, reachable } from '../tools/shop_interiors.mjs';
 import { bays, facadeMaterial, facadeType, floorsOf, floorV } from '../tools/facades.mjs';
 import { boundingRect, clipConvex, roofModel } from '../tools/roofs.mjs';
 import { buildFacadeLayout, groundFloor, units, upperFloor } from '../tools/facade_kit.mjs';
@@ -233,7 +234,8 @@ try {
   const freshFile = path.join(temporary, 'fresh.glb');
   const freshData = path.join(temporary, 'gameplay.json');
   const freshFacades = path.join(temporary, 'facades.json');
-  execFileSync(process.execPath, [path.join(root, 'tools/export_gltf.mjs'), freshFile, freshData, freshFacades], {
+  const freshShops = path.join(temporary, 'shops.json');
+  execFileSync(process.execPath, [path.join(root, 'tools/export_gltf.mjs'), freshFile, freshData, freshFacades, freshShops], {
     stdio: 'inherit',
   });
   const fresh = await readExport(freshFile);
@@ -306,7 +308,7 @@ try {
       const width = s => [...s].reduce((sum, c) => sum + layout.pieces[c].units, 0) * layout.unit * w.scale;
       const len = Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]);
       assert.ok(Math.abs(width(w.ground) - len) < 0.05 && Math.abs(width(w.upper) - len) < 0.05, 'pieces fill the wall');
-      for (const s of w.shops || []) assert.ok('SO'.includes(w.ground[s.piece]), 'a shop is on a shop front or in an open one');
+      for (const s of w.shops || []) assert.ok('SDO'.includes(w.ground[s.piece]), 'a shop is on a shop front or in an open one');
     }
   // `openFront`: a wall without ground floor pieces, where the art track has a shop one walks into
   const placedModels = Object.values(JSON.parse(readFileSync(path.join(root, 'art/placements.json'), 'utf8')).landmarks);
@@ -315,6 +317,40 @@ try {
   for (const w of openWalls) assert.ok(/^O+$/.test(w.ground) && !w.upper.includes('O'), 'only the ground floor is open');
   const storedFacades = readFileSync(path.join(root, 'unreal/import/santa_rita_facades.json'), 'utf8');
   assert.ok(storedFacades === facades, 'Facade layout export is stale. Run npm run unreal.');
+
+  // the shops one can enter: every open front of the kit has its room, nothing sticks out of a room or overlaps, the till is reached
+  const shopText = readFileSync(freshShops, 'utf8');
+  assert.ok(
+    readFileSync(path.join(root, 'unreal/import/santa_rita_shops.json'), 'utf8') === shopText,
+    'Shop export is stale. Run npm run unreal.',
+  );
+  const shopFile = JSON.parse(shopText);
+  assert.ok(
+    shopFile.shops.length > 350 && shopFile.shops.filter(s => s.category === 'shop=supermarket').length >= 28,
+    'shops one can enter',
+  );
+  const openFronts = layout.buildings.flatMap(b => b.walls).reduce((n, w) => n + [...w.ground].filter(c => c === 'D').length, 0);
+  assert.equal(shopFile.shops.filter(s => !s.ownFront).length, openFronts, 'a room behind each open front');
+  for (const s of shopFile.shops) {
+    const [w, d] = s.size;
+    const items = s.items.map(([p, ...at]) => [PIECE_NAMES[p], ...at]);
+    const boxes = items.filter(i => i[0] !== 'Ceiling_Light').map(footprint);
+    for (const [k, [x0, y0, x1, y1]] of boxes.entries()) {
+      assert.ok(x0 > -0.06 && x1 < w + 0.06 && y0 > 0.2 && y1 < d + 0.01, `${s.name}: ${items[k][0]} sticks out of the room`);
+      for (const [a0, b0, a1, b1] of boxes.slice(k + 1))
+        assert.ok(
+          Math.min(x1, a1) - Math.max(x0, a0) < 0.12 || Math.min(y1, b1) - Math.max(y0, b0) < 0.12,
+          `${s.name}: ${items[k][0]} runs into another piece`,
+        );
+    }
+    assert.ok(reachable({ items, till: s.till }, w, d, (s.front[0] + s.front[1]) / 2), s.name + ': the till cannot be reached');
+    // where the shopkeeper stands no furniture does
+    for (const [x, y] of s.keepers)
+      assert.ok(
+        x > 0.2 && x < w - 0.2 && y < d - 0.2 && !boxes.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]),
+        s.name + ': shopkeeper inside a piece',
+      );
+  }
 
   // Buildings that no longer stand are left out; the ground is open where a landmark goes below the street.
   const { document: city, remainingChunks } = await readExport(path.join(root, 'unreal/import/santa_rita.glb'));

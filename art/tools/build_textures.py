@@ -17,6 +17,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from trim import TRIM  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 TEX = ROOT / 'art' / 'textures'
 UA = {'User-Agent': 'neon-torino-art/1.0'}
@@ -186,12 +188,6 @@ def paint(name):
     write(name, 'ORM', np.dstack([np.ones((s, s)), np.clip(rough + (big - 0.5) * dirt, 0.03, 1), np.full((s, s), metal)]), 'png')
 
 
-# ---- the facade trim sheet ----
-# 2 m x 2 m at 1024 px. Strips (v in metres from the bottom), all of them tile along u.
-TRIM = {
-    'glass': (0.00, 0.40), 'shutter': (0.40, 0.90), 'frame': (0.90, 1.00), 'railing': (1.00, 1.10),
-    'slab': (1.10, 1.35), 'stone': (1.35, 1.65), 'door': (1.65, 1.85), 'dark': (1.85, 2.00),
-}
 
 
 def trim():
@@ -1037,7 +1033,78 @@ def hall_wall():
     write('Hall_Wall', 'ORM', np.dstack([np.ones((s, s)), np.full((s, s), 0.8), np.zeros((s, s))]), 'jpg')
 
 
+GOODS = (  # rows of the atlas of Shop_Goods, from the bottom: words of its eight packages, colours; every name is a plain noun
+    (('PASTA', 'RISO', 'FARINA', 'BISCOTTI', 'CEREALI', 'ZUCCHERO', 'SALE', 'CRACKER'), ('#1f4f9c', '#c9a227', '#e9e2cf', '#b5522c', '#d9822b', '#e7e7e7', '#2f7fc4', '#a3211f')),
+    (('TONNO', 'PELATI', 'CECI', 'PISELLI', 'FAGIOLI', 'MAIS', 'OLIVE', 'SUGO'), ('#21618c', '#b03a2e', '#c8963e', '#4d8f3a', '#7b3f2a', '#e0b72c', '#5d6d2e', '#a93226')),
+    (('LATTE', 'SUCCO', 'YOGURT', 'PANNA', 'BURRO', 'FORMAGGIO', 'UOVA', 'TE'), ('#f0f3f6', '#e98b1c', '#e6a8bd', '#dfe9f2', '#f2dd8c', '#f0c94a', '#d9c3a0', '#b9772e')),
+    (('ACQUA', 'VINO', 'BIRRA', 'OLIO', 'ARANCIATA', 'ACETO', 'COLA', 'SPUMANTE'), ('#8fc3dd', '#4a1420', '#a8641b', '#9aa02c', '#e97818', '#6b3a1e', '#2b1510', '#3f5a34')),
+    (('PATATINE', 'CARAMELLE', 'CIOCCOLATO', 'POPCORN', 'GRISSINI', 'NOCI', 'TARALLI', 'MERENDE'), ('#d8b41f', '#c43c7a', '#4b2a1c', '#cf3d2e', '#caa25c', '#8a6238', '#d7b98a', '#5b8fc7')),
+    (('DETERSIVO', 'SAPONE', 'SHAMPOO', 'CARTA', 'SPUGNE', 'CANDEGGINA', 'BUCATO', 'PIATTI'), ('#2a5fb0', '#69b38a', '#8a4fa3', '#eef0ee', '#e5c22d', '#e9f0f5', '#cc4a2f', '#3aa35a')),
+    (('SCIROPPO', 'CEROTTI', 'GARZE', 'VITAMINE', 'CREMA', 'COLLIRIO', 'TISANA', 'TERMOMETRO'), ('#eef3f1', '#d9ece2', '#e9eef5', '#f3e3c0', '#f2dfe6', '#dbe9f4', '#cfe0bd', '#f3f3ee')),
+    (('ROMANZI', 'GIALLI', 'STORIA', 'VIAGGI', 'CUCINA', 'POESIA', 'ARTE', 'FIABE'), ('#7a2e2e', '#d8b022', '#4b5a3a', '#2f6f86', '#b5653a', '#6a5480', '#30343c', '#c05a86')),
+)
+
+
+def shop_goods():
+    """Fronts of 64 invented packages, 8 x 8 on one metre: plain names of things, no brands."""
+    s, c = 2048, 256
+    img = Image.new('RGB', (s, s), '#777777')
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(77)
+    for r, (words, colours) in enumerate(GOODS):
+        for k, (word, colour) in enumerate(zip(words, colours)):
+            x, y = k * c, s - (r + 1) * c
+            light = rgb(colour).mean() > 0.6
+            ink, second = ('#23303a', '#b9322b') if light else ('#ffffff', '#f3d24a')
+            d.rectangle([x, y, x + c, y + c], fill=colour)
+            if r == 7:  # spines of books, six in a cell
+                for b in range(6):
+                    tone = tuple(int(255 * min(1, max(0, v * q))) for v, q in zip(rgb(colours[(k + b * 3) % 8]), rng.uniform(0.7, 1.25, 3)))
+                    d.rectangle([x + b * 43, y + int(rng.integers(0, 40)), x + b * 43 + 40, y + c], fill=tone)
+                    d.rectangle([x + b * 43 + 10, y + 70, x + b * 43 + 30, y + 190], fill=ink if b % 2 else second)
+                continue
+            shape = (k + r) % 4
+            if shape == 0:
+                d.ellipse([x + 28, y + 96, x + 228, y + 236], fill=second)
+                d.ellipse([x + 60, y + 116, x + 196, y + 216], fill=colour)
+            elif shape == 1:
+                d.rectangle([x, y + 130, x + c, y + 200], fill=second)
+            elif shape == 2:
+                d.polygon([(x, y + 250), (x + c, y + 120), (x + c, y + 256), (x, y + 256)], fill=second)
+            else:
+                for q in range(4):
+                    d.ellipse([x + 18 + q * 56, y + 150, x + 66 + q * 56, y + 200], fill=second)
+            size = 50
+            while d.textlength(word, font=font(size)) > c - 28:
+                size -= 2
+            d.text((x + c / 2, y + 58), word, font=font(size), fill=ink, anchor='mm')
+            for q in range(3):  # small print
+                d.rectangle([x + 30, y + 224 + q * 9, x + 30 + int(rng.integers(60, 180)), y + 227 + q * 9], fill=ink)
+    a = np.asarray(img, float) / 255
+    flat = np.full((512, 512), 0.5)
+    write('Shop_Goods', 'BaseColor', a, 'jpg')
+    write('Shop_Goods', 'Normal', normal_from(flat, 1.0), 'jpg')
+    write('Shop_Goods', 'ORM', np.dstack([flat * 0 + 1, flat * 0 + 0.42, flat * 0]), 'jpg')
+
+
+def shop_tiles(name, colour, joint, n, seed):
+    """Square floor tiles, n to the metre."""
+    s = 1024
+    yy, xx = np.mgrid[0:s, 0:s] / s * n
+    edge = np.minimum(np.minimum(xx % 1, 1 - xx % 1), np.minimum(yy % 1, 1 - yy % 1)) / n
+    line = np.clip(1 - edge / 0.004, 0, 1)
+    rng = np.random.default_rng(seed)
+    tone = 0.93 + 0.1 * rng.random((n, n))[yy.astype(int) % n, xx.astype(int) % n] + 0.08 * (noise(s, 1.6, seed) - 0.5)
+    c = rgb(colour) * tone[..., None] * (1 - line[..., None]) + rgb(joint) * line[..., None]
+    write(name, 'BaseColor', c, 'jpg')
+    write(name, 'Normal', normal_from(-line, 1.0), 'jpg')
+    write(name, 'ORM', np.dstack([1 - 0.3 * line, 0.28 + 0.4 * line + 0.1 * noise(s, 1.2, seed + 1), 0 * line]), 'jpg')
+
+
 SPECIAL = {
+    'Shop_Goods': (shop_goods, 1.0),
+    'Shop_Tiles_Light': (lambda: shop_tiles('Shop_Tiles_Light', '#d5d0c4', '#8f8a80', 2, 301), 1.0),
+    'Shop_Tiles_Dark': (lambda: shop_tiles('Shop_Tiles_Dark', '#6b5f55', '#3b352f', 3, 302), 1.0),
     'Hall_Ceiling': (hall_ceiling, 1.0),
     'Hall_Wall': (hall_wall, 1.0),
     'Marble_Green': (lambda: veined('Marble_Green', '#1f2f29', '#8ea096', 151, 0.8), 1.5),

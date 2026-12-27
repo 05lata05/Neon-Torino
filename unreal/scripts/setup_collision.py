@@ -7,7 +7,7 @@ Tools > Execute Python Script... > this file (needs the "Python Editor Script Pl
 import unreal
 
 # names of the meshes written by tools/export_gltf.mjs (the importer may add a prefix such as "SM_")
-GROUPS = ('Ground', 'Areas_', 'Roads_', 'Sidewalks_', 'Buildings_', 'Landmarks_', 'Trees_')
+GROUPS = ('Ground', 'Areas_', 'Roads_', 'Sidewalks_', 'Buildings_', 'Shops_', 'Landmarks_', 'Trees_')
 
 done, skipped = 0, []
 for path in unreal.EditorAssetLibrary.list_assets('/Game', recursive=True, include_folder=False):

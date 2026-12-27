@@ -21,6 +21,7 @@ export const PIECES = {
   W: ['SM_Facade_Window_Shutter', 1],
   B: ['SM_Facade_FrenchWindow_Balcony', 2],
   S: ['SM_Facade_Ground_Shop', 3],
+  D: ['SM_Shop_Front', 3], // a shop front one walks through, into a room of tools/shop_interiors.mjs
   E: ['SM_Facade_Ground_Entrance', 2],
   X: ['SM_Facade_Blank', 1],
   O: ['', 1], // nothing: the ground floor is open, a model of the art track stands there (openFront in art/placements.json)

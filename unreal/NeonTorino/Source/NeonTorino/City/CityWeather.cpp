@@ -7,6 +7,7 @@
 #include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -23,7 +24,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogCityWeather, Log, All);
 
 namespace
 {
-	constexpr float Latitude = 45.05f, Declination = -8.f; // degrees; the sun of mid October
+	constexpr float Latitude = 45.05f; // degrees
+	const TCHAR* const DiarySlot = TEXT("NeonTorinoDiary");
 
 	// share of the lit windows at every hour
 	float LitWindows(float Hour)
@@ -150,13 +152,34 @@ void ACityWeather::BeginPlay()
 		L->SetWorldLocationAndRotation(At, (FVector(-240.f, 4600.f, 1900.f) - At).Rotation());
 		Floods.Add(L);
 	}
+	UMaterialInterface* Far = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Materials/M_CityMountains.M_CityMountains"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UStaticMesh* Alps = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Art/Life/SM_Life_Mountains.SM_Life_Mountains"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (Far && Alps)
+	{
+		Mountains = NewObject<UStaticMeshComponent>(this);
+		Mountains->SetupAttachment(Root);
+		Mountains->SetUsingAbsoluteLocation(true);
+		Mountains->SetMobility(EComponentMobility::Movable);
+		Mountains->SetStaticMesh(Alps);
+		Mountains->SetMaterial(0, Far);
+		Mountains->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Mountains->SetCastShadow(false);
+		Mountains->SetRelativeRotation(FRotator(0.f, 90.f, 0.f)); // the south of the model is its front, +X
+		Mountains->RegisterComponent();
+	}
 	Hour = FMath::Fmod(StartHour, 24.f);
-	NextChange = FMath::FRandRange(3.f, 9.f);
+	const UNeonTorinoDiary* Saved = Cast<UNeonTorinoDiary>(UGameplayStatics::LoadGameFromSlot(DiarySlot, 0));
+	Today = CityCalendar::Get(StartDay >= 0 ? StartDay : Saved ? Saved->Day : CityCalendar::FirstDay);
+	SetDay(Today.Index);
 	Sky();
 }
 
 void ACityWeather::SetHour(float NewHour)
 {
+	if (NewHour >= 24.f)
+	{
+		SetDay(Today.Index + 1);
+	}
 	Hour = FMath::Fmod(FMath::Fmod(NewHour, 24.f) + 24.f, 24.f);
 	LampTimer = 0.f;
 	Sky();
@@ -165,11 +188,29 @@ void ACityWeather::SetHour(float NewHour)
 void ACityWeather::SetRain(bool bOn, bool bNow)
 {
 	bRain = bOn;
-	NextChange = bOn ? FMath::FRandRange(1.5f, 4.f) : FMath::FRandRange(5.f, 14.f);
+	ByHand = 4.f;
 	if (bNow)
 	{
 		Rain = Wet = bOn ? 1.f : 0.f;
 	}
+}
+
+void ACityWeather::SetDay(int32 Index)
+{
+	Today = CityCalendar::Get(Index);
+	SunStep = -1.f;
+	Snow = CityCalendar::Lying(Today.Index);
+	if (Values)
+	{
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Snowline"), CityCalendar::Snowline(Today.Index));
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Autumn"), CityCalendar::Autumn(Today.Index));
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Bare"), CityCalendar::Bare(Today.Index));
+	}
+	UNeonTorinoDiary* Page = NewObject<UNeonTorinoDiary>();
+	Page->Day = Today.Index;
+	UGameplayStatics::SaveGameToSlot(Page, DiarySlot, 0);
+	UE_LOG(LogCityWeather, Log, TEXT("City weather: %s, %.0f to %.0f degrees, rain %.1f-%.1f%s"), *CityCalendar::Name(Today, false), Today.Lowest, Today.Highest,
+		Today.RainFrom, Today.RainTo, Today.bSnow ? TEXT(" (snow)") : TEXT(""));
 }
 
 void ACityWeather::FindLamps()
@@ -201,8 +242,8 @@ void ACityWeather::PutOutLamp(const FVector& Foot)
 void ACityWeather::Sky()
 {
 	// height and direction of the sun; the city lies with X = east, Y = south
-	const float H = FMath::DegreesToRadians((Hour - 12.6f) * 15.f); // solar noon in Turin, winter time and summer time in between
-	const float Lat = FMath::DegreesToRadians(Latitude), Dec = FMath::DegreesToRadians(Declination);
+	const float H = FMath::DegreesToRadians((Hour - CityCalendar::Noon(Today.Index)) * 15.f);
+	const float Lat = FMath::DegreesToRadians(Latitude), Dec = FMath::DegreesToRadians(CityCalendar::Sun(Today.Index));
 	const float Up = FMath::Sin(Lat) * FMath::Sin(Dec) + FMath::Cos(Lat) * FMath::Cos(Dec) * FMath::Cos(H);
 	const float West = FMath::Cos(Dec) * FMath::Sin(H);
 	const float South = FMath::Sin(Lat) * FMath::Cos(Dec) * FMath::Cos(H) - FMath::Cos(Lat) * FMath::Sin(Dec);
@@ -231,7 +272,7 @@ void ACityWeather::Sky()
 	{
 		// the haze of the plain: thicker in the early morning and in the rain; at night it takes the colour of the lamps
 		const float Morning = FMath::Exp(-FMath::Square((Hour - 7.f) / 1.8f));
-		Fog->SetFogDensity(FogDensity * (1.f + 1.6f * Morning + 0.7f * Rain + 0.5f * Night));
+		Fog->SetFogDensity(FogDensity * (1.f + 1.6f * Morning + 0.7f * Rain + 0.5f * Night + 4.f * Today.Haze * (1.f - 0.6f * FMath::SmoothStep(9.f, 13.f, Hour))));
 		Fog->SetFogInscatteringColor(FLinearColor(0.013f, 0.011f, 0.013f) * Night * (1.f + Rain) + FLinearColor(0.10f, 0.115f, 0.13f) * (Rain * (1.f - Night)));
 	}
 	if (Air)
@@ -247,7 +288,7 @@ void ACityWeather::Sky()
 	S.AutoExposureMinBrightness = FMath::Lerp(-3.f, -0.4f, Night);
 	S.AutoExposureMaxBrightness = 12.f;
 	S.bOverride_AutoExposureBias = true;
-	S.AutoExposureBias = FMath::Lerp(-0.2f, 0.9f, Night); // light walls keep their colour in the sun; a little help in dark streets
+	S.AutoExposureBias = FMath::Lerp(-0.2f, 0.9f, Night) + 1.5f * FMath::Exp(-FMath::Square((Height - 0.5f) / 5.f)) * (1.f - 0.5f * Night); // light walls keep their colour in the sun; a little help in dark streets
 	S.bOverride_BloomIntensity = true;
 	S.BloomIntensity = FMath::Lerp(0.675f, 1.1f, Night);
 	if (Values)
@@ -255,7 +296,9 @@ void ACityWeather::Sky()
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Night"), Night);
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Windows"), LitWindows(Hour));
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Wet"), Wet);
-		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Rain"), Rain);
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Rain"), Today.bSnow ? 0.f : Rain);
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Snow"), Snow);
+		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Murk"), FMath::Clamp(1.1f * Rain + 1.4f * Today.Haze, 0.f, 1.f));
 	}
 }
 
@@ -269,6 +312,7 @@ void ACityWeather::Shelter(const FVector& Eye, float Dt)
 	if (Drops)
 	{
 		Drops->SetScalarParameterValue(TEXT("Amount"), Rain * Open);
+		Drops->SetScalarParameterValue(TEXT("Flakes"), Today.bSnow ? 1.f : 0.f);
 		Drops->SetScalarParameterValue(TEXT("Light"), FMath::Lerp(0.35f, 0.05f, Night));
 		Look->AddOrUpdateBlendable(Drops, Rain * Open > 0.01f ? 1.f : 0.f);
 	}
@@ -355,17 +399,24 @@ void ACityWeather::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const float Hours = DayMinutes > 0.f ? DeltaSeconds * 24.f / (DayMinutes * 60.f) : 0.f;
-	Hour = FMath::Fmod(Hour + Hours, 24.f);
+	Hour += Hours;
+	if (Hour >= 24.f)
+	{
+		Hour -= 24.f;
+		SetDay(Today.Index + 1);
+	}
 	if (bChangingWeather)
 	{
-		NextChange -= Hours;
-		if (NextChange <= 0.f)
+		ByHand -= Hours;
+		if (ByHand <= 0.f)
 		{
-			SetRain(!bRain);
+			bRain = Hour >= Today.RainFrom && Hour < Today.RainTo;
 		}
 	}
 	Rain = FMath::FInterpConstantTo(Rain, bRain ? 1.f : 0.f, DeltaSeconds, 1.f / 12.f); // seconds
 	Wet = FMath::FInterpConstantTo(Wet, bRain ? 1.f : 0.f, DeltaSeconds, bRain ? 1.f / 20.f : 1.f / 120.f);
+	// two hours of snow cover the lawns; above 1 degree it melts
+	Snow = FMath::Clamp(Snow + (IsSnowing() ? Hours * 0.3f : -Hours * 0.006f * FMath::Max(0.f, GetTemperature() - 1.f)), 0.f, 1.f);
 	Sky();
 
 	const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
@@ -375,6 +426,10 @@ void ACityWeather::Tick(float DeltaSeconds)
 	}
 	const FVector Eye = Camera->GetCameraLocation();
 	Shelter(Eye, DeltaSeconds);
+	if (Mountains)
+	{
+		Mountains->SetWorldLocation(FVector(Eye.X, Eye.Y, 0.0));
+	}
 	PlaceCarLights(Eye);
 	// the actors that place the lamps start after this one: look again a few times
 	FindTimer -= DeltaSeconds;

@@ -160,7 +160,7 @@ void ACityAudio::Tick(float Dt)
 
 	// weather and time
 	const float Night = Weather ? Weather->GetNight() : 0.f, Hour = Weather ? Weather->GetHour() : 12.f;
-	const float Rain = Weather ? Weather->GetRainAmount() : 0.f;
+	const float Rain = Weather && !Weather->GetDay().bSnow ? Weather->GetRainAmount() : 0.f;
 	In.Rain = Rain;
 	In.Wet = Weather ? Weather->GetWet() : 0.f;
 	In.Open = (Weather ? Weather->GetOpen() : 1.f) * (Move ? 0.35f : 1.f);
