@@ -387,9 +387,27 @@ def fbx_options(nanite):
     return ui
 
 
+START_CAR = ('/Game/Vehicles/SportsCar/SM_SportsCar', '/Game/Vehicles/SportsCar/SM_SportsCar_Glass')  # of Unreal's template
+
+
+def is_car_body(entry):
+    return entry['name'].startswith('SM_Car_') and entry['name'].endswith('_Body')
+
+
+def keep_triangles(mesh):
+    """Bodies of the cars: the game reads all their triangles to dent them (Player/CarDents)."""
+    settings = mesh.get_editor_property('nanite_settings')
+    settings.set_editor_property('fallback_target', unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
+    settings.set_editor_property('fallback_percent_triangles', 1.0)
+    unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).set_nanite_settings(mesh, settings, True)
+    mesh.set_editor_property('allow_cpu_access', True)
+
+
 def import_mesh(entry):
     destination = DEST + '/' + entry['category']
     settings = dict(MESH_SETTINGS, lods=FOLIAGE_LODS, nanite=False) if is_foliage(entry) else MESH_SETTINGS
+    if is_car_body(entry):
+        settings = dict(MESH_SETTINGS, dents=1)
     sha1 = file_sha1(entry['path'], settings)
     path = destination + '/' + entry['name']
     if is_current(path, sha1):
@@ -400,6 +418,8 @@ def import_mesh(entry):
         return None, False
     if is_foliage(entry):
         add_lods(mesh)
+    if is_car_body(entry):
+        keep_triangles(mesh)
     lib.set_metadata_tag(mesh, TAG, sha1)
     return mesh, True
 
@@ -597,6 +617,11 @@ def main():
         if imported or changed:
             lib.save_loaded_asset(mesh, False)
         report_mesh(mesh, sizes.get(mesh.get_name()))
+    for path in START_CAR:
+        mesh = lib.load_asset(path) if lib.does_asset_exist(path) else None
+        if mesh and not mesh.get_editor_property('allow_cpu_access'):
+            keep_triangles(mesh)
+            lib.save_loaded_asset(mesh, False)
     if bare_slots:
         unreal.log_warning('Art: material slots without a texture set (name the Blender material M_<Set> with '
                            'art/textures/<Set>/): ' + ', '.join(bare_slots))

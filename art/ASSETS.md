@@ -53,6 +53,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Maroon`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin` | glass, tyres, lamps lit and off, people |
+| `M_Glass_Cracked` | car window with a web of cracks from the middle, 2 m across; put on by the game (`Player/CarDents`) | broken panes and lamps of the cars | code |
 | `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Denim`, `M_Hair_Dark`, `M_Hair_Grey` | clothes and hair | people | model |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |

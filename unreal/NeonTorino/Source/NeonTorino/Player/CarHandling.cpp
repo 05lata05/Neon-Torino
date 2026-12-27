@@ -1,5 +1,7 @@
 #include "CarHandling.h"
 
+#include "CarDents.h"
+#include "CarSkin.h"
 #include "CarSmoke.h"
 #include "Camera/CameraComponent.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
@@ -7,6 +9,8 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -169,6 +173,12 @@ void UCarHandling::SetHealth(float Value)
 {
 	Health = FMath::Clamp(Value, 0.f, 100.f);
 	SetEngine();
+	const TArray<UStaticMeshComponent*> Bodies = Shell();
+	for (UStaticMeshComponent* Body : Bodies)
+	{
+		UCarDents::Clear(Body);
+	}
+	UCarDents::Old(Bodies, Health);
 }
 
 int32 UCarHandling::TakeDrift()
@@ -203,6 +213,69 @@ void UCarHandling::Slide(float Dt)
 	}
 }
 
+FBox UCarHandling::Struck(const FVector& Push) const
+{
+	// rays towards what threw the car back, side by side at two heights: those that find it nearest are where it touches
+	const FVector Side(-Push.Y, Push.X, 0.f);
+	FCollisionObjectQueryParams Things;
+	for (const ECollisionChannel Kind : {ECC_WorldStatic, ECC_WorldDynamic, ECC_PhysicsBody, ECC_Vehicle})
+	{
+		Things.AddObjectTypesToQuery(Kind);
+	}
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(CarStruck), false, Car);
+	TArray<TPair<float, FVector>> Found;
+	float Nearest = 1e9f;
+	for (const float Z : {45.f, 85.f})
+	{
+		for (int32 k = -12; k <= 12; ++k)
+		{
+			const FVector From = Car->GetActorLocation() + Side * (k * 18.f) + FVector(0, 0, Z);
+			FHitResult Hit;
+			// up to where the car itself ends on this side
+			const FVector Along = Car->GetActorTransform().InverseTransformVectorNoScale(Push);
+			const float Across = float(FMath::Abs(Along.X) * 85.0 + FMath::Abs(Along.Y) * 200.0);
+			if (FMath::Abs(k * 18.f) < Across && GetWorld()->LineTraceSingleByObjectType(Hit, From, From - Push * 340.f, Things, Params) && Hit.ImpactNormal.Z < 0.7f)
+			{
+				Found.Emplace(Hit.Distance, Hit.ImpactPoint);
+				Nearest = FMath::Min(Nearest, Hit.Distance);
+			}
+		}
+	}
+	FBox Out(ForceInit);
+	for (const TPair<float, FVector>& Point : Found)
+	{
+		if (Point.Key < Nearest + 25.f)
+		{
+			Out += Point.Value;
+		}
+	}
+	return Out;
+}
+
+TArray<UStaticMeshComponent*> UCarHandling::Shell() const
+{
+	TArray<UStaticMeshComponent*> Out;
+	const UCarSkin* Skin = Car ? Car->FindComponentByClass<UCarSkin>() : nullptr;
+	if (Skin)
+	{
+		Out.Add(Skin->GetBody());
+	}
+	else if (Car)
+	{
+		TArray<UStaticMeshComponent*> All;
+		Car->GetComponents(All);
+		for (UStaticMeshComponent* Part : All)
+		{
+			const FString Name = Part->GetStaticMesh() ? Part->GetStaticMesh()->GetName() : FString();
+			if (Name.StartsWith(TEXT("SM_")) && !Name.Contains(TEXT("Wheel")))
+			{
+				Out.Insert(Part, Name.Contains(TEXT("Glass")) ? Out.Num() : 0);
+			}
+		}
+	}
+	return Out;
+}
+
 void UCarHandling::Crash(float Dt)
 {
 	const FVector Now = Car->GetVelocity();
@@ -212,6 +285,11 @@ void UCarHandling::Crash(float Dt)
 		Health = FMath::Max(0.f, Health - (Lost - CrashFrom) * CrashHarm);
 		Drift = DriftTime = DriftPause = 0.f; // a slide into a wall is worth nothing
 		SetEngine();
+		const FVector Push = (Now - Before).GetSafeNormal2D();
+		const FBox Felt = Struck(Push);
+		const FVector Where = Felt.IsValid ? Felt.GetCenter() : Car->GetActorLocation() - Push * 200.f + FVector(0, 0, 50.f);
+		const FVector Half = Felt.IsValid ? Felt.GetExtent() : FVector::ZeroVector;
+		UCarDents::Blow(Shell(), Where, Push, Lost, float((Half - Push * FVector::DotProduct(Half, Push)).Size2D()));
 	}
 	Before = Now;
 	bKnown = true;

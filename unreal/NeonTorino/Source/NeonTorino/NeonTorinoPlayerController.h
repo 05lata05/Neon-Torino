@@ -104,6 +104,7 @@ protected:
 	void TakeCarOut(int32 Index);
 
 	/** Puts a vehicle dressed as a city car at a place of the street; null if there is no room */
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Car")
 	ANeonTorinoPawn* SpawnCityCar(const FTransform& Place, int32 Model, class UMaterialInterface* Paint);
 
 	/** Vehicles left on the street by the player, oldest first: only the last few are kept */

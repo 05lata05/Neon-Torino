@@ -1,6 +1,7 @@
 #include "CityTraffic.h"
 
 #include "CarModels.h"
+#include "Player/CarDents.h"
 #include "Player/CarSpecs.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
@@ -583,6 +584,7 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 			continue;
 		}
 		Release(Index);
+		UCarDents::Clear(Car.Body);
 		Car.Body->SetSimulatePhysics(false);
 		Car.Edge = E;
 		Car.Next = Car.bPolice ? ChooseChase(E) : ChooseNext(E);
@@ -915,15 +917,27 @@ void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActo
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		FTrafficCar& Car = Cars[i];
-		if (Car.Body.Get() != HitComponent || Car.WreckedAt >= 0.f)
+		if (Car.Body.Get() != HitComponent)
 		{
 			continue;
 		}
+		if (Car.WreckedAt >= 0.f)
+		{
+			// it no longer drives, but it can be dented again
+			const FVector Push = (OtherActor ? OtherActor->GetVelocity() : FVector::ZeroVector) - Car.Body->GetPhysicsLinearVelocity();
+			if (Push.Size() > 350.f)
+			{
+				UCarDents::Blow(Car.Body, Hit.ImpactPoint, Push, float(Push.Size()) * 0.005f);
+			}
+			return;
+		}
 		const FVector Mine(Car.Dir.X * Car.Speed, Car.Dir.Y * Car.Speed, 0.f);
-		if ((OtherActor ? OtherActor->GetVelocity() - Mine : -Mine).Size() < 350.f)
+		const FVector Push = (OtherActor ? OtherActor->GetVelocity() : FVector::ZeroVector) - Mine;
+		if (Push.Size() < 350.f)
 		{
 			return;
 		}
+		UCarDents::Blow(Car.Body, Hit.ImpactPoint, Push, float(Push.Size()) * 0.005f); // each takes half of the blow
 		Car.WreckedAt = float(GetWorld()->GetTimeSeconds());
 		if (const APawn* Other = Cast<APawn>(OtherActor); Other && Other->IsPlayerControlled())
 		{

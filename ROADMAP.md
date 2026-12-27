@@ -135,7 +135,8 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [ ] Import the new cars and trees and drive them in the city (local) (~0.5)
 - [x] Damage of the player's car (needs review): crashes take power from the engine, which smokes (`Player/CarHandling`, `Player/CarSmoke`) (~0.7)
 - [x] A mechanic (green light) mends a damaged car for money; long slides are paid (needs review) (~0.7)
-- [ ] Dents and broken glass; jumps rewarded (local) (~1)
+- [x] Dents and broken glass (`Player/CarDents`): the metal goes in where the blow lands, on the player's car and on those of the traffic; bonnets fold, panes and lamps crack, the mechanic mends them (needs review) (~0.7)
+- [ ] Jumps rewarded (local) (~0.3)
 
 ## U4 · Game, money and empire
 Goal: a reason to drive around and a district to conquer.
@@ -150,7 +151,7 @@ Goal: a reason to drive around and a district to conquer.
   - [x] Heist: three guarded crates, the police angrier at each, a hideout (invented) (needs review) (~1)
 - [x] Businesses to buy (invented), earning while you play, saved (`Player/PropertySystem`) (needs review) (~1)
 - [x] Garage for the cars you take: six places, kept between games (`Player/CarGarage`) (needs review) (~1)
-- [x] Things to do inside the places, with F on a sea-green ring (`Player/CityActivities`): kebab, candle, penalties, free throws, swimming, diving, reading; records kept between games (needs review) (~1)
+- [x] Things to do inside the places, with F on a sea-green ring (`Player/CityActivities`): kebab, candle, penalties, free throws, swimming, diving, reading, sauna; also in the three pools (Aquatica, Torino Nuoto, gym of Sebastopoli); records kept between games (needs review) (~1)
 
 ## U5 · GTA-style crime
 - Player health and armour, getting out of the car, on foot (~2), in steps:

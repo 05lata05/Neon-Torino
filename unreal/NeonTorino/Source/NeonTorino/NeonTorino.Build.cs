@@ -16,6 +16,7 @@ public class NeonTorino : ModuleRules
 			"EnhancedInput",
 			"ChaosVehicles",
 			"PhysicsCore",
+			"ProceduralMeshComponent",
 			"UMG",
 			"Slate",
 			"Json",

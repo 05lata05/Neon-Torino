@@ -1,7 +1,7 @@
 // How the player's car drives, on top of Unreal's vehicle (ANeonTorinoPawn): weight and engine of a city car, tyres that hold
 // less on wet road, grass and kerbs, steering that softens with speed, a handbrake that lets the tail go, a view that widens
 // when one goes fast, turns with the mouse and has four places (C); every model of car has its own weight, engine, driven wheels, brakes, grip and steering (Player/CarSpecs), and crashes damage it: the engine
-// loses power and smokes (Player/CarSmoke), never dies. Another car is the only repair. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
+// loses power and smokes (Player/CarSmoke), never dies; the metal is dented and the glass cracks (Player/CarDents). Another car is the only repair. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
 // change them there, no compiling needed. Made by the pawn itself in the SantaRita level.
 //
 // Invented details: the numbers, chosen on a flat test track and in the streets of Santa Rita, not those of a real car.
@@ -15,6 +15,7 @@
 class ACityWeather;
 class ANeonTorinoPawn;
 class UChaosWheeledVehicleMovementComponent;
+class UStaticMeshComponent;
 
 UCLASS(Config = Game)
 class UCarHandling : public UActorComponent
@@ -32,6 +33,7 @@ public:
 	void Be(int32 Model);
 	// 0..100
 	float GetHealth() const { return Health; }
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Car")
 	void SetHealth(float Value);
 	void Repair() { SetHealth(100.f); }
 	// a slide under way: seconds it has lasted and what it is worth so far; TakeDrift gives the prize of one that has just ended
@@ -126,6 +128,8 @@ private:
 	int32 DriftPrize = 0;
 	float Health = 100.f, NextPuff = 0.f, NextTyre = 0.f;
 	FVector Before = FVector::ZeroVector; // speed at the last tick
+	FBox Struck(const FVector& Push) const; // where the car touches what has just thrown it back; not valid: nothing found
+	TArray<UStaticMeshComponent*> Shell() const; // the body that is seen; the car the game starts with has its glass apart
 	void Crash(float Dt);
 	void Slide(float Dt);
 	void Smoke(float Dt);

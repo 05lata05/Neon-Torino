@@ -775,6 +775,48 @@ def stained_glass():
     write('Stained_Glass', 'ORM', np.dstack([0 * d1 + 1, np.where(lead, 0.6, 0.12), 0 * d1]), 'jpg')
 
 
+def cracked_glass():
+    """A car window after a blow, 2 m across: small pale splinters, a web of cracks from the middle."""
+    s = 1024
+    rng = np.random.default_rng(401)
+    y, x = np.mgrid[0:s, 0:s] - s / 2
+    far = np.hypot(x, y) / (s / 2)
+    img = Image.new('L', (s, s), 0)
+    d = ImageDraw.Draw(img)
+    spokes = np.sort(rng.uniform(0, 2 * np.pi, 34))
+    radii = [0.03, 0.06, 0.1, 0.15, 0.21, 0.29, 0.39, 0.52, 0.7]
+    ways = []
+    for a in spokes:
+        way, turn = [(s / 2, s / 2)], a
+        for r in np.linspace(0.04, 1.4, 30):
+            turn += rng.normal(0, 0.012)
+            way.append((s / 2 + r * s / 2 * np.cos(turn), s / 2 + r * s / 2 * np.sin(turn)))
+        ways.append(way)
+        d.line(way[:rng.integers(9, 31)], fill=235, width=2)
+    for r in radii:
+        for a, b in zip(spokes, np.append(spokes[1:], spokes[0] + 2 * np.pi)):
+            if rng.random() < 0.8 - 0.45 * r:
+                p, q = r * rng.uniform(0.9, 1.1, 2) * s / 2
+                d.line([(s / 2 + p * np.cos(a), s / 2 + p * np.sin(a)), (s / 2 + q * np.cos(b), s / 2 + q * np.sin(b))], fill=215, width=2)
+    web = np.asarray(img.filter(ImageFilter.GaussianBlur(0.7)), float) / 255
+    # splinters: the finest ones round the blow
+    pts = np.vstack([rng.normal(0, 0.13, (900, 2)), rng.uniform(-1, 1, (1500, 2))]) * s / 2
+    d1, d2, who = np.full((s, s), 1e9), np.full((s, s), 1e9), np.zeros((s, s), int)
+    for i, (px, py) in enumerate(pts):
+        dd = np.hypot(x - px, y - py)
+        near = dd < d1
+        d2 = np.where(near, d1, np.minimum(d2, dd))
+        d1, who = np.where(near, dd, d1), np.where(near, i, who)
+    seam = np.clip(1.6 - (d2 - d1), 0, 1) * np.clip(1.05 - far, 0.12, 1)
+    line = np.clip(web + 0.75 * seam, 0, 1)
+    pale = np.clip(0.75 - 2.2 * far, 0, 1) * rng.uniform(0.55, 1, len(pts))[who]
+    a = rgb('#15191b') * (1 - pale[..., None]) + rgb('#a9b4b4') * pale[..., None]
+    a = a * (1 - line[..., None]) + rgb('#dfe8e6') * line[..., None]
+    write('Glass_Cracked', 'BaseColor', a, 'jpg')
+    write('Glass_Cracked', 'Normal', normal_from(rng.uniform(0, 1, len(pts))[who] * 0.5 + line, 0.5), 'jpg')
+    write('Glass_Cracked', 'ORM', np.dstack([0 * far + 1, np.clip(0.08 + 0.6 * line + 0.35 * pale, 0, 1), 0 * far]), 'jpg')
+
+
 def robed(d, cx, foot, h, robe, cloak, halo='#e2bd5a', arms=0.0):
     """A standing figure in a long robe, without a face, drawn with a few shapes."""
     w = h * 0.17
@@ -992,6 +1034,7 @@ SPECIAL = {
     'Mosaic_Gold': (gold, 1.0),
     'Vault_Painted': (vault, 2.4),
     'Stained_Glass': (stained_glass, 1.0),
+    'Glass_Cracked': (cracked_glass, 2.0),
     'Marble_Brown': (lambda: veined('Marble_Brown', '#4a2b24', '#8a6a5c', 158, 0.25), 1.5),
     'Glass_Yellow': (lambda: panes('Glass_Yellow', '#f0a417', 211), 1.5),
     'Concrete_Fair': (lambda: fair_concrete(), 3.0),

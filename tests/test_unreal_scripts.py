@@ -23,6 +23,8 @@ class UpdateAllTest(unittest.TestCase):
             self.assertEqual(len(placed), 40)
             hidden = [a.label for a in fake.ACT if a._props.get('hidden')]
             self.assertEqual(len(hidden), 34, hidden)
+        bodies = [m for path, m in fake.A.items() if '/SM_Car_' in path and path.endswith('_Body')]
+        self.assertEqual({m.get_editor_property('allow_cpu_access') for m in bodies}, {True})  # Player/CarDents reads them
         assets, actors = len(fake.A), len(fake.ACT)
         # a mesh that the city no longer has, on an actor that World Partition has not loaded: it must go
         old = fake.StaticMesh('Trees_0_0')

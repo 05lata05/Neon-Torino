@@ -30,6 +30,7 @@ class Rot:
     def __init__(s,roll=0,pitch=0,yaw=0): s.roll,s.pitch,s.yaw=roll,pitch,yaw
 class StaticMesh(Obj):
     static_materials=()
+    def get_editor_property(s,k): return s._props.setdefault(k,Obj()) if k=='nanite_settings' else s._props.get(k)
     def set_material(s,i,m): s.static_materials[i].material_interface=m
     def get_bounding_box(s):
         b=types.SimpleNamespace(min=V(*s._min),max=V(*s._max)); return b

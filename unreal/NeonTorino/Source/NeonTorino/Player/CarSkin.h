@@ -21,6 +21,7 @@ public:
 	// Model: index of CarModels; Paint: null keeps the model's own. Does nothing if the art is not imported.
 	void Wear(int32 Model, UMaterialInterface* Paint);
 
+	UStaticMeshComponent* GetBody() const { return Body; }
 	int32 GetModel() const { return Worn; }
 	// path of the material, empty: the model's own
 	const FString& GetPaint() const { return PaintPath; }
@@ -28,6 +29,8 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Body;
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Wheels; // front left, front right, rear left, rear right
 

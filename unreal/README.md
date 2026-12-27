@@ -128,7 +128,8 @@ settings in the Details panel):
 | `Player/CarGarage` | the player's garage: a green ring, `B` puts the car away, `1`–`6` on foot takes one out | place (top of the .cpp), radius |
 | `Player/RaceRivals` | the three other cars of a street race | grip in the bends, brakes (top of the .cpp); their speeds are in `DeliverySystem` |
 | `Player/PropertySystem` | eight invented businesses to buy with B (blue discs, gold once bought) that earn while you play | how fast they pay back, how much the till holds |
-| `Player/CityActivities` | things to do on foot with F inside the places: kebab, candle, penalties, free throws, swimming, diving, reading; records | places, prices and rules (top of the .cpp), `Radius` |
+| `Player/CarDents` | dents, folded bonnets, cracked panes and lamps after a crash, on the player's car and the traffic; the bodies of the cars are imported with their triangles readable by the game (`import_art.py`) | `Fine`, `Deep` (top of the .cpp) |
+| `Player/CityActivities` | things to do on foot with F inside the places: kebab, candle, penalties, free throws, swimming, diving, reading, sauna; records | places, prices and rules (top of the .cpp), `Radius` |
 
 `City/RoadRoute` finds the way by road, `Player/CarSmoke` draws the smoke; `Player/GameMenu` is the menu
 (at the start and with F1 or Esc: sound, radio, graphics quality, full screen, language, keys, quit), drawn by the HUD, no Blueprint; `Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot (with their health: cars, falls, fainting), the look of a stolen car and the HUD.
