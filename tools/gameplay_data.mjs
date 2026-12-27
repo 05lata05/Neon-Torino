@@ -1,6 +1,7 @@
 // Gameplay geometry from the same decoded roads and ground-plane projection as the GLB.
 // No invented lane counts, turn restrictions or stops.
-export function buildGameplayData(data, roads, origin, toLocal, shopSigns = []) {
+// ownTrees: places of the art track that bring their own trees; those of the map are left out there
+export function buildGameplayData(data, roads, origin, toLocal, shopSigns = [], ownTrees = () => false) {
   const nodes = [];
   const nodeIds = new Map();
   const streets = [];
@@ -57,7 +58,7 @@ export function buildGameplayData(data, roads, origin, toLocal, shopSigns = []) 
       position: toLocal(point),
     })),
     streetFurniture: {
-      trees: furniture(data.SF?.trees),
+      trees: furniture(data.SF?.trees?.filter(t => !ownTrees([t[1] - origin[0], t[2] - origin[1]]))),
       streetLamps: furniture(data.SF?.streetLamps),
       benches: furniture(data.SF?.benches),
       wasteBins: furniture(data.SF?.wasteBins),

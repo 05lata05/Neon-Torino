@@ -406,6 +406,7 @@ def import_mesh(entry):
 
 def assign_materials(mesh, instances, sets, category=''):
     """Puts MI_<Set> on the slots (art_contract.material_for_slot); returns the slots left without a set."""
+    # a re-import keeps the first name of a slot: when a script gives a model another material, delete the model's asset first
     slots = mesh.static_materials
     changed, bare = False, []
     for index, slot in enumerate(slots):
@@ -479,9 +480,11 @@ def place_landmarks():
             changed = True
         mesh = lib.load_asset(found)
         if actor.static_mesh_component.static_mesh != mesh:
+            actor.modify()
             actor.static_mesh_component.set_static_mesh(mesh)
             changed = True
         if (actor.get_actor_location() - where).length() > 1.0 or abs(actor.get_actor_rotation().yaw - turn.yaw) % 360.0 > 0.1:
+            actor.modify()  # or the new place is not saved
             actor.set_actor_location_and_rotation(where, turn, False, False)
             changed = True
         if not info.get('hides'):

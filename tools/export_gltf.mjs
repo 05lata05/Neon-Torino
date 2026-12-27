@@ -33,7 +33,8 @@ const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 
 // the outline of what it digs below the street, `openFront` the two ends of a wall whose ground floor is left open: the
 // model behind it (a shop one walks into) has its own front
 const REMOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'removed_buildings.json'), 'utf8')).buildings;
-const LANDMARKS = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'art', 'placements.json'), 'utf8')).landmarks);
+const PLACED = JSON.parse(fs.readFileSync(path.join(ROOT, 'art', 'placements.json'), 'utf8'));
+const LANDMARKS = Object.values(PLACED.landmarks);
 const TILE = 250; // metres: meshes are split in tiles, so Unreal can cull and stream them
 
 // ---------------------------------------------------------------- data decoding (same format as src/world/map.js)
@@ -505,8 +506,15 @@ for (const r of roads)
     G[3] = Math.max(G[3], p[1]);
   }
 const OPENINGS = LANDMARKS.filter(l => l.opening).map(l => l.opening.map(([e, s]) => [e + O[0], s + O[1]]));
+const OWN_TREES = Object.values(PLACED.props || {})
+  .filter(p => p.ownTrees)
+  .map(p => p.instead); // these places list the map's trees too
 // a pitch or a pool that lies in an opening is part of the model too
-const inOpening = ring => OPENINGS.some(o => inPoly(centroid(ring), o, []) && Math.abs(area(ring)) < 1.3 * Math.abs(area(o)));
+const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 4; // a bent pond does not hold its own centre
+const inOpening = ring =>
+  OPENINGS.some(
+    o => (inPoly(centroid(ring), o, []) || near(centroid(ring), centroid(o))) && Math.abs(area(ring)) < 1.3 * Math.abs(area(o)),
+  );
 flat(
   'Ground',
   'Ground',
@@ -530,7 +538,8 @@ for (const a of DATA.A) {
     'Areas',
     mat,
     decPoly(a[1], DATA.qb),
-    a.slice(2).map(s => decPoly(s, DATA.qb)),
+    // a pond or a sunken garden of the art track stays open in the lawn round it
+    [...a.slice(2).map(s => decPoly(s, DATA.qb)), ...OPENINGS.filter(o => o.every(p => inPoly(p, decPoly(a[1], DATA.qb), [])))],
     y,
   );
 }
@@ -838,7 +847,7 @@ console.log(
 
 if (DATA_OUT) {
   const shopSigns = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_shop_signs.json'), 'utf8'));
-  const gameplay = buildGameplayData(DATA, roads, O, W, shopSigns);
+  const gameplay = buildGameplayData(DATA, roads, O, W, shopSigns, p => OWN_TREES.some(r => inPoly(p, r, [])));
   fs.mkdirSync(path.dirname(DATA_OUT), { recursive: true });
   fs.writeFileSync(DATA_OUT, JSON.stringify(gameplay) + '\n');
   console.log(

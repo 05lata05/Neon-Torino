@@ -80,6 +80,8 @@ PAINT = {
     'Rubber_Play': ('#8a3f33', 0.92, 0.0, 0.35, 0.6),
     'Hard_Court_Blue': ('#4f9cc9', 0.75, 0.0, 0.18, 0.35),
     'Hard_Court_Grey': ('#565a66', 0.75, 0.0, 0.18, 0.35),
+    'Hard_Court_Green': ('#2f7a4f', 0.75, 0.0, 0.18, 0.35),
+    'Hard_Court_Orange': ('#d9702c', 0.75, 0.0, 0.18, 0.35),
     'Windscreen_Green': ('#1f5b40', 0.9, 0.0, 0.3, 0.6),
     'Paint_Sky': ('#8fd0dc', 0.4, 0.0, 0.12, 0.08),
     'Calibration_Body': ('#35618c', 0.4, 0.0, 0.0, 0.0),
@@ -233,6 +235,8 @@ def leaf_outline(kind):
         return np.stack([x + 0.05 * y, y + np.exp(-((t - np.pi) / 0.16) ** 2) * 0.30], 1)
     if kind == 'prunus':  # cherry plum: small plain oval
         return np.stack([0.5 * np.sin(t) * 0.60, -0.5 * np.cos(t)], 1)
+    if kind == 'salix':  # rosemary willow: a narrow blade
+        return np.stack([0.5 * np.sin(t) * 0.17, -0.5 * np.cos(t)], 1)
     if kind == 'quercus':  # English oak: long, narrow at the stem, round lobes
         y = -np.cos(t)
         w = (0.20 + 0.12 * y) * (1 + 0.32 * np.cos(y * 11)) * np.abs(np.sin(t)) ** 0.7 * 1.25
@@ -251,7 +255,7 @@ def leaf_outline(kind):
     return np.stack([r * np.sin(t), -r * np.cos(t)], 1)
 
 
-LEAF_SIZE = {'tilia': 1.0, 'celtis': 1.15, 'prunus': 0.95, 'quercus': 1.25, 'aesculus': 2.0, 'acer': 1.35}
+LEAF_SIZE = {'tilia': 1.0, 'celtis': 1.15, 'prunus': 0.95, 'quercus': 1.25, 'aesculus': 2.0, 'salix': 1.7, 'acer': 1.35}
 
 
 def leaves(name, kind, colour, count, seed):
@@ -931,6 +935,7 @@ SPECIAL = {
     'Turf_Sport': (turf, 2.0),
     'Water_Pool': (lambda: water('Water_Pool', '#45b6cf', 111), 5.0),
     'Water_Deep': (lambda: water('Water_Deep', '#1b84b4', 121), 5.0),
+    'Water_Pond': (lambda: water('Water_Pond', '#2c4f43', 133), 5.0),
     'Polycarbonate': (polycarbonate, 1.0),
     'Chain_Link': (chain_link, 0.42),
     'Leaves_Fagus': (beech, 1.0),
@@ -949,6 +954,7 @@ SPECIAL = {
     'Leaves_Aesculus': (lambda: leaves('Leaves_Aesculus', 'aesculus', '#45692a', 130, 24), 1.0),
     'Leaves_Quercus': (lambda: leaves('Leaves_Quercus', 'quercus', '#4b6a2e', 300, 25), 1.0),
     'Leaves_Prunus': (lambda: leaves('Leaves_Prunus', 'prunus', '#57262f', 330, 26), 1.0),
+    'Leaves_Salix': (lambda: leaves('Leaves_Salix', 'salix', '#76875a', 420, 27), 1.0),
     'Bark_Celtis': (lambda: bark('Bark_Celtis', '#8b8983', 31), 1.0),
     'Bark_Prunus': (lambda: bark('Bark_Prunus', '#5b4038', 34), 1.0),
     'Stop_Sign': (lambda: sign('Stop_Sign'), 1.2),

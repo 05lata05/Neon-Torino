@@ -34,11 +34,11 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Leaves_Cedrus` | flat spray of cedar needles (cut by alpha) | cedars (A7) | model |
 | `M_Clay_Court` | red clay with the marks of the drag net | tennis courts (A7) | model |
 | `M_Turf_Sport` | artificial grass | pitches, padel (A7) | model |
-| `M_Hard_Court_Blue`, `M_Hard_Court_Grey` | acrylic court, plain colours | indoor courts (A7) | model |
+| `M_Hard_Court_Blue`, `M_Hard_Court_Grey`, `M_Hard_Court_Green`, `M_Hard_Court_Orange` | acrylic court, plain colours | indoor courts (A7) | model |
 | `M_Steel_Embossed` | stainless steel sheets pressed in relief, a joint every metre | Inalpi Arena (A7) | model |
 | `M_Mosaic_Marble`, `M_Stone_Rubble`, `M_Plywood_Orange`, `M_Paint_Green`, `M_Glass_Bronze` | mosaic floor of 1886, rough stone between brick piers, seats of the lecture rooms, green paint, printed glass | School of Management (A7) | model |
 | `M_Seat_Grey`, `M_Metal_Bronze`, `M_Floor_Resin`, `M_Panel_Dark` | plastic seat, bronze-coloured metal, polished floor, dark wall panel | Inalpi Arena (A7) | model |
-| `M_Water_Pool`, `M_Water_Deep` | pool water seen from above, opaque: colour of the bottom, net of light, waves | pool (A7) | model |
+| `M_Water_Pool`, `M_Water_Deep`, `M_Water_Pond` (dark green) | water seen from above, opaque: colour of the bottom, net of light, waves | pool (A7) | model |
 | `M_Polycarbonate` | translucent multiwall sheet (masked set: light passes, nothing is cut) | indoor courts, canopy, air dome (A7) | model |
 | `M_Chain_Link` | green wire mesh (cut by alpha) | court fences, nets (A7) | model |
 | `M_Windscreen_Green`, `M_Paint_Sky` | plain colours: windscreen cloth, light blue paint | courts, pool (A7) | model |
@@ -49,7 +49,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Grass_Park`, `M_Gravel_Park` | park lawn, park paths | `Grass`, `Path` | model |
 | `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | model |
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
-| `M_Bark_Celtis`, `M_Bark_Prunus`, `M_Leaves_Celtis`, `M_Leaves_Acer`, `M_Leaves_Acer_Red`, `M_Leaves_Aesculus`, `M_Leaves_Quercus`, `M_Leaves_Prunus` | smooth grey bark, red-brown bark with rings, leaf cards cut by alpha | trees of `build_trees_turin.py` | model |
+| `M_Bark_Celtis`, `M_Bark_Prunus`, `M_Leaves_Celtis`, `M_Leaves_Acer`, `M_Leaves_Acer_Red`, `M_Leaves_Aesculus`, `M_Leaves_Quercus`, `M_Leaves_Prunus`, `M_Leaves_Salix` | smooth grey bark, red-brown bark with rings, leaf cards cut by alpha | trees of `build_trees_turin.py` and `build_trees_armi.py` | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Maroon`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin` | glass, tyres, lamps lit and off, people |
@@ -76,6 +76,9 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `SM_Tree_Cedrus_A` (cedar) | ~17 tall, 12 wide | base of the trunk | 20k | S | model | 6 |
 | `SM_Tree_Fagus_A` (copper beech) | ~15 tall, 10 wide | base of the trunk | 20k | S | model | 28 |
 | `SM_Tree_Populus_A` (Lombardy poplar) | ~20 tall, 5 wide | base of the trunk | 20k | S | model | 10 |
+| `SM_Tree_Salix_A` (rosemary willow) | ~6 tall and wide | base of the trunk | 20k | S | model | 24, round the pond of Piazza d'Armi |
+| `SM_Tree_Acer_Japan_A` (Japanese maple, red) | ~3.5 tall | base of the trunk | 20k | S | model | 21, Piazza d'Armi |
+| `SM_Reeds` (bulrush, sedge, yellow iris; no collision) | ~1.7 wide, 2 tall | base centre | 4k | S | model | 203, edge of the pond |
 | `SM_Hedge_Park` (evergreen bush, in rows it is a hedge) | 2.0 long, 1.1 deep, 2.0 tall | base centre / long side | 6k | S | model | 9 |
 | `SM_Lamp_Turin_A` | pole 7.0, arm 1.3 towards front | base of the pole / arm side | 3k | S | model | 34 |
 | `SM_Bench_Turin` | 1.8 long, 0.5 deep, seat 0.45 high | centre of the base / seat side | 2k | M | model | 256 |
@@ -169,6 +172,11 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Palazzo_Nuoto` (swimming palace of 2011 to walk into: canopy, hall, 50 m pool, stand, outside stairs) | OSM outline; photographs of 2019 | 140k | M | model |
 | `SM_SME` (School of Management and Economics, the Poveri Vecchi palace: outside of the closed blocks, central pavilion, chimney, railing) | OSM outlines; drawings of 1883, photos | 190k | M | model |
 | `SM_SME_Wing` (hall, corridor of busts, great stairs, north wing on seven floors with its rooms, glass block with the Jona room) | drawings of 1883, list of rooms of the university, photos | 190k | L | model |
+| `SM_Armi_Park` (Piazza d'Armi: lawns, paths, the three pools) | OSM, aerial photos; study in `refs/Piazza_Armi/` | 60k | S | model |
+| `SM_Armi_Pond` (pond to wade in, broken wooden fence, hide for watching birds) | OSM outline, city council papers | 60k | S | model |
+| `SM_Armi_Sport` (military sports ground, open in the game: track, pitches, riding field and hall, 15 buildings to walk into) | OSM, aerial photos | 260k | M | model |
+| `SM_Armi_Play` (playgrounds, rides, bowls, dog areas, cat colony, kiosks, the monument, "Punti di vista") | OSM, photos | 160k | M | model |
+| `SM_Armi_Basket` (basketball court repainted in 2021; its own pivot) | OSM, a photo | 30k | M | model |
 | `SM_SME_Polo` (Nuovo Polo Didattico: green roof, ramps, galleries, cistern, rooms on three floors down to 7.4 m) | OSM outline, list of rooms, photos | 120k | L | model |
 | `SM_SME_Seats` (seats, desks, tables, books, signs of the rooms; no collision: the other meshes have it) | seats per room of the university | 260k | S | model |
 
@@ -178,10 +186,10 @@ of points when it stands for several buildings): the exporter gives
 that building a mesh of its own, called as `hides`. If it goes below the street, `opening` is the outline cut out of the
 ground (`openFront`, the two ends of a wall of the export: its ground floor is left open, for a shop one walks into; the pitch or pool of the map that lies in an opening goes too): inside it the model must have its own floor, with `UCX_` shapes (`collide_hull` in `nt_art.py` for ramps and stairs).
 `replacesLandmarks` does the same for the shapes under `L` in `data/torino.json` (ids: `rignon`, `villaAmoretti`...). The four models of
-Parco Rignon share pivot and front, and so do the four of the School of Management.
+Parco Rignon share pivot and front, and so do the four of the School of Management and the first four of Piazza d'Armi.
 Trees, benches, bins, lamps and hedges of a place are not in its mesh: its script lists them under `props` in the same
 file and `python tools/street_scene.py --layout` puts them in the game. A fifth number is the height above or below the
-street (cars in the garage); `lights` are lamps that really light covered places, `keepClear` spots without parked cars.
+street (cars in the garage); `ownTrees`: the trees of the map inside `instead` are left to the script too; `lights` are lamps that really light covered places, `keepClear` spots without parked cars.
 
 ## Vehicles and people (A6)
 

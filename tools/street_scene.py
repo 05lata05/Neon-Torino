@@ -55,7 +55,9 @@ TREES = {  # genus: models
 CITY_TREES = {'Platanus': 30.0, 'Tilia': 19.35, 'Celtis': 10.59, 'Acer': 10.36, 'Aesculus': 6.11, 'Prunus': 4.08}  # % of Turin's
 STREET_TREES = {  # street: species, and the one between the two carriageways if another
     'Corso Orbassano': ('Tilia', None), 'Corso Sebastopoli': ('Celtis', None), 'Corso Siracusa': ('Platanus', None),
-    'Corso Cosenza': ('Acer red', 'Quercus'), 'Via Bernardo De Canal': ('Celtis', None), 'Corso Unione Sovietica': ('Platanus', None)}
+    'Corso Cosenza': ('Acer red', 'Quercus'), 'Via Bernardo De Canal': ('Celtis', None), 'Corso Unione Sovietica': ('Platanus', None),
+    # round Piazza d'Armi (page of the City on the park)
+    'Corso Monte Lungo': ('Platanus', None), 'Corso Galileo Ferraris': ('Platanus', None), 'Corso Quattro Novembre': ('Platanus', None)}
 
 
 def car_shares():

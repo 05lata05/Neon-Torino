@@ -56,3 +56,22 @@ downloaded: with it every tree could have its real species.
 
 Still missing, for whoever walks in Santa Rita with a phone: a bench, a toret, a lamp of a side street, a GTT bus, shop
 fronts, all with something of known size next to them.
+
+## Piazza d'Armi (parco Cavalieri di Vittorio Veneto)
+
+The study, with what is known and what is missing: [Piazza_Armi/STUDY.md](Piazza_Armi/STUDY.md). Everything was looked at, nothing copied.
+
+- Map: OpenStreetMap (ODbL), 27 December 2026. Aerial photos: Regione Piemonte 2010, Geoportale Nazionale 2012.
+- City of Turin: https://www.comune.torino.it/vivere-comune/luoghi/parco-cavalieri-vittorio-veneto and the older page
+  http://www.comune.torino.it/verdepubblico/patrimonioverde/parchi-giardini/piazzadarmi/piazzadarmi.shtml (web.archive.org)
+- Pond and its plants: https://servizi.comune.torino.it/consiglio/prg/documenti1/atti/testi/2017_01591.pdf ,
+  https://decentramento.comune.torino.it/circoscrizione2/media/885/download
+- Planned works: https://infrato.it/wp-content/uploads/2024/06/Guida-Informativa-Laboratorio-CoDesign_FUORI-Torino_Piazza-dArmi.pdf
+- History: https://it.wikipedia.org/wiki/Piazza_d'armi_(Torino) ,
+  https://torinostoria.com/quanti-ricordano-leliporto-di-piazza-darmi-volavamo-a-milano-in-50-minuti/
+- Photos on Wikimedia Commons: Piazzadarmi1.jpg (CC BY-SA 3.0), Piazza d'Armi visioni.jpg, Tony Cragg, Punti di vista.jpg,
+  Cartello donazione aceri Suzuki.jpg (CC0), Torino 06-2012 - panoramio (23).jpg
+- Basketball court of 2021: https://sport.sky.it/basket/2021/11/11/playground-nba-torino-intesa-san-paolo
+- Monument: https://www.open.online/2021/08/21/torino-distrutto-monumento-caduti-nassiriya/ ,
+  https://finestresullarte.info/en/news/turin-nassiriya-war-memorial-vandalized
+- Maples: https://www.italpress.com/?p=436006

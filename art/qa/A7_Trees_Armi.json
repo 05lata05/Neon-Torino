@@ -1,0 +1,48 @@
+[
+  {
+    "asset": "SM_Tree_Salix_A",
+    "triangles": 9098,
+    "size_blender_m": [
+      6.738,
+      6.338,
+      6.581
+    ],
+    "bottom_m": -0.151,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Salix"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Acer_Japan_A",
+    "triangles": 6298,
+    "size_blender_m": [
+      3.481,
+      3.567,
+      3.808
+    ],
+    "bottom_m": -0.15,
+    "materials": [
+      "M_Bark_Prunus",
+      "M_Leaves_Acer_Red"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Reeds",
+    "triangles": 2948,
+    "size_blender_m": [
+      2.862,
+      2.881,
+      2.025
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Grass_Park",
+      "M_Bark_Prunus",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 0
+  }
+]

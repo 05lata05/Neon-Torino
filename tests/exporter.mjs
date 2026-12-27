@@ -269,9 +269,24 @@ try {
   assert.deepEqual(data.busStops, expectedStops(map.BS));
   const expectedFurniture = rows =>
     rows.map(([osmNodeId, x, y, genus]) => ({ osmNodeId, position: local([x, y]), ...(genus ? { genus } : {}) }));
+  const places = JSON.parse(readFileSync(path.join(root, 'art/placements.json'), 'utf8')).props;
+  const ownTrees = Object.values(places)
+    .filter(p => p.ownTrees)
+    .map(p => p.instead);
+  const inRing = ([x, y], ring) =>
+    ring.reduce((hit, [x1, y1], i) => {
+      const [x0, y0] = ring.at(i - 1);
+      return y0 > y !== y1 > y && x < ((x1 - x0) * (y - y0)) / (y1 - y0) + x0 ? !hit : hit;
+    }, false);
+  assert.ok(
+    map.SF.trees.some(([, x, y]) => ownTrees.some(r => inRing(local([x, y]), r))),
+    'ownTrees covers no tree',
+  );
   for (const kind of ['trees', 'streetLamps', 'benches', 'wasteBins']) {
     assert.ok(map.SF[kind].length > 0, 'Missing mapped ' + kind);
-    assert.deepEqual(data.streetFurniture[kind], expectedFurniture(map.SF[kind]));
+    // a place with `ownTrees` in art/placements.json lists the map's trees itself: they are not planted twice
+    const mapped = expectedFurniture(map.SF[kind]).filter(t => kind !== 'trees' || !ownTrees.some(r => inRing(t.position, r)));
+    assert.deepEqual(data.streetFurniture[kind], mapped);
   }
   const signs = JSON.parse(readFileSync(path.join(root, 'data/santa_rita_shop_signs.json'), 'utf8'));
   assert.ok(signs.length > 0, 'Missing shop and venue data');
@@ -340,7 +355,13 @@ try {
       );
     }
     if (l.opening) {
-      const middle = [0, 1].map(k => l.opening.reduce((sum, p) => sum + p[k], 0) / l.opening.length);
+      // the middle of the widest corner that lies inside: a bent pond does not hold its own centre
+      const cross = ([a, b, c]) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+      const corners = l.opening.map((_, i) => [0, 1, 2].map(k => l.opening[(i + k) % l.opening.length]));
+      const middle = corners
+        .map(t => ({ size: cross(t), at: [0, 1].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3) }))
+        .filter(t => inRing(t.at, l.opening))
+        .sort((a, b) => b.size - a.size)[0].at;
       const at = l.replaces && !Array.isArray(l.replaces[0]) ? l.replaces : middle;
       assert.ok(!covered(n => n === 'Ground' || n.startsWith('Areas') || n.startsWith('Landmarks'), at), name + ': the ground is not open');
     }

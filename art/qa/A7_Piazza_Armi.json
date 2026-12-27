@@ -1,0 +1,148 @@
+[
+  {
+    "asset": "SM_Armi_Park",
+    "triangles": 5748,
+    "size_blender_m": [
+      657.221,
+      809.7,
+      0.41
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Grass_Park",
+      "M_Gravel_Park",
+      "M_Ground_Planes",
+      "M_Paving_Blocks",
+      "M_Asphalt_Sidewalk",
+      "M_Stone_Light",
+      "M_Water_Pond",
+      "M_Metal_Grey",
+      "M_Luserna_Stone"
+    ],
+    "collision_boxes": 111
+  },
+  {
+    "asset": "SM_Armi_Pond",
+    "triangles": 13802,
+    "size_blender_m": [
+      51.969,
+      83.98,
+      3.76
+    ],
+    "bottom_m": -0.9,
+    "materials": [
+      "M_Ground_Planes",
+      "M_Water_Pond",
+      "M_Wood_Bench",
+      "M_Plaster_Cream",
+      "M_Luserna_Stone",
+      "M_Paint_White",
+      "M_Roof_Flat",
+      "M_Metal_DarkGreen",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 324
+  },
+  {
+    "asset": "SM_Armi_Sport",
+    "triangles": 55714,
+    "size_blender_m": [
+      494.371,
+      490.107,
+      10.042
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Clay_Court",
+      "M_Road_Paint_White",
+      "M_Grass_Park",
+      "M_Paint_White",
+      "M_Cloth_Beige",
+      "M_Paint_Red",
+      "M_Paint_Blue",
+      "M_Turf_Sport",
+      "M_Metal_DarkGreen",
+      "M_Chain_Link",
+      "M_GTT_Yellow",
+      "M_Paint_Teal",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_White",
+      "M_Brick_Turin",
+      "M_Plaster_Cream",
+      "M_Luserna_Stone",
+      "M_Gravel_Park",
+      "M_Plaster_White",
+      "M_Wood_Bench",
+      "M_RoofTiles_Coppi",
+      "M_Floor_Resin",
+      "M_Concrete_Stadium",
+      "M_Roof_Flat",
+      "M_Plaster_Yellow",
+      "M_Stone_Light",
+      "M_Display",
+      "M_Ground_Planes",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 455
+  },
+  {
+    "asset": "SM_Armi_Play",
+    "triangles": 36315,
+    "size_blender_m": [
+      619.934,
+      732.141,
+      12.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Hard_Court_Blue",
+      "M_Rubber_Play",
+      "M_Concrete_Stadium",
+      "M_Paint_Blue",
+      "M_Wood_Bench",
+      "M_Paint_Teal",
+      "M_Paint_Red",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_White",
+      "M_Light_Amber",
+      "M_Paint_Black",
+      "M_Paint_Silver",
+      "M_Gravel_Park",
+      "M_Cloth_Beige",
+      "M_Metal_Bronze",
+      "M_Metal_DarkGreen",
+      "M_Chain_Link",
+      "M_Stone_Light",
+      "M_Luserna_Stone",
+      "M_Paint_Green",
+      "M_Roof_Flat"
+    ],
+    "collision_boxes": 141
+  },
+  {
+    "asset": "SM_Armi_Basket",
+    "triangles": 11706,
+    "size_blender_m": [
+      40.756,
+      21.443,
+      8.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Hard_Court_Orange",
+      "M_Road_Paint_White",
+      "M_Metal_Grey",
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Paint_Red",
+      "M_Metal_DarkGreen",
+      "M_Light_White",
+      "M_Hard_Court_Green"
+    ],
+    "collision_boxes": 14
+  }
+]
