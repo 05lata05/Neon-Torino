@@ -198,7 +198,7 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
         function of date, hour and person, so each day differs, the year repeats and nothing has to be saved (~1)
   - [x] People with a role and a typical day: to work, to school, by bicycle, with the dog, with a pram, running, eating at a bar; only those
         near the player are simulated, the diary tells where the others are (~1)
-  - [x] Events: Sunday matches at the stadium, the market of Santa Rita set up in the morning, football and runners in piazza d'Armi (~1)
+  - [x] Events: Sunday matches at the stadium, the market of Santa Rita set up in the morning, football and runners in piazza d'Armi, fireworks at New Year and Saint John (`City/Fireworks`) (~1)
   - [x] Characters (shy, chatty, quarrelsome, kind…) and talking to people: greet, ask the way, joke, provoke; the answer depends on
         character, role, hour and on what the player did before (~1)
 - [ ] The diary, next steps: people who keep their place in the day (home, office, school), queues in the shops, the same faces met again (~2)

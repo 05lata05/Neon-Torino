@@ -6,6 +6,7 @@
 #include "FacadeKit.h"
 #include "ShopInteriors.h"
 #include "CityEvents.h"
+#include "Fireworks.h"
 #include "StreetScene.h"
 #include "CityPeople.h"
 #include "CityWeather.h"
@@ -71,6 +72,7 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		InWorld.SpawnActor<AWeaponry>(AWeaponry::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACityActivities>(ACityActivities::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACityEvents>(ACityEvents::StaticClass(), FTransform::Identity);
+		InWorld.SpawnActor<AFireworks>(AFireworks::StaticClass(), FTransform::Identity);
 	}
 	if (!TActorIterator<AStreetScene>(&InWorld))
 	{
