@@ -159,8 +159,8 @@ Goal: a reason to drive around and a district to conquer.
   - [x] C++ (`Player/OnFootPlayer`, `Player/CarSkin`): E gets out, walk, run, jump, E takes any parked or slow car, which keeps its model and colour (~1)
   - [ ] Try it in Unreal and fix it (local) (~0.5)
   - [x] Health on foot (`Player/OnFootPlayer`): blows from cars and long falls hurt, a kebab and time heal, who faints wakes up in front of the Santuario with a bill (invented) (needs review) (~0.5)
-  - [ ] Armour, together with the weapons (local) (~0.2)
-- [ ] Punches, weapons, gun shop (local) (~2)
+  - [x] Armour: a vest from the gun shop takes four fifths of every shot (`Player/OnFootPlayer`)
+- [x] Punches, weapons, gun shop (`Player/Weaponry`, `art/tools/build_weapons.py`): fists, bat, pistol, shotgun; people run away, cars stop, the police shoot back from three stars; no weapons indoors or in the real places (needs review) (~2)
 - [ ] Hospital and police station, rival gangs and racket (local) (~2)
 
 ## U6 · Iconic Turin

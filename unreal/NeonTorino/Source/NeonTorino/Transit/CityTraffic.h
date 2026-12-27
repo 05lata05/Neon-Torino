@@ -54,6 +54,7 @@ struct FTrafficCar
 	float Clear = 1e9f;      // free distance ahead found by the last sweep
 	float NextSweep = 0.f;   // world time of the next one
 	float Stuck = 0.f;       // seconds standing still
+	float Strength = 100.f;  // what is left before it stops for good (Player/Weaponry)
 	float WreckedAt = -1.f;  // world time of the crash, -1: driving
 	FVector2D P = FVector2D::ZeroVector, Dir = FVector2D(1, 0);
 };
@@ -99,8 +100,13 @@ public:
 	bool GetNearestPolice(const FVector& From, FVector& Out) const;
 
 	// something the player did: raises the wanted level to at least Level, or by one when it is already there
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
 	void AddHeat(int32 Level);
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
 	int32 GetWanted() const { return Wanted; }
+
+	// a blow or a shot: Dent in m/s as for a crash, Damage out of 100. False: it is not one of the cars
+	bool Strike(UPrimitiveComponent* Which, const FVector& At, const FVector& Push, float Dent, float Damage);
 
 	void Forget() { Wanted = 0; } // the police give up
 	// what the last arrest cost, shown by the HUD for a few seconds; 0: nothing to show
@@ -198,6 +204,7 @@ private:
 	float SweepAhead(const FTrafficCar& Car) const;
 	void Pose(FTrafficCar& Car, float Dt);
 	void Release(int32 Index);
+	void Wreck(int32 Index, const FVector& Velocity); // no longer drives, only a body
 
 	UFUNCTION()
 	void OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);

@@ -22,6 +22,7 @@
 #include "NeonTorinoPawn.h"
 #include "OnFootPlayer.h"
 #include "Transit/CityTraffic.h"
+#include "Weaponry.h"
 
 void AStreetHud::BeginPlay()
 {
@@ -234,6 +235,20 @@ void AStreetHud::DrawHUD()
 				DrawRect(ACarGarage::Colour(), C.X + D.X - 5.f * Scale, C.Y + D.Y - 5.f * Scale, 10.f * Scale, 10.f * Scale);
 			}
 		}
+		if (!Weapons)
+		{
+			if (TActorIterator<AWeaponry> It(GetWorld()); It)
+			{
+				Weapons = *It;
+			}
+		}
+		if (Weapons)
+		{
+			if (const FVector2D D = OnMap(FVector2D(Weapons->GetShop())); FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) < R - 6.f * Scale)
+			{
+				DrawRect(AWeaponry::Colour(), C.X + D.X - 5.f * Scale, C.Y + D.Y - 5.f * Scale, 10.f * Scale, 10.f * Scale);
+			}
+		}
 		if (IsValid(Deliveries->GetRivals()))
 		{
 			for (const FRaceRival& Car : Deliveries->GetRivals()->GetAll())
@@ -377,6 +392,19 @@ void AStreetHud::DrawHUD()
 				DrawRect(FLinearColor::White, X0 + Wide * Mark - 3.f * Scale, Y0 - 8.f * Scale, 6.f * Scale, High + 16.f * Scale);
 			}
 		}
+		if (Weapons && Weapons->IsHere())
+		{
+			TArray<FString> Offers;
+			Weapons->GetOffers(bItalian, Offers);
+			for (const FString& Offer : Offers)
+			{
+				Say(Offer, FLinearColor(1.f, 0.62f, 0.35f));
+			}
+		}
+		if (Weapons && Weapons->IsForbidden())
+		{
+			Say(bItalian ? TEXT("Qui le armi restano in tasca") : TEXT("Here weapons stay in the pocket"), FLinearColor(1.f, 0.85f, 0.35f));
+		}
 		if (Garage && Garage->IsHere())
 		{
 			const TArray<FGarageCar>& Cars = Garage->GetCars();
@@ -449,6 +477,34 @@ void AStreetHud::DrawHUD()
 		const float Health = Person->GetHealth() / 100.f;
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), C.X - R, C.Y + R + 6.f * Scale, 2 * R, 7.f * Scale);
 		DrawRect(FMath::Lerp(FLinearColor(0.95f, 0.15f, 0.1f), FLinearColor(0.35f, 0.85f, 0.35f), Health), C.X - R, C.Y + R + 6.f * Scale, 2 * R * Health, 7.f * Scale);
+		const ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(PlayerOwner);
+		if (Mind && Mind->Armour > 0.f)
+		{
+			DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), C.X - R, C.Y + R + 15.f * Scale, 2 * R, 7.f * Scale);
+			DrawRect(FLinearColor(0.35f, 0.65f, 1.f), C.X - R, C.Y + R + 15.f * Scale, 2 * R * Mind->Armour / 100.f, 7.f * Scale);
+		}
+		if (Weapons && !Person->HasFainted())
+		{
+			// what is in the hand, bottom right; a cross to aim with
+			const FString Held = Weapons->GetName(bItalian);
+			float Wide = 0.f, High = 0.f;
+			GetTextSize(Held, Wide, High, Font, 1.7f * Scale);
+			const float Edge = Canvas->ClipX - 40.f * Scale, Base = Canvas->ClipY - 60.f * Scale;
+			Write(Held, FLinearColor(1.f, 1.f, 1.f, 0.85f), Edge - Wide, Base - High, Font, 1.7f * Scale);
+			if (Weapons->IsGun())
+			{
+				const FString Left = FString::FromInt(Weapons->GetAmmo());
+				UFont* const Large = GEngine->GetLargeFont();
+				GetTextSize(Left, Wide, High, Large, 2.6f * Scale);
+				Write(Left, Weapons->GetAmmo() > 0 ? FLinearColor::White : FLinearColor(1.f, 0.35f, 0.3f), Edge - Wide, Base - 40.f * Scale - High, Large, 2.6f * Scale);
+				const float X = Canvas->ClipX * 0.5f, Y = Canvas->ClipY * 0.5f, Gap = (Weapons->IsAiming() ? 6.f : 14.f) * Scale, Long = 10.f * Scale, Thin = 2.f * Scale;
+				const FLinearColor White(1.f, 1.f, 1.f, 0.85f);
+				DrawRect(White, X - Gap - Long, Y - Thin / 2, Long, Thin);
+				DrawRect(White, X + Gap, Y - Thin / 2, Long, Thin);
+				DrawRect(White, X - Thin / 2, Y - Gap - Long, Thin, Long);
+				DrawRect(White, X - Thin / 2, Y + Gap, Thin, Long);
+			}
+		}
 		if (Person->HasFainted())
 		{
 			Write(bItalian ? TEXT("Sei svenuto") : TEXT("You fainted"), FLinearColor(1.f, 0.35f, 0.3f), Canvas->ClipX * 0.5f - 110.f * Scale, Canvas->ClipY * 0.4f, Font, 2.6f * Scale);
@@ -512,7 +568,7 @@ void AStreetHud::DrawHUD()
 
 	const bool bOnFoot = Pawn->IsA(AOnFootPlayer::StaticClass());
 	const FString Hint = bOnFoot
-		? (bItalian ? TEXT("E: sali sull'auto vicina   Maiusc: corri   Spazio: salta") : TEXT("E: take the nearest car   Shift: run   Space: jump"))
+		? (bItalian ? TEXT("E: sali sull'auto vicina   Maiusc: corri   Mouse: colpisci, mira   Q: arma") : TEXT("E: take the nearest car   Shift: run   Mouse: strike, aim   Q: weapon"))
 		: (bItalian ? TEXT("E: scendi (da fermo)   Mouse: guarda   C: telecamera   X: dietro") : TEXT("E: get out (when stopped)   Mouse: look   C: camera   X: behind"));
 	Write(bItalian ? TEXT("Esc: menu   T: un'ora avanti   P: pioggia   R: radio   V: suono") : TEXT("Esc: menu   T: one hour later   P: rain   R: radio   V: sound"), FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 88.f * Scale, Font, 1.0f * Scale);
 	Write(Hint, FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 64.f * Scale, Font, 1.0f * Scale);

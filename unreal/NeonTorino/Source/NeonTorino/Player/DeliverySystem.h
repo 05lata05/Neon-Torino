@@ -76,6 +76,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	// a fine: never below zero
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Jobs")
 	void Pay(int32 Euros);
 	void Earn(int32 Euros);
 	// caught by the police: the fine, and the end of a heist
@@ -91,6 +92,7 @@ public:
 	float GetTimeLeft() const { return TimeLeft; }
 	float GetTime() const { return Time; }
 	int32 GetReward() const { return Reward; }
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Jobs")
 	int32 GetMoney() const { return Money; }
 	int32 GetGate() const { return Gate; }
 	int32 GetNumGates() const { return Gates.Num(); }

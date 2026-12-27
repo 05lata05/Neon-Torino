@@ -68,7 +68,7 @@ void AOnFootPlayer::Heal(float Points)
 	}
 }
 
-void AOnFootPlayer::Harm(float Points, FVector Push)
+void AOnFootPlayer::Harm(float Points, FVector Push, bool bShot)
 {
 	APlayerController* Keys = Cast<APlayerController>(GetController());
 	if (!Keys || HasFainted() || Points <= 0.f)
@@ -76,8 +76,17 @@ void AOnFootPlayer::Harm(float Points, FVector Push)
 		return;
 	}
 	SinceHarm = 0.f;
+	if (ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(Keys); bShot && Mind)
+	{
+		const float Taken = FMath::Min(Mind->Armour, Points * 0.8f);
+		Mind->Armour -= Taken;
+		Points -= Taken;
+	}
 	Heal(-Points);
-	LaunchCharacter(Push, true, true);
+	if (!Push.IsNearlyZero())
+	{
+		LaunchCharacter(Push, true, true);
+	}
 	if (Keys->PlayerCameraManager)
 	{
 		Keys->PlayerCameraManager->StartCameraFade(FMath::Clamp(Points / 60.f, 0.25f, 0.7f), 0.f, 0.7f, FLinearColor(0.5f, 0.f, 0.f));
@@ -158,6 +167,7 @@ void AOnFootPlayer::WakeUp()
 	{
 		Mind->SetControlRotation(FRotator(-5.f, 70.f, 0.f));
 		Mind->AwakeFor = 7.f;
+		Mind->Armour = 0.f;
 		if (Mind->PlayerCameraManager)
 		{
 			Mind->PlayerCameraManager->StartCameraFade(1.f, 0.f, 1.5f, FLinearColor::Black);
@@ -205,15 +215,33 @@ void AOnFootPlayer::Tick(float DeltaSeconds)
 		const FRotator Look(0.f, Keys->GetControlRotation().Yaw, 0.f);
 		AddMovementInput(Look.Vector(), Axis(EKeys::W, EKeys::S));
 		AddMovementInput(FRotator(0.f, Look.Yaw + 90.f, 0.f).Vector(), Axis(EKeys::D, EKeys::A));
-		GetCharacterMovement()->MaxWalkSpeed = Keys->IsInputKeyDown(EKeys::LeftShift) ? RunSpeed * (Energy > 0.f ? 1.35f : 1.f) : WalkSpeed;
+		GetCharacterMovement()->MaxWalkSpeed = Keys->IsInputKeyDown(EKeys::LeftShift) && !bAim ? RunSpeed * (Energy > 0.f ? 1.35f : 1.f) : WalkSpeed;
 		Energy = FMath::Max(0.f, Energy - DeltaSeconds);
 		if (Keys->WasInputKeyJustPressed(EKeys::SpaceBar))
 		{
 			Jump();
 		}
 	}
+	// hands: close camera, the body turned where one looks
+	FaceFor = FMath::Max(0.f, FaceFor - DeltaSeconds);
+	const bool bFace = bAim || FaceFor > 0.f;
+	GetCharacterMovement()->bOrientRotationToMovement = !bFace;
+	if (bFace)
+	{
+		SetActorRotation(FMath::RInterpTo(GetActorRotation(), FRotator(0.f, GetControlRotation().Yaw, 0.f), DeltaSeconds, 18.f));
+	}
+	Arm->TargetArmLength = FMath::FInterpTo(Arm->TargetArmLength, bAim ? 170.f : 360.f, DeltaSeconds, 9.f);
+	Arm->SocketOffset = FMath::VInterpTo(Arm->SocketOffset, bAim ? FVector(0.f, 62.f, 62.f) : FVector(0.f, 45.f, 60.f), DeltaSeconds, 9.f);
+	Camera->SetFieldOfView(FMath::FInterpTo(Camera->FieldOfView, bAim ? 68.f : 90.f, DeltaSeconds, 9.f));
 	const float Speed = float(GetVelocity().Size2D());
 	Walked += Speed * DeltaSeconds * (Speed > 300.f ? 0.62f : 1.f); // longer steps when running
 	Amount = FMath::FInterpTo(Amount, Speed < 10.f ? 0.f : Speed > 300.f ? 1.6f : 1.f, DeltaSeconds, 10.f);
 	Body.Swing(Walked, Amount);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		if (bRaise[i])
+		{
+			Body.Hold(i == 0 ? FWalkingBody::RightArm : FWalkingBody::LeftArm, Raise[i]);
+		}
+	}
 }

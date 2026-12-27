@@ -595,6 +595,7 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 		Car.Clear = 1e9f;
 		Car.Stuck = 0.f;
 		Car.WreckedAt = -1.f;
+		Car.Strength = 100.f;
 		Car.P = P;
 		Car.Dir = Edges[E].Dir;
 		Car.Body->SetVisibility(true, true);
@@ -907,6 +908,44 @@ bool ACityTraffic::TakeCar(const FVector& At, float Reach, FTransform& OutPlace,
 	return true;
 }
 
+void ACityTraffic::Wreck(int32 Index, const FVector& Velocity)
+{
+	FTrafficCar& Car = Cars[Index];
+	Car.WreckedAt = float(GetWorld()->GetTimeSeconds());
+	Release(Index);
+	Car.Body->SetSimulatePhysics(true);
+	const float Mass = UCarSpecs::Of(Car.Model).Mass;
+	Car.Body->SetMassOverrideInKg(NAME_None, Mass > 0.f ? Mass : 1100.f); // 0: a model without a mass of its own
+	Car.Body->SetPhysicsLinearVelocity(Velocity);
+}
+
+bool ACityTraffic::Strike(UPrimitiveComponent* Which, const FVector& At, const FVector& Push, float Dent, float Damage)
+{
+	for (int32 i = 0; i < Cars.Num(); ++i)
+	{
+		FTrafficCar& Car = Cars[i];
+		if (Car.Body.Get() != Which)
+		{
+			continue;
+		}
+		UCarDents::Blow(Car.Body, At, Push, Dent);
+		if (Car.WreckedAt < 0.f)
+		{
+			Car.Strength -= Damage;
+			if (const int32 Level = Car.bPolice ? 2 : 1; Wanted < Level)
+			{
+				AddHeat(Level);
+			}
+			if (Car.Strength <= 0.f)
+			{
+				Wreck(i, FVector(Car.Dir.X, Car.Dir.Y, 0.f) * Car.Speed);
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
 void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
 	// only a real blow from a vehicle or another body wrecks the car: not the ground, not a light touch
@@ -938,16 +977,11 @@ void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActo
 			return;
 		}
 		UCarDents::Blow(Car.Body, Hit.ImpactPoint, Push, float(Push.Size()) * 0.005f); // each takes half of the blow
-		Car.WreckedAt = float(GetWorld()->GetTimeSeconds());
 		if (const APawn* Other = Cast<APawn>(OtherActor); Other && Other->IsPlayerControlled())
 		{
 			AddHeat(Car.bPolice ? 2 : 1);
 		}
-		Release(i);
-		Car.Body->SetSimulatePhysics(true);
-		const float Mass = UCarSpecs::Of(Car.Model).Mass;
-		Car.Body->SetMassOverrideInKg(NAME_None, Mass > 0.f ? Mass : 1100.f); // 0: a model without a mass of its own
-		Car.Body->SetPhysicsLinearVelocity(Mine);
+		Wreck(i, Mine);
 		return;
 	}
 }

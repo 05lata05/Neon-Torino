@@ -14,6 +14,7 @@
 #include "Player/CityActivities.h"
 #include "Player/PropertySystem.h"
 #include "Player/StuntRamps.h"
+#include "Player/Weaponry.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
@@ -59,6 +60,7 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		InWorld.SpawnActor<APropertySystem>(APropertySystem::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACarGarage>(ACarGarage::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<AStuntRamps>(AStuntRamps::StaticClass(), FTransform::Identity);
+		InWorld.SpawnActor<AWeaponry>(AWeaponry::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACityActivities>(ACityActivities::StaticClass(), FTransform::Identity);
 	}
 	if (!TActorIterator<AStreetScene>(&InWorld))

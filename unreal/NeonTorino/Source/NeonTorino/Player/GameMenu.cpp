@@ -1,6 +1,7 @@
 #include "GameMenu.h"
 
 #include "CarGarage.h"
+#include "Weaponry.h"
 #include "DeliverySystem.h"
 #include "City/CityAudio.h"
 #include "Engine/Engine.h"
@@ -228,6 +229,7 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 		{TEXT("Spazio|freno a mano, salta"), TEXT("Space|handbrake, jump")},
 		{TEXT("E|scendi, sali su un'auto"), TEXT("E|get out, take a car")},
 		{TEXT("F|fai qualcosa, sui cerchi verde acqua dentro i posti"), TEXT("F|do something, on the sea-green rings inside the places")},
+		{TEXT("Mouse sx  dx  Q|colpisci, mira, cambia arma (a piedi)"), TEXT("Mouse L  R  Q|strike, aim, next weapon (on foot)")},
 		{TEXT("Maiusc|corri"), TEXT("Shift|run")},
 		{TEXT("Mouse  C  X|guardati intorno, telecamera, dietro"), TEXT("Mouse  C  X|look around, camera, behind")},
 		{TEXT("R   V|radio, suono"), TEXT("R   V|radio, sound")},
@@ -238,8 +240,8 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 	{
 		FString Key, What;
 		FString(Lines[i][bIt ? 0 : 1]).Split(TEXT("|"), &Key, &What);
-		Hud->DrawText(Key, FLinearColor::White, Right, (416.f + 36.f * i) * K, Font, 1.4f * K);
-		Hud->DrawText(What, Pale, Right + 210.f * K, (416.f + 36.f * i) * K, Font, 1.4f * K);
+		Hud->DrawText(Key, FLinearColor::White, Right, (416.f + 33.f * i) * K, Font, 1.4f * K);
+		Hud->DrawText(What, Pale, Right + 210.f * K, (416.f + 33.f * i) * K, Font, 1.4f * K);
 	}
 	const TPair<FLinearColor, const TCHAR*> Jobs[] = {
 		{FLinearColor(1.f, 0.75f, 0.05f), bIt ? TEXT("giallo: un pacco da consegnare") : TEXT("yellow: a parcel to deliver")},
@@ -249,11 +251,12 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 		{FLinearColor(0.1f, 0.9f, 0.3f), bIt ? TEXT("verde: il meccanico, se l'auto \u00E8 rovinata") : TEXT("green: the mechanic, when the car is damaged")},
 		{FLinearColor(0.15f, 0.45f, 1.f), bIt ? TEXT("cerchio blu: attivit\u00E0 in vendita, B per comprare") : TEXT("blue ring: a business for sale, B to buy it")},
 		{ACarGarage::Colour(), bIt ? TEXT("cerchio verde: il garage, B e i tasti 1-6") : TEXT("green ring: the garage, B and keys 1-6")},
+		{AWeaponry::Colour(), bIt ? TEXT("cerchio arancione: l'armeria, a piedi, tasti 1-5") : TEXT("orange ring: the gun shop, on foot, keys 1-5")},
 	};
-	Hud->DrawText(bIt ? TEXT("Lavori: entra in un raggio di luce") : TEXT("Jobs: drive into a beam of light"), Blue, Right, 712.f * K, Font, 1.9f * K);
+	Hud->DrawText(bIt ? TEXT("Lavori: entra in un raggio di luce") : TEXT("Jobs: drive into a beam of light"), Blue, Right, 722.f * K, Font, 1.9f * K);
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Jobs); ++i)
 	{
-		const float Y = (768.f + 38.f * i) * K;
+		const float Y = (772.f + 35.f * i) * K;
 		Hud->DrawRect(Jobs[i].Key, Right, Y + 6.f * K, 18.f * K, 18.f * K);
 		Hud->DrawText(Jobs[i].Value, Pale, Right + 34.f * K, Y, Font, 1.4f * K);
 	}

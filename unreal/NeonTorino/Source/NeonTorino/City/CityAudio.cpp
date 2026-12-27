@@ -48,6 +48,16 @@ void ACityAudio::BeginPlay()
 	Synth->SetVolumeMultiplier(Volume);
 }
 
+void ACityAudio::Shot(float Loud)
+{
+	Synth->Sound.In.Shot = FMath::Clamp(Loud, 0.05f, 1.f);
+}
+
+void ACityAudio::Thump(float Loud)
+{
+	Synth->Sound.In.Bump = FMath::Clamp(Loud, 0.05f, 1.f);
+}
+
 void ACityAudio::NextRadio()
 {
 	Radio = (Radio + 1) % 3;

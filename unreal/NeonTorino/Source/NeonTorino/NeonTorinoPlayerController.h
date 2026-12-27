@@ -84,6 +84,8 @@ public:
 	const FGameMenu& GetMenu() const { return Menu; }
 
 	float Health = 100.f; // of the player: outlives the pawn (Player/OnFootPlayer)
+	UPROPERTY(BlueprintReadWrite, Category = "Neon Torino|On foot")
+	float Armour = 0.f;   // 0-100, the vest (Player/Weaponry)
 	float AwakeFor = 0.f; // seconds left to say where the player woke up
 
 private:

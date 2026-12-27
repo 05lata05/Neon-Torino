@@ -25,6 +25,7 @@ or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow
 | `build_tina_anselmi.py` | Giardino Tina Anselmi (A7) and the hedge; writes its trees and benches in `art/placements.json` |
 | `build_filadelfia.py` | Stadio Filadelfia (A7), grounds and stand; checks its ways on every run. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
 | `build_people.py` | passers-by |
+| `build_weapons.py` | what the player holds: bat, pistol, shotgun, vest (no real make) |
 | `build_vehicles.py` | cars and the GTT bus |
 | `build_cars_turin.py` | the seven cars most common in Turin, by class; `-- none`: only the files, `-- draft`: small pictures. How they drive is in `unreal/NeonTorino/Config/DefaultGame.ini`, `[/Script/NeonTorino.CarSpecs]` |
 | `build_facades.py` | the facade kit |

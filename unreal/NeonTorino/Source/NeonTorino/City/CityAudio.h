@@ -42,6 +42,8 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Sound")
 	float Volume = 0.8f;
 
+	void Shot(float Loud);  // 0..1, a gun (Player/Weaponry)
+	void Thump(float Loud); // 0..1, a blow
 	void NextRadio();
 	void ToggleSound();
 	bool IsSoundOn() const { return bOn; }

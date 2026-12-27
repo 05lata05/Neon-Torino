@@ -19,6 +19,7 @@ struct FCitySoundState
 	std::atomic<int32_t> Radio{0}; // 0 off, 1 Radio Mole FM, 2 Po Lounge
 	// events: raise the counter, the sound plays once for each
 	std::atomic<int32_t> Steps{0}, Bells{0};
+	std::atomic<float> Shot{0.f}; // the same for a gun: how loud
 	std::atomic<float> Bump{0.f}; // strength of the last bump, taken by the sound
 };
 
@@ -230,7 +231,8 @@ private:
 	// ---- things that happen ----
 	int32_t StepsDone = 0, BellsDone = 0;
 	float StepLoud = 0.f, BumpLoud = 0.f, BumpRing = 0.f, BumpTime = 0.f, BellWait = 0.f, BellAge = 1000.f;
-	FLow StepLow, BumpLow;
+	FLow StepLow, BumpLow, ShotLow, EchoLow;
+	float ShotLoud = 0.f, EchoLoud = 0.f, ShotTime = 0.f;
 
 	void Events(float& L, float& R, float N)
 	{
@@ -258,6 +260,25 @@ private:
 			Bump = BumpLow.Run(N, 420.f, Rate) * BumpLoud * 2.4f + std::sin(Tau * 62.f * BumpTime) * BumpLoud * 0.5f +
 				(std::sin(Tau * 731.f * BumpTime) + std::sin(Tau * 1187.f * BumpTime) + std::sin(Tau * 1973.f * BumpTime)) * BumpRing * 0.05f;
 		}
+		// a shot: a crack, a thump, and the street that gives it back
+		const float Gun = In.Shot.load(std::memory_order_relaxed);
+		if (Gun > 0.f)
+		{
+			In.Shot = 0.f;
+			ShotLoud = Gun < 1.f ? Gun : 1.f;
+			EchoLoud = ShotLoud;
+			ShotTime = 0.f;
+		}
+		float Shot = 0.f;
+		if (EchoLoud > 0.001f)
+		{
+			ShotLoud *= 1.f - 26.f / Rate;
+			EchoLoud *= 1.f - 4.5f / Rate;
+			ShotTime += 1.f / Rate;
+			Shot = ShotLow.Run(N, 700.f + 6500.f * std::exp(-ShotTime * 40.f), Rate) * ShotLoud * 3.2f +
+				std::sin(Tau * (52.f * ShotTime + 1.6f * (1.f - std::exp(-ShotTime * 30.f)))) * ShotLoud * 0.9f +
+				EchoLow.Run(N, 480.f, Rate) * (ShotTime > 0.05f ? EchoLoud : 0.f) * 0.7f;
+		}
 		// the bells of the Santuario, one stroke after the other
 		if (BellWait > 0.f)
 		{
@@ -281,8 +302,8 @@ private:
 			Bell *= 0.045f * (BellAge < 0.004f ? BellAge / 0.004f : 1.f);
 			BellAge += 1.f / Rate;
 		}
-		L += Step + Bump + Bell;
-		R += Step + Bump + Bell * 0.85f;
+		L += Step + Bump + Shot + Bell;
+		R += Step + Bump + Shot + Bell * 0.85f;
 	}
 
 	// ---- the radio ----

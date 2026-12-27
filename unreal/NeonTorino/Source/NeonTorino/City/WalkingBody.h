@@ -14,6 +14,7 @@ struct FWalkingBody
 {
 	GENERATED_BODY()
 
+	static constexpr int32 RightArm = 2, LeftArm = 3; // of Limbs
 	static constexpr int32 NumLooks = 4; // SM_Person_A … SM_Person_D
 
 	UPROPERTY()
@@ -28,4 +29,6 @@ struct FWalkingBody
 
 	// Walked: distance (cm); Amount: 0 standing … 1 walking … 1.6 running
 	void Swing(float Walked, float Amount);
+	// one limb held still, turned from where it hangs (pitch 90: straight ahead); after Swing
+	void Hold(int32 Limb, const FRotator& Turn);
 };

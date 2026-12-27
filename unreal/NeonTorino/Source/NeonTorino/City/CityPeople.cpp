@@ -13,6 +13,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCityPeople, Log, All);
 namespace
 {
 	constexpr float CapsuleRadius = 28.f, CapsuleHalfHeight = 86.f;
+	constexpr float RunSpeed = 430.f, FearTime = 14.f; // cm/s, seconds
 	constexpr float FallTime = 25.f;   // seconds someone stays on the ground
 }
 
@@ -55,7 +56,9 @@ bool ACityPeople::NearestSidewalk(const FVector2D& P, float Reach, FVector2D& Ou
 	double Least = Reach;
 	for (const FPath& Path : Paths)
 	{
-		const FVector2D At = Path.A + Path.Dir * FMath::Clamp(FVector2D::DotProduct(P - Path.A, Path.Dir), 0.0, double(Path.Length));
+		// not where it crosses the next street
+		const double Room = FMath::Min(1400.0, Path.Length * 0.4);
+		const FVector2D At = Path.A + Path.Dir * FMath::Clamp(FVector2D::DotProduct(P - Path.A, Path.Dir), Room, Path.Length - Room);
 		const double D = FVector2D::Distance(P, At);
 		if (D < Least)
 		{
@@ -214,6 +217,8 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 		Person.S = 0.f;
 		Person.P = P;
 		Person.FallenAt = -1.f;
+		Person.Strength = 100.f;
+		Person.Fear = 0.f;
 		Person.Yaw = FMath::RadiansToDegrees(FMath::Atan2(float(Path.Dir.Y), float(Path.Dir.X)));
 		Person.Capsule->SetVisibility(true, true);
 		Person.Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -230,7 +235,7 @@ void ACityPeople::Pose(FCityPerson& Person)
 {
 	Person.Capsule->SetWorldLocationAndRotation(FVector(Person.P.X, Person.P.Y, GroundZ + CapsuleHalfHeight), FRotator(0.f, Person.Yaw, 0.f),
 		false, nullptr, ETeleportType::None);
-	Person.Body.Swing(Person.Walked, 1.f);
+	Person.Body.Swing(Person.Walked, Person.Fear > 0.f ? 1.6f : 1.f);
 }
 
 void ACityPeople::Tick(float DeltaSeconds)
@@ -267,8 +272,9 @@ void ACityPeople::Tick(float DeltaSeconds)
 			Spawn(i, false);
 			continue;
 		}
-		float Step = Person.Speed * Dt;
-		Person.Walked += Step;
+		Person.Fear = FMath::Max(0.f, Person.Fear - Dt);
+		const float Step = (Person.Fear > 0.f ? RunSpeed : Person.Speed) * Dt;
+		Person.Walked += Step * (Person.Fear > 0.f ? 0.62f : 1.f); // longer steps when running
 		Person.S += Step;
 		const float Length = float(FVector2D::Distance(Person.From, Person.To));
 		if (Person.S >= Length)
@@ -292,6 +298,67 @@ void ACityPeople::Tick(float DeltaSeconds)
 	}
 }
 
+void ACityPeople::Fall(FCityPerson& Person, const FVector& Push)
+{
+	Person.FallenAt = float(GetWorld()->GetTimeSeconds());
+	Person.Capsule->SetSimulatePhysics(true);
+	Person.Capsule->SetMassOverrideInKg(NAME_None, 70.f);
+	Person.Capsule->SetPhysicsLinearVelocity(Push);
+}
+
+void ACityPeople::TurnBack(FCityPerson& Person)
+{
+	Person.Path = Paths[Person.Path].Back;
+	Person.Next = NextPath(Person.Path);
+	Person.From = Person.P;
+	Person.To = CornerOf(Person.Path, Person.Next);
+	Person.S = 0.f;
+}
+
+bool ACityPeople::Strike(const UPrimitiveComponent* Which, const FVector& Push, float Damage)
+{
+	for (FCityPerson& Person : People)
+	{
+		if (Person.Capsule.Get() == Which && Person.Path != INDEX_NONE && Person.FallenAt < 0.f)
+		{
+			Person.Strength -= Damage;
+			if (Person.Strength <= 0.f)
+			{
+				Fall(Person, Push);
+			}
+			return true;
+		}
+	}
+	return false;
+}
+
+void ACityPeople::Scare(const FVector& At, float Radius)
+{
+	const FVector2D From(At);
+	for (FCityPerson& Person : People)
+	{
+		if (Person.Path == INDEX_NONE || Person.FallenAt >= 0.f || FVector2D::Distance(Person.P, From) > Radius)
+		{
+			continue;
+		}
+		Person.Fear = FearTime;
+		if (FVector2D::DotProduct(Person.To - Person.From, From - Person.P) > 0.0)
+		{
+			TurnBack(Person);
+		}
+	}
+}
+
+int32 ACityPeople::CountRunning() const
+{
+	int32 Count = 0;
+	for (const FCityPerson& Person : People)
+	{
+		Count += Person.Path != INDEX_NONE && Person.FallenAt < 0.f && Person.Fear > 0.f;
+	}
+	return Count;
+}
+
 void ACityPeople::OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
 	// someone who is bumped into slowly stays on their feet
@@ -303,7 +370,6 @@ void ACityPeople::OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherAc
 	{
 		if (Person.Capsule.Get() == HitComponent && Person.FallenAt < 0.f)
 		{
-			Person.FallenAt = float(GetWorld()->GetTimeSeconds());
 			if (const APawn* Driver = Cast<APawn>(OtherActor); Driver && Driver->IsPlayerControlled())
 			{
 				for (TActorIterator<ACityTraffic> It(GetWorld()); It; ++It)
@@ -311,9 +377,7 @@ void ACityPeople::OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherAc
 					It->AddHeat(2);
 				}
 			}
-			Person.Capsule->SetSimulatePhysics(true);
-			Person.Capsule->SetMassOverrideInKg(NAME_None, 70.f);
-			Person.Capsule->SetPhysicsLinearVelocity(OtherActor->GetVelocity() * 0.8f + FVector(0.f, 0.f, 150.f));
+			Fall(Person, OtherActor->GetVelocity() * 0.8f + FVector(0.f, 0.f, 150.f));
 			return;
 		}
 	}

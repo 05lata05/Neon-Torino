@@ -5,7 +5,8 @@
 // How it works: a fixed number of people lives within DespawnDistance of the player; one that gets farther away comes
 // back somewhere else, out of sight. A person walks along one side of a street, turns the corner onto the next one
 // without crossing, and turns back where there is no room. Legs and arms swing with the distance walked. Someone hit
-// by a vehicle falls (the capsule becomes a physics body) and is replaced after a while.
+// by a vehicle falls (the capsule becomes a physics body) and is replaced after a while. Whoever sees a fight or hears
+// a shot runs the other way.
 //
 // Real data: the streets (OpenStreetMap road graph). From tools/street_scene.py (`walks` in santa_rita_scatter.json):
 // how far from the axis of each street there is a strip free of parked cars, trees and houses.
@@ -41,6 +42,8 @@ struct FCityPerson
 	float Walked = 0.f;     // cm, for the swing of the legs
 	float Yaw = 0.f;
 	float FallenAt = -1.f;  // world time, -1: on their feet
+	float Strength = 100.f; // what is left before they fall
+	float Fear = 0.f;       // seconds they still run
 	FVector2D P = FVector2D::ZeroVector;
 };
 
@@ -71,6 +74,13 @@ public:
 
 	// the nearest point where one can stand on a sidewalk; false if there is none within Reach (cm)
 	bool NearestSidewalk(const FVector2D& P, float Reach, FVector2D& Out) const;
+
+	// someone is hit (Player/Weaponry): Damage out of 100, at zero they fall. False: it is nobody, or they lie already
+	bool Strike(const UPrimitiveComponent* Which, const FVector& Push, float Damage);
+	// whoever is near runs away from At for a while
+	void Scare(const FVector& At, float Radius);
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
+	int32 CountRunning() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -104,6 +114,8 @@ private:
 	// where a strip meets the next one
 	FVector2D CornerOf(int32 Path, int32 Next) const;
 	void Pose(FCityPerson& Person);
+	void TurnBack(FCityPerson& Person);
+	void Fall(FCityPerson& Person, const FVector& Push);
 
 	UFUNCTION()
 	void OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);

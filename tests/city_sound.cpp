@@ -78,6 +78,7 @@ int main(int Argc, char** Argv)
 	Try("bump", 0.005f, 0.3f, Dir, [](S& I, float T) { static int Last = -1; if (int(T) != Last) { Last = int(T); I.Bump = 0.8f; } });
 	Try("radio_mole", 0.02f, 0.25f, Dir, [](S& I, float) { I.Radio = 1; }, 40.f);
 	Try("radio_lounge", 0.01f, 0.25f, Dir, [](S& I, float) { I.Radio = 2; }, 24.f);
+	Try("shot", 0.005f, 0.4f, Dir, [](S& I, float T) { static int Last = -1; if (int(T) != Last) { Last = int(T); I.Shot = 1.f; } });
 	Try("everything", 0.05f, 0.5f, Dir, [](S& I, float T) { I.Engine = I.Throttle = I.Skid = I.Rain = I.Wet = I.Hum = I.Siren = I.Tram = 1.f; I.Rpm = 5500.f; I.Speed = 40.f; I.Radio = 1; if (int(T * 10) % 10 == 0) I.Bump = 1.f; });
 	return Bad;
 }

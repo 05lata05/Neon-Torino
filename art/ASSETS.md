@@ -233,6 +233,8 @@ the seven of `build_cars_turin.py`: `Transit/CarModels.cpp` (checked by `tests/t
 | `SM_Person_A`, `SM_Person_B`, `SM_Person_C`, `SM_Person_D` | trunk and head: coat, jacket, sweater with a bag, elderly with a hat | 6k | S | model |
 | `SM_Person_A_Leg`, `SM_Person_B_Leg`, `SM_Person_C_Leg`, `SM_Person_D_Leg` | one leg, pivot at the hip, used for both | 1.5k | S | model |
 | `SM_Person_A_Arm`, `SM_Person_B_Arm`, `SM_Person_C_Arm`, `SM_Person_D_Arm` | one arm, pivot at the shoulder, used for both | 1.5k | S | model |
+| `SM_Weapon_Bat`, `SM_Weapon_Pistol`, `SM_Weapon_Shotgun` | in the player's hand (`Player/Weaponry`): pivot in the hand, front = where it points; no real make | 2k | S | model |
+| `SM_Weapon_Vest` | armoured vest on the trunk of `SM_Person_C`: pivot on the ground between the feet | 2k | S | model |
 
 People are three meshes each, so the code can make them walk by turning legs and arms, without a skeleton. Pivot of the
 trunk: on the ground between the feet, front = the face. Hips at 0.90 m, ±0.095 m to the sides; shoulders at 1.40 m,

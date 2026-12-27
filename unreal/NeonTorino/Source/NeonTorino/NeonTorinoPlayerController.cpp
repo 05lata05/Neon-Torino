@@ -22,6 +22,7 @@
 #include "Player/OnFootPlayer.h"
 #include "Player/CityActivities.h"
 #include "Player/PropertySystem.h"
+#include "Player/Weaponry.h"
 #include "Player/StreetHud.h"
 #include "Transit/CarModels.h"
 #include "Transit/CityTraffic.h"
@@ -128,6 +129,10 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	if (const AOnFootPlayer* Person = Cast<AOnFootPlayer>(GetPawn()); Person && Person->HasFainted())
 	{
 		return;
+	}
+	if (TActorIterator<AWeaponry> Weapons(GetWorld()); Weapons)
+	{
+		Weapons->Keys(this);
 	}
 	static const FKey Numbers[ACarGarage::Places] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six};
 	for (int32 k = 0; k < ACarGarage::Places; ++k)

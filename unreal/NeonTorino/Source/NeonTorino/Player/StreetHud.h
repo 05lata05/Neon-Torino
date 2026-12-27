@@ -47,6 +47,9 @@ private:
 	TObjectPtr<class ACarGarage> Garage;
 
 	UPROPERTY()
+	TObjectPtr<class AWeaponry> Weapons;
+
+	UPROPERTY()
 	TObjectPtr<class ACityActivities> Activities;
 
 	UPROPERTY()

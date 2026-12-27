@@ -63,3 +63,11 @@ void FWalkingBody::Swing(float Walked, float Amount)
 		Limbs[i]->SetRelativeRotation(FRotator(Wave * (bLeg ? 24.f : 18.f) * (bLeft == bLeg ? 1.f : -1.f), 0.f, 0.f));
 	}
 }
+
+void FWalkingBody::Hold(int32 Limb, const FRotator& Turn)
+{
+	if (Limbs.IsValidIndex(Limb))
+	{
+		Limbs[Limb]->SetRelativeRotation(Turn);
+	}
+}

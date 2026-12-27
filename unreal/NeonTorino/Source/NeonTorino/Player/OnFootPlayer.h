@@ -25,9 +25,9 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void Landed(const FHitResult& Hit) override;
 
-	// takes from the health and throws the player (cm/s)
+	// takes from the health and throws the player (cm/s); bShot: the vest takes four fifths, while it lasts
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|On foot")
-	void Harm(float Points, FVector Push);
+	void Harm(float Points, FVector Push, bool bShot = false);
 
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|On foot")
 	void Heal(float Points);
@@ -37,6 +37,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|On foot")
 	bool HasFainted() const { return Down >= 0.f; }
+
+	// what the hands do (Player/Weaponry)
+	bool bAim = false;                        // the camera comes close, the body turns with it
+	float FaceFor = 0.f;                      // seconds the body still looks where the camera does
+	bool bRaise[2] = {false, false};          // right arm, left arm: held as Raise says instead of swinging
+	FRotator Raise[2] = {FRotator::ZeroRotator, FRotator::ZeroRotator};
+	const FWalkingBody& GetBody() const { return Body; }
 
 	float Energy = 0.f; // seconds of faster running left (Player/CityActivities: something to eat)
 

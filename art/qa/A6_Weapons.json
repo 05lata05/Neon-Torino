@@ -1,0 +1,65 @@
+[
+  {
+    "asset": "SM_Weapon_Bat",
+    "triangles": 384,
+    "size_blender_m": [
+      0.064,
+      0.8,
+      0.064
+    ],
+    "bottom_m": -0.032,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Weapon_Pistol",
+    "triangles": 496,
+    "size_blender_m": [
+      0.027,
+      0.211,
+      0.155
+    ],
+    "bottom_m": -0.072,
+    "materials": [
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Weapon_Shotgun",
+    "triangles": 924,
+    "size_blender_m": [
+      0.046,
+      1.009,
+      0.162
+    ],
+    "bottom_m": -0.081,
+    "materials": [
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Wood_Bench",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Weapon_Vest",
+    "triangles": 628,
+    "size_blender_m": [
+      0.399,
+      0.332,
+      0.45
+    ],
+    "bottom_m": 0.963,
+    "materials": [
+      "M_Metal_Black",
+      "M_Cloth_Grey"
+    ],
+    "collision_boxes": 0
+  }
+]
