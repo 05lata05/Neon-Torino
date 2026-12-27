@@ -10,7 +10,7 @@
 // early morning with a day of rest, small shops on holiday around Ferragosto.
 //
 // Real data: which shops there are, names, categories, places. Invented details: the furniture, the people, what is sold and its price;
-// the customers at the tables; the hours of each shop, which are not the real ones.
+// the customers at the tables and between the shelves; the hours of each shop, which are not the real ones.
 #pragma once
 
 #include "City/CityCalendar.h"
@@ -31,6 +31,14 @@ namespace ShopHours
 }
 class UPointLightComponent;
 
+// somebody who walks between the shelves, stops and looks
+struct FShopper
+{
+	FVector2D At = FVector2D::ZeroVector, Look = FVector2D(0.0, 1.0); // in the room, cm
+	TArray<FVector2D> Way;	// corners still to pass, the last one first
+	float Wait = 0.f, Walked = 0.f;
+};
+
 struct FShopRoom
 {
 	FString Name, Sells;
@@ -41,6 +49,7 @@ struct FShopRoom
 	TArray<TPair<FVector, FVector>> Keepers; // where they stand and where they look
 	TArray<FVector> Lamps;
 	TArray<TPair<FVector, FVector>> Seats; // floor under the chair, way to the table
+	TArray<FBox2D> Things; // furniture in the way, x along the wall and y into the room
 	FTransform Shutter;
 	FVector Door;		// middle of the entrance
 	bool bBig = false;	// a supermarket
@@ -76,6 +85,8 @@ public:
 	bool IsShopOpen(int32 Index) const { return Rooms.IsValidIndex(Index) && Rooms[Index].bOpen; }
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	int32 CountOpen() const;
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	TArray<FVector> GetShoppers() const;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Shops")
 	FString ShopFile = TEXT("../import/santa_rita_shops.json");
@@ -90,7 +101,7 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	static constexpr int32 NumKeepers = 6, NumGuests = 10, NumLights = 10;
+	static constexpr int32 NumKeepers = 6, NumGuests = 10, NumShoppers = 8, NumLights = 10;
 
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USceneComponent> Root;
@@ -121,6 +132,24 @@ private:
 	TArray<FWalkingBody> Guests;
 
 	void Seat(const FVector& Eye);
+
+	// customers on their feet, in the open shop nearest to the player
+	UPROPERTY()
+	TArray<TObjectPtr<USceneComponent>> Feet;
+
+	UPROPERTY()
+	TArray<FWalkingBody> Browsing;
+
+	TArray<FShopper> Shoppers;
+	int32 Busy = INDEX_NONE, Inside = 0; // that shop, how many are in it
+	FIntPoint Cells = FIntPoint(0, 0);
+	TArray<uint8> Open;		 // of the floor of that shop, cell by cell: one can stand there and get there from the door
+	TArray<int32> Goals;	 // cells beside the furniture
+	void Browse(const FVector& Eye);
+	void Survey(const FShopRoom& Room);
+	bool Clear(const FVector2D& A, const FVector2D& B) const;
+	void Send(FShopper& One);
+	void Walk(float DeltaSeconds);
 
 	int32 Shut = INDEX_NONE; // closed shop whose door is in front of the player
 	void OpenAndClose(const FVector& Eye);

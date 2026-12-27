@@ -167,6 +167,13 @@ AShopInteriors::AShopInteriors()
 		Chair->SetMobility(EComponentMobility::Movable);
 		Chairs.Add(Chair);
 	}
+	for (int32 i = 0; i < NumShoppers; ++i)
+	{
+		USceneComponent* C = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Feet%d"), i));
+		C->SetupAttachment(Root);
+		C->SetMobility(EComponentMobility::Movable);
+		Feet.Add(C);
+	}
 	for (int32 i = 0; i < NumKeepers; ++i)
 	{
 		USceneComponent* Stand = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Stand%d"), i));
@@ -248,6 +255,19 @@ void AShopInteriors::BeginPlay()
 					Spot.Z += (3.3 - Floor) * 100.0;
 					Room.Lamps.Add(Spot - FVector(0.0, 0.0, 45.0));
 				}
+				else if (Meshes[Piece] && PieceNames[Piece] != TEXT("SM_Shop_Front"))
+				{
+					// a model has its front on +X: its box turned as it stands in the room
+					const FBox Box = Meshes[Piece]->GetBoundingBox();
+					const FVector Way = Faces[int32(Number(N, 3)) & 3], Across(-Way.Y, Way.X, 0.0);
+					FBox2D Taken(ForceInit);
+					for (int32 Corner = 0; Corner < 4; ++Corner)
+					{
+						const FVector P = Spot + Way * (Corner & 1 ? Box.Max.X : Box.Min.X) + Across * (Corner & 2 ? Box.Max.Y : Box.Min.Y) - Room.Corner;
+						Taken += FVector2D(P | Room.Right, P | Room.In);
+					}
+					Room.Things.Add(Taken);
+				}
 				if (Piece == Table)
 				{
 					const FVector Way = Faces[int32(Number(N, 3)) & 3]; // the two chairs are before and behind it
@@ -299,6 +319,12 @@ void AShopInteriors::BeginPlay()
 		Guests.AddDefaulted_GetRef().Build(this, Chairs[i], i * 5 + 2, 0.f, i * 3 + 1);
 		Chairs[i]->SetVisibility(false, true);
 	}
+	for (int32 i = 0; i < NumShoppers; ++i)
+	{
+		Browsing.AddDefaulted_GetRef().Build(this, Feet[i], i * 3 + 2, 0.f, i * 5 + 3);
+		Feet[i]->SetVisibility(false, true);
+	}
+	Shoppers.SetNum(NumShoppers);
 	UE_LOG(LogShops, Log, TEXT("Shops: %d one can enter, %d pieces of furniture (%d models missing)"), Rooms.Num(), Pieces, Missing);
 }
 
@@ -510,6 +536,262 @@ void AShopInteriors::Seat(const FVector& Eye)
 	}
 }
 
+namespace
+{
+	constexpr double Cell = 40.0; // cm
+}
+
+// which parts of the floor one can walk on
+void AShopInteriors::Survey(const FShopRoom& Room)
+{
+	Cells = FIntPoint(FMath::FloorToInt(Room.Size.X / Cell), FMath::FloorToInt(Room.Size.Y / Cell));
+	const int32 Count = Cells.X * Cells.Y;
+	TArray<uint8> Empty;
+	Empty.SetNumZeroed(Count);
+	Open.Init(0, Count);
+	Goals.Reset();
+	for (int32 i = 0; i < Count; ++i)
+	{
+		const FVector2D P((i % Cells.X + 0.5) * Cell, (i / Cells.X + 0.5) * Cell);
+		bool bOk = P.X > 30.0 && P.Y > 70.0 && P.X < Room.Size.X - 30.0 && P.Y < Room.Size.Y - 30.0;
+		for (const FBox2D& Thing : Room.Things)
+		{
+			bOk = bOk && Thing.ComputeSquaredDistanceToPoint(P) > FMath::Square(26.0);
+		}
+		// not behind the counter
+		for (const TPair<FVector, FVector>& Keeper : Room.Keepers)
+		{
+			bOk = bOk && FVector2D::Distance(P, FVector2D((Keeper.Key - Room.Corner) | Room.Right, (Keeper.Key - Room.Corner) | Room.In)) > 75.0;
+			// a counter across the shop: the whole strip where they stand is theirs
+			bOk = bOk && (Room.bBig || (Keeper.Value | Room.In) > -0.5 || FMath::Abs(P.Y - ((Keeper.Key - Room.Corner) | Room.In)) > 55.0);
+		}
+		Empty[i] = bOk;
+	}
+	// from the door inwards
+	const double DoorX = (Room.Door - Room.Corner) | Room.Right;
+	TArray<int32> Next;
+	for (int32 y = 1; y < FMath::Min(6, Cells.Y) && Next.IsEmpty(); ++y)
+	{
+		const int32 i = y * Cells.X + FMath::Clamp(int32(DoorX / Cell), 0, Cells.X - 1);
+		if (Empty[i])
+		{
+			Next.Add(i);
+			Open[i] = 1;
+		}
+	}
+	while (!Next.IsEmpty())
+	{
+		const int32 i = Next.Pop(), X = i % Cells.X, Y = i / Cells.X;
+		for (const FIntPoint& D : {FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1)})
+		{
+			const int32 j = (Y + D.Y) * Cells.X + X + D.X;
+			if (X + D.X >= 0 && X + D.X < Cells.X && Y + D.Y >= 0 && Y + D.Y < Cells.Y && Empty[j] && !Open[j])
+			{
+				Open[j] = 1;
+				Next.Add(j);
+			}
+		}
+	}
+	for (int32 i = 0; i < Count; ++i)
+	{
+		const FVector2D P((i % Cells.X + 0.5) * Cell, (i / Cells.X + 0.5) * Cell);
+		if (Open[i] && P.Y > 150.0 && Room.Things.ContainsByPredicate([&P](const FBox2D& T) { return T.ComputeSquaredDistanceToPoint(P) < FMath::Square(75.0); }))
+		{
+			Goals.Add(i);
+		}
+	}
+}
+
+bool AShopInteriors::Clear(const FVector2D& A, const FVector2D& B) const
+{
+	const int32 Steps = FMath::CeilToInt(FVector2D::Distance(A, B) / 12.0);
+	for (int32 i = 0; i <= Steps; ++i)
+	{
+		const FVector2D P = FMath::Lerp(A, B, Steps ? double(i) / Steps : 0.0);
+		const int32 X = int32(P.X / Cell), Y = int32(P.Y / Cell);
+		if (X < 0 || Y < 0 || X >= Cells.X || Y >= Cells.Y || !Open[Y * Cells.X + X])
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+// to another shelf, by the shortest way on the free cells
+void AShopInteriors::Send(FShopper& One)
+{
+	One.Way.Reset();
+	One.Wait = FMath::FRandRange(4.f, 13.f);
+	if (Goals.IsEmpty())
+	{
+		return;
+	}
+	const int32 Goal = Goals[FMath::RandHelper(Goals.Num())];
+	const int32 Start = int32(One.At.Y / Cell) * Cells.X + int32(One.At.X / Cell);
+	if (!Open.IsValidIndex(Start) || Start == Goal)
+	{
+		return;
+	}
+	TArray<int32> From, Queue;
+	From.Init(INDEX_NONE, Open.Num());
+	From[Goal] = Goal;
+	Queue.Add(Goal); // from the goal back to where they are: the way comes out in the right order
+	for (int32 q = 0; q < Queue.Num() && From[Start] == INDEX_NONE; ++q)
+	{
+		const int32 i = Queue[q], X = i % Cells.X, Y = i / Cells.X;
+		for (const FIntPoint& D : {FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1)})
+		{
+			const int32 j = (Y + D.Y) * Cells.X + X + D.X;
+			if (X + D.X >= 0 && X + D.X < Cells.X && Y + D.Y >= 0 && Y + D.Y < Cells.Y && Open[j] && From[j] == INDEX_NONE)
+			{
+				From[j] = i;
+				Queue.Add(j);
+			}
+		}
+	}
+	if (From[Start] == INDEX_NONE)
+	{
+		return;
+	}
+	auto Middle = [this](int32 i) { return FVector2D((i % Cells.X + 0.5) * Cell, (i / Cells.X + 0.5) * Cell); };
+	// straight on as long as nothing is in between
+	TArray<FVector2D> Corners;
+	FVector2D Corner = One.At;
+	for (int32 i = Start; i != Goal; i = From[i])
+	{
+		if (!Clear(Corner, Middle(From[i])))
+		{
+			Corner = Middle(i);
+			Corners.Add(Corner);
+		}
+	}
+	Corners.Add(Middle(Goal));
+	for (int32 i = Corners.Num() - 1; i >= 0; --i)
+	{
+		One.Way.Add(Corners[i]);
+	}
+	// what they will look at: the nearest piece
+	double Best = 1e9;
+	const FVector2D End = Middle(Goal);
+	for (const FBox2D& Thing : Rooms[Busy].Things)
+	{
+		const FVector2D To = Thing.GetClosestPointTo(End) - End;
+		if (To.SizeSquared() < Best)
+		{
+			Best = To.SizeSquared();
+			One.Look = To.GetSafeNormal();
+		}
+	}
+}
+
+void AShopInteriors::Browse(const FVector& Eye)
+{
+	if (!Weather)
+	{
+		return;
+	}
+	int32 Nearest = INDEX_NONE;
+	double Best = 2500.0;
+	for (int32 i = 0; i < Rooms.Num(); ++i)
+	{
+		const FShopRoom& Room = Rooms[i];
+		const FVector Middle = Room.Corner + Room.Right * (Room.Size.X * 0.5) + Room.In * (Room.Size.Y * 0.5);
+		const double Away = FMath::Max(0.0, FVector::Dist2D(Middle, Eye) - Room.Size.GetMax() * 0.5) - (i == Busy ? 150.0 : 0.0);
+		if (Room.bOpen && Away < Best)
+		{
+			Best = Away;
+			Nearest = i;
+		}
+	}
+	int32 Want = 0;
+	if (Nearest != INDEX_NONE)
+	{
+		const FShopRoom& Room = Rooms[Nearest];
+		if (Nearest != Busy)
+		{
+			Survey(Room);
+			Inside = 0;
+		}
+		const float Hour = Weather->GetHour();
+		auto Rush = [Hour](float At, float Wide) { return FMath::Exp(-FMath::Square((Hour - At) / Wide)); };
+		const float Full = 0.3f + 0.7f * FMath::Max(Rush(11.f, 1.4f), Rush(18.f, 1.5f));
+		const float Many = FMath::Min(float(NumShoppers), float(Room.Size.X * Room.Size.Y) / 1e4f / (Room.bBig ? 22.f : 30.f) + 0.6f) * Full;
+		Want = Goals.Num() < 4 ? 0 : FMath::Clamp(FMath::FloorToInt(Many + CityCalendar::Chance(Weather->GetDay().Index * 48 + int32(Hour * 2.f), Nearest, 62)), 0, NumShoppers);
+	}
+	Busy = Nearest;
+	for (int32 i = Inside; i < Want; ++i)
+	{
+		FShopper& One = Shoppers[i];
+		const int32 G = Goals[FMath::RandHelper(Goals.Num())];
+		One.At = FVector2D((G % Cells.X + 0.5) * Cell, (G / Cells.X + 0.5) * Cell);
+		Send(One);
+	}
+	Inside = Want;
+	for (int32 i = 0; i < NumShoppers; ++i)
+	{
+		if (Feet[i]->IsVisible() != (i < Inside))
+		{
+			Feet[i]->SetVisibility(i < Inside, true);
+		}
+	}
+}
+
+void AShopInteriors::Walk(float DeltaSeconds)
+{
+	if (!Rooms.IsValidIndex(Busy))
+	{
+		return;
+	}
+	const FShopRoom& Room = Rooms[Busy];
+	for (int32 i = 0; i < Inside; ++i)
+	{
+		FShopper& One = Shoppers[i];
+		FVector2D Way = One.Look;
+		const bool bGoes = !One.Way.IsEmpty();
+		if (bGoes)
+		{
+			const FVector2D To = One.Way.Last() - One.At;
+			const double Step = (78.0 + 6.0 * i) * DeltaSeconds;
+			if (To.Size() <= Step)
+			{
+				One.At = One.Way.Pop();
+			}
+			else
+			{
+				Way = To.GetSafeNormal();
+				One.At += Way * Step;
+			}
+			One.Walked += float(Step);
+		}
+		else if ((One.Wait -= DeltaSeconds) <= 0.f)
+		{
+			Send(One);
+		}
+		const FVector Facing = Room.Right * Way.X + Room.In * Way.Y;
+		const float Before = float(Feet[i]->GetComponentRotation().Yaw);
+		const float Turn = FMath::Clamp(FMath::FindDeltaAngleDegrees(Before, float(Facing.Rotation().Yaw)), -300.f * DeltaSeconds, 300.f * DeltaSeconds);
+		Feet[i]->SetWorldLocationAndRotation(Room.Corner + Room.Right * One.At.X + Room.In * One.At.Y, FRotator(0.f, Before + Turn, 0.f));
+		FWalkingBody& Body = Browsing[i];
+		Body.Swing(One.Walked, bGoes ? 0.7f : 0.f);
+		if (!bGoes)
+		{
+			// takes something from the shelf, looks at it
+			const float Take = FMath::SmoothStep(0.1f, 0.7f, FMath::Sin(Clock * 0.9f + 2.1f * i));
+			Body.Reach(FWalkingBody::RightArm, FMath::Lerp(24.f, 44.f, Take), FMath::Lerp(24.f, 6.f, Take));
+		}
+	}
+}
+
+TArray<FVector> AShopInteriors::GetShoppers() const
+{
+	TArray<FVector> All;
+	for (int32 i = 0; i < Inside; ++i)
+	{
+		All.Add(Feet[i]->GetComponentLocation());
+	}
+	return All;
+}
+
 void AShopInteriors::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -534,7 +816,9 @@ void AShopInteriors::Tick(float DeltaSeconds)
 		NextLook = 0.5f;
 		Place(At);
 		Seat(At);
+		Browse(At);
 	}
+	Walk(DeltaSeconds);
 	Here = Shut = INDEX_NONE;
 	if (Pawn->IsA(AOnFootPlayer::StaticClass()))
 	{
