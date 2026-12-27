@@ -124,6 +124,11 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 			return;
 		}
 	}
+	AwakeFor = FMath::Max(0.f, AwakeFor - Delta);
+	if (const AOnFootPlayer* Person = Cast<AOnFootPlayer>(GetPawn()); Person && Person->HasFainted())
+	{
+		return;
+	}
 	static const FKey Numbers[ACarGarage::Places] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six};
 	for (int32 k = 0; k < ACarGarage::Places; ++k)
 	{

@@ -1,16 +1,28 @@
 #include "OnFootPlayer.h"
 
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
+#include "Engine/OverlapResult.h"
+#include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
+#include "NeonTorinoPlayerController.h"
+#include "Player/DeliverySystem.h"
+#include "Transit/CityTraffic.h"
 
 namespace
 {
 	constexpr float WalkSpeed = 190.f, RunSpeed = 540.f; // cm/s
 	constexpr float HalfHeight = 88.f;
+	constexpr float SafeFall = 900.f, FallHarm = 0.16f; // cm/s: a fall of 4 m; points for every cm/s more
+	constexpr float SafeBlow = 250.f, BlowHarm = 0.075f; // the same for a car: 50 km/h take 85 points
+	constexpr float PoolBed = -60.f; // cm: floors deeper than this are reached by a fall only in the pools, and water is soft
+	constexpr float FaintSeconds = 4.f;
+	constexpr int32 Bill = 200;
+	const FVector Awake(-900.f, 2450.f, 1500.f); // on the square, in front of the Santuario; the ground is looked for below
 }
 
 AOnFootPlayer::AOnFootPlayer()
@@ -32,17 +44,153 @@ AOnFootPlayer::AOnFootPlayer()
 	Arm->bUsePawnControlRotation = true;
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Arm);
+	Pose = CreateDefaultSubobject<USceneComponent>(TEXT("Pose"));
+	Pose->SetupAttachment(GetCapsuleComponent());
 }
 
 void AOnFootPlayer::BeginPlay()
 {
 	Super::BeginPlay();
-	Body.Build(this, GetCapsuleComponent(), 2, -HalfHeight);
+	Body.Build(this, Pose, 2, -HalfHeight);
+}
+
+float AOnFootPlayer::GetHealth() const
+{
+	const ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(GetController());
+	return Mind ? Mind->Health : 100.f;
+}
+
+void AOnFootPlayer::Heal(float Points)
+{
+	if (ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(GetController()))
+	{
+		Mind->Health = FMath::Clamp(Mind->Health + Points, 0.f, 100.f);
+	}
+}
+
+void AOnFootPlayer::Harm(float Points, FVector Push)
+{
+	APlayerController* Keys = Cast<APlayerController>(GetController());
+	if (!Keys || HasFainted() || Points <= 0.f)
+	{
+		return;
+	}
+	SinceHarm = 0.f;
+	Heal(-Points);
+	LaunchCharacter(Push, true, true);
+	if (Keys->PlayerCameraManager)
+	{
+		Keys->PlayerCameraManager->StartCameraFade(FMath::Clamp(Points / 60.f, 0.25f, 0.7f), 0.f, 0.7f, FLinearColor(0.5f, 0.f, 0.f));
+	}
+	if (GetHealth() <= 0.f)
+	{
+		Down = 0.f;
+	}
+}
+
+void AOnFootPlayer::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+	const float Speed = -float(GetCharacterMovement()->Velocity.Z);
+	if (Speed > SafeFall && Hit.ImpactPoint.Z > PoolBed)
+	{
+		Harm((Speed - SafeFall) * FallHarm, FVector::ZeroVector);
+	}
+}
+
+void AOnFootPlayer::MindTheCars(float DeltaSeconds)
+{
+	// the cars of the traffic are moved, not pushed: they give no blows of their own, so their speed is measured here
+	TArray<FOverlapResult> Found;
+	FCollisionObjectQueryParams Kinds;
+	Kinds.AddObjectTypesToQuery(ECC_Vehicle);
+	Kinds.AddObjectTypesToQuery(ECC_WorldDynamic);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(OnFootCars), false, this);
+	const FVector At = GetActorLocation();
+	GetWorld()->OverlapMultiByObjectType(Found, At, FQuat::Identity, Kinds, FCollisionShape::MakeSphere(900.f), Params);
+	TMap<TWeakObjectPtr<UPrimitiveComponent>, FVector> Then = MoveTemp(Near);
+	Near.Reset();
+	const FCollisionShape Reach = FCollisionShape::MakeCapsule(44.f, HalfHeight - 12.f); // lower than the kerb is no blow
+	for (const FOverlapResult& One : Found)
+	{
+		UPrimitiveComponent* Other = One.GetComponent();
+		if (!Other || Near.Contains(Other))
+		{
+			continue;
+		}
+		const FVector Now = Other->GetComponentLocation();
+		Near.Add(Other, Now);
+		const FVector* Before = Then.Find(Other);
+		if (!Before || DeltaSeconds < 0.001f || SinceHarm < 1.f)
+		{
+			continue;
+		}
+		const FVector Way = (Now - *Before) / DeltaSeconds;
+		const float Speed = float(Way.Size2D());
+		// faster than any car: it was put somewhere else
+		if (Speed > SafeBlow && Speed < 9000.f && FVector::DotProduct(At - Now, Way) > 0.0 && Other->OverlapComponent(At, FQuat::Identity, Reach))
+		{
+			Harm((Speed - SafeBlow) * BlowHarm, Way.GetSafeNormal2D() * Speed * 0.8f + FVector(0.f, 0.f, 260.f));
+		}
+	}
+}
+
+void AOnFootPlayer::WakeUp()
+{
+	Down = -1.f;
+	Pose->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	FHitResult Ground;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(OnFootWake), false, this);
+	const FVector Foot = GetWorld()->LineTraceSingleByChannel(Ground, Awake, Awake - FVector(0.f, 0.f, 3000.f), ECC_Visibility, Params) ? Ground.ImpactPoint : FVector(Awake.X, Awake.Y, 0.f);
+	GetCharacterMovement()->StopMovementImmediately();
+	SetActorLocation(Foot + FVector(0.f, 0.f, HalfHeight + 10.f), false, nullptr, ETeleportType::TeleportPhysics);
+	Near.Reset();
+	Heal(100.f);
+	for (TActorIterator<ACityTraffic> It(GetWorld()); It; ++It)
+	{
+		It->Forget(); // the police do not follow someone to the hospital
+	}
+	for (TActorIterator<ADeliverySystem> It(GetWorld()); It; ++It)
+	{
+		It->Arrested(Bill); // paid, and a heist is over
+	}
+	if (ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(GetController()))
+	{
+		Mind->SetControlRotation(FRotator(-5.f, 70.f, 0.f));
+		Mind->AwakeFor = 7.f;
+		if (Mind->PlayerCameraManager)
+		{
+			Mind->PlayerCameraManager->StartCameraFade(1.f, 0.f, 1.5f, FLinearColor::Black);
+		}
+	}
 }
 
 void AOnFootPlayer::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (HasFainted())
+	{
+		const float Fall = FMath::Clamp(Down / 0.5f, 0.f, 1.f);
+		Pose->SetRelativeLocationAndRotation(FVector(0.f, 0.f, -70.f * Fall), FRotator(88.f * Fall, 0.f, 0.f)); // on the back
+		Body.Swing(0.f, 0.f);
+		APlayerController* Keys = Cast<APlayerController>(GetController());
+		if (Keys && Keys->PlayerCameraManager && Down < FaintSeconds - 1.5f && Down + DeltaSeconds >= FaintSeconds - 1.5f)
+		{
+			Keys->PlayerCameraManager->StartCameraFade(0.f, 1.f, 1.4f, FLinearColor::Black, false, true);
+		}
+		Down += DeltaSeconds;
+		if (Down > FaintSeconds)
+		{
+			WakeUp();
+		}
+		return;
+	}
+	MindTheCars(DeltaSeconds);
+	SinceHarm += DeltaSeconds;
+	if (SinceHarm > 8.f)
+	{
+		Heal(2.f * DeltaSeconds);
+	}
 	if (APlayerController* Keys = Cast<APlayerController>(GetController()))
 	{
 		float MouseX = 0.f, MouseY = 0.f;

@@ -433,6 +433,21 @@ void AStreetHud::DrawHUD()
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), C.X - R, C.Y + R + 6.f * Scale, 2 * R, 7.f * Scale);
 		DrawRect(FMath::Lerp(FLinearColor(0.95f, 0.15f, 0.1f), FLinearColor(0.35f, 0.85f, 0.35f), Health), C.X - R, C.Y + R + 6.f * Scale, 2 * R * Health, 7.f * Scale);
 	}
+	if (const AOnFootPlayer* Person = Cast<AOnFootPlayer>(Pawn))
+	{
+		// the health of the player, under the map
+		const float Health = Person->GetHealth() / 100.f;
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), C.X - R, C.Y + R + 6.f * Scale, 2 * R, 7.f * Scale);
+		DrawRect(FMath::Lerp(FLinearColor(0.95f, 0.15f, 0.1f), FLinearColor(0.35f, 0.85f, 0.35f), Health), C.X - R, C.Y + R + 6.f * Scale, 2 * R * Health, 7.f * Scale);
+		if (Person->HasFainted())
+		{
+			Write(bItalian ? TEXT("Sei svenuto") : TEXT("You fainted"), FLinearColor(1.f, 0.35f, 0.3f), Canvas->ClipX * 0.5f - 110.f * Scale, Canvas->ClipY * 0.4f, Font, 2.6f * Scale);
+		}
+	}
+	if (const ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(PlayerOwner); Mind && Mind->AwakeFor > 0.f)
+	{
+		Write(bItalian ? TEXT("Ti sei ripreso davanti al Santuario: cure  -\u20AC 200") : TEXT("You came round in front of the Santuario: treatment  -\u20AC 200"), FLinearColor(1.f, 0.85f, 0.35f), Canvas->ClipX * 0.5f - 300.f * Scale, Canvas->ClipY * 0.2f, Font, 1.6f * Scale);
+	}
 	if (!Traffic)
 	{
 		if (TActorIterator<ACityTraffic> It(GetWorld()); It)

@@ -131,7 +131,7 @@ settings in the Details panel):
 | `Player/CityActivities` | things to do on foot with F inside the places: kebab, candle, penalties, free throws, swimming, diving, reading; records | places, prices and rules (top of the .cpp), `Radius` |
 
 `City/RoadRoute` finds the way by road, `Player/CarSmoke` draws the smoke; `Player/GameMenu` is the menu
-(at the start and with F1 or Esc: sound, radio, graphics quality, full screen, language, keys, quit), drawn by the HUD, no Blueprint; `Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot, the look of a stolen car and the HUD.
+(at the start and with F1 or Esc: sound, radio, graphics quality, full screen, language, keys, quit), drawn by the HUD, no Blueprint; `Player/OnFootPlayer`, `Player/CarSkin` and `Player/StreetHud` are the player on foot (with their health: cars, falls, fainting), the look of a stolen car and the HUD.
 The models come from `/Game/Art`: run `import_art.bat` first. `CityTraffic`, `StreetScene` and `CityPeople` were first written without Unreal:
 the logic of traffic, people and street scene was run on the real data with a stand-in for the engine, not in the editor.
 

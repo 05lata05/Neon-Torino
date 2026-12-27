@@ -101,6 +101,8 @@ public:
 	// something the player did: raises the wanted level to at least Level, or by one when it is already there
 	void AddHeat(int32 Level);
 	int32 GetWanted() const { return Wanted; }
+
+	void Forget() { Wanted = 0; } // the police give up
 	// what the last arrest cost, shown by the HUD for a few seconds; 0: nothing to show
 	int32 GetFine() const { return FineTime > 0.f ? Fine : 0; }
 

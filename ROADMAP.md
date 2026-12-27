@@ -156,7 +156,8 @@ Goal: a reason to drive around and a district to conquer.
 - Player health and armour, getting out of the car, on foot (~2), in steps:
   - [x] C++ (`Player/OnFootPlayer`, `Player/CarSkin`): E gets out, walk, run, jump, E takes any parked or slow car, which keeps its model and colour (~1)
   - [ ] Try it in Unreal and fix it (local) (~0.5)
-  - [ ] Health and armour (local) (~0.5)
+  - [x] Health on foot (`Player/OnFootPlayer`): blows from cars and long falls hurt, a kebab and time heal, who faints wakes up in front of the Santuario with a bill (invented) (needs review) (~0.5)
+  - [ ] Armour, together with the weapons (local) (~0.2)
 - [ ] Punches, weapons, gun shop (local) (~2)
 - [ ] Hospital and police station, rival gangs and racket (local) (~2)
 

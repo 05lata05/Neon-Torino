@@ -83,6 +83,9 @@ public:
 	/** Esc: keys, sound, picture, language (Player/GameMenu) */
 	const FGameMenu& GetMenu() const { return Menu; }
 
+	float Health = 100.f; // of the player: outlives the pawn (Player/OnFootPlayer)
+	float AwakeFor = 0.f; // seconds left to say where the player woke up
+
 private:
 	FGameMenu Menu;
 

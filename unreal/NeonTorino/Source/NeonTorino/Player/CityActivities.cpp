@@ -170,6 +170,7 @@ bool ACityActivities::Press()
 	{
 	case EActivity::Kebab:
 		Player->Energy = 180.f;
+		Player->Heal(50.f);
 		return true;
 	case EActivity::Candle:
 		++Candles;
