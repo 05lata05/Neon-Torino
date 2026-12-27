@@ -192,7 +192,7 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
 - [x] Shops one can enter (`tools/shop_interiors.mjs`, `art/tools/build_shop_kit.py`, `City/ShopInteriors`): a room with furniture of its
       kind, a shopkeeper and something to buy behind 407 real shop fronts, 29 of the 31 supermarkets among them
   - [x] Shops with their own opening hours (shutters down when closed), customers at the tables (~1)
-  - [ ] Goods taken from the shelves and paid at the till; shoppers in the aisles (~1)
+  - [x] Goods taken from the shelves and paid at the till; shoppers in the aisles (~1)
 - [x] The diary of the city (author's wish, 27 December 2026): the next big piece of work, before the map grows (~3), in steps:
   - [x] A calendar of one year: seasons, weather of each day from the averages of Caselle (climatestotravel.com), holidays; everything that happens is a
         function of date, hour and person, so each day differs, the year repeats and nothing has to be saved (~1)

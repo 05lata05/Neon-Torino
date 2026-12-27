@@ -125,7 +125,7 @@ settings in the Details panel):
 | `City/CityPeople` | people on the sidewalks, each with an errand that suits day, hour and weather; talking to them (`City/PeopleTalk`) | `NumPeople` |
 | `City/CityCalendar` | the year: weather, holidays, school, matches, market, snow, leaves, how many people go out and why; pure functions of the date | |
 | `City/CityEvents` | market, football and runners in the park, supporters, Christmas lights | |
-| `City/ShopInteriors` | furniture, shopkeepers, customers, opening hours and shutters of the shops one can enter | `DrawDistance` |
+| `City/ShopInteriors` | furniture, shopkeepers, customers, a basket to fill at the shelves and pay at the till, opening hours and shutters of the shops one can enter | `DrawDistance` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against three cars; money | rewards, speeds for times and medals |
 | `Player/CarSpecs` | how each model of car drives (weight, engine, top speed, driven wheels, grip, brakes, steering) and how often it is seen | `[/Script/NeonTorino.CarSpecs]` in `NeonTorino/Config/DefaultGame.ini` |
 | `Player/CarGarage` | the player's garage: a green ring, `B` puts the car away, `1`–`6` on foot takes one out | place (top of the .cpp), radius |

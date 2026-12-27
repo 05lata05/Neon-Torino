@@ -9,6 +9,9 @@
 // follow the custom of Turin: lunch break, closed on Sunday, on Monday morning what is not food, supermarkets all day long, bars from
 // early morning with a day of rest, small shops on holiday around Ferragosto.
 //
+// In a shop with shelves F also takes what one is looking at: it goes in the basket and is paid at the till. These shops have real names, so
+// there is no stealing: what is not paid goes back to its place when one walks out.
+//
 // Real data: which shops there are, names, categories, places. Invented details: the furniture, the people, what is sold and its price;
 // the customers at the tables and between the shelves; the hours of each shop, which are not the real ones.
 #pragma once
@@ -49,6 +52,7 @@ struct FShopRoom
 	TArray<TPair<FVector, FVector>> Keepers; // where they stand and where they look
 	TArray<FVector> Lamps;
 	TArray<TPair<FVector, FVector>> Seats; // floor under the chair, way to the table
+	TArray<FBox2D> Shelves; // of the things below, those with goods
 	TArray<FBox2D> Things; // furniture in the way, x along the wall and y into the room
 	FTransform Shutter;
 	FVector Door;		// middle of the entrance
@@ -66,7 +70,7 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	// F at the till: buys what the shop sells. False: no till here
+	// F at a shelf: into the basket; at the till: pays for it, or buys what the shop sells. False: neither is here
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	bool Press();
 
@@ -75,6 +79,11 @@ public:
 	FString GetWords(bool bItalian) const;
 
 	// for the tests
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	int32 GetBasket() const { return Owed; }
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	FVector GetShelf(int32 Shop, int32 Index, FVector& Way) const;
+
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	int32 GetNumShops() const { return Rooms.Num(); }
 
@@ -159,6 +168,13 @@ private:
 	int32 Here = INDEX_NONE, Last = INDEX_NONE; // room whose till is within reach; room of the last purchase
 	float NextLook = 0.f, SayTime = 0.f, Clock = 0.f;
 	bool bPoor = false;
+
+	// the basket
+	int32 Around = INDEX_NONE, Ware = INDEX_NONE; // shop the player is in, goods of the shelf in front
+	int32 BasketOf = INDEX_NONE, Owed = 0, NumTaken = 0; // euros, pieces
+	float Food = 0.f;
+	enum class ESay : uint8 { Bought, Paid, Back } Say = ESay::Bought;
+	void LookAtShelves(const APawn* Pawn);
 
 	void Place(const FVector& Eye);
 };

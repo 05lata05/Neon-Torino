@@ -44,6 +44,36 @@ namespace
 		{TEXT("things"), TEXT("un regalo"), TEXT("a present"), TEXT("Che bel pensiero"), TEXT("How thoughtful"), 12, 0.f, 0.f},
 	};
 
+	struct FWare
+	{
+		const TCHAR* Key;
+		const TCHAR* Italian;
+		const TCHAR* English;
+		int32 Price;
+		float Health;
+	};
+	const FWare Wares[] = {
+		{TEXT("groceries"), TEXT("un pacco di pasta"), TEXT("a packet of pasta"), 1, 8.f},
+		{TEXT("groceries"), TEXT("i grissini"), TEXT("breadsticks"), 2, 8.f},
+		{TEXT("groceries"), TEXT("una toma"), TEXT("a toma cheese"), 6, 20.f},
+		{TEXT("groceries"), TEXT("i gianduiotti"), TEXT("gianduiotti chocolates"), 5, 15.f},
+		{TEXT("groceries"), TEXT("una bottiglia d'acqua"), TEXT("a bottle of water"), 1, 5.f},
+		{TEXT("groceries"), TEXT("una crema alle nocciole"), TEXT("a hazelnut spread"), 4, 15.f},
+		{TEXT("groceries"), TEXT("il latte"), TEXT("milk"), 2, 8.f},
+		{TEXT("fruit"), TEXT("le mele"), TEXT("apples"), 2, 12.f},
+		{TEXT("fruit"), TEXT("i pomodori"), TEXT("tomatoes"), 3, 12.f},
+		{TEXT("fruit"), TEXT("i peperoni"), TEXT("peppers"), 3, 10.f},
+		{TEXT("book"), TEXT("un giallo"), TEXT("a crime novel"), 10, 0.f},
+		{TEXT("book"), TEXT("una guida di Torino"), TEXT("a guide to Turin"), 14, 0.f},
+		{TEXT("book"), TEXT("un quaderno"), TEXT("a notebook"), 3, 0.f},
+		{TEXT("clothes"), TEXT("una maglia"), TEXT("a top"), 25, 0.f},
+		{TEXT("clothes"), TEXT("una sciarpa"), TEXT("a scarf"), 12, 0.f},
+		{TEXT("clothes"), TEXT("un paio di jeans"), TEXT("a pair of jeans"), 40, 0.f},
+		{TEXT("things"), TEXT("una scatola"), TEXT("a box"), 6, 0.f},
+		{TEXT("things"), TEXT("un vaso"), TEXT("a vase"), 12, 0.f},
+		{TEXT("things"), TEXT("una lampadina"), TEXT("a light bulb"), 4, 0.f},
+	};
+
 	const FGoods& GoodsOf(const FString& Key)
 	{
 		for (const FGoods& One : Goods)
@@ -267,6 +297,14 @@ void AShopInteriors::BeginPlay()
 						Taken += FVector2D(P | Room.Right, P | Room.In);
 					}
 					Room.Things.Add(Taken);
+					for (const TCHAR* One : {TEXT("_Shelf_"), TEXT("_Wall_"), TEXT("Fridge"), TEXT("Freezer"), TEXT("Fruit_Stand"), TEXT("Clothes_Rail")})
+					{
+						if (PieceNames[Piece].Contains(One) && !PieceNames[Piece].Contains(TEXT("Bottle")))
+						{
+							Room.Shelves.Add(Taken);
+							break;
+						}
+					}
 				}
 				if (Piece == Table)
 				{
@@ -834,6 +872,7 @@ void AShopInteriors::Tick(float DeltaSeconds)
 			}
 		}
 	}
+	LookAtShelves(Pawn);
 	for (int32 k = 0; k < Guests.Num(); ++k)
 	{
 		if (Chairs[k]->IsVisible())
@@ -859,14 +898,104 @@ void AShopInteriors::Tick(float DeltaSeconds)
 	}
 }
 
+// which goods are in front of the player; out of the shop the basket is emptied
+void AShopInteriors::LookAtShelves(const APawn* Pawn)
+{
+	Around = Ware = INDEX_NONE;
+	if (!Pawn->IsA(AOnFootPlayer::StaticClass()))
+	{
+		return;
+	}
+	const FVector At = Pawn->GetActorLocation();
+	for (int32 i = 0; i < Rooms.Num() && Around == INDEX_NONE; ++i)
+	{
+		const FShopRoom& Room = Rooms[i];
+		const FVector2D P((At - Room.Corner) | Room.Right, (At - Room.Corner) | Room.In);
+		if (P.X > 0.0 && P.Y > 0.0 && P.X < Room.Size.X && P.Y < Room.Size.Y && FMath::Abs(At.Z - Room.Corner.Z) < 250.0)
+		{
+			Around = i;
+			const FVector Eyes = Pawn->GetControlRotation().Vector();
+			const FVector2D Way = FVector2D(Eyes | Room.Right, Eyes | Room.In).GetSafeNormal();
+			double Best = 0.0;
+			for (int32 k = 0; k < Room.Shelves.Num(); ++k)
+			{
+				const FVector2D To = Room.Shelves[k].GetClosestPointTo(P) - P;
+				const double Away = To.Size(), Ahead = Away > 1.0 ? (To / Away) | Way : 0.0;
+				if (Away < 110.0 && Ahead > 0.55 && Ahead - Away / 300.0 > Best)
+				{
+					Best = Ahead - Away / 300.0;
+					TArray<int32, TInlineAllocator<8>> Mine;
+					for (int32 w = 0; w < UE_ARRAY_COUNT(Wares); ++w)
+					{
+						if (Room.Sells == Wares[w].Key)
+						{
+							Mine.Add(w);
+						}
+					}
+					Ware = Mine.IsEmpty() ? INDEX_NONE : Mine[k % Mine.Num()];
+				}
+			}
+		}
+	}
+	if (Owed > 0 && Around != BasketOf)
+	{
+		Last = BasketOf;
+		Say = ESay::Back;
+		SayTime = SaySeconds;
+		Owed = NumTaken = 0;
+		Food = 0.f;
+	}
+}
+
+FVector AShopInteriors::GetShelf(int32 Shop, int32 Index, FVector& Way) const
+{
+	if (!Rooms.IsValidIndex(Shop) || Rooms[Shop].Shelves.IsEmpty())
+	{
+		return FVector::ZeroVector;
+	}
+	const FShopRoom& Room = Rooms[Shop];
+	const FVector2D Middle = Room.Shelves[Index % Room.Shelves.Num()].GetCenter();
+	Way = Room.Right * (Middle.X < Room.Size.X * 0.5 ? 1.0 : -1.0); // away from the wall it leans on, usually
+	return Room.Corner + Room.Right * Middle.X + Room.In * Middle.Y;
+}
+
 bool AShopInteriors::Press()
 {
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 	AOnFootPlayer* Player = Controller ? Cast<AOnFootPlayer>(Controller->GetPawn()) : nullptr;
-	if (!Rooms.IsValidIndex(Here) || !Player || !Purse)
+	if (!Player || !Purse)
 	{
 		return false;
 	}
+	if (!Rooms.IsValidIndex(Here))
+	{
+		if (Ware == INDEX_NONE || !Rooms.IsValidIndex(Around) || !Rooms[Around].bOpen)
+		{
+			return false;
+		}
+		BasketOf = Around;
+		Owed += Wares[Ware].Price;
+		Food += Wares[Ware].Health;
+		++NumTaken;
+		SayTime = 0.f;
+		return true;
+	}
+	if (Owed > 0)
+	{
+		Last = Here;
+		Say = ESay::Paid;
+		SayTime = SaySeconds;
+		bPoor = Purse->GetMoney() < Owed;
+		if (!bPoor)
+		{
+			Purse->Pay(Owed);
+			Player->Heal(Food);
+			Owed = NumTaken = 0;
+			Food = 0.f;
+		}
+		return true;
+	}
+	Say = ESay::Bought;
 	const FGoods& One = GoodsOf(Rooms[Here].Sells);
 	Last = Here;
 	SayTime = SaySeconds;
@@ -885,12 +1014,36 @@ FString AShopInteriors::GetWords(bool bItalian) const
 	if (SayTime > 0.f && Rooms.IsValidIndex(Last))
 	{
 		const FGoods& One = GoodsOf(Rooms[Last].Sells);
+		if (Say == ESay::Back)
+		{
+			return bItalian ? TEXT("Hai rimesso a posto quello che non hai pagato") : TEXT("You put back what you had not paid for");
+		}
+		if (Say == ESay::Paid && !bPoor)
+		{
+			return bItalian ? TEXT("Pagato, grazie e arrivederci!") : TEXT("Paid, thank you and goodbye!");
+		}
 		return bPoor ? (bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money")) : (bItalian ? One.ItalianAfter : One.EnglishAfter);
 	}
 	if (Rooms.IsValidIndex(Here))
 	{
+		if (Owed > 0)
+		{
+			return bItalian ? FString::Printf(TEXT("%s   F: paga la spesa, %d cose  \u20AC %d"), *Rooms[Here].Name, NumTaken, Owed) : FString::Printf(TEXT("%s   F: pay for your shopping, %d things  \u20AC %d"), *Rooms[Here].Name, NumTaken, Owed);
+		}
 		const FGoods& One = GoodsOf(Rooms[Here].Sells);
 		return FString::Printf(TEXT("%s   F: %s  \u20AC %d"), *Rooms[Here].Name, bItalian ? One.Italian : One.English, One.Price);
+	}
+	if (Rooms.IsValidIndex(Around) && Rooms[Around].bOpen)
+	{
+		const FString Basket = Owed > 0 ? (bItalian ? FString::Printf(TEXT("   (nel cestino: %d, \u20AC %d, si paga alla cassa)"), NumTaken, Owed) : FString::Printf(TEXT("   (basket: %d, \u20AC %d, pay at the till)"), NumTaken, Owed)) : FString();
+		if (Ware != INDEX_NONE)
+		{
+			return bItalian ? FString::Printf(TEXT("F: prendi %s  \u20AC %d%s"), bItalian ? Wares[Ware].Italian : Wares[Ware].English, Wares[Ware].Price, *Basket) : FString::Printf(TEXT("F: take %s  \u20AC %d%s"), bItalian ? Wares[Ware].Italian : Wares[Ware].English, Wares[Ware].Price, *Basket);
+		}
+		if (Owed > 0)
+		{
+			return Basket.TrimStart();
+		}
 	}
 	if (Rooms.IsValidIndex(Shut) && Weather)
 	{

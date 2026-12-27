@@ -103,6 +103,7 @@ void AOnFootPlayer::Landed(const FHitResult& Hit)
 	const float Speed = -float(GetCharacterMovement()->Velocity.Z);
 	if (Speed > SafeFall && Hit.ImpactPoint.Z > PoolBed)
 	{
+		UE_LOG(LogTemp, Log, TEXT("Hurt: a fall at %.0f cm/s"), Speed);
 		Harm((Speed - SafeFall) * FallHarm, FVector::ZeroVector);
 	}
 }
@@ -139,6 +140,7 @@ void AOnFootPlayer::MindTheCars(float DeltaSeconds)
 		// faster than any car: it was put somewhere else
 		if (Speed > SafeBlow && Speed < 9000.f && FVector::DotProduct(At - Now, Way) > 0.0 && Other->OverlapComponent(At, FQuat::Identity, Reach))
 		{
+			UE_LOG(LogTemp, Log, TEXT("Hurt: %s of %s at %.0f cm/s"), *Other->GetName(), *GetNameSafe(Other->GetOwner()), Speed);
 			Harm((Speed - SafeBlow) * BlowHarm, Way.GetSafeNormal2D() * Speed * 0.8f + FVector(0.f, 0.f, 260.f));
 		}
 	}
