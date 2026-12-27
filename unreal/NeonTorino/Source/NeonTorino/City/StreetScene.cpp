@@ -107,7 +107,8 @@ void AStreetScene::BeginPlay()
 		}
 		if (!Paint.IsEmpty())
 		{
-			const FSoftObjectPath* PaintPath = Paints.Find(FName(*(TEXT("MI_") + Paint)));
+			const FSoftObjectPath* PaintPath = Paints.Find(FName(*(TEXT("MI_") + Paint + TEXT("_Car")))); // varnished (import_art.py)
+			PaintPath = PaintPath ? PaintPath : Paints.Find(FName(*(TEXT("MI_") + Paint)));
 			Batch.Paint = PaintPath ? Cast<UMaterialInterface>(PaintPath->TryLoad()) : nullptr;
 		}
 		Batch.Model = Model;

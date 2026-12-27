@@ -1,0 +1,122 @@
+[
+  {
+    "asset": "SM_Tree_Celtis_A",
+    "triangles": 11498,
+    "size_blender_m": [
+      8.794,
+      9.153,
+      12.53
+    ],
+    "bottom_m": -0.153,
+    "materials": [
+      "M_Bark_Celtis",
+      "M_Leaves_Celtis"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Celtis_B",
+    "triangles": 9098,
+    "size_blender_m": [
+      6.489,
+      7.072,
+      10.075
+    ],
+    "bottom_m": -0.152,
+    "materials": [
+      "M_Bark_Celtis",
+      "M_Leaves_Celtis"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Acer_A",
+    "triangles": 9898,
+    "size_blender_m": [
+      7.046,
+      7.294,
+      11.029
+    ],
+    "bottom_m": -0.153,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Acer"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Acer_B",
+    "triangles": 9098,
+    "size_blender_m": [
+      6.623,
+      6.547,
+      9.822
+    ],
+    "bottom_m": -0.151,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Acer_Red"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Aesculus_A",
+    "triangles": 12298,
+    "size_blender_m": [
+      9.276,
+      9.619,
+      13.513
+    ],
+    "bottom_m": -0.152,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Aesculus"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Quercus_A",
+    "triangles": 9898,
+    "size_blender_m": [
+      3.493,
+      4.03,
+      14.08
+    ],
+    "bottom_m": -0.152,
+    "materials": [
+      "M_Bark_Tilia",
+      "M_Leaves_Quercus"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Prunus_A",
+    "triangles": 6498,
+    "size_blender_m": [
+      4.21,
+      4.664,
+      6.057
+    ],
+    "bottom_m": -0.15,
+    "materials": [
+      "M_Bark_Prunus",
+      "M_Leaves_Prunus"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Tree_Platanus_B",
+    "triangles": 13498,
+    "size_blender_m": [
+      11.874,
+      11.415,
+      15.863
+    ],
+    "bottom_m": -0.152,
+    "materials": [
+      "M_Bark_Platanus",
+      "M_Leaves_Platanus"
+    ],
+    "collision_boxes": 1
+  }
+]

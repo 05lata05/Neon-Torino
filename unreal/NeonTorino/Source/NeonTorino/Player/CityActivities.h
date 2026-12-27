@@ -66,6 +66,7 @@ public:
 	bool IsPlaying() const { return Now != EActivity::Num; }
 
 	// the mark that swings (0-1) and the green part of its bar; false when there is nothing to aim
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Activities")
 	bool GetAim(float& Mark, float& From, float& To) const;
 
 	// what to write, in the language of the player; empty: nothing

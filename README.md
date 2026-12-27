@@ -18,6 +18,8 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 <tr><td>The hall of Villa Amoretti, Parco Rignon</td><td>Inalpi Arena</td></tr>
 <tr><td><img src="docs/images/street.jpg" alt="A street of Santa Rita by day"></td><td><img src="docs/images/night.jpg" alt="Santa Rita at night"></td></tr>
 <tr><td>Santa Rita by day</td><td>and by night</td></tr>
+<tr><td><img src="docs/images/pool.jpg" alt="The ten metre platform of the Piscina Monumentale"></td><td><img src="docs/images/rain.jpg" alt="Rain in a street of Santa Rita"></td></tr>
+<tr><td>Piscina Monumentale, from the ten metres</td><td>Rain</td></tr>
 </table>
 
 <sub>All pictures are taken in the game.</sub>

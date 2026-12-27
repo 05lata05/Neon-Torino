@@ -161,7 +161,7 @@ def villa(a):
     m, k = 14, 10
     rows = [[(-3.5 + 7.0 * i / m, y0 + (y1 - y0) * j / k, 6.5 + 2.4 * max(math.sqrt(max(0, 1 - (2 * i / m - 1) ** 2)), math.sqrt(max(0, 1 - (2 * j / k - 1) ** 2))))
              for i in range(m + 1)] for j in range(k + 1)]
-    a.grid(rows, CREAM, smooth=False)
+    a.grid(rows, CREAM, smooth=False, flip=True)
     for z in (6.35, 6.55):
         for x in (-3.5, 3.46):
             span(a, (x, x + 0.04), (y0, y1), (z, z + 0.06), PALE)
@@ -419,8 +419,8 @@ def arancera(a, R):
     def polar(r, t, z):
         return o[0] + r * math.cos(t), o[1] + r * math.sin(t), z
     ts = [-math.pi / 2 + math.pi * i / n for i in range(n + 1)]
-    a.grid([[polar(r, t, G + 0.02) for t in ts] for r in (R.R0 - 0.1, r1)], 'M_Marble_Cream', flip=False)
-    a.grid([[polar(r, t, top) for t in ts] for r in (R.R0 + 0.1, r1)], WHITE, flip=True)
+    a.grid([[polar(r, t, G + 0.02) for t in ts] for r in (R.R0 - 0.1, r1)], 'M_Marble_Cream', flip=True)
+    a.grid([[polar(r, t, top) for t in ts] for r in (R.R0 + 0.1, r1)], WHITE)
     a.grid([[polar(r1, t, z) for t in ts] for z in (G, top)], 'M_Plaster_Yellow', smooth=False, flip=True)
     for s in (-1, 1):  # ends
         t = s * math.pi / 2

@@ -49,6 +49,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_Grass_Park`, `M_Gravel_Park` | park lawn, park paths | `Grass`, `Path` | model |
 | `M_Concrete_Stadium` | weathered concrete | stadium, `Concrete` | model |
 | `M_Bark_Tilia`, `M_Bark_Platanus`, `M_Leaves_Tilia`, `M_Leaves_Platanus` | bark, leaf cards cut by alpha | trees | model |
+| `M_Bark_Celtis`, `M_Bark_Prunus`, `M_Leaves_Celtis`, `M_Leaves_Acer`, `M_Leaves_Acer_Red`, `M_Leaves_Aesculus`, `M_Leaves_Quercus`, `M_Leaves_Prunus` | smooth grey bark, red-brown bark with rings, leaf cards cut by alpha | trees of `build_trees_turin.py` | model |
 | `M_Wood_Bench`, `M_Metal_DarkGreen`, `M_Metal_Grey`, `M_Metal_Black` | wooden slats, painted and galvanised metal | street furniture | model |
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Maroon`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin` | glass, tyres, lamps lit and off, people |
@@ -66,7 +67,12 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | Asset | Size (m) | Pivot / front | Budget | Detail | Status | Count in game |
 |---|---|---|---|---|---|---|
 | `SM_Tree_Tilia_A`, `_B` (lime) | ~10 tall (code scales 0.7–1.2) | base of the trunk | 20k tris + leaf cards | S | model | 666 single trees, ~5000 along the mapped rows |
-| `SM_Tree_Platanus_A` (plane tree) | ~14 tall | base of the trunk | 20k | S | model | boulevards |
+| `SM_Tree_Platanus_A`, `_B` (plane tree) | ~14 and ~15 tall | base of the trunk | 20k | S | model | boulevards |
+| `SM_Tree_Celtis_A`, `_B` (nettle tree) | ~12 and ~10 tall | base of the trunk | 20k | S | model | corso Sebastopoli, via De Canal, rows and single trees |
+| `SM_Tree_Acer_A`, `SM_Tree_Acer_B` (Norway maple, green and dark red) | ~10.5 and ~9.5 tall | base of the trunk | 20k | S | model | rows; the red one along corso Cosenza |
+| `SM_Tree_Aesculus_A` (horse chestnut) | ~13 tall | base of the trunk | 20k | S | model | rows and single trees |
+| `SM_Tree_Quercus_A` (upright oak) | ~13.5 tall, 4 wide | base of the trunk | 20k | S | model | middle of corso Cosenza |
+| `SM_Tree_Prunus_A` (cherry plum) | ~6 tall | base of the trunk | 20k | S | model | rows and single trees |
 | `SM_Tree_Cedrus_A` (cedar) | ~17 tall, 12 wide | base of the trunk | 20k | S | model | 6 |
 | `SM_Tree_Fagus_A` (copper beech) | ~15 tall, 10 wide | base of the trunk | 20k | S | model | 28 |
 | `SM_Tree_Populus_A` (Lombardy poplar) | ~20 tall, 5 wide | base of the trunk | 20k | S | model | 10 |
@@ -186,12 +192,20 @@ simple low-poly people. Pivot: centre on the ground, front = the car's nose.
 |---|---|---|---|---|
 | `SM_Car_Hatchback`, `SM_Car_City_Tall`, `SM_Car_SUV` (complete, for parked cars and simple traffic) | 3.95 / 3.65 / 4.2 long | 25k | M | model |
 | `SM_Car_Hatchback_Body`, `SM_Car_City_Tall_Body`, `SM_Car_SUV_Body` (no wheels) | same | 25k | M | model |
+| `SM_Car_City_Square`, `SM_Car_City_Square_Body` (squared-off tall city car) | 3.69 long | 25k | M | model |
+| `SM_Car_Retro`, `SM_Car_Retro_Body` (small round three-door) | 3.57 long | 25k | M | model |
+| `SM_Car_Chic`, `SM_Car_Chic_Body` (small elegant five-door) | 3.84 long | 25k | M | model |
+| `SM_Car_Supermini`, `SM_Car_Supermini_Body` (plain five-door supermini) | 4.09 long | 25k | M | model |
+| `SM_Car_Crossover`, `SM_Car_Crossover_Body` (small crossover) | 4.08 long | 25k | M | model |
+| `SM_Car_Offroad`, `SM_Car_Offroad_Body` (family 4x4) | 4.34 long | 25k | M | model |
+| `SM_Car_Old_4x4`, `SM_Car_Old_4x4_Body` (boxy little 4x4 of the 1980s) | 3.38 long | 25k | M | model |
 | `SM_Car_Police`, `SM_Car_Police_Body` (light blue and white, light bar, no emblems) | 3.95 long | 25k | M | model |
 | `SM_Car_Wheel` | Ø 0.60, 0.20 wide, pivot at its centre, outside = the car's right side | 3k | M | model |
 | `SM_GTT_Bus` | 12 × 2.55 × 3.25, three double doors on the right | 40k | M | model |
 
 The paint is the first slot of the cars (`M_Paint_…`): the code can put any other paint on it. Wheel centres (forward of
-the pivot, metres): hatchback ±1.24, tall car −1.15 / 1.17 (radius 0.29), SUV −1.30 / 1.32 (radius 0.335).
+the pivot, metres): hatchback ±1.24, tall car −1.15 / 1.17 (radius 0.29), SUV −1.30 / 1.32 (radius 0.335);
+the seven of `build_cars_turin.py`: `Transit/CarModels.cpp` (checked by `tests/test_cars_trees.py`).
 
 | Asset | What | Budget | Detail | Status |
 |---|---|---|---|---|

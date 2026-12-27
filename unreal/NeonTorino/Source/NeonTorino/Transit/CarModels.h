@@ -18,9 +18,8 @@ struct FCarModel
 
 namespace CarModels
 {
-	constexpr int32 NumCity = 3; // the ones of the traffic
-	constexpr int32 Police = 3;  // SM_Car_Police: same shape as the hatchback
-	constexpr int32 Num = 4;
+	constexpr int32 Police = 3; // SM_Car_Police: same shape as the hatchback
+	constexpr int32 Num = 11;   // the garage saves the index: new cars go at the end
 	const FCarModel& Get(int32 Index);
 	int32 ByName(const FString& Name); // INDEX_NONE if it is not one of them
 	// null until unreal/scripts/import_art.py has imported them

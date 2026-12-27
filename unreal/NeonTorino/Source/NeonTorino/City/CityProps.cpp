@@ -30,13 +30,21 @@ ACityProps::ACityProps()
 	Sphere = SphereFinder.Object;
 
 	// tree species of art/ASSETS.md; more can be added in the Details panel when the art track models them
-	FCityTreeSpecies Lime;
-	Lime.Genus = TEXT("Tilia");
-	Lime.ArtNames = {TEXT("SM_Tree_Tilia_A"), TEXT("SM_Tree_Tilia_B")};
-	FCityTreeSpecies Plane;
-	Plane.Genus = TEXT("Platanus");
-	Plane.ArtNames = {TEXT("SM_Tree_Platanus_A")};
-	TreeSpecies = {Lime, Plane};
+	// the shares are those of CITY_TREES in tools/street_scene.py
+	const auto Add = [this](const TCHAR* Genus, float Share, std::initializer_list<FName> Models)
+	{
+		FCityTreeSpecies& Species = TreeSpecies.AddDefaulted_GetRef();
+		Species.Genus = Genus;
+		Species.Share = Share;
+		Species.ArtNames = Models;
+	};
+	Add(TEXT("Tilia"), 19.35f, {TEXT("SM_Tree_Tilia_A"), TEXT("SM_Tree_Tilia_B")});
+	Add(TEXT("Platanus"), 30.f, {TEXT("SM_Tree_Platanus_A"), TEXT("SM_Tree_Platanus_B")});
+	Add(TEXT("Celtis"), 10.59f, {TEXT("SM_Tree_Celtis_A"), TEXT("SM_Tree_Celtis_B")});
+	Add(TEXT("Acer"), 10.36f, {TEXT("SM_Tree_Acer_A"), TEXT("SM_Tree_Acer_B")});
+	Add(TEXT("Aesculus"), 6.11f, {TEXT("SM_Tree_Aesculus_A")});
+	Add(TEXT("Prunus"), 4.08f, {TEXT("SM_Tree_Prunus_A")});
+	Add(TEXT("Quercus"), 0.f, {TEXT("SM_Tree_Quercus_A")}); // only where mapped
 }
 
 void ACityProps::BeginPlay()
@@ -330,7 +338,7 @@ void ACityProps::PlaceTrees()
 		const float H = Random.FRandRange(700.f, 1200.f); // cm
 		const float Yaw = Random.FRandRange(0.f, 360.f);
 
-		// species from the OSM genus; untagged trees and genera without a model use the first species (lime)
+		// species from the OSM genus; genera without a model use the first species (lime)
 		const FCityTreeSpecies* Species = TreeSpecies.IsEmpty() ? nullptr : &TreeSpecies[0];
 		for (const FCityTreeSpecies& Candidate : TreeSpecies)
 		{
@@ -338,6 +346,29 @@ void ACityProps::PlaceTrees()
 			{
 				Species = &Candidate;
 				break;
+			}
+		}
+		if (Genus.IsEmpty())
+		{
+			// one species a block; those whose models are not imported are left out
+			float Sum = 0.f;
+			for (const FCityTreeSpecies& Candidate : TreeSpecies)
+			{
+				Sum += Candidate.Meshes.IsEmpty() ? 0.f : Candidate.Share;
+			}
+			const FRandomStream Block(int32(FMath::FloorToDouble(E / 100.0)) * 7919 + int32(FMath::FloorToDouble(S / 100.0)) * 104729);
+			Block.FRand(); // the first number of near seeds is nearly the same
+			float Left = Block.FRand() * Sum;
+			for (const FCityTreeSpecies& Candidate : TreeSpecies)
+			{
+				if (!Candidate.Meshes.IsEmpty() && Candidate.Share > 0.f)
+				{
+					Species = &Candidate;
+					if ((Left -= Candidate.Share) < 0.f)
+					{
+						break;
+					}
+				}
 			}
 		}
 		if (Species && !Species->Meshes.IsEmpty())

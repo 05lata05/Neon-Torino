@@ -57,6 +57,7 @@ MATERIALS = DEST + '/Materials'
 TEXTURES = DEST + '/Textures'
 MASTER = 'M_ArtPBR'
 FOLIAGE = 'M_ArtFoliage'
+COAT = 'M_ArtCarPaint'  # M_ArtPBR under a layer of clear varnish
 CITY_FOLDER, LANDMARK_FOLDER = 'SantaRita', 'Landmarks'  # outliner folders (CITY_FOLDER: build_level.py)
 CITY = '/Game/SantaRita'  # the city imported by build_level.py
 TAG = 'NeonTorinoArtSha1'  # metadata on every imported asset: SHA-1 of its source file and of the settings below
@@ -189,6 +190,9 @@ VARIANTS = {
     'Light_Red_Car': ('Light_Red', dict(GlowCar=3.0)),
     'Facade_Trim_Shop': ('Facade_Trim', dict(LitShare=3.0)),  # shop windows: lit until late
 }
+# the bodies of the cars: the same paint, varnished (parent COAT). The benches and the doors keep the plain one
+CAR_PAINTS = ('White', 'Silver', 'Black', 'Blue', 'Red', 'Teal', 'Maroon', 'Police')
+VARIANTS.update({'Paint_{}_Car'.format(p): ('Paint_' + p, {}) for p in CAR_PAINTS})
 
 
 def variant(set_name, category='', mesh_name='', city_slot=''):
@@ -197,6 +201,8 @@ def variant(set_name, category='', mesh_name='', city_slot=''):
             return 'Asphalt_Pavement'
         return 'Concrete_Ground' if city_slot.endswith('Ground') and set_name == 'Concrete_Stadium' else set_name
     if category == 'Vehicles' and set_name in ('Light_White', 'Light_Red'):
+        return set_name + '_Car'
+    if category == 'Vehicles' and set_name + '_Car' in VARIANTS:
         return set_name + '_Car'
     return 'Facade_Trim_Shop' if mesh_name == 'SM_Facade_Ground_Shop' and set_name == 'Facade_Trim' else set_name
 
@@ -224,6 +230,8 @@ def build_master(defaults, name=MASTER, masked=False):
     # the game places the art as instances and Nanite meshes: without these flags the running game draws grey
     set_optional(material, 'used_with_instanced_static_meshes', True)
     set_optional(material, 'used_with_nanite', True)
+    if name == COAT:  # full coat, roughness 0.1: the engine's values when the two pins are free
+        material.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_CLEAR_COAT)
     if masked:
         material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
         material.set_editor_property('two_sided', True)
@@ -553,6 +561,7 @@ def main():
     weather_materials.ensure()
     master, master_rebuilt = build_master(defaults)
     foliage, _ = build_master(defaults, FOLIAGE, True)
+    coat, _ = build_master(defaults, COAT)
     instances, textures_imported, instances_changed = {}, 0, 0
     for set_name, maps in sorted(sets.items()):
         textures = {}
@@ -565,7 +574,8 @@ def main():
             instances_changed += dirty
             for name, (base, values) in VARIANTS.items():
                 if base == set_name:
-                    instances[name], dirty = build_instance(name, textures, master, defaults, set_name, values)
+                    instances[name], dirty = build_instance(
+                        name, textures, coat if name.startswith('Paint_') else master, defaults, set_name, values)
                     instances_changed += dirty
 
     meshes_imported, bare_slots = 0, []

@@ -20,6 +20,31 @@ UCarHandling::UCarHandling()
 	PrimaryComponentTick.bCanEverTick = true;
 }
 
+void UCarHandling::SetUp()
+{
+	Torque = -1.f;
+	for (float& Tyre : Grip)
+	{
+		Tyre = -1.f;
+	}
+	SetEngine();
+	Move->SetDragCoefficient(Drag);
+	Move->SetDownforceCoefficient(Downforce);
+	for (int32 k = 0; k < Move->GetNumWheels(); ++k)
+	{
+		if (k < 2 && Spec.Lock > 0.f)
+		{
+			Move->SetWheelMaxSteerAngle(k, Spec.Lock);
+		}
+		Move->SetWheelMaxBrakeTorque(k, (k < 2 ? BrakeTorqueFront : BrakeTorqueRear) * Spec.Brakes);
+		Move->SetABSEnabled(k, true);
+		if (k >= 2)
+		{
+			Move->SetWheelHandbrakeTorque(k, HandbrakeTorque);
+		}
+	}
+}
+
 void UCarHandling::BeginPlay()
 {
 	Super::BeginPlay();
@@ -30,18 +55,9 @@ void UCarHandling::BeginPlay()
 		SetComponentTickEnabled(false);
 		return;
 	}
-	SetEngine();
-	Move->SetDragCoefficient(Drag);
-	Move->SetDownforceCoefficient(Downforce);
-	for (int32 k = 0; k < Move->GetNumWheels(); ++k)
-	{
-		Move->SetWheelMaxBrakeTorque(k, k < 2 ? BrakeTorqueFront : BrakeTorqueRear);
-		Move->SetABSEnabled(k, true);
-		if (k >= 2)
-		{
-			Move->SetWheelHandbrakeTorque(k, HandbrakeTorque);
-		}
-	}
+	Spec.Torque = EngineTorque; // the car the game starts with
+	OwnMass = Move->Mass;
+	SetUp();
 	View = ViewSlow;
 	USpringArmComponent* Arm = Car->GetBackSpringArm();
 	Arm->TargetArmLength = ViewDistance;
@@ -122,22 +138,30 @@ void UCarHandling::Look(float Dt, float Kmh)
 
 void UCarHandling::Be(int32 Model)
 {
-	// engine and grip against those of DefaultGame.ini, in the order of Transit/CarModels: hatchback, city car, SUV, police
-	constexpr float Engines[] = {0.95f, 0.72f, 1.05f, 1.4f}, Grips[] = {1.f, 0.94f, 0.88f, 1.1f};
-	if (Model >= 0 && Model < UE_ARRAY_COUNT(Engines))
+	if (!Move || Model < 0 || Model >= CarModels::Num)
 	{
-		Power = Engines[Model];
-		Hold = Grips[Model];
+		return;
 	}
-	SetEngine();
+	Spec = UCarSpecs::Of(Model);
+	Hold = Spec.Grip;
+	// weight and driven wheels are read when the vehicle is made: it is made again
+	Move->Mass = Spec.Mass > 0.f ? Spec.Mass : OwnMass;
+	Move->DifferentialSetup.DifferentialType = Spec.Drive == ECarDrive::Front ? EVehicleDifferential::FrontWheelDrive
+		: Spec.Drive == ECarDrive::All ? EVehicleDifferential::AllWheelDrive : EVehicleDifferential::RearWheelDrive;
+	Move->DifferentialSetup.FrontRearSplit = 0.5f;
+	Move->ResetVehicleState();
+	SetUp();
+	bKnown = false;
 }
 
 void UCarHandling::SetEngine()
 {
-	if (Move)
+	// whole down to half health, then it fades to a third
+	const float Now = Spec.Torque * Power * FMath::GetMappedRangeValueClamped(FVector2f(0.f, 50.f), FVector2f(0.33f, 1.f), Health);
+	if (Move && FMath::Abs(Now - Torque) > 1.f)
 	{
-		// whole down to half health, then it fades to a third
-		Move->SetMaxEngineTorque(EngineTorque * Power * FMath::GetMappedRangeValueClamped(FVector2f(0.f, 50.f), FVector2f(0.33f, 1.f), Health));
+		Torque = Now;
+		Move->SetMaxEngineTorque(Now);
 	}
 }
 
@@ -247,10 +271,14 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 	}
 	const float Kmh = float(Car->GetVelocity().Size()) * 0.036f;
 
+	// the engine gives up in the last 8 km/h before the top speed
+	Power = Spec.TopSpeed > 0.f ? FMath::Clamp((Spec.TopSpeed - Kmh) / 8.f, 0.f, 1.f) : 1.f;
+	SetEngine();
+
 	// steering: a key is all or nothing, the hands are not; less lock the faster one goes
 	const float Soft = FMath::Lerp(1.f, SteerFast, FMath::Clamp((Kmh - 15.f) / FMath::Max(1.f, SteerFastSpeed - 15.f), 0.f, 1.f));
 	const bool bBack = FMath::Abs(Asked) < FMath::Abs(Wheel) || Asked * Wheel < 0.f;
-	Wheel = FMath::FInterpConstantTo(Wheel, Asked, Dt, bBack ? SteerOut : SteerIn);
+	Wheel = FMath::FInterpConstantTo(Wheel, Asked, Dt, bBack ? SteerOut : SteerIn * Spec.Steering);
 	Move->SetSteeringInput(Wheel * Soft);
 
 	// tyres
@@ -261,6 +289,7 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 		const FWheelStatus& State = Move->GetWheelState(k);
 		bool bGrass = false;
 		float Now = Hold * (k < 2 ? GripFront : GripRear) * (State.bInContact ? GripUnder(State.ContactPoint, bGrass) : 1.f);
+		Now *= bGrass ? Spec.Grass : 1.f;
 		Now *= k >= 2 && bHandbrake ? GripHandbrake : 1.f;
 		OnGrass += bGrass && State.bInContact;
 		if (FMath::Abs(Now - Grip[k]) > 0.02f)

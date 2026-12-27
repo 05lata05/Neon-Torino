@@ -2,6 +2,7 @@
 
 #include "CarHandling.h"
 #include "CarSkin.h"
+#include "CarSpecs.h"
 #include "City/SantaRitaData.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -56,8 +57,7 @@ void ACarGarage::BeginPlay()
 
 FString ACarGarage::NameOf(const FGarageCar& Car, bool bItalian)
 {
-	static const TCHAR* const Names[CarModels::Num][2] = {{TEXT("Berlina"), TEXT("Hatchback")}, {TEXT("Utilitaria"), TEXT("City car")}, {TEXT("SUV"), TEXT("SUV")}, {TEXT("Volante"), TEXT("Police car")}};
-	const FString Name = Car.Model >= 0 && Car.Model < CarModels::Num ? Names[Car.Model][bItalian ? 0 : 1] : (bItalian ? TEXT("Sportiva") : TEXT("Sports car"));
+	const FString Name = Car.Model >= 0 && Car.Model < CarModels::Num ? (bItalian ? UCarSpecs::Of(Car.Model).It : UCarSpecs::Of(Car.Model).En) : FString(bItalian ? TEXT("Sportiva") : TEXT("Sports car"));
 	return Car.Health < 99.5f ? FString::Printf(TEXT("%s (%d%%)"), *Name, FMath::RoundToInt(Car.Health)) : Name;
 }
 

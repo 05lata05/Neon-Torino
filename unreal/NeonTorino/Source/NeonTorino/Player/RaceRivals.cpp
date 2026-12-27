@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Materials/MaterialInterface.h"
 #include "Transit/CarModels.h"
+#include "CarSpecs.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRivals, Log, All);
 
@@ -76,7 +77,7 @@ void ARaceRivals::Begin(const TArray<FVector2D>& Way, const float (&Seconds)[Num
 	for (int32 k = 0; k < Num; ++k)
 	{
 		FRaceRival Car;
-		Car.Model = (First + k) % CarModels::NumCity;
+		Car.Model = UCarSpecs::Pick(FMath::FRand());
 		Car.Pace = FMath::Clamp(Time / FMath::Max(1.f, Seconds[k]), 0.6f, 1.35f);
 		Car.S = 900.f + 750.f * (Num - 1 - k); // the fastest at the back: it has to overtake
 		Car.Side = Car.Wanted = k % 2 ? -Lane : Lane;

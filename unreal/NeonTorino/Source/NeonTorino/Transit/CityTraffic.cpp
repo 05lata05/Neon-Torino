@@ -1,6 +1,7 @@
 #include "CityTraffic.h"
 
 #include "CarModels.h"
+#include "Player/CarSpecs.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -80,7 +81,7 @@ void ACityTraffic::BeginPlay()
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		Cars[i].bPolice = i >= NumCars;
-		Cars[i].Model = Cars[i].bPolice ? CarModels::Police : Random.RandRange(0, CarModels::NumCity - 1);
+		Cars[i].Model = Cars[i].bPolice ? CarModels::Police : UCarSpecs::Pick(Random.FRand());
 		MakeCar(Cars[i]);
 		if (Cars[i].bPolice)
 		{
@@ -930,7 +931,8 @@ void ACityTraffic::OnCarHit(UPrimitiveComponent* HitComponent, AActor* OtherActo
 		}
 		Release(i);
 		Car.Body->SetSimulatePhysics(true);
-		Car.Body->SetMassOverrideInKg(NAME_None, 1100.f);
+		const float Mass = UCarSpecs::Of(Car.Model).Mass;
+		Car.Body->SetMassOverrideInKg(NAME_None, Mass > 0.f ? Mass : 1100.f); // 0: a model without a mass of its own
 		Car.Body->SetPhysicsLinearVelocity(Mine);
 		return;
 	}

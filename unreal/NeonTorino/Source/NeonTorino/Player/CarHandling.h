@@ -1,6 +1,6 @@
 // How the player's car drives, on top of Unreal's vehicle (ANeonTorinoPawn): weight and engine of a city car, tyres that hold
 // less on wet road, grass and kerbs, steering that softens with speed, a handbrake that lets the tail go, a view that widens
-// when one goes fast, turns with the mouse and has four places (C); every model of car (Transit/CarModels) has its own engine and grip, and crashes damage it: the engine
+// when one goes fast, turns with the mouse and has four places (C); every model of car has its own weight, engine, driven wheels, brakes, grip and steering (Player/CarSpecs), and crashes damage it: the engine
 // loses power and smokes (Player/CarSmoke), never dies. Another car is the only repair. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
 // change them there, no compiling needed. Made by the pawn itself in the SantaRita level.
 //
@@ -9,6 +9,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "CarSpecs.h"
 #include "CarHandling.generated.h"
 
 class ACityWeather;
@@ -27,7 +28,7 @@ public:
 	// what the player asks for, -1..1; the wheels follow
 	void Steer(float Value) { Asked = Value; }
 	void Handbrake(bool bOn) { bHandbrake = bOn; }
-	// the character of a model of Transit/CarModels: engine and grip
+	// drives like a model of Transit/CarModels: its line of Player/CarSpecs. To be called when the car appears, standing still
 	void Be(int32 Model);
 	// 0..100
 	float GetHealth() const { return Health; }
@@ -118,7 +119,9 @@ private:
 	void Look(float Dt, float Kmh);
 	float RoomBehind(const FVector& From, const FVector& To) const;
 	bool bHandbrake = false, bKnown = false;
-	float Power = 1.f, Hold = 1.f; // of this model
+	FCarSpec Spec; // of this model
+	float OwnMass = 0.f; // of the vehicle the game starts with
+	float Power = 1.f, Hold = 1.f, Torque = -1.f; // engine left near the top speed; grip; what the engine has been given
 	float Drift = 0.f, DriftTime = 0.f, DriftPause = 0.f; // points, seconds sideways, seconds straight again
 	int32 DriftPrize = 0;
 	float Health = 100.f, NextPuff = 0.f, NextTyre = 0.f;
@@ -126,6 +129,7 @@ private:
 	void Crash(float Dt);
 	void Slide(float Dt);
 	void Smoke(float Dt);
+	void SetUp(); // brakes, drag, lock: lost every time the vehicle is made again
 	void SetEngine();
 	float Grip[4] = {-1.f, -1.f, -1.f, -1.f};
 };
