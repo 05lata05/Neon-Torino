@@ -37,7 +37,7 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 - **Go shopping**: 407 shops one can enter, 29 supermarkets among them, each with its hours, its day off and its holidays in August.
 - **Live the year**: a calendar of 365 days with its weather and holidays. Yellow leaves, bare trees, Christmas lights, snow on the
   ground and on the Alps, muggy August; people go to work, to school, shopping, run, cycle, walk the dog, open umbrellas; the market of
-  corso Sebastopoli in the morning, a kickabout in piazza d'Armi, supporters outside the stadium on match days.
+  corso Sebastopoli in the morning, a kickabout and runners in piazza d'Armi, supporters outside the stadium on match days.
 - **Talk** to people: six characters, and answers that depend on the day, the weather and on how you behave.
 - **Look around**: trams on lines 4 and 10, buses, traffic, day and night, radio.
 

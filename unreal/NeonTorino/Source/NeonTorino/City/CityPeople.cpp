@@ -627,9 +627,10 @@ bool ACityPeople::Talk()
 	const float Now = float(GetWorld()->GetTimeSeconds());
 	Speaker = Facing;
 	Said = PeopleTalk::Answer(Person.Character, Person.Spoken, Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount(), Person.Errand, Person.Fear > 0.f || Person.Strength < 100.f, Speaker);
+	const bool bGoing = Said.bLast && Now < SaidUntil && Person.Spoken > 4; // already said goodbye: they do not stop again
 	++Person.Spoken;
 	SaidUntil = Now + 5.f;
-	Person.StandsUntil = Said.bLast ? Now + 1.2f : Now + 6.f; // on their way again if nobody answers
+	Person.StandsUntil = bGoing ? -1.f : Said.bLast ? Now + 1.2f : Now + 6.f; // on their way again if nobody answers
 	return true;
 }
 

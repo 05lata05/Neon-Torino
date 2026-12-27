@@ -63,10 +63,10 @@ def layer(a, peaks, seed, rough, step, ring):
             if off < 40 and top / far > best[0] / best[1]:
                 best = (top, far)
         top, far = best
-        jag = sum((noise(seed + o, b * f) - 0.5) * w for o, (f, w) in enumerate(((0.35, 1.0), (1.1, 0.6), (3.1, 0.35))))
-        top = top - rough * max(0.0, 0.35 - jag) if top > EYE[2] + 60 else 0.0
+        jag = sum((0.5 - abs(2 * noise(seed + o, b * f) - 1)) * w for o, (f, w) in enumerate(((0.30, 0.9), (0.8, 0.6), (2.0, 0.4))))  # pointed
+        top = top - rough * (0.95 - jag) * 0.6 if top > EYE[2] + 60 else 0.0
         cols.append((b, top, far))
-    parts = 7
+    parts = 4
     grid = []
     for j in range(parts + 1):
         row = []
@@ -75,18 +75,18 @@ def layer(a, peaks, seed, rough, step, ring):
             high = EYE[2] + (max(top, EYE[2] - 60) - EYE[2]) * q if top else EYE[2] - 60
             drop = 0.87 * far * far / (2 * 6371) * 1000
             z = (high - EYE[2] - drop * q) / (far * 1000) * ring
-            r = ring + 260 * (noise(seed + 9, b * 1.3 + q * 1.5) - 0.5) + 160 * (noise(seed + 10, b * 3.7 - q * 2.5) - 0.5) + 120 * q
+            r = ring + 200 * (noise(seed + 9, b * 0.15 + q) - 0.5) + 300 * q  # almost smooth: the material draws the ridges
             t = math.radians(b)
-            row.append(((r * math.sin(t), r * math.cos(t), z - (60 if j == 0 else 0)), (b / 30.0, high / 5000.0)))
+            row.append(((r * math.sin(t), r * math.cos(t), z - (700 if j == 0 else 0)), (b / 30.0, high / 5000.0)))
         grid.append(row)
-    a.grid([[p[0] for p in row] for row in grid], 'M_Stone_Light', uvs=[[p[1] for p in row] for row in grid], flip=True)
+    a.grid([[p[0] for p in row] for row in grid], 'M_Stone_Light', uvs=[[p[1] for p in row] for row in grid])
 
 
 def main():
     nt.reset()
     a = Asset('SM_Life_Mountains', 'Life', 40000, collision=False)
-    layer(a, ALPS, 1, 520, 0.3, RING)
-    layer(a, FOOTHILLS, 40, 260, 0.35, RING * 0.93)
+    layer(a, ALPS, 1, 1000, 0.2, RING)
+    layer(a, FOOTHILLS, 40, 420, 0.3, RING * 0.93)
     layer(a, HILLS, 80, 60, 0.6, RING * 0.88)
     a.export()
     nt.save('Mountains')

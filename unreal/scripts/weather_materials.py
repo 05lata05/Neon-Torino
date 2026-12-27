@@ -87,21 +87,33 @@ return 0.10 + 0.55 * saturate(Edge);
 # u: bearing / 30 degrees, v: height / 5000 m
 MOUNTAINS_CODE = r'''
 #define H2(p) frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453)
-float high = UV.y * 5000.0;
-float n = 0.0, w = 0.5;
-float2 q = UV * float2(60.0, 9.0);
-for (int i = 0; i < 4; i++)
+float high = (1.0 - UV.y) * 5000.0; // Unreal's V goes down
+// the height of the rock at this point and a little to its left: their difference is the light on the ridges
+float2 relief = 0.0;
+for (int k = 0; k < 2; k++)
 {
-    float2 c = floor(q), f = frac(q);
-    f = f * f * (3.0 - 2.0 * f);
-    n += w * lerp(lerp(H2(c), H2(c + float2(1, 0)), f.x), lerp(H2(c + float2(0, 1)), H2(c + float2(1, 1)), f.x), f.y);
-    q = q * 2.03 + 7.1;
-    w *= 0.5;
+    float2 q = float2(UV.x * 45.0 + k * 0.10, UV.y * 11.0);
+    q.x += 0.9 * sin(q.y * 1.7 + q.x * 0.6);
+    float w = 0.5;
+    for (int i = 0; i < 5; i++)
+    {
+        float2 c = floor(q), f = frac(q);
+        f = f * f * (3.0 - 2.0 * f);
+        float v = lerp(lerp(H2(c), H2(c + float2(1, 0)), f.x), lerp(H2(c + float2(0, 1)), H2(c + float2(1, 1)), f.x), f.y);
+        relief[k] += w * (1.0 - abs(2.0 * v - 1.0));
+        q = q * 2.03 + 7.1;
+        w *= 0.5;
+    }
 }
-float snow = smoothstep(-250.0, 250.0, high - Snowline + (n - 0.5) * 1100.0) * smoothstep(0.25, 0.45, n + 0.12);
-Alpha = saturate((high - 260.0) / 120.0) * lerp(0.86, 0.0, saturate(Murk));
-float3 ground = lerp(float3(0.10, 0.15, 0.16), float3(0.20, 0.22, 0.25), saturate((high - 900.0) / 1300.0)) * (0.7 + 0.6 * n);
-return lerp(ground, float3(0.80, 0.84, 0.92), snow);
+float n = relief.x;
+float light = clamp(1.0 + 4.5 * (relief.x - relief.y), 0.45, 1.25);
+float snow = smoothstep(-300.0, 300.0, high - Snowline + (n - 0.55) * 1300.0) * smoothstep(-0.16, 0.0, relief.x - relief.y + 0.10);
+Alpha = lerp(0.96, 0.0, saturate(Murk));
+float3 ground = lerp(float3(0.10, 0.15, 0.15), float3(0.19, 0.21, 0.24), saturate((high - 900.0) / 1300.0));
+float3 rock = lerp(ground, float3(0.72, 0.77, 0.86), snow) * light;
+// the air in between, thicker over the plain
+float mist = lerp(0.97, 0.25, smoothstep(250.0, 2600.0, high));
+return lerp(rock, float3(0.20, 0.27, 0.36), mist);
 '''
 
 GLOW_CODE = r'''
@@ -341,7 +353,7 @@ def ensure():
         mel.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY)
         finish(material, tag)
         made += 1
-    tag = version(MOUNTAINS_CODE, 1)
+    tag = version(MOUNTAINS_CODE, 3)
     material = fresh(MOUNTAINS, tag)
     if material:
         material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)

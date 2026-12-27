@@ -62,6 +62,7 @@ public:
 	bool Press();
 
 	// for the HUD, in the language of the player; empty: nothing
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	FString GetWords(bool bItalian) const;
 
 	// for the tests

@@ -23,6 +23,48 @@ namespace
 	const FVector2D MarketFrom(-157.0, 137.5), MarketTo(-96.0, 168.5), Lawn(624.0, 11.0), Gate(266.0, 352.0);
 	constexpr int32 StallsInARow = 16;
 
+	// the round of those who run: 1.7 km on the real paths of piazza d'Armi
+	const FVector2D Park(640.0, -60.0);
+	const FVector2D Round[] = {
+		{788, -52}, {794, -56}, {803, -66}, {824, -73}, {837, -68}, {856, -52}, {744, 182}, {733, 177}, {723, 171},
+		{724, 166}, {721, 160}, {596, 89}, {584, 88}, {575, 93}, {569, 90}, {566, 86}, {541, -25}, {535, -35},
+		{525, -44}, {509, -52}, {498, -55}, {450, -54}, {449, -60}, {466, -94}, {464, -99}, {456, -106}, {496, -185},
+		{513, -219}, {522, -215}, {540, -212}, {551, -203}, {548, -201}, {547, -195}, {547, -169}, {545, -165}, {551, -163},
+		{562, -163}, {572, -168}, {568, -169}, {564, -175}, {563, -179}, {566, -186}, {576, -194}, {592, -199}, {614, -213},
+		{625, -228}, {628, -236}, {629, -255}, {626, -263}, {612, -280}, {610, -287}, {612, -305}, {812, -209}, {850, -189},
+		{849, -182}, {834, -169}, {811, -174}, {797, -169}, {785, -158}, {779, -147}, {777, -136}, {778, -120}, {788, -94},
+		{787, -89}, {784, -86}, {786, -80}, {784, -73}, {778, -69}, {775, -68}, {768, -71}, {766, -68}, {766, -64},
+		{768, -60}, {786, -48}};
+
+	// the place after so many metres of the round, and the way it goes there
+	FVector2D OnRound(double S, FVector2D& Along)
+	{
+		static const double Whole = []
+		{
+			double Sum = 0.0;
+			for (int32 i = 0; i < UE_ARRAY_COUNT(Round); ++i)
+			{
+				Sum += FVector2D::Distance(Round[i], Round[(i + 1) % UE_ARRAY_COUNT(Round)]);
+			}
+			return Sum;
+		}();
+		S = FMath::Fmod(S, Whole);
+		S = S < 0.0 ? S + Whole : S;
+		for (int32 i = 0; i < UE_ARRAY_COUNT(Round); ++i)
+		{
+			const FVector2D &A = Round[i], &B = Round[(i + 1) % UE_ARRAY_COUNT(Round)];
+			const double Long = FVector2D::Distance(A, B);
+			if (S <= Long)
+			{
+				Along = (B - A) / Long;
+				return A + Along * S;
+			}
+			S -= Long;
+		}
+		Along = FVector2D(1.0, 0.0);
+		return Round[0];
+	}
+
 	UStaticMesh* Life(const TCHAR* Name)
 	{
 		return LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Art/Life/SM_Life_%s.SM_Life_%s"), Name, Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
@@ -232,15 +274,52 @@ void ACityEvents::HangLights()
 	UE_LOG(LogCityEvents, Log, TEXT("City events: %d strings of Christmas lights"), Hung.Num());
 }
 
+int32 ACityEvents::WantRunners(const FVector& Eye) const
+{
+	if (FVector::Dist2D(Place(Park, 0.0), Eye) > 38000.0)
+	{
+		return 0;
+	}
+	const FCityDay& Day = Weather->GetDay();
+	const float Hour = Weather->GetHour(), T = Weather->GetTemperature();
+	const bool bFree = CityCalendar::IsFeast(Day) || Day.Weekday == 5;
+	auto Bump = [Hour](float At, float Wide) { return FMath::Exp(-FMath::Square((Hour - At) / Wide)); };
+	const bool bHot = Day.Month >= 6 && Day.Month <= 8; // earlier in the morning, later in the evening
+	float Many = bFree ? Bump(bHot ? 8.5f : 10.5f, 1.8f) + 0.6f * Bump(bHot ? 19.5f : 16.f, 1.6f)
+					   : 0.6f * Bump(bHot ? 6.8f : 7.3f, 0.9f) + 0.35f * Bump(13.2f, 0.8f) + Bump(bHot ? 19.8f : 18.4f, 1.5f);
+	Many *= T < 2.f ? 0.4f : T > 30.f ? 0.25f : 1.f;
+	Many *= 1.f - 0.85f * FMath::Min(1.f, Weather->GetRainAmount() * 2.f);
+	Many *= 0.75f + 0.5f * CityCalendar::Chance(Day.Index, 0, 40);
+	return FMath::RoundToInt32(FMath::Min(1.f, Many) * NumPeople);
+}
+
+// each one always keeps the same pace and side, some the other way round
+void ACityEvents::Run(float DeltaSeconds)
+{
+	for (int32 i = NumPeople - Runners; i < NumPeople; ++i)
+	{
+		const bool bWalks = i % 5 == 0;
+		const double Pace = bWalks ? 1.55 : 2.5 + 1.1 * CityCalendar::Chance(i, 0, 41), Way = i % 3 ? 1.0 : -1.0;
+		FVector2D Along;
+		const FVector2D At = OnRound(Way * Pace * Clock + 1742.0 * CityCalendar::Chance(SeenDay, i, 42), Along);
+		Along *= Way;
+		const FVector2D Side(-Along.Y, Along.X);
+		const FVector2D P = At + Side * (0.2 + 0.5 * CityCalendar::Chance(i, 0, 43)); // each on the right
+		Move(i, Place(P, 6.0 + Half), float(FMath::RadiansToDegrees(FMath::Atan2(Along.Y, Along.X))), DeltaSeconds);
+	}
+}
+
 void ACityEvents::SetUp(EHappening What)
 {
 	Now = What;
 	const int32 Count = What == EHappening::None ? 0 : What == EHappening::Football ? Players : NumPeople;
+	Runners = FMath::Min(Runners, NumPeople - Count);
 	for (int32 i = 0; i < NumPeople; ++i)
 	{
-		Stands[i]->SetVisibility(i < Count, true);
-		Stands[i]->SetCollisionEnabled(i < Count ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-		Stands[i]->SetCollisionProfileName(i < Count ? TEXT("BlockAllDynamic") : TEXT("NoCollision"));
+		const bool bHere = i < Count || i >= NumPeople - Runners;
+		Stands[i]->SetVisibility(bHere, true);
+		Stands[i]->SetCollisionEnabled(bHere ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		Stands[i]->SetCollisionProfileName(bHere ? TEXT("BlockAllDynamic") : TEXT("NoCollision"));
 		Was[i] = FVector::ZeroVector;
 	}
 	Ball->SetVisibility(What == EHappening::Football);
@@ -327,12 +406,16 @@ void ACityEvents::Tick(float DeltaSeconds)
 				Want = One.Key;
 			}
 		}
-		if (Want != Now || SeenDay != Day.Index)
+		const int32 Taken = Want == EHappening::None ? 0 : Want == EHappening::Football ? Players : NumPeople;
+		const int32 Many = FMath::Min(WantRunners(Eye), NumPeople - Taken);
+		if (Want != Now || SeenDay != Day.Index || Many != Runners)
 		{
-			SetUp(Want);
+			Runners = Many;
 			SeenDay = Day.Index;
+			SetUp(Want);
 		}
 	}
+	Run(DeltaSeconds);
 	if (Now == EHappening::Football)
 	{
 		const double T = Clock + 1000.0 * CityCalendar::Chance(Day.Index, 0, 26);
