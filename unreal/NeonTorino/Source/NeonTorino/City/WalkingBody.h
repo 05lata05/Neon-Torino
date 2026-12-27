@@ -1,5 +1,6 @@
-// A person made of the three meshes of art/ASSETS.md (A6: trunk with head, leg, arm), whose legs and arms swing with the
-// distance walked. Used by the passers-by (City/CityPeople) and by the player on foot (Player/OnFootPlayer).
+// A person made of the nine meshes of art/ASSETS.md (A6: trunk with head, and a thigh, shin, upper arm and forearm used
+// twice, mirrored), whose limbs turn at hip, knee, shoulder and elbow with the distance walked. Used by the passers-by
+// (City/CityPeople), the passenger of the taxi, the goalkeeper and the player on foot (Player/OnFootPlayer).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -7,6 +8,7 @@
 
 class AActor;
 class USceneComponent;
+class UStaticMesh;
 class UStaticMeshComponent;
 
 USTRUCT()
@@ -14,21 +16,30 @@ struct FWalkingBody
 {
 	GENERATED_BODY()
 
-	static constexpr int32 RightArm = 2, LeftArm = 3; // of Limbs
-	static constexpr int32 NumLooks = 4; // SM_Person_A … SM_Person_D
+	static constexpr int32 RightArm = 2, LeftArm = 3; // of Limbs and Lower
+	static constexpr int32 NumLooks = 8; // SM_Person_A … SM_Person_H
+	static constexpr float UpperArm = 29.f, HandAt = 34.f; // cm: shoulder to elbow, elbow to the middle of the hand
 
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Trunk = nullptr;
 
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> Limbs; // right leg, left leg, right arm, left arm
+	TArray<TObjectPtr<UStaticMeshComponent>> Limbs; // right thigh, left thigh, right upper arm, left upper arm
+
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Lower; // hanging from them: shins with the shoes, forearms with the hands
 
 	// hangs the meshes on Parent; Feet: height of the ground from Parent's origin (cm, negative for a capsule).
-	// False when the art is not imported yet
-	bool Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet);
+	// Clothes: 0 as modelled, else another colour of coat and trousers. False when the art is not imported yet
+	bool Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes = 0);
 
 	// Walked: distance (cm); Amount: 0 standing … 1 walking … 1.6 running
 	void Swing(float Walked, float Amount);
-	// one limb held still, turned from where it hangs (pitch 90: straight ahead); after Swing
-	void Hold(int32 Limb, const FRotator& Turn);
+	// one limb held still, turned from where it hangs (pitch 90: straight ahead), its elbow or knee bent; after Swing
+	void Hold(int32 Limb, const FRotator& Turn, float Bend = 0.f);
+
+	static bool IsOld(int32 Look) { return Look % NumLooks == 3 || Look % NumLooks == 6; }
+
+private:
+	float Size = 1.f, Ground = 0.f;
 };

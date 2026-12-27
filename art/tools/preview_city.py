@@ -225,7 +225,7 @@ def fill(art, centre, radius):
             while off and u < length - 3:
                 p = (a[0] + d[0] * u - d[1] * s * off, a[1] + d[1] * u + d[0] * s * off)
                 if near(p):
-                    person(art, 'ABCD'[k % 4], p, math.atan2(d[1], d[0]) + (math.pi if rnd.random() < 0.5 else 0), rnd.uniform(-22, 22))
+                    person(art, 'ABCDEFGH'[k % 8], p, math.atan2(d[1], d[0]) + (math.pi if rnd.random() < 0.5 else 0), rnd.uniform(-22, 22))
                     k += 1
                 u += rnd.uniform(8, 40)
     for name, info in json.loads((nt.ART / 'placements.json').read_text(encoding='utf-8'))['landmarks'].items():
@@ -236,13 +236,16 @@ def fill(art, centre, radius):
 def person(art, look, p, front, swing):
     """Someone mid-step, put together as City/WalkingBody does."""
     name = 'SM_Person_' + look
-    k = {'A': 1.78, 'B': 1.68, 'C': 1.72, 'D': 1.66}[look] / 1.75
+    k = {'A': 1.78, 'B': 1.68, 'C': 1.75, 'D': 1.66, 'E': 1.70, 'F': 1.82, 'G': 1.61, 'H': 1.73}[look] / 1.75
+    side = 0.166 if look in 'BEG' else 0.188
     base = Matrix.Translation((p[0], -p[1], 0.06)) @ Matrix.Rotation(math.pi / 2 - front, 4, 'Z')
     parts = [(name, Matrix.Identity(4))]
     for s in (1, -1):
         mirror = Matrix.Scale(-1, 4, (1, 0, 0)) if s < 0 else Matrix.Identity(4)
-        for part, x, z, a in (('_Leg', 0.095, 0.90, swing * s), ('_Arm', 0.198, 1.40, -0.8 * swing * s)):
-            parts.append((name + part, Matrix.Translation((s * x * k, 0, z * k)) @ Matrix.Rotation(math.radians(a), 4, 'X') @ mirror))
+        for part, low, x, z, a, joint, bend in (('_Leg', '_Shin', 0.095, 0.90, swing * s, 0.43, 8), ('_Arm', '_Forearm', side, 1.40, -0.8 * swing * s, 0.29, -18)):
+            m = Matrix.Translation((s * x * k, 0, z * k)) @ Matrix.Rotation(math.radians(a), 4, 'X')
+            parts.append((name + part, m @ mirror))
+            parts.append((name + low, m @ Matrix.Translation((0, 0, -joint * k)) @ Matrix.Rotation(math.radians(bend), 4, 'X') @ mirror))
     for mesh, m in parts:
         o = bpy.data.objects.new(mesh, art[mesh])
         o.matrix_world = base @ m

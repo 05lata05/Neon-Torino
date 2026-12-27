@@ -241,7 +241,7 @@ void AOnFootPlayer::Tick(float DeltaSeconds)
 	{
 		if (bRaise[i])
 		{
-			Body.Hold(i == 0 ? FWalkingBody::RightArm : FWalkingBody::LeftArm, Raise[i]);
+			Body.Hold(i == 0 ? FWalkingBody::RightArm : FWalkingBody::LeftArm, Raise[i], Bend[i]);
 		}
 	}
 }

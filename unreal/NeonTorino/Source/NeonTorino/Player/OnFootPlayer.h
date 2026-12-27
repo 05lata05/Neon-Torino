@@ -43,6 +43,7 @@ public:
 	float FaceFor = 0.f;                      // seconds the body still looks where the camera does
 	bool bRaise[2] = {false, false};          // right arm, left arm: held as Raise says instead of swinging
 	FRotator Raise[2] = {FRotator::ZeroRotator, FRotator::ZeroRotator};
+	float Bend[2] = {0.f, 0.f};               // of the elbows
 	const FWalkingBody& GetBody() const { return Body; }
 
 	float Energy = 0.f; // seconds of faster running left (Player/CityActivities: something to eat)

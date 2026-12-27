@@ -1,18 +1,22 @@
 [
   {
     "asset": "SM_Person_A",
-    "triangles": 1496,
+    "triangles": 21228,
     "size_blender_m": [
-      0.417,
-      0.305,
-      1.16
+      0.474,
+      0.371,
+      1.114
     ],
-    "bottom_m": 0.631,
+    "bottom_m": 0.671,
     "materials": [
       "M_Cloth_Grey",
       "M_Cloth_Navy",
+      "M_Cloth_White",
       "M_Metal_Black",
       "M_Skin",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
       "M_Hair_Dark",
       "M_Cloth_Wine"
     ],
@@ -20,28 +24,57 @@
   },
   {
     "asset": "SM_Person_A_Leg",
-    "triangles": 300,
+    "triangles": 1500,
     "size_blender_m": [
-      0.167,
-      0.287,
-      0.962
+      0.176,
+      0.194,
+      0.585
     ],
-    "bottom_m": -0.911,
+    "bottom_m": -0.496,
+    "materials": [
+      "M_Cloth_Grey"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_A_Shin",
+    "triangles": 3400,
+    "size_blender_m": [
+      0.126,
+      0.261,
+      0.527
+    ],
+    "bottom_m": -0.47,
     "materials": [
       "M_Cloth_Grey",
+      "M_Leather_Brown",
       "M_Rubber_Black"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_A_Arm",
-    "triangles": 220,
+    "triangles": 1500,
     "size_blender_m": [
-      0.106,
-      0.159,
-      0.758
+      0.107,
+      0.114,
+      0.389
     ],
-    "bottom_m": -0.727,
+    "bottom_m": -0.343,
+    "materials": [
+      "M_Cloth_Navy"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_A_Forearm",
+    "triangles": 4000,
+    "size_blender_m": [
+      0.099,
+      0.123,
+      0.48
+    ],
+    "bottom_m": -0.43,
     "materials": [
       "M_Cloth_Navy",
       "M_Skin"
@@ -50,97 +83,160 @@
   },
   {
     "asset": "SM_Person_B",
-    "triangles": 1546,
+    "triangles": 19470,
     "size_blender_m": [
-      0.467,
-      0.272,
-      0.902
+      0.491,
+      0.304,
+      0.924
     ],
-    "bottom_m": 0.787,
+    "bottom_m": 0.767,
     "materials": [
       "M_Denim",
       "M_Cloth_Beige",
+      "M_Cloth_White",
       "M_Metal_Black",
-      "M_Skin",
-      "M_Hair_Dark",
-      "M_Cloth_Wine"
+      "M_Skin_Fair",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
+      "M_Hair_Brown",
+      "M_Leather_Brown"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_B_Leg",
-    "triangles": 300,
+    "triangles": 1500,
     "size_blender_m": [
-      0.145,
-      0.269,
-      0.908
+      0.15,
+      0.169,
+      0.538
     ],
-    "bottom_m": -0.86,
+    "bottom_m": -0.462,
+    "materials": [
+      "M_Denim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_B_Shin",
+    "triangles": 3400,
+    "size_blender_m": [
+      0.106,
+      0.241,
+      0.492
+    ],
+    "bottom_m": -0.444,
     "materials": [
       "M_Denim",
+      "M_Leather_Brown",
       "M_Rubber_Black"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_B_Arm",
-    "triangles": 220,
+    "triangles": 1500,
     "size_blender_m": [
-      0.1,
-      0.15,
-      0.715
+      0.089,
+      0.094,
+      0.353
     ],
-    "bottom_m": -0.686,
+    "bottom_m": -0.316,
+    "materials": [
+      "M_Cloth_Beige"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_B_Forearm",
+    "triangles": 4000,
+    "size_blender_m": [
+      0.08,
+      0.101,
+      0.426
+    ],
+    "bottom_m": -0.385,
     "materials": [
       "M_Cloth_Beige",
-      "M_Skin"
+      "M_Skin_Fair"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_C",
-    "triangles": 1800,
+    "triangles": 19978,
     "size_blender_m": [
-      0.385,
-      0.421,
-      0.885
+      0.45,
+      0.449,
+      0.956
     ],
-    "bottom_m": 0.845,
+    "bottom_m": 0.799,
     "materials": [
       "M_Denim",
       "M_Cloth_Green",
-      "M_Metal_Black",
       "M_Skin",
-      "M_Hair_Dark",
-      "M_Cloth_Wine",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
+      "M_Hair_Brown",
       "M_Cloth_Grey"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_C_Leg",
-    "triangles": 300,
+    "triangles": 1500,
     "size_blender_m": [
-      0.161,
-      0.277,
-      0.93
+      0.173,
+      0.191,
+      0.575
     ],
-    "bottom_m": -0.881,
+    "bottom_m": -0.488,
+    "materials": [
+      "M_Denim"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_C_Shin",
+    "triangles": 3504,
+    "size_blender_m": [
+      0.124,
+      0.259,
+      0.519
+    ],
+    "bottom_m": -0.462,
     "materials": [
       "M_Denim",
-      "M_Rubber_Black"
+      "M_Cloth_Black",
+      "M_Cloth_White"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_C_Arm",
-    "triangles": 220,
+    "triangles": 1500,
     "size_blender_m": [
-      0.102,
-      0.153,
-      0.732
+      0.1,
+      0.107,
+      0.372
     ],
-    "bottom_m": -0.703,
+    "bottom_m": -0.33,
+    "materials": [
+      "M_Cloth_Green"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_C_Forearm",
+    "triangles": 4128,
+    "size_blender_m": [
+      0.084,
+      0.112,
+      0.465
+    ],
+    "bottom_m": -0.422,
     "materials": [
       "M_Cloth_Green",
       "M_Skin"
@@ -149,51 +245,401 @@
   },
   {
     "asset": "SM_Person_D",
-    "triangles": 1600,
+    "triangles": 20984,
     "size_blender_m": [
-      0.372,
-      0.299,
-      0.882
+      0.434,
+      0.298,
+      0.955
     ],
-    "bottom_m": 0.816,
+    "bottom_m": 0.758,
     "materials": [
       "M_Cloth_Beige",
       "M_Cloth_Grey",
+      "M_Cloth_Sky",
       "M_Metal_Black",
-      "M_Skin",
+      "M_Skin_Fair",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
       "M_Hair_Grey",
-      "M_Cloth_Wine",
-      "M_Cloth_Green"
+      "M_Cloth_Green",
+      "M_Cloth_Black"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_D_Leg",
-    "triangles": 300,
+    "triangles": 1500,
     "size_blender_m": [
-      0.163,
-      0.272,
-      0.897
+      0.169,
+      0.185,
+      0.549
     ],
-    "bottom_m": -0.85,
+    "bottom_m": -0.464,
+    "materials": [
+      "M_Cloth_Beige"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_D_Shin",
+    "triangles": 3400,
+    "size_blender_m": [
+      0.12,
+      0.245,
+      0.493
+    ],
+    "bottom_m": -0.439,
     "materials": [
       "M_Cloth_Beige",
+      "M_Leather_Brown",
       "M_Rubber_Black"
     ],
     "collision_boxes": 0
   },
   {
     "asset": "SM_Person_D_Arm",
-    "triangles": 220,
+    "triangles": 1500,
     "size_blender_m": [
-      0.099,
-      0.148,
-      0.707
+      0.097,
+      0.104,
+      0.358
     ],
-    "bottom_m": -0.678,
+    "bottom_m": -0.317,
+    "materials": [
+      "M_Cloth_Grey"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_D_Forearm",
+    "triangles": 4000,
+    "size_blender_m": [
+      0.087,
+      0.111,
+      0.445
+    ],
+    "bottom_m": -0.401,
     "materials": [
       "M_Cloth_Grey",
+      "M_Skin_Fair"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_E",
+    "triangles": 18079,
+    "size_blender_m": [
+      0.394,
+      0.286,
+      0.954
+    ],
+    "bottom_m": 0.776,
+    "materials": [
+      "M_Cloth_Black",
+      "M_Cloth_Red",
+      "M_Skin_Dark",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
+      "M_Hair_Dark"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_E_Leg",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.148,
+      0.168,
+      0.541
+    ],
+    "bottom_m": -0.467,
+    "materials": [
+      "M_Cloth_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_E_Shin",
+    "triangles": 3504,
+    "size_blender_m": [
+      0.107,
+      0.245,
+      0.497
+    ],
+    "bottom_m": -0.449,
+    "materials": [
+      "M_Cloth_Black",
+      "M_Cloth_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_E_Arm",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.087,
+      0.093,
+      0.352
+    ],
+    "bottom_m": -0.316,
+    "materials": [
+      "M_Cloth_Red"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_E_Forearm",
+    "triangles": 4128,
+    "size_blender_m": [
+      0.077,
+      0.098,
+      0.427
+    ],
+    "bottom_m": -0.39,
+    "materials": [
+      "M_Cloth_Red",
+      "M_Skin_Dark"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_F",
+    "triangles": 18898,
+    "size_blender_m": [
+      0.461,
+      0.274,
+      0.994
+    ],
+    "bottom_m": 0.831,
+    "materials": [
+      "M_Cloth_Beige",
+      "M_Cloth_Sky",
+      "M_Cloth_White",
+      "M_Skin",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
+      "M_Hair_Dark",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_F_Leg",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.18,
+      0.198,
+      0.598
+    ],
+    "bottom_m": -0.507,
+    "materials": [
+      "M_Cloth_Beige"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_F_Shin",
+    "triangles": 3504,
+    "size_blender_m": [
+      0.129,
+      0.27,
+      0.539
+    ],
+    "bottom_m": -0.481,
+    "materials": [
+      "M_Cloth_Beige",
+      "M_Cloth_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_F_Arm",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.102,
+      0.111,
+      0.383
+    ],
+    "bottom_m": -0.341,
+    "materials": [
+      "M_Cloth_Sky"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_F_Forearm",
+    "triangles": 4000,
+    "size_blender_m": [
+      0.086,
+      0.115,
+      0.482
+    ],
+    "bottom_m": -0.439,
+    "materials": [
+      "M_Cloth_Sky",
       "M_Skin"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_G",
+    "triangles": 19260,
+    "size_blender_m": [
+      0.388,
+      0.368,
+      1.014
+    ],
+    "bottom_m": 0.607,
+    "materials": [
+      "M_Cloth_Black",
+      "M_Cloth_Wine",
+      "M_Metal_Black",
+      "M_Skin_Fair",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
+      "M_Hair_Grey"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_G_Leg",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.151,
+      0.169,
+      0.522
+    ],
+    "bottom_m": -0.446,
+    "materials": [
+      "M_Cloth_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_G_Shin",
+    "triangles": 3400,
+    "size_blender_m": [
+      0.107,
+      0.233,
+      0.474
+    ],
+    "bottom_m": -0.426,
+    "materials": [
+      "M_Cloth_Black",
+      "M_Rubber_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_G_Arm",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.088,
+      0.092,
+      0.343
+    ],
+    "bottom_m": -0.306,
+    "materials": [
+      "M_Cloth_Wine"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_G_Forearm",
+    "triangles": 4000,
+    "size_blender_m": [
+      0.082,
+      0.1,
+      0.411
+    ],
+    "bottom_m": -0.369,
+    "materials": [
+      "M_Cloth_Wine",
+      "M_Skin_Fair"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_H",
+    "triangles": 21049,
+    "size_blender_m": [
+      0.45,
+      0.334,
+      0.956
+    ],
+    "bottom_m": 0.79,
+    "materials": [
+      "M_Cloth_Black",
+      "M_Cloth_Grey",
+      "M_Cloth_White",
+      "M_Skin_Dark",
+      "M_Lips",
+      "M_Eye_White",
+      "M_Rubber_Black",
+      "M_Hair_Dark"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_H_Leg",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.171,
+      0.189,
+      0.568
+    ],
+    "bottom_m": -0.482,
+    "materials": [
+      "M_Cloth_Black"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_H_Shin",
+    "triangles": 3504,
+    "size_blender_m": [
+      0.119,
+      0.255,
+      0.513
+    ],
+    "bottom_m": -0.457,
+    "materials": [
+      "M_Cloth_Black",
+      "M_Cloth_Red",
+      "M_Cloth_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_H_Arm",
+    "triangles": 1500,
+    "size_blender_m": [
+      0.102,
+      0.109,
+      0.373
+    ],
+    "bottom_m": -0.33,
+    "materials": [
+      "M_Cloth_Grey"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Person_H_Forearm",
+    "triangles": 4128,
+    "size_blender_m": [
+      0.091,
+      0.116,
+      0.464
+    ],
+    "bottom_m": -0.418,
+    "materials": [
+      "M_Cloth_Grey",
+      "M_Skin_Dark"
     ],
     "collision_boxes": 0
   }

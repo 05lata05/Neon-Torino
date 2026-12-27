@@ -78,6 +78,7 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [x] Three city cars of typical Italian shapes, **no real brands or logos** (~4)
 - [x] GTT bus (no ad wraps from real brands) (~2)
 - [x] Pedestrians: simple low-poly people in three meshes (trunk, leg, arm) that the code animates; MetaHuman stays the choice for characters seen up close (~0.5)
+- [x] People made again (needs review): eight looks with real proportions, faces, hands and folds, knees and elbows; modelled as melted volumes (`art/tools/clay.py`, `art/tools/build_people.py`) (~1)
 - [x] What the player holds: bat, pistol, shotgun, armoured vest, no real make (`art/tools/build_weapons.py`) (~0.2)
 - [ ] ⇄ Code uses them for traffic and pedestrians (needs review)
 

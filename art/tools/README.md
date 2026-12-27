@@ -27,7 +27,8 @@ or in plain Python 3.13 with Blender as a module (`pip install bpy==5.3.0 pillow
 | `build_arco_olimpico.py` | red arch and footbridge of 2006 (A8), covered walkway to the Lingotto; checks its ways on every run. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
 | `build_mercati_generali.py` | former wholesale market (A8): arcades, entrance, tower; checks its ways. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
 | `build_lingotto.py` | Lingotto (A8): building, roof with the test track, ramps; checks the ways of cars and people. The numbers of the track are also in `Player/RoofTrack.cpp`. After it: `npm run unreal`, `python tools/street_scene.py --layout` |
-| `build_people.py` | passers-by |
+| `build_people.py` | eight invented people in five parts each (A6); `-- draft B C`: only those, quick pictures |
+| `clay.py` | shapes out of volumes that melt into each other, for people and other soft things |
 | `build_weapons.py` | what the player holds: bat, pistol, shotgun, vest (no real make) |
 | `build_vehicles.py` | cars and the GTT bus |
 | `build_cars_turin.py` | the seven cars most common in Turin, by class; `-- none`: only the files, `-- draft`: small pictures. How they drive is in `unreal/NeonTorino/Config/DefaultGame.ini`, `[/Script/NeonTorino.CarSpecs]` |

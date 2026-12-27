@@ -51,11 +51,11 @@
     "asset": "SM_Weapon_Vest",
     "triangles": 628,
     "size_blender_m": [
-      0.399,
-      0.332,
-      0.45
+      0.38,
+      0.336,
+      0.458
     ],
-    "bottom_m": 0.963,
+    "bottom_m": 0.98,
     "materials": [
       "M_Metal_Black",
       "M_Cloth_Grey"

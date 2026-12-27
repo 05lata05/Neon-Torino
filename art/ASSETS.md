@@ -54,7 +54,7 @@ How many metres each texture covers is in `art/materials.json`, written with the
 | `M_GTT_Yellow`, `M_GTT_Blue`, `M_Paint_White`, `M_Paint_Red`, `M_Paint_Teal`, `M_Paint_Silver`, `M_Paint_Black`, `M_Paint_Blue`, `M_Paint_Maroon`, `M_Paint_Police` | vehicle and sign paints | tram, stops, cars | model |
 | `M_Glass_Dark`, `M_Rubber_Black`, `M_Light_White`, `M_Light_Red`, `M_Light_Green`, `M_Light_Amber`, `M_Light_Blue`, `M_Light_Off_Red`, `M_Light_Off_Green`, `M_Skin` | glass, tyres, lamps lit and off, people |
 | `M_Glass_Cracked` | car window with a web of cracks from the middle, 2 m across; put on by the game (`Player/CarDents`) | broken panes and lamps of the cars | code |
-| `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Denim`, `M_Hair_Dark`, `M_Hair_Grey` | clothes and hair | people | model |
+| `M_Cloth_Navy`, `M_Cloth_Grey`, `M_Cloth_Beige`, `M_Cloth_Wine`, `M_Cloth_Green`, `M_Cloth_Black`, `M_Cloth_White`, `M_Cloth_Red`, `M_Cloth_Sky`, `M_Denim`, `M_Leather_Brown`, `M_Hair_Dark`, `M_Hair_Brown`, `M_Hair_Blond`, `M_Hair_Grey`, `M_Skin_Fair`, `M_Skin_Dark`, `M_Lips`, `M_Eye_White` | clothes, shoes, hair, skin, eyes | people | model |
 | `M_Road_Paint_White`, `M_Road_Paint_Blue` | worn road paint | crossings, paid parking | model |
 | `M_Facade_Trim` | trim sheet: glass, shutter slats, frames, railings, slab, stone, wood, dark metal | facade kit | model |
 | `M_Stone_Rustic`, `M_Stone_Ashlar`, `M_Stone_Light`, `M_Roof_Slates`, `M_Clock_Face` | rough and smooth stone, pale trim, slates, tower clock | Santuario, bollards | model |
@@ -235,12 +235,16 @@ the seven of `build_cars_turin.py`: `Transit/CarModels.cpp` (checked by `tests/t
 
 | Asset | What | Budget | Detail | Status |
 |---|---|---|---|---|
-| `SM_Person_A`, `SM_Person_B`, `SM_Person_C`, `SM_Person_D` | trunk and head: coat, jacket, sweater with a bag, elderly with a hat | 6k | S | model |
-| `SM_Person_A_Leg`, `SM_Person_B_Leg`, `SM_Person_C_Leg`, `SM_Person_D_Leg` | one leg, pivot at the hip, used for both | 1.5k | S | model |
-| `SM_Person_A_Arm`, `SM_Person_B_Arm`, `SM_Person_C_Arm`, `SM_Person_D_Arm` | one arm, pivot at the shoulder, used for both | 1.5k | S | model |
+| `SM_Person_A`, `SM_Person_B`, `SM_Person_C`, `SM_Person_D`, `SM_Person_E`, `SM_Person_F`, `SM_Person_G`, `SM_Person_H` | trunk and head: coat with scarf, jacket with long hair and bag, sweater with backpack (the player), elderly with a hat, red sweater with curls, shirt with glasses, elderly in a coat, hoodie with cap | 22k | S | model |
+| `SM_Person_A_Leg`, `SM_Person_B_Leg`, `SM_Person_C_Leg`, `SM_Person_D_Leg`, `SM_Person_E_Leg`, `SM_Person_F_Leg`, `SM_Person_G_Leg`, `SM_Person_H_Leg` | one thigh, pivot at the hip, used for both | 1.8k | S | model |
+| `SM_Person_A_Shin`, `SM_Person_B_Shin`, `SM_Person_C_Shin`, `SM_Person_D_Shin`, `SM_Person_E_Shin`, `SM_Person_F_Shin`, `SM_Person_G_Shin`, `SM_Person_H_Shin` | one shin with the shoe, pivot at the knee | 4.2k | S | model |
+| `SM_Person_A_Arm`, `SM_Person_B_Arm`, `SM_Person_C_Arm`, `SM_Person_D_Arm`, `SM_Person_E_Arm`, `SM_Person_F_Arm`, `SM_Person_G_Arm`, `SM_Person_H_Arm` | one upper arm, pivot at the shoulder, used for both | 1.8k | S | model |
+| `SM_Person_A_Forearm`, `SM_Person_B_Forearm`, `SM_Person_C_Forearm`, `SM_Person_D_Forearm`, `SM_Person_E_Forearm`, `SM_Person_F_Forearm`, `SM_Person_G_Forearm`, `SM_Person_H_Forearm` | one forearm with the hand, pivot at the elbow | 5.2k | S | model |
 | `SM_Weapon_Bat`, `SM_Weapon_Pistol`, `SM_Weapon_Shotgun` | in the player's hand (`Player/Weaponry`): pivot in the hand, front = where it points; no real make | 2k | S | model |
 | `SM_Weapon_Vest` | armoured vest on the trunk of `SM_Person_C`: pivot on the ground between the feet | 2k | S | model |
 
-People are three meshes each, so the code can make them walk by turning legs and arms, without a skeleton. Pivot of the
-trunk: on the ground between the feet, front = the face. Hips at 0.90 m, ±0.095 m to the sides; shoulders at 1.40 m,
-±0.198 m (times the person's height / 1.75: A 1.78, B 1.68, C 1.72, D 1.66). Invented people: nobody real.
+People are five meshes each, four of them used twice, so the code can make them walk by turning hips, knees, shoulders and
+elbows, without a skeleton. Pivot of the trunk: on the ground between the feet, front = the face. Hips at 0.90 m, ±0.095 m
+to the sides; knees 0.43 m below; shoulders at 1.40 m, ±0.188 m (B, E, G ±0.166); elbows 0.29 m below, all times the
+person's height / 1.75: A 1.78, B 1.68, C 1.75, D 1.66, E 1.70, F 1.82, G 1.61, H 1.73. The game also swaps the `M_Cloth_…`
+materials for others of the same family. Invented people: nobody real.

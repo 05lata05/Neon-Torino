@@ -38,7 +38,7 @@ void ACityPeople::BeginPlay()
 	for (int32 i = 0; i < People.Num(); ++i)
 	{
 		People[i].Look = Random.RandRange(0, FWalkingBody::NumLooks - 1);
-		People[i].Speed = Random.FRandRange(105.f, 155.f) * (People[i].Look == FWalkingBody::NumLooks - 1 ? 0.7f : 1.f);
+		People[i].Speed = Random.FRandRange(105.f, 155.f) * (FWalkingBody::IsOld(People[i].Look) ? 0.7f : 1.f);
 		if (!MakePerson(People[i]))
 		{
 			UE_LOG(LogCityPeople, Log, TEXT("People: the models are not imported yet, nobody on the streets"));
@@ -137,7 +137,7 @@ bool ACityPeople::MakePerson(FCityPerson& Person)
 	Person.Capsule->SetNotifyRigidBodyCollision(true);
 	Person.Capsule->OnComponentHit.AddDynamic(this, &ACityPeople::OnPersonHit);
 	Person.Capsule->RegisterComponent();
-	return Person.Body.Build(this, Person.Capsule, Person.Look, -CapsuleHalfHeight);
+	return Person.Body.Build(this, Person.Capsule, Person.Look, -CapsuleHalfHeight, Random.RandRange(0, 7));
 }
 
 int32 ACityPeople::NextPath(int32 Index) const

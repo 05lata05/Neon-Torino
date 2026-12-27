@@ -11,7 +11,7 @@
 // Real data: the streets (OpenStreetMap road graph). From tools/street_scene.py (`walks` in santa_rita_scatter.json):
 // how far from the axis of each street there is a strip free of parked cars, trees and houses.
 // Invented details: number, looks and speed of the people; they never cross the road, enter shops or wait at stops.
-// Models: SM_Person_A…D with their _Leg and _Arm (art/ASSETS.md, A6), found under /Game/Art; without them nobody is
+// Models: SM_Person_A…H with their limbs (art/ASSETS.md, A6), in eight colours of clothes each, found under /Game/Art; without them nobody is
 // drawn and the actor switches itself off.
 #pragma once
 

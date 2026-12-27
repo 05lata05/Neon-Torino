@@ -123,6 +123,7 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
   - [ ] Try it in Unreal and fix it (local) (~0.5)
 - Pedestrians on the sidewalks (~1.5), in steps:
   - [x] C++ (`City/CityPeople`): passers-by around the player on the free strip of the sidewalks, they fall when hit (~1)
+  - [x] Walking and running with knees and elbows, eight looks in eight colours of clothes (`City/WalkingBody`), two-handed poses with the weapons (needs review) (~0.5)
   - [ ] Try them in Unreal and fix them (local) (~0.5)
 - Police and wanted level, chases, helicopter: port the browser game's rules (`src/entities/police.js`, `POLICE` in `src/config.js`) to C++ (~2), in steps:
   - [x] Wanted level, police cars by the shortest way, arrest and fine (`Transit/CityTraffic`) (~1)

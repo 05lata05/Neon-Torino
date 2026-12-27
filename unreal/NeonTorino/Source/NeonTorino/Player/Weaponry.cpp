@@ -51,13 +51,26 @@ namespace
 	static_assert(UE_ARRAY_COUNT(Kinds) == int32(EWeapon::Num));
 	constexpr int32 VestPrice = 400, MaxAmmo = 240, MaxHoles = 80, NumTracers = 10;
 	constexpr float ShotHeard = 4500.f, BlowSeen = 1000.f; // cm: who is nearer runs away
-	const FVector Hand(6.f, 0.f, -63.f);                   // cm from the shoulder, arm hanging
+	const FVector Hand(1.f, 0.f, -FWalkingBody::HandAt);   // cm from the elbow, arm hanging
 	constexpr float StrikeAt = 0.13f;                      // seconds from the start of a blow until it lands
 
 	// where weapons stay in the pocket: the real places of art/placements.json. Metres east, metres south, radius
 	const double Quiet[][3] = {{-2, 41, 45}, {250, 532, 150}, {422, 554, 80}, {40, 800, 110}, {-52, 969, 45}, {-765, 331, 130}, {97, 1171, 60}, {-818, 754, 70},
 		{-543, 765, 14}, {315, 1000, 120}, {461, 760, 50}, {-760, 95, 50}, {256, 768, 60}, {312, 1174, 30}, {471, 686, 45}, {-812, -205, 45}, {-880, 20, 60},
-		{918, 937, 110}, {560, 110, 220}};
+		{918, 937, 110}, {560, 110, 220},
+		{848, 1491, 70}, {785, 1647, 70}, {815, 1568, 60}, {922, 1610, 60}, {1572, 1328, 70}, {1532, 1430, 70}, {1492, 1533, 70}, {1452, 1635, 70}, {1411, 1738, 70}, {1371, 1840, 70}};
+
+	// the turn of the shoulder and the bend of the elbow that bring the hand to a point: cm in front of the shoulder and
+	// below it, the whole raised by some degrees and turned to the side
+	FRotator ReachFor(float Front, float Below, float Raised, float Side, float& Bend)
+	{
+		const float A = FWalkingBody::UpperArm, B = FWalkingBody::HandAt;
+		const float Far = FMath::Clamp(FMath::Sqrt(Front * Front + Below * Below), 12.f, A + B - 0.5f);
+		const float Elbow = FMath::Acos((A * A + B * B - Far * Far) / (2.f * A * B)); // inside the elbow
+		const float Shoulder = FMath::Acos((A * A + Far * Far - B * B) / (2.f * A * Far));
+		Bend = 180.f - FMath::RadiansToDegrees(Elbow);
+		return FRotator(FMath::RadiansToDegrees(FMath::Atan2(Front, Below) - Shoulder) + Raised, Side, 0.f);
+	}
 }
 
 AWeaponry::AWeaponry()
@@ -507,9 +520,9 @@ void AWeaponry::Dress(AOnFootPlayer& Who)
 		return One;
 	};
 	Held = Vest = nullptr;
-	if (Who.GetBody().Limbs.Num() == 4)
+	if (Who.GetBody().Lower.Num() == 4)
 	{
-		Held = Hang(Who.GetBody().Limbs[FWalkingBody::RightArm]);
+		Held = Hang(Who.GetBody().Lower[FWalkingBody::RightArm]);
 		Held->SetRelativeLocation(Hand);
 		Vest = Hang(Who.GetBody().Trunk);
 		Vest->SetStaticMesh(Models.Last());
@@ -527,44 +540,49 @@ void AWeaponry::Pose(AOnFootPlayer& Who)
 	Who.bRaise[0] = Who.bRaise[1] = false;
 	FRotator& Right = Who.Raise[0];
 	FRotator& Left = Who.Raise[1];
+	Who.Bend[0] = Who.Bend[1] = 0.f;
 	float Turn = 0.f; // of the weapon in the hand
 	if (Weapon == EWeapon::Pistol)
 	{
+		// both hands in front of the eyes
+		const float Raised = Up + 14.f * Kick;
 		Who.bRaise[0] = Who.bRaise[1] = bReady;
-		Right = FRotator(90.f + Up + 14.f * Kick, -12.f, 0.f);
-		Left = FRotator(88.f + Up + 14.f * Kick, 20.f, 0.f);
-		Turn = -90.f;
+		Right = ReachFor(52.f, -4.f, Raised, -17.f, Who.Bend[0]);
+		Left = ReachFor(51.f, -1.f, Raised, 20.f, Who.Bend[1]);
+		Turn = bReady ? Raised - float(Right.Pitch) - Who.Bend[0] : -90.f;
 	}
 	else if (Weapon == EWeapon::Shotgun)
 	{
+		// at the shoulder, or low in front of the body with the barrel up to the left
+		const float Raised = bReady ? Up + 9.f * Kick : 0.f;
 		Who.bRaise[0] = Who.bRaise[1] = true;
-		const float Arm = bReady ? 72.f + Up : 38.f;
-		Right = FRotator(Arm + 9.f * Kick, -10.f, 0.f);
-		Left = FRotator(Arm + 6.f + 9.f * Kick, 30.f, 0.f);
-		Turn = (bReady ? Up : -30.f) + 9.f * Kick - Arm;
+		Right = ReachFor(bReady ? 30.f : 14.f, bReady ? 10.f : 42.f, Raised, -8.f, Who.Bend[0]);
+		Left = ReachFor(bReady ? 55.f : 42.f, bReady ? 12.f : 34.f, Raised, 27.f, Who.Bend[1]);
+		Turn = (bReady ? Raised : 14.f) - float(Right.Pitch) - Who.Bend[0];
 	}
 	else if (Weapon == EWeapon::Bat)
 	{
 		// from over the shoulder down to the front
 		const float K = FMath::Clamp(SinceAttack / 0.22f, 0.f, 1.f), Back = FMath::Clamp((SinceAttack - 0.3f) / 0.3f, 0.f, 1.f);
 		Who.bRaise[0] = SinceAttack < 0.6f || bAiming;
-		Right = FRotator(SinceAttack < 0.6f ? FMath::Lerp(FMath::Lerp(165.f, 45.f, K), 25.f, Back) : 25.f, -15.f * K * (1.f - Back), 0.f);
+		Right = FRotator(SinceAttack < 0.6f ? FMath::Lerp(FMath::Lerp(120.f, 48.f, K), 15.f, Back) : 15.f, -15.f * K * (1.f - Back), 0.f);
+		Who.Bend[0] = SinceAttack < 0.6f ? FMath::Lerp(FMath::Lerp(75.f, 8.f, K), 25.f, Back) : 25.f;
 		Turn = SinceAttack < 0.6f ? FMath::Lerp(FMath::Lerp(20.f, -40.f, K), 45.f, Back) : 45.f;
 	}
 	else
 	{
 		// a straight punch, one arm and then the other; the guard while aiming
 		const float K = SinceAttack < 0.3f ? FMath::Sin(PI * SinceAttack / 0.3f) : 0.f;
-		const float Guard = bAiming ? 62.f : 20.f;
+		const float KRight = bLeftFist ? 0.f : K, KLeft = bLeftFist ? K : 0.f;
 		Who.bRaise[0] = Who.bRaise[1] = SinceAttack < 0.3f || bAiming;
-		Right = FRotator(FMath::Lerp(Guard, 98.f, bLeftFist ? 0.f : K), -12.f, 0.f);
-		Left = FRotator(FMath::Lerp(Guard, 98.f, bLeftFist ? K : 0.f), 12.f, 0.f);
+		Right = ReachFor(FMath::Lerp(27.f, 61.f, KRight), FMath::Lerp(6.f, -2.f, KRight), 0.f, -16.f, Who.Bend[0]);
+		Left = ReachFor(FMath::Lerp(31.f, 61.f, KLeft), FMath::Lerp(5.f, -2.f, KLeft), 0.f, 16.f, Who.Bend[1]);
 	}
 	if (Held)
 	{
 		Held->SetStaticMesh(Models[Now]);
 		const FRotator Way(Turn, 0.f, 0.f);
-		Held->SetRelativeLocationAndRotation(Hand - Way.Vector() * (Weapon == EWeapon::Shotgun ? 15.f : 0.f), Way); // the stock near the shoulder
+		Held->SetRelativeLocationAndRotation(Hand, Way);
 	}
 	if (Vest)
 	{
