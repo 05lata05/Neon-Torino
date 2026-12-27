@@ -18,6 +18,7 @@ import unreal
 FOLDER = '/Game/Art/Materials'
 COLLECTION, GLOW, LETTERS, RAIN = 'MPC_City', 'M_CityGlow', 'M_CityLetters', 'M_CityRain'
 SKID, SMOKE = 'M_CitySkid', 'M_CitySmoke'
+BEACON = 'M_CityBeacon'
 VALUES = ('Night', 'Windows', 'Wet', 'Rain')
 TAG = 'NeonTorinoWeatherVersion'
 
@@ -62,6 +63,13 @@ return Color * Strength * Night;
 SKID_CODE = r'''
 float v = abs(UV.y - 0.5) * 2.0;
 return (0.30 + 0.28 * smoothstep(0.35, 0.65, v)) * smoothstep(1.0, 0.8, v);
+'''
+
+# the beams and rings of light of the jobs (Player/LightRing.h): bright by day and by night, fading upwards; Soft 1: a beam,
+# thinner at its sides
+BEACON_CODE = r'''
+Alpha = lerp(0.8, 0.0, saturate(P.z / 1200.0)) * lerp(1.0, smoothstep(0.05, 0.9, abs(dot(N, V))), Soft);
+return Color * lerp(2.4, 0.9, Night);
 '''
 
 # a soft round piece of smoke (Player/CarSmoke); Dense: one number per instance
@@ -254,6 +262,25 @@ def ensure():
         node = custom(material, SMOKE_CODE, {'UV': (uv, ''), 'Dense': (pins[0], '')}, {}, -300, 250)
         mel.connect_material_property(colour, '', unreal.MaterialProperty.MP_BASE_COLOR)
         mel.connect_material_property(node, '', unreal.MaterialProperty.MP_OPACITY)
+        finish(material, tag)
+        made += 1
+    tag = version(BEACON_CODE, 2)
+    material = fresh(BEACON, tag)
+    if material:
+        material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+        material.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+        material.set_editor_property('used_with_instanced_static_meshes', True)
+        colour = mel.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -600, 0)
+        colour.set_editor_property('parameter_name', 'Color')
+        node = custom(material, BEACON_CODE, {
+            'Color': (colour, ''), 'Soft': (scalar(material, 'Soft', 0.0, -600, 200), ''),
+            'Night': (value(material, 'Night', -600, 300), ''),
+            'P': (mel.create_material_expression(material, unreal.MaterialExpressionWorldPosition, -600, 400), ''),
+            'N': (mel.create_material_expression(material, unreal.MaterialExpressionVertexNormalWS, -600, 500), ''),
+            'V': (mel.create_material_expression(material, unreal.MaterialExpressionCameraVectorWS, -600, 600), '')},
+            {'Alpha': 1}, -200, 100)
+        mel.connect_material_property(node, 'return', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+        mel.connect_material_property(node, 'Alpha', unreal.MaterialProperty.MP_OPACITY)
         finish(material, tag)
         made += 1
     tag = version(LETTERS_CODE, 1)

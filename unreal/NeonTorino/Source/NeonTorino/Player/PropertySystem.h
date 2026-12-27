@@ -1,9 +1,9 @@
-// Something to spend the money on: eight small businesses to buy, which then earn while the game is played. Each is a disc of
+// Something to spend the money on: eight small businesses to buy, which then earn while the game is played. Each is a ring of
 // light on a street, blue while for sale, gold once it is the player's: B buys it, passing over it empties the till.
 //
 // Spawned automatically in the SantaRita level by UTransitSubsystem.
 //
-// Real data: the streets the discs stand on (OpenStreetMap road graph). Invented details: the businesses, their names, prices and
+// Real data: the streets the rings lie on (OpenStreetMap road graph). Invented details: the businesses, their names, prices and
 // takings. None is a real shop, and they stand on streets, not on anybody's door (docs/REALISM.md).
 #pragma once
 
@@ -13,7 +13,7 @@
 #include "PropertySystem.generated.h"
 
 class ADeliverySystem;
-class UStaticMeshComponent;
+class UInstancedStaticMeshComponent;
 
 UCLASS()
 class UNeonTorinoProperties : public USaveGame
@@ -77,7 +77,7 @@ private:
 	TObjectPtr<USceneComponent> Root;
 
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> Discs;
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Rings;
 
 	UPROPERTY()
 	TObjectPtr<ADeliverySystem> Purse;

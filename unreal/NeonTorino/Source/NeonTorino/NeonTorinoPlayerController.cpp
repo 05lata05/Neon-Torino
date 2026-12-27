@@ -17,6 +17,7 @@
 #include "City/StreetScene.h"
 #include "EngineUtils.h"
 #include "InputCoreTypes.h"
+#include "Player/CarGarage.h"
 #include "Player/CarSkin.h"
 #include "Player/OnFootPlayer.h"
 #include "Player/PropertySystem.h"
@@ -115,14 +116,22 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 		const bool bMenu = Menu.Keys(this);
 		if (IsValid(VehicleUI))
 		{
-			VehicleUI->SetVisibility(!bMenu && Cast<ANeonTorinoPawn>(GetPawn()) ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+			VehicleUI->SetVisibility(ESlateVisibility::Hidden); // Player/StreetHud draws our speedometer
 		}
 		if (bMenu)
 		{
 			return;
 		}
 	}
-	if (WasInputKeyJustPressed(EKeys::B))
+	static const FKey Numbers[ACarGarage::Places] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six};
+	for (int32 k = 0; k < ACarGarage::Places; ++k)
+	{
+		if (WasInputKeyJustPressed(Numbers[k]))
+		{
+			TakeCarOut(k);
+		}
+	}
+	if (WasInputKeyJustPressed(EKeys::B) && !PutCarAway())
 	{
 		if (TActorIterator<APropertySystem> Properties(GetWorld()); Properties)
 		{
@@ -171,7 +180,7 @@ void ANeonTorinoPlayerController::OnPossess(APawn* InPawn)
 	ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(InPawn);
 	if (IsValid(VehicleUI))
 	{
-		VehicleUI->SetVisibility(Vehicle ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+		VehicleUI->SetVisibility(ESlateVisibility::Hidden); // the template's speedometer is in miles: Player/StreetHud draws ours
 	}
 	if (!Vehicle)
 	{
@@ -189,7 +198,7 @@ ANeonTorinoPawn* ANeonTorinoPlayerController::SpawnCityCar(const FTransform& Pla
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 	const FTransform At(FRotator(0.f, Place.Rotator().Yaw, 0.f), Place.GetLocation() + FVector(0.f, 0.f, 30.f)); // drops onto its wheels
 	ANeonTorinoPawn* Vehicle = GetWorld()->SpawnActor<ANeonTorinoPawn>(VehiclePawnClass, At, Params);
-	if (Vehicle)
+	if (Vehicle && Model != INDEX_NONE) // INDEX_NONE: the car the game starts with
 	{
 		UCarSkin* Skin = NewObject<UCarSkin>(Vehicle);
 		Skin->RegisterComponent();
@@ -200,6 +209,48 @@ ANeonTorinoPawn* ANeonTorinoPlayerController::SpawnCityCar(const FTransform& Pla
 		}
 	}
 	return Vehicle;
+}
+
+bool ANeonTorinoPlayerController::PutCarAway()
+{
+	const TActorIterator<ACarGarage> Garage(GetWorld());
+	ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(GetPawn());
+	if (!Garage || !Garage->IsHere() || !Vehicle)
+	{
+		return false;
+	}
+	if (!Garage->IsFull())
+	{
+		UseVehicle();
+		if (GetPawn() != Vehicle) // out of it: it was standing still
+		{
+			Garage->PutAway(*Vehicle);
+			LeftVehicles.Remove(Vehicle);
+			Vehicle->Destroy();
+		}
+	}
+	return true;
+}
+
+void ANeonTorinoPlayerController::TakeCarOut(int32 Index)
+{
+	const TActorIterator<ACarGarage> Garage(GetWorld());
+	APawn* Person = GetPawn();
+	if (!Garage || !Garage->IsHere() || !Garage->GetCars().IsValidIndex(Index) || !Person || Cast<ANeonTorinoPawn>(Person))
+	{
+		return;
+	}
+	const FGarageCar Car = Garage->GetCars()[Index];
+	if (ANeonTorinoPawn* Vehicle = SpawnCityCar(Garage->GetWayOut(), Car.Model, Car.Paint.IsEmpty() ? nullptr : LoadObject<UMaterialInterface>(nullptr, *Car.Paint)))
+	{
+		if (UCarHandling* Handling = Vehicle->GetHandling())
+		{
+			Handling->SetHealth(Car.Health);
+		}
+		Garage->TakenOut(Index);
+		Possess(Vehicle);
+		Person->Destroy();
+	}
 }
 
 void ANeonTorinoPlayerController::UseVehicle()

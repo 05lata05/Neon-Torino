@@ -1,15 +1,14 @@
 #include "PropertySystem.h"
 
 #include "City/SantaRitaData.h"
-#include "Components/StaticMeshComponent.h"
 #include "DeliverySystem.h"
-#include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "LightRing.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -44,17 +43,17 @@ APropertySystem::APropertySystem()
 	PrimaryActorTick.bCanEverTick = true;
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderFinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Kinds); ++i)
 	{
-		UStaticMeshComponent* Disc = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Disc%d"), i));
-		Disc->SetupAttachment(Root);
-		Disc->SetMobility(EComponentMobility::Movable);
-		Disc->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Disc->SetCastShadow(false);
-		Disc->SetStaticMesh(CylinderFinder.Object);
-		Disc->SetVisibility(false);
-		Discs.Add(Disc);
+		UInstancedStaticMeshComponent* Ring = CreateDefaultSubobject<UInstancedStaticMeshComponent>(*FString::Printf(TEXT("Ring%d"), i));
+		Ring->SetupAttachment(Root);
+		Ring->SetMobility(EComponentMobility::Movable);
+		Ring->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Ring->SetCastShadow(false);
+		Ring->SetStaticMesh(CubeFinder.Object);
+		Ring->SetVisibility(false);
+		Rings.Add(Ring);
 	}
 }
 
@@ -67,55 +66,23 @@ void APropertySystem::BeginPlay()
 		SetActorTickEnabled(false);
 		return;
 	}
-	TArray<FVector2D> Nodes;
-	for (const TSharedPtr<FJsonValue>& N : Data.Array(TEXT("roadGraph"), TEXT("nodes")))
-	{
-		double E = 0, S = 0;
-		FSantaRitaData::ReadPoint(N, E, S);
-		const FVector W = Data.ToWorld(E, S);
-		Nodes.Add(FVector2D(W.X, W.Y));
-	}
-	const TArray<TSharedPtr<FJsonValue>>& Streets = Data.Array(TEXT("roadGraph"), TEXT("streets"));
-	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	const UNeonTorinoProperties* Saved = Cast<UNeonTorinoProperties>(UGameplayStatics::LoadGameFromSlot(PropertySlot, 0));
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Kinds); ++i)
 	{
 		const FKind& Kind = Kinds[i];
-		const FVector W = Data.ToWorld(Kind.East, Kind.South);
 		FBusiness One;
 		One.Italian = Kind.Italian;
 		One.English = Kind.English;
 		One.Price = Kind.Price;
-		double Least = TNumericLimits<double>::Max();
-		for (const TSharedPtr<FJsonValue>& V : Data.Array(TEXT("roadGraph"), TEXT("edges")))
-		{
-			const TArray<TSharedPtr<FJsonValue>>& E = V->AsArray();
-			const int32 A = E.Num() < 3 ? INDEX_NONE : int32(E[0]->AsNumber()), B = E.Num() < 3 ? INDEX_NONE : int32(E[1]->AsNumber()), Index = E.Num() < 3 ? INDEX_NONE : int32(E[2]->AsNumber());
-			if (!Nodes.IsValidIndex(A) || !Nodes.IsValidIndex(B) || !Streets.IsValidIndex(Index) || FVector2D::Distance(Nodes[A], Nodes[B]) < 3500.0)
-			{
-				continue;
-			}
-			const FVector2D Middle = (Nodes[A] + Nodes[B]) / 2;
-			const double D = FVector2D::Distance(Middle, FVector2D(W.X, W.Y));
-			FString Name;
-			const TSharedPtr<FJsonObject> Object = Streets[Index]->AsObject();
-			if (D < Least && Object.IsValid() && Object->TryGetStringField(TEXT("name"), Name) && !Name.IsEmpty())
-			{
-				Least = D;
-				One.P = Middle;
-				One.Street = Name;
-			}
-		}
+		float Yaw = 0.f;
+		Data.StreetNear(Kind.East, Kind.South, 35.0, One.P, Yaw, One.Street);
 		One.bMine = Saved && Saved->Owned.Contains(i);
 		One.Till = Saved && Saved->Till.IsValidIndex(i) ? Saved->Till[i] : 0.f;
 		All.Add(One);
-		Discs[i]->SetWorldLocation(FVector(One.P.X, One.P.Y, 12.f));
-		Discs[i]->SetWorldScale3D(FVector(Radius * 0.012f, Radius * 0.012f, 0.04f));
-		Discs[i]->SetVisibility(true);
-		if (Base)
-		{
-			Discs[i]->SetMaterial(0, UMaterialInstanceDynamic::Create(Base, this));
-		}
+		Rings[i]->SetWorldLocation(FVector(One.P.X, One.P.Y, 12.f));
+		LightRing::Build(*Rings[i], Radius * 0.7f);
+		Rings[i]->SetVisibility(true);
+		Rings[i]->SetMaterial(0, LightRing::Light(this, FLinearColor::Blue, 0.f));
 		Paint(i);
 		UE_LOG(LogProperties, Log, TEXT("%s in %s: %d euros%s"), One.English, *One.Street, One.Price, One.bMine ? TEXT(", mine") : TEXT(""));
 	}
@@ -129,7 +96,7 @@ void APropertySystem::EndPlay(const EEndPlayReason::Type Reason)
 
 void APropertySystem::Paint(int32 Index)
 {
-	if (UMaterialInstanceDynamic* M = Cast<UMaterialInstanceDynamic>(Discs[Index]->GetMaterial(0)))
+	if (UMaterialInstanceDynamic* M = Cast<UMaterialInstanceDynamic>(Rings[Index]->GetMaterial(0)))
 	{
 		M->SetVectorParameterValue(TEXT("Color"), All[Index].bMine ? FLinearColor(1.f, 0.62f, 0.05f) : FLinearColor(0.05f, 0.35f, 1.f));
 	}

@@ -21,12 +21,18 @@ public:
 	// Model: index of CarModels; Paint: null keeps the model's own. Does nothing if the art is not imported.
 	void Wear(int32 Model, UMaterialInterface* Paint);
 
+	int32 GetModel() const { return Worn; }
+	// path of the material, empty: the model's own
+	const FString& GetPaint() const { return PaintPath; }
+
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Wheels; // front left, front right, rear left, rear right
 
+	int32 Worn = INDEX_NONE;
+	FString PaintPath;
 	float Radius = 30.f;
 	float Spin = 0.f; // degrees
 	float Steer = 0.f;

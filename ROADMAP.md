@@ -142,9 +142,9 @@ Goal: a reason to drive around and a district to conquer.
   - [x] Deliveries in C++ (`Player/DeliverySystem`): marker, time limit, reward, money saved between games (~0.5)
   - [x] Taxi fares and street races against the clock (needs review): the way by road drawn on the map (`City/RoadRoute`), eight gates and three medals, fares that drop when the ride is rough (~1)
   - [x] Three other cars in the races (`Player/RaceRivals`) (needs review) (~0.7)
-  - [ ] Heist (local) (~1)
+  - [x] Heist: three guarded crates, the police angrier at each, a hideout (invented) (needs review) (~1)
 - [x] Businesses to buy (invented), earning while you play, saved (`Player/PropertySystem`) (needs review) (~1)
-- [ ] Garage for the cars you take (local) (~1)
+- [x] Garage for the cars you take: six places, kept between games (`Player/CarGarage`) (needs review) (~1)
 
 ## U5 · GTA-style crime
 - Player health and armour, getting out of the car, on foot (~2), in steps:

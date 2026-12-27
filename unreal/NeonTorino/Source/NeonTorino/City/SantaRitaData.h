@@ -31,6 +31,9 @@ struct FSantaRitaData
 	// array field of the root, or of a child object (e.g. "streetFurniture" / "trees"); empty if missing
 	const TArray<TSharedPtr<FJsonValue>>& Array(const TCHAR* Field, const TCHAR* Child = nullptr) const;
 
+	// the middle of the nearest named stretch of street at least MinLength metres long: place (Unreal), direction, name
+	bool StreetNear(double East, double South, double MinLength, FVector2D& OutPlace, float& OutYaw, FString& OutName) const;
+
 private:
 	void ChooseAxisMode(UWorld* World);
 };

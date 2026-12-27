@@ -124,6 +124,7 @@ settings in the Details panel):
 | `Player/CarHandling` | how the player's car drives | numbers in `NeonTorino/Config/DefaultGame.ini` |
 | `City/CityPeople` | people on the sidewalks | `NumPeople` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against three cars; money | rewards, speeds for times and medals |
+| `Player/CarGarage` | the player's garage: a green ring, `B` puts the car away, `1`–`6` on foot takes one out | place (top of the .cpp), radius |
 | `Player/RaceRivals` | the three other cars of a street race | grip in the bends, brakes (top of the .cpp); their speeds are in `DeliverySystem` |
 | `Player/PropertySystem` | eight invented businesses to buy with B (blue discs, gold once bought) that earn while you play | how fast they pay back, how much the till holds |
 
@@ -148,7 +149,7 @@ rain on or off.
 
 Double-click `package.bat` (after `import_art.bat`): it makes `unreal/Packaged/NeonTorino-Windows.zip`, to be put in the
 GitHub Releases. Whoever plays unzips it and starts `NeonTorino.exe`; Windows may warn that the program is not signed.
-Not tried on Windows yet.
+Tried on 2026-12-26 (31 minutes, 650 MB zip): menu, driving and getting out work in the packaged game.
 
 ## Opening the project (Unreal Engine 5.8)
 

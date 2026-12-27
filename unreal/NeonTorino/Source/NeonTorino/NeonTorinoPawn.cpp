@@ -124,6 +124,11 @@ void ANeonTorinoPawn::Tick(float Delta)
 	bool bMovingOnGround = ChaosVehicleMovement->IsMovingOnGround();
 	GetMesh()->SetAngularDamping(bMovingOnGround ? 0.0f : 3.0f);
 
+	if (Handling)
+	{
+		return; // it moves the camera itself
+	}
+
 	// realign the camera yaw to face front
 	float CameraYaw = BackSpringArm->GetRelativeRotation().Yaw;
 	CameraYaw = FMath::FInterpTo(CameraYaw, 0.0f, Delta, 1.0f);
@@ -263,12 +268,20 @@ void ANeonTorinoPawn::DoHandbrakeStop()
 
 void ANeonTorinoPawn::DoLookAround(float YawDelta)
 {
+	if (Handling)
+	{
+		return; // Player/CarHandling reads the mouse
+	}
 	// rotate the spring arm
 	BackSpringArm->AddLocalRotation(FRotator(0.0f, YawDelta, 0.0f));
 }
 
 void ANeonTorinoPawn::DoToggleCamera()
 {
+	if (Handling)
+	{
+		return; // Player/CarHandling has more views, on C
+	}
 	// toggle the active camera flag
 	bFrontCameraActive = !bFrontCameraActive;
 

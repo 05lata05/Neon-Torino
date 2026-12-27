@@ -1,6 +1,6 @@
 // How the player's car drives, on top of Unreal's vehicle (ANeonTorinoPawn): weight and engine of a city car, tyres that hold
 // less on wet road, grass and kerbs, steering that softens with speed, a handbrake that lets the tail go, a view that widens
-// when one goes fast; every model of car (Transit/CarModels) has its own engine and grip, and crashes damage it: the engine
+// when one goes fast, turns with the mouse and has four places (C); every model of car (Transit/CarModels) has its own engine and grip, and crashes damage it: the engine
 // loses power and smokes (Player/CarSmoke), never dies. Another car is the only repair. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
 // change them there, no compiling needed. Made by the pawn itself in the SantaRita level.
 //
@@ -31,13 +31,16 @@ public:
 	void Be(int32 Model);
 	// 0..100
 	float GetHealth() const { return Health; }
-	void Repair();
+	void SetHealth(float Value);
+	void Repair() { SetHealth(100.f); }
 	// a slide under way: seconds it has lasted and what it is worth so far; TakeDrift gives the prize of one that has just ended
 	float GetDriftTime() const { return DriftTime; }
 	float GetDrift() const { return Drift; }
 	int32 TakeDrift();
 	// the car has been put somewhere else: the change of speed is not a crash
 	void Forget() { bKnown = false; }
+	// C: behind, far, near, from the bonnet
+	void NextView();
 
 	UPROPERTY(Config)
 	float EngineTorque = 420.f; // Nm
@@ -82,9 +85,13 @@ public:
 	float CrashHarm = 3.5f; // health lost for every m/s more
 
 	UPROPERTY(Config)
-	float ViewDistance = 640.f; // cm from the car to the camera behind it
+	float ViewDistance = 690.f; // cm from the car to the camera behind it
 	UPROPERTY(Config)
-	float ViewHeight = 190.f;
+	float ViewHeight = 230.f; // over the road, before the pitch is added
+	UPROPERTY(Config)
+	float ViewPitch = -9.f; // degrees: from above, so that the road shows over the roof
+	UPROPERTY(Config)
+	float MouseSpeed = 1.6f; // degrees for each step of the mouse
 	UPROPERTY(Config)
 	float ViewSlow = 90.f; // degrees
 	UPROPERTY(Config)
@@ -105,6 +112,9 @@ private:
 	TObjectPtr<ACityWeather> Weather;
 
 	float Asked = 0.f, Wheel = 0.f, View = 90.f;
+	float LookYaw = 0.f, LookPitch = 0.f, LookedFor = 10.f; // where the player looks, seconds since the mouse moved
+	int32 Mode = 0;
+	void Look(float Dt, float Kmh);
 	bool bHandbrake = false, bKnown = false;
 	float Power = 1.f, Hold = 1.f; // of this model
 	float Drift = 0.f, DriftTime = 0.f, DriftPause = 0.f; // points, seconds sideways, seconds straight again

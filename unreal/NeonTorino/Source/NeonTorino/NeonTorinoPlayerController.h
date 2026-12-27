@@ -94,6 +94,12 @@ protected:
 	/** E: gets out of the vehicle, or into the nearest one (own, parked or in the traffic) */
 	void UseVehicle();
 
+	/** B on the garage's disc: the car is put away, the player is left on foot. False: not there, or not in a car */
+	bool PutCarAway();
+
+	/** A number key on the garage's disc, on foot: drives that car out */
+	void TakeCarOut(int32 Index);
+
 	/** Puts a vehicle dressed as a city car at a place of the street; null if there is no room */
 	ANeonTorinoPawn* SpawnCityCar(const FTransform& Place, int32 Model, class UMaterialInterface* Paint);
 

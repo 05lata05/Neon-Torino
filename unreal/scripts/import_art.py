@@ -168,6 +168,7 @@ def default_textures():
 
 
 UV_SCALE = 'UVScale'
+SHADE = 'Shade'  # times the base colour
 # night and rain (weather_materials.py): parameters of the instances, 0 where a set is not named
 WEATHER = ('WetScale', 'Glow', 'GlowCar', 'LitShare')
 SET_WEATHER = {
@@ -181,7 +182,8 @@ SET_WEATHER = {
 }
 # instances of a set with other values: name -> (set, values). VARIANT_SLOTS says where they go
 VARIANTS = {
-    'Concrete_Ground': ('Concrete_Stadium', dict(WetScale=0.9)),  # the squares and yards of the city, open to the rain
+    'Concrete_Ground': ('Concrete_Stadium', dict(WetScale=0.9, Shade=0.5)),  # the squares and yards of the city, open to the rain
+    'Asphalt_Pavement': ('Asphalt_Sidewalk', dict(WetScale=1.0, Shade=0.55)),  # Turin's pavements: grey asphalt, not white in the sun
     'Light_White_Car': ('Light_White', dict(GlowCar=5.0)),  # parked cars are dark, the ones that drive are not
     'Light_Red_Car': ('Light_Red', dict(GlowCar=3.0)),
     'Facade_Trim_Shop': ('Facade_Trim', dict(LitShare=3.0)),  # shop windows: lit until late
@@ -190,6 +192,8 @@ VARIANTS = {
 
 def variant(set_name, category='', mesh_name='', city_slot=''):
     if city_slot:
+        if city_slot.endswith('Sidewalk') and set_name == 'Asphalt_Sidewalk':
+            return 'Asphalt_Pavement'
         return 'Concrete_Ground' if city_slot.endswith('Ground') and set_name == 'Concrete_Stadium' else set_name
     if category == 'Vehicles' and set_name in ('Light_White', 'Light_Red'):
         return set_name + '_Car'
@@ -208,7 +212,7 @@ def build_master(defaults, name=MASTER, masked=False):
     in metres: UVScale = 1 / metres covered by the texture. BaseColor -> base colour; Normal -> normal; ORM: R -> ambient
     occlusion, G -> roughness, B -> metallic. Rebuilt only when this function's layout version changes."""
     path = MATERIALS + '/' + name
-    version = weather_materials.version('4', masked, weather_materials.SURFACE)
+    version = weather_materials.version('5', masked, weather_materials.SURFACE)
     if lib.does_asset_exist(path):
         material = lib.load_asset(path)
         if lib.get_metadata_tag(material, VERSION_TAG) == version:
@@ -249,12 +253,23 @@ def build_master(defaults, name=MASTER, masked=False):
             unreal.log_error('Art: could not connect the UV scale to {} in {}'.format(map_name, name))
         nodes[map_name] = node
     if masked:
-        mel.connect_material_property(nodes['BaseColor'], 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
+        # darker than the texture, and less light through the leaves: whole crowns went yellow in the sun
+        for y, (share, pin) in enumerate(((0.75, unreal.MaterialProperty.MP_BASE_COLOR), (0.4, unreal.MaterialProperty.MP_SUBSURFACE_COLOR))):
+            less = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -100, -300 + 150 * y)
+            less.set_editor_property('const_b', share)
+            mel.connect_material_expressions(nodes['BaseColor'], 'RGB', less, 'A')
+            mel.connect_material_property(less, '', pin)
         mel.connect_material_property(nodes['Normal'], 'RGB', unreal.MaterialProperty.MP_NORMAL)
         mel.connect_material_property(nodes['ORM'], 'G', unreal.MaterialProperty.MP_ROUGHNESS)
     else:
         look = weather_materials.weather(material, metres, nodes)
-        mel.connect_material_property(look, 'return', unreal.MaterialProperty.MP_BASE_COLOR)
+        shade = mel.create_material_expression(material, unreal.MaterialExpressionScalarParameter, 200, 200)
+        shade.set_editor_property('parameter_name', SHADE)
+        shade.set_editor_property('default_value', 1.0)
+        shaded = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, 400, 0)
+        mel.connect_material_expressions(look, 'return', shaded, 'A')
+        mel.connect_material_expressions(shade, '', shaded, 'B')
+        mel.connect_material_property(shaded, '', unreal.MaterialProperty.MP_BASE_COLOR)
         mel.connect_material_property(look, 'Normal', unreal.MaterialProperty.MP_NORMAL)
         mel.connect_material_property(look, 'Rough', unreal.MaterialProperty.MP_ROUGHNESS)
         mel.connect_material_property(look, 'Emissive', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
@@ -262,7 +277,6 @@ def build_master(defaults, name=MASTER, masked=False):
     mel.connect_material_property(nodes['ORM'], 'B', unreal.MaterialProperty.MP_METALLIC)
     if masked:
         mel.connect_material_property(nodes['BaseColor'], 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
-        mel.connect_material_property(nodes['BaseColor'], 'RGB', unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
     mel.recompile_material(material)
     lib.set_metadata_tag(material, VERSION_TAG, version)
     lib.save_loaded_asset(material, False)
@@ -296,9 +310,9 @@ def build_instance(name, textures, master, defaults, set_name=None, values=None)
         dirty = True
     if not TABLE.get(set_name, {}).get('masked'):
         values = SET_WEATHER.get(set_name, {}) if values is None else values
-        for key in WEATHER:
-            if abs(mel.get_material_instance_scalar_parameter_value(mi, key) - values.get(key, 0.0)) > 1e-4:
-                mel.set_material_instance_scalar_parameter_value(mi, key, values.get(key, 0.0))
+        for key in (*WEATHER, SHADE):
+            if abs(mel.get_material_instance_scalar_parameter_value(mi, key) - values.get(key, float(key == SHADE))) > 1e-4:
+                mel.set_material_instance_scalar_parameter_value(mi, key, values.get(key, float(key == SHADE)))
                 dirty = True
     if dirty:
         mel.update_material_instance(mi)

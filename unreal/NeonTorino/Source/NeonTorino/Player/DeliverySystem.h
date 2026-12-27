@@ -1,7 +1,9 @@
-// The jobs, the reason to drive around. Up to three wait on the streets near the player, each under its own beam of light:
+// The jobs, the reason to drive around. Up to four wait on the streets near the player, each under its own beam of light:
 //   yellow  a parcel to take to another street in time
 //   white   a passenger who wants a lift: stop next to them; the fare drops when the car is knocked about
 //   red     a street race through eight gates in a ring, against three other cars (Player/RaceRivals): the first three are paid
+//   violet  the heist: three guarded crates to pick up in the car, the police angrier at each one, then a hideout that
+//           only opens once they have lost the player; an arrest ends it
 // A knocked about car also gets a green beam: a mechanic (invented, no real workshop) who mends it for money, or for nothing
 // when the pocket is empty. Long slides are paid too (Player/CarHandling measures them).
 // The way to the next place follows the real roads (City/RoadRoute) and is drawn on the map by Player/StreetHud. Money,
@@ -10,7 +12,8 @@
 // Spawned automatically in the SantaRita level by UTransitSubsystem; it can also be placed by hand.
 //
 // Real data: the streets, their names and directions (OpenStreetMap road graph). Invented details: everything else. The
-// places are points of streets, not shops: no real business is involved (docs/REALISM.md); the passengers are nobody.
+// places are points of streets, not shops: no real business is involved (docs/REALISM.md); the passengers are nobody,
+// the crates stand on the street and belong to nobody real.
 // Rewards follow the browser game's rules (MISSIONS in src/config.js): a base plus an amount per metre, now by road.
 #pragma once
 
@@ -30,6 +33,7 @@ enum class EJob : uint8
 	Parcel,
 	Taxi,
 	Race,
+	Heist,
 	Count UMETA(Hidden)
 };
 
@@ -74,6 +78,8 @@ public:
 	// a fine: never below zero
 	void Pay(int32 Euros);
 	void Earn(int32 Euros);
+	// caught by the police: the fine, and the end of a heist
+	void Arrested(int32 Euros);
 
 	// for the HUD
 	bool IsUnderWay() const { return bUnderWay; }
@@ -89,6 +95,7 @@ public:
 	int32 GetGate() const { return Gate; }
 	int32 GetNumGates() const { return Gates.Num(); }
 	int32 GetMedal() const { return Medal; } // 3 gold, 2 silver, 1 bronze, 0 last: of the last race, or the place held now
+	bool IsFollowed() const { return bFollowed; } // at the hideout with the police behind
 	const ARaceRivals* GetRivals() const { return Rivals; }
 	// result of the last job, shown for a few seconds: 0 none, 1 paid, -1 too late
 	int32 GetLastResult() const { return ResultTime > 0.f ? LastResult : 0; }
@@ -141,6 +148,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
 	float LostSpeed = 7.f; // slower than this, the race is lost
 
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Jobs")
+	int32 CratePrize = 500; // euros for each of the three crates of a heist
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -183,7 +193,7 @@ private:
 	TObjectPtr<ARaceRivals> Rivals;
 
 	float TimeLeft = 0.f, Time = 0.f, ResultTime = 0.f, NextWay = 0.f, HealthThen = 100.f, SeeOff = 0.f;
-	bool bMechanic = false, bRepaired = false;
+	bool bMechanic = false, bRepaired = false, bFollowed = false;
 	FVector2D Mechanic = FVector2D::ZeroVector;
 	FString MechanicStreet;
 	float ExtraTime = 0.f, MechanicPause = 0.f;
@@ -195,6 +205,7 @@ private:
 	void Offer(EJob Kind, const FVector2D& P);
 	void Start(EJob Kind, const FVector2D& P, const class ANeonTorinoPawn* Car);
 	bool MakeRace(const FVector2D& P);
+	bool MakeHeist(const FVector2D& P);
 	void End(bool bDone);
 	void GoTo(const FPlace& Place);
 	void ShowBeam(EJob Kind, const FVector2D& P, bool bShow);

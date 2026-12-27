@@ -4,6 +4,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "Transit/CarModels.h"
 #include "WheeledVehiclePawn.h"
 
@@ -46,6 +47,8 @@ void UCarSkin::Wear(int32 Model, UMaterialInterface* Paint)
 	{
 		Body->SetMaterial(0, Paint); // art/ASSETS.md: the paint is the first slot
 	}
+	Worn = Model;
+	PaintPath = Paint ? Paint->GetPathName() : FString();
 	Radius = Car.WheelRadius;
 	for (int32 k = 0; k < 4; ++k)
 	{

@@ -11,9 +11,11 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "LightRing.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NeonTorinoPawn.h"
 #include "RaceRivals.h"
+#include "Transit/CityTraffic.h"
 #include "UObject/ConstructorHelpers.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogDeliveries, Log, All);
@@ -27,7 +29,7 @@ namespace
 
 FLinearColor ADeliverySystem::ColourOf(EJob Kind)
 {
-	return Kind == EJob::Taxi ? FLinearColor(0.9f, 0.95f, 1.f) : Kind == EJob::Race ? FLinearColor(1.f, 0.12f, 0.1f) : FLinearColor(1.f, 0.75f, 0.05f);
+	return Kind == EJob::Taxi ? FLinearColor(0.9f, 0.95f, 1.f) : Kind == EJob::Race ? FLinearColor(1.f, 0.12f, 0.1f) : Kind == EJob::Heist ? FLinearColor(0.65f, 0.25f, 1.f) : FLinearColor(1.f, 0.75f, 0.05f);
 }
 
 ADeliverySystem::ADeliverySystem()
@@ -56,14 +58,9 @@ void ADeliverySystem::BeginPlay()
 {
 	Super::BeginPlay();
 	Random.Initialize(FMath::Rand());
-	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
+	for (int32 i = 0; i <= Kinds; ++i)
 	{
-		for (int32 i = 0; i <= Kinds; ++i)
-		{
-			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Base, this);
-			M->SetVectorParameterValue(TEXT("Color"), i < Kinds ? ColourOf(EJob(i)) : MechanicColour());
-			Beams[i]->SetMaterial(0, M);
-		}
+		Beams[i]->SetMaterial(0, LightRing::Light(this, i < Kinds ? ColourOf(EJob(i)) : MechanicColour(), 1.f));
 	}
 	if (const UNeonTorinoSave* Saved = Cast<UNeonTorinoSave>(UGameplayStatics::LoadGameFromSlot(SaveSlot, 0)))
 	{
@@ -74,6 +71,7 @@ void ADeliverySystem::BeginPlay()
 	}
 	Offers[int32(EJob::Taxi)].Pause = 8.f; // one after the other
 	Offers[int32(EJob::Race)].Pause = 13.f;
+	Offers[int32(EJob::Heist)].Pause = 20.f;
 
 	// the middle of every named stretch of street at least 40 m long
 	FSantaRitaData Data;
@@ -133,7 +131,7 @@ void ADeliverySystem::ShowBeam(EJob Kind, const FVector2D& P, bool bShow)
 	UStaticMeshComponent* Beam = Beams[int32(Kind)];
 	// tall and thin (the basic cylinder is 1 m wide and tall), seen over the parked cars
 	Beam->SetWorldLocationAndRotation(FVector(P.X, P.Y, 600.f), FRotator::ZeroRotator);
-	Beam->SetWorldScale3D(FVector(0.9f, 0.9f, 12.f));
+	Beam->SetWorldScale3D(FVector(1.8f, 1.8f, 12.f));
 	Beam->SetVisibility(bShow);
 }
 
@@ -244,6 +242,29 @@ bool ADeliverySystem::MakeRace(const FVector2D& P)
 	return false;
 }
 
+bool ADeliverySystem::MakeHeist(const FVector2D& P)
+{
+	// three crates, then the hideout, each on another street
+	Gates.Reset();
+	FPlace From{P, Offers[int32(EJob::Heist)].Street};
+	float Length = 0.f;
+	for (int32 k = 0; k < 4; ++k)
+	{
+		const FPlace* Next = k < 3 ? Choose(From.P, 20000.0, 60000.0, From.Street) : Choose(From.P, 60000.0, 130000.0, From.Street);
+		float Piece = 0.f;
+		if (!Next || Roads.Find(From.P, Next->P, &Piece).IsEmpty())
+		{
+			Gates.Reset();
+			return false;
+		}
+		From = *Next;
+		Gates.Add(From);
+		Length += Piece;
+	}
+	TimeLeft = Length * 0.01f / 6.f + 150.f; // slow on purpose: there is a chase in it
+	return true;
+}
+
 void ADeliverySystem::Start(EJob Kind, const FVector2D& P, const ANeonTorinoPawn* Car)
 {
 	Job = Kind;
@@ -265,6 +286,16 @@ void ADeliverySystem::Start(EJob Kind, const FVector2D& P, const ANeonTorinoPawn
 		{
 			Rivals->Begin(RaceWay, {RaceLength / FirstSpeed, RaceLength / SecondSpeed, RaceLength / ThirdSpeed});
 		}
+	}
+	else if (Kind == EJob::Heist)
+	{
+		if (!MakeHeist(P))
+		{
+			return; // try again at the next tick
+		}
+		Gate = 0;
+		Reward = 0;
+		bFollowed = false;
 	}
 	else
 	{
@@ -321,7 +352,7 @@ void ADeliverySystem::End(bool bDone)
 	ShowBeam(Job, Marker, false);
 	bUnderWay = false;
 	Way.Reset();
-	const float Pauses[Kinds] = {6.f, 13.f, 18.f};
+	const float Pauses[Kinds] = {6.f, 13.f, 18.f, 26.f};
 	for (int32 i = 0; i < Kinds; ++i)
 	{
 		Offers[i].Pause = Pauses[i];
@@ -332,6 +363,15 @@ void ADeliverySystem::Pay(int32 Euros)
 {
 	Money = FMath::Max(0, Money - Euros);
 	Save();
+}
+
+void ADeliverySystem::Arrested(int32 Euros)
+{
+	Pay(Euros);
+	if (bUnderWay && Job == EJob::Heist)
+	{
+		End(false);
+	}
 }
 
 void ADeliverySystem::Earn(int32 Euros)
@@ -400,7 +440,7 @@ void ADeliverySystem::MindTheCar(float Dt, const FVector2D& P, const ANeonTorino
 		MechanicStreet = Place->Street;
 		UStaticMeshComponent* Beam = Beams[Kinds];
 		Beam->SetWorldLocationAndRotation(FVector(Mechanic.X, Mechanic.Y, 600.f), FRotator::ZeroRotator);
-		Beam->SetWorldScale3D(FVector(0.9f, 0.9f, 12.f));
+		Beam->SetWorldScale3D(FVector(1.8f, 1.8f, 12.f));
 		Beam->SetVisibility(true);
 		UE_LOG(LogDeliveries, Log, TEXT("Mechanic in %s"), *MechanicStreet);
 	}
@@ -503,8 +543,19 @@ void ADeliverySystem::Tick(float DeltaSeconds)
 		Reward = RacePrize * (Medal == 3 ? 4 : Medal);
 	}
 	const bool bThere = FVector2D::Distance(P, Marker) < MarkerRadius * (Job == EJob::Race ? 1.6f : 1.f);
-	if (bThere && (Job == EJob::Parcel || (Car && (Job == EJob::Race || bStill))))
+	const TActorIterator<ACityTraffic> Police(GetWorld());
+	bFollowed = Job == EJob::Heist && Gate == 3 && bThere && Police && Police->GetWanted() > 0;
+	if (bThere && !bFollowed && (Job == EJob::Parcel || (Car && (Job == EJob::Race || bStill))))
 	{
+		if (Job == EJob::Heist && Gate < 3)
+		{
+			Reward += CratePrize;
+			if (Police)
+			{
+				Police->AddHeat(Gate + 2); // two stars, then three, then four
+			}
+			UE_LOG(LogDeliveries, Log, TEXT("Crate %d of 3"), Gate + 1);
+		}
 		if (++Gate < Gates.Num())
 		{
 			GoTo(Gates[Gate]);

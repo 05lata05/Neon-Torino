@@ -221,7 +221,7 @@ void ACityWeather::Sky()
 		Sun->SetVisibility(Height > -7.f);
 	}
 	Moon->SetVisibility(Night > 0.3f);
-	Moon->SetIntensity(0.10f * FMath::SmoothStep(0.3f, 1.f, Night) * FMath::Lerp(1.f, 0.3f, Rain));
+	Moon->SetIntensity(0.22f * FMath::SmoothStep(0.3f, 1.f, Night) * FMath::Lerp(1.f, 0.3f, Rain));
 	for (USpotLightComponent* L : Floods)
 	{
 		L->SetVisibility(Night > 0.4f);
@@ -246,6 +246,8 @@ void ACityWeather::Sky()
 	S.bOverride_AutoExposureMaxBrightness = true;
 	S.AutoExposureMinBrightness = FMath::Lerp(-3.f, -0.4f, Night);
 	S.AutoExposureMaxBrightness = 12.f;
+	S.bOverride_AutoExposureBias = true;
+	S.AutoExposureBias = FMath::Lerp(-0.2f, 0.9f, Night); // light walls keep their colour in the sun; a little help in dark streets
 	S.bOverride_BloomIntensity = true;
 	S.BloomIntensity = FMath::Lerp(0.675f, 1.1f, Night);
 	if (Values)

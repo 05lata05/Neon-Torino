@@ -7,7 +7,9 @@
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "InputCoreTypes.h"
 #include "Materials/MaterialInterface.h"
 #include "NeonTorinoPawn.h"
 #include "Transit/CarModels.h"
@@ -40,8 +42,56 @@ void UCarHandling::BeginPlay()
 		}
 	}
 	View = ViewSlow;
-	Car->GetBackSpringArm()->TargetArmLength = ViewDistance;
-	Car->GetBackSpringArm()->SocketOffset.Z = ViewHeight;
+	USpringArmComponent* Arm = Car->GetBackSpringArm();
+	Arm->TargetArmLength = ViewDistance;
+	Arm->SocketOffset = FVector::ZeroVector;
+	Arm->TargetOffset.Z = ViewHeight; // over the roofs of the parked cars
+	Arm->bDoCollisionTest = true; // not through walls
+	Arm->ProbeSize = 15.f;
+	Car->GetFollowCamera()->SetFieldOfView(ViewSlow);
+	Car->GetFrontSpringArm()->SetRelativeLocation(FVector(105.f, 0.f, 128.f));
+}
+
+void UCarHandling::NextView()
+{
+	Mode = (Mode + 1) % 4;
+	const bool bBonnet = Mode == 3;
+	Car->GetFollowCamera()->SetActive(bBonnet);
+	Car->GetBackCamera()->SetActive(!bBonnet);
+	const float Far[] = {1.f, 1.6f, 0.72f, 1.f};
+	Car->GetBackSpringArm()->TargetArmLength = ViewDistance * Far[Mode];
+	LookYaw = LookPitch = 0.f;
+}
+
+void UCarHandling::Look(float Dt, float Kmh)
+{
+	const APlayerController* Keys = Cast<APlayerController>(Car->GetController());
+	float X = 0.f, Y = 0.f;
+	bool bBehind = false;
+	if (Keys)
+	{
+		Keys->GetInputMouseDelta(X, Y);
+		X = X * MouseSpeed + Keys->GetInputAnalogKeyState(EKeys::Gamepad_RightX) * 120.f * Dt;
+		Y = Y * MouseSpeed + Keys->GetInputAnalogKeyState(EKeys::Gamepad_RightY) * 70.f * Dt;
+		bBehind = Keys->IsInputKeyDown(EKeys::X);
+		if (Keys->WasInputKeyJustPressed(EKeys::C) || Keys->WasInputKeyJustPressed(EKeys::Gamepad_RightThumbstick))
+		{
+			NextView();
+		}
+	}
+	LookedFor = FMath::Abs(X) + FMath::Abs(Y) > 0.05f ? 0.f : LookedFor + Dt;
+	LookYaw = FRotator::NormalizeAxis(LookYaw + X);
+	LookPitch = FMath::Clamp(LookPitch + Y, -45.f, 24.f);
+	if (LookedFor > 1.5f && Kmh > 10.f) // back behind the car once it moves
+	{
+		LookYaw = FMath::FInterpTo(LookYaw, 0.f, Dt, 2.5f);
+		LookPitch = FMath::FInterpTo(LookPitch, 0.f, Dt, 2.5f);
+	}
+	const FRotator Way(LookPitch, LookYaw + (bBehind ? 180.f : 0.f), 0.f);
+	USpringArmComponent* Arm = Car->GetBackSpringArm();
+	Arm->CameraRotationLagSpeed = LookedFor < 1.5f || bBehind ? 14.f : 5.f;
+	Arm->SetRelativeRotation(Way + FRotator(ViewPitch, 0.f, 0.f));
+	Car->GetFrontSpringArm()->SetRelativeRotation(Way);
 }
 
 void UCarHandling::Be(int32 Model)
@@ -65,9 +115,9 @@ void UCarHandling::SetEngine()
 	}
 }
 
-void UCarHandling::Repair()
+void UCarHandling::SetHealth(float Value)
 {
-	Health = 100.f;
+	Health = FMath::Clamp(Value, 0.f, 100.f);
 	SetEngine();
 }
 
@@ -205,4 +255,5 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 	// the view widens with speed
 	View = FMath::FInterpTo(View, FMath::Lerp(ViewSlow, ViewFast, FMath::Clamp((Kmh - 30.f) / 100.f, 0.f, 1.f)), Dt, 2.5f);
 	Car->GetBackCamera()->SetFieldOfView(View);
+	Look(Dt, Kmh);
 }

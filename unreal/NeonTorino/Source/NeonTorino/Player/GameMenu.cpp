@@ -1,5 +1,7 @@
 #include "GameMenu.h"
 
+#include "CarGarage.h"
+#include "DeliverySystem.h"
 #include "City/CityAudio.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -226,6 +228,7 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 		{TEXT("Spazio|freno a mano, salta"), TEXT("Space|handbrake, jump")},
 		{TEXT("E|scendi, sali su un'auto"), TEXT("E|get out, take a car")},
 		{TEXT("Maiusc|corri"), TEXT("Shift|run")},
+		{TEXT("Mouse  C  X|guardati intorno, telecamera, dietro"), TEXT("Mouse  C  X|look around, camera, behind")},
 		{TEXT("R   V|radio, suono"), TEXT("R   V|radio, sound")},
 		{TEXT("T   P|un'ora avanti, pioggia"), TEXT("T   P|one hour later, rain")},
 	};
@@ -241,8 +244,10 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 		{FLinearColor(1.f, 0.75f, 0.05f), bIt ? TEXT("giallo: un pacco da consegnare") : TEXT("yellow: a parcel to deliver")},
 		{FLinearColor::White, bIt ? TEXT("bianco: un passeggero, fermati accanto") : TEXT("white: a passenger, stop next to them")},
 		{FLinearColor(1.f, 0.12f, 0.1f), bIt ? TEXT("rosso: una corsa contro tre auto, otto tappe") : TEXT("red: a race against three cars, eight gates")},
+		{ADeliverySystem::ColourOf(EJob::Heist), bIt ? TEXT("viola: un colpo, tre casse e la polizia dietro") : TEXT("violet: a heist, three crates and the police behind")},
 		{FLinearColor(0.1f, 0.9f, 0.3f), bIt ? TEXT("verde: il meccanico, se l'auto \u00E8 rovinata") : TEXT("green: the mechanic, when the car is damaged")},
-		{FLinearColor(0.15f, 0.45f, 1.f), bIt ? TEXT("disco blu: attivit\u00E0 in vendita, B per comprare") : TEXT("blue disc: a business for sale, B to buy it")},
+		{FLinearColor(0.15f, 0.45f, 1.f), bIt ? TEXT("cerchio blu: attivit\u00E0 in vendita, B per comprare") : TEXT("blue ring: a business for sale, B to buy it")},
+		{ACarGarage::Colour(), bIt ? TEXT("cerchio verde: il garage, B e i tasti 1-6") : TEXT("green ring: the garage, B and keys 1-6")},
 	};
 	Hud->DrawText(bIt ? TEXT("Lavori: entra in un raggio di luce") : TEXT("Jobs: drive into a beam of light"), Blue, Right, 690.f * K, Font, 1.9f * K);
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Jobs); ++i)

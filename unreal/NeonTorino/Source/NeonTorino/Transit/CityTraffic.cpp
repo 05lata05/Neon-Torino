@@ -443,7 +443,7 @@ void ACityTraffic::UpdatePolice(float Dt, const APawn* Pawn)
 		HeatPause = 5.f;
 		for (TActorIterator<ADeliverySystem> It(GetWorld()); It; ++It)
 		{
-			It->Pay(Fine);
+			It->Arrested(Fine);
 		}
 	}
 }

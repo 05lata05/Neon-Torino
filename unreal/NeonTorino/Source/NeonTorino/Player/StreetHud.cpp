@@ -5,8 +5,10 @@
 #include "CarHandling.h"
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
+#include "CarGarage.h"
 #include "PropertySystem.h"
 #include "RaceRivals.h"
+#include "ChaosWheeledVehicleMovementComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -216,6 +218,20 @@ void AStreetHud::DrawHUD()
 				}
 			}
 		}
+		if (!Garage)
+		{
+			if (TActorIterator<ACarGarage> It(GetWorld()); It)
+			{
+				Garage = *It;
+			}
+		}
+		if (Garage)
+		{
+			if (const FVector2D D = OnMap(Garage->GetPlace()); FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)) < R - 6.f * Scale)
+			{
+				DrawRect(ACarGarage::Colour(), C.X + D.X - 5.f * Scale, C.Y + D.Y - 5.f * Scale, 10.f * Scale, 10.f * Scale);
+			}
+		}
 		if (IsValid(Deliveries->GetRivals()))
 		{
 			for (const FRaceRival& Car : Deliveries->GetRivals()->GetAll())
@@ -237,7 +253,7 @@ void AStreetHud::DrawHUD()
 		}
 		else
 		{
-			for (const EJob Kind : {EJob::Race, EJob::Taxi, EJob::Parcel})
+			for (const EJob Kind : {EJob::Heist, EJob::Race, EJob::Taxi, EJob::Parcel})
 			{
 				if (Deliveries->GetOffer(Kind).bThere)
 				{
@@ -286,6 +302,14 @@ void AStreetHud::DrawHUD()
 			{
 				Say(FString::Printf(TEXT("%s %d/%d   %d:%02d   %s \u20AC %d"), bItalian ? TEXT("Corsa, tappa") : TEXT("Race, gate"), Deliveries->GetGate() + 1, Deliveries->GetNumGates(), Since / 60, Since % 60, Medal, Deliveries->GetReward()), Colour);
 			}
+			else if (Kind == EJob::Heist)
+			{
+				const bool bHome = Deliveries->GetGate() == 3;
+				const FString What = Deliveries->IsFollowed() ? FString(bItalian ? TEXT("Semina la polizia, poi torna al covo") : TEXT("Lose the police, then come back to the hideout"))
+					: bHome										 ? FString::Printf(TEXT("%s %s"), bItalian ? TEXT("Semina la polizia e vai al covo in") : TEXT("Lose the police and get to the hideout in"), *Deliveries->GetStreet())
+																 : FString::Printf(TEXT("%s %d/3 %s %s"), bItalian ? TEXT("Cassa") : TEXT("Crate"), Deliveries->GetGate() + 1, TEXT("in"), *Deliveries->GetStreet());
+				Say(FString::Printf(TEXT("%s   %d:%02d   \u20AC %d"), *What, T / 60, T % 60, Deliveries->GetReward()), Colour);
+			}
 			else
 			{
 				const TCHAR* const What = Kind == EJob::Taxi ? (bItalian ? TEXT("Porta il passeggero in") : TEXT("Take the passenger to")) : (bItalian ? TEXT("Consegna in") : TEXT("Deliver to"));
@@ -294,16 +318,19 @@ void AStreetHud::DrawHUD()
 		}
 		else if (Result != 0)
 		{
-			const FString Done = Kind == EJob::Race ? FString::Printf(TEXT("%s: %s"), bItalian ? TEXT("Corsa finita") : TEXT("Race over"), Medal)
+			const FString Done = Kind == EJob::Heist ? FString(bItalian ? TEXT("Colpo riuscito!") : TEXT("The heist is done!"))
+				: Kind == EJob::Race ? FString::Printf(TEXT("%s: %s"), bItalian ? TEXT("Corsa finita") : TEXT("Race over"), Medal)
 				: Kind == EJob::Taxi				 ? FString(bItalian ? TEXT("Passeggero arrivato!") : TEXT("Passenger there!"))
 													 : FString(bItalian ? TEXT("Consegna fatta!") : TEXT("Delivered!"));
 			Say(Result > 0 ? FString::Printf(TEXT("%s  +\u20AC %d"), *Done, Deliveries->GetReward()) : Kind == EJob::Race && Deliveries->GetTimeLeft() > 0.f ? FString(bItalian ? TEXT("Quarto: niente premio") : TEXT("Fourth: no prize"))
+				: Kind == EJob::Heist && Deliveries->GetTimeLeft() > 0.f ? FString(bItalian ? TEXT("Colpo fallito: ti hanno preso") : TEXT("Heist over: they caught you"))
 				: FString(bItalian ? TEXT("Troppo tardi") : TEXT("Too late")), FLinearColor(1.f, 0.85f, 0.35f));
 		}
 		else
 		{
 			const TPair<EJob, const TCHAR*> Offers[] = {{EJob::Parcel, bItalian ? TEXT("Pacco da ritirare in") : TEXT("Parcel to pick up in")},
-				{EJob::Taxi, bItalian ? TEXT("Cliente per un passaggio in") : TEXT("Passenger waiting in")}, {EJob::Race, bItalian ? TEXT("Corsa da") : TEXT("Race from")}};
+				{EJob::Taxi, bItalian ? TEXT("Cliente per un passaggio in") : TEXT("Passenger waiting in")}, {EJob::Race, bItalian ? TEXT("Corsa da") : TEXT("Race from")},
+				{EJob::Heist, bItalian ? TEXT("Un colpo: ti aspettano in") : TEXT("A heist: they wait for you in")}};
 			for (const TPair<EJob, const TCHAR*>& Offer : Offers)
 			{
 				if (Deliveries->GetOffer(Offer.Key).bThere)
@@ -325,6 +352,22 @@ void AStreetHud::DrawHUD()
 			{
 				Say(FString::Printf(TEXT("%s   \u20AC %d   (+\u20AC %d %s)"), Name, One.Price, Properties->PerMinute(One), bItalian ? TEXT("al minuto") : TEXT("a minute")), Blue);
 				Say(Properties->IsTooDear() ? (bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money")) : (bItalian ? TEXT("B: compra") : TEXT("B: buy")), Blue);
+			}
+		}
+		if (Garage && Garage->IsHere())
+		{
+			const TArray<FGarageCar>& Cars = Garage->GetCars();
+			Say(FString::Printf(TEXT("Garage  %d/%d"), Cars.Num(), ACarGarage::Places), ACarGarage::Colour());
+			if (Cast<ANeonTorinoPawn>(PlayerOwner->GetPawn()))
+			{
+				Say(Garage->IsFull() ? (bItalian ? TEXT("\u00C8 pieno") : TEXT("It is full")) : (bItalian ? TEXT("B: metti via l'auto (da fermo)") : TEXT("B: put the car away (when stopped)")), ACarGarage::Colour());
+			}
+			else
+			{
+				for (int32 k = 0; k < Cars.Num(); ++k)
+				{
+					Say(FString::Printf(TEXT("%d: %s"), k + 1, *ACarGarage::NameOf(Cars[k], bItalian)), ACarGarage::Colour());
+				}
 			}
 		}
 		if (Properties && Properties->GetTakings() > 0)
@@ -349,6 +392,19 @@ void AStreetHud::DrawHUD()
 		if (Vehicle->GetHandling()->GetDriftTime() > 0.4f)
 		{
 			Write(FString::Printf(TEXT("%s  %.0f"), bItalian ? TEXT("Derapata") : TEXT("Slide"), Vehicle->GetHandling()->GetDrift()), FLinearColor(1.f, 0.7f, 0.2f), Canvas->ClipX * 0.5f - 70.f * Scale, Canvas->ClipY * 0.2f, Font, 2.f * Scale);
+		}
+		// speed and gear, bottom right
+		if (const UChaosWheeledVehicleMovementComponent* Movement = Vehicle->GetChaosVehicleMovement())
+		{
+			const int32 Gear = Movement->GetCurrentGear();
+			const FString Speed = FString::FromInt(FMath::RoundToInt(FMath::Abs(Movement->GetForwardSpeed()) * 0.036f));
+			UFont* const Large = GEngine->GetLargeFont();
+			float Wide = 0.f, High = 0.f;
+			GetTextSize(Speed, Wide, High, Large, 3.2f * Scale);
+			const float Edge = Canvas->ClipX - 120.f * Scale, Base = Canvas->ClipY - 40.f * Scale;
+			Write(Speed, FLinearColor::White, Edge - Wide, Base - High, Large, 3.2f * Scale);
+			Write(TEXT("km/h"), FLinearColor(1.f, 1.f, 1.f, 0.75f), Edge + 10.f * Scale, Base - 34.f * Scale, Font, 1.7f * Scale);
+			Write(Gear < 0 ? FString(TEXT("R")) : Gear == 0 ? FString(TEXT("N")) : FString::FromInt(Gear), FLinearColor(1.f, 0.45f, 0.75f), Edge + 10.f * Scale, Base - 70.f * Scale, Font, 1.9f * Scale);
 		}
 		// what is left of the car, under the map
 		const float Health = Vehicle->GetHandling()->GetHealth() / 100.f;
@@ -410,7 +466,7 @@ void AStreetHud::DrawHUD()
 	const bool bOnFoot = Pawn->IsA(AOnFootPlayer::StaticClass());
 	const FString Hint = bOnFoot
 		? (bItalian ? TEXT("E: sali sull'auto vicina   Maiusc: corri   Spazio: salta") : TEXT("E: take the nearest car   Shift: run   Space: jump"))
-		: (bItalian ? TEXT("E: scendi (da fermo)") : TEXT("E: get out (when stopped)"));
+		: (bItalian ? TEXT("E: scendi (da fermo)   Mouse: guarda   C: telecamera   X: dietro") : TEXT("E: get out (when stopped)   Mouse: look   C: camera   X: behind"));
 	Write(bItalian ? TEXT("Esc: menu   T: un'ora avanti   P: pioggia   R: radio   V: suono") : TEXT("Esc: menu   T: one hour later   P: rain   R: radio   V: sound"), FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 88.f * Scale, Font, 1.0f * Scale);
 	Write(Hint, FLinearColor(1.f, 1.f, 1.f, 0.7f), C.X + R + 18.f * Scale, C.Y + R - 64.f * Scale, Font, 1.0f * Scale);
 }

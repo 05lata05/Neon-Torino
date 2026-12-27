@@ -116,6 +116,39 @@ const TArray<TSharedPtr<FJsonValue>>& FSantaRitaData::Array(const TCHAR* Field, 
 	return Root->TryGetArrayField(Field, Out) ? *Out : EmptyArray;
 }
 
+bool FSantaRitaData::StreetNear(double East, double South, double MinLength, FVector2D& OutPlace, float& OutYaw, FString& OutName) const
+{
+	const TArray<TSharedPtr<FJsonValue>>& Nodes = Array(TEXT("roadGraph"), TEXT("nodes"));
+	const TArray<TSharedPtr<FJsonValue>>& Streets = Array(TEXT("roadGraph"), TEXT("streets"));
+	const FVector2D Wanted(ToWorld(East, South));
+	double Least = TNumericLimits<double>::Max();
+	for (const TSharedPtr<FJsonValue>& V : Array(TEXT("roadGraph"), TEXT("edges")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& E = V->AsArray();
+		if (E.Num() < 3 || !Nodes.IsValidIndex(int32(E[0]->AsNumber())) || !Nodes.IsValidIndex(int32(E[1]->AsNumber())) || !Streets.IsValidIndex(int32(E[2]->AsNumber())))
+		{
+			continue;
+		}
+		double E0, S0, E1, S1;
+		if (!ReadPoint(Nodes[int32(E[0]->AsNumber())], E0, S0) || !ReadPoint(Nodes[int32(E[1]->AsNumber())], E1, S1))
+		{
+			continue;
+		}
+		const FVector2D A(ToWorld(E0, S0)), B(ToWorld(E1, S1)), Middle = (A + B) / 2;
+		const double D = FVector2D::Distance(Middle, Wanted);
+		const TSharedPtr<FJsonObject> Object = Streets[int32(E[2]->AsNumber())]->AsObject();
+		FString Name;
+		if (D < Least && FVector2D::Distance(A, B) >= MinLength * 100.0 && Object.IsValid() && Object->TryGetStringField(TEXT("name"), Name) && !Name.IsEmpty())
+		{
+			Least = D;
+			OutPlace = Middle;
+			OutYaw = FMath::RadiansToDegrees(FMath::Atan2(B.Y - A.Y, B.X - A.X));
+			OutName = Name;
+		}
+	}
+	return Least < TNumericLimits<double>::Max();
+}
+
 void FSantaRitaData::ChooseAxisMode(UWorld* World)
 {
 	AxisMode = 0;
