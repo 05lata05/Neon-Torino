@@ -1,0 +1,560 @@
+[
+  {
+    "asset": "SM_Garden_Novo",
+    "triangles": 22,
+    "size_blender_m": [
+      144.286,
+      50.475,
+      0.016
+    ],
+    "bottom_m": 0.05,
+    "materials": [
+      "M_Paving_Blocks"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Garden_Montu",
+    "triangles": 2244,
+    "size_blender_m": [
+      72.733,
+      104.286,
+      3.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paving_Blocks",
+      "M_Rubber_Play",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 16
+  },
+  {
+    "asset": "SM_Garden_Atleti_Azzurri",
+    "triangles": 16,
+    "size_blender_m": [
+      39.73,
+      78.557,
+      0.004
+    ],
+    "bottom_m": 0.05,
+    "materials": [
+      "M_Paving_Blocks"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Garden_Demarchi",
+    "triangles": 10,
+    "size_blender_m": [
+      38.863,
+      132.04,
+      0.008
+    ],
+    "bottom_m": 0.05,
+    "materials": [
+      "M_Asphalt_Sidewalk"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Garden_Luria",
+    "triangles": 1110,
+    "size_blender_m": [
+      34.616,
+      76.113,
+      3.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Asphalt_Sidewalk",
+      "M_Rubber_Play",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 8
+  },
+  {
+    "asset": "SM_Garden_Pajetta",
+    "triangles": 1098,
+    "size_blender_m": [
+      13.12,
+      10.12,
+      3.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Rubber_Play",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 8
+  },
+  {
+    "asset": "SM_Garden_Morvillo",
+    "triangles": 1160,
+    "size_blender_m": [
+      80.259,
+      76.977,
+      3.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paving_Blocks",
+      "M_Rubber_Play",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 8
+  },
+  {
+    "asset": "SM_Garden_Baratti",
+    "triangles": 528,
+    "size_blender_m": [
+      99.052,
+      17.044,
+      7.15
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Concrete_Stadium",
+      "M_Paint_Maroon",
+      "M_Water_Deep",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 6
+  },
+  {
+    "asset": "SM_Garden_Ferrarotti",
+    "triangles": 1240,
+    "size_blender_m": [
+      70.643,
+      124.021,
+      3.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paving_Blocks",
+      "M_Rubber_Play",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 8
+  },
+  {
+    "asset": "SM_Garden_Compans",
+    "triangles": 1098,
+    "size_blender_m": [
+      13.12,
+      10.12,
+      3.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Rubber_Play",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 8
+  },
+  {
+    "asset": "SM_Garden_Via_Gaidano",
+    "triangles": 1144,
+    "size_blender_m": [
+      99.667,
+      106.405,
+      3.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Asphalt_Sidewalk",
+      "M_Paving_Blocks",
+      "M_Concrete_Stadium",
+      "M_Rubber_Play",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Rubber_Black",
+      "M_GTT_Yellow",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 8
+  },
+  {
+    "asset": "SM_Garden_Via_Dina_West",
+    "triangles": 60,
+    "size_blender_m": [
+      63.842,
+      116.104,
+      0.014
+    ],
+    "bottom_m": 0.05,
+    "materials": [
+      "M_Asphalt_Sidewalk",
+      "M_Paving_Blocks",
+      "M_Concrete_Stadium"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Garden_Via_Dina",
+    "triangles": 1292,
+    "size_blender_m": [
+      133.459,
+      58.492,
+      6.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paving_Blocks",
+      "M_Porphyry_Cobbles",
+      "M_Concrete_Stadium",
+      "M_Asphalt_Sidewalk",
+      "M_Hard_Court_Grey",
+      "M_Road_Paint_White",
+      "M_Metal_Grey",
+      "M_Paint_White",
+      "M_Paint_Red",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 24
+  },
+  {
+    "asset": "SM_Garden_Osoppo",
+    "triangles": 16,
+    "size_blender_m": [
+      11.714,
+      48.117,
+      0.0
+    ],
+    "bottom_m": 0.05,
+    "materials": [
+      "M_Gravel_Park"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Garden_Rovereto",
+    "triangles": 44,
+    "size_blender_m": [
+      60.919,
+      49.065,
+      0.006
+    ],
+    "bottom_m": 0.05,
+    "materials": [
+      "M_Paving_Blocks"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Sport_Osoppo_Pitch",
+    "triangles": 3250,
+    "size_blender_m": [
+      99.232,
+      60.289,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Turf_Sport",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 16
+  },
+  {
+    "asset": "SM_Sport_Osoppo_Futsal",
+    "triangles": 1778,
+    "size_blender_m": [
+      24.618,
+      41.928,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Turf_Sport",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 14
+  },
+  {
+    "asset": "SM_Sport_Osoppo_Skating",
+    "triangles": 884,
+    "size_blender_m": [
+      14.585,
+      24.571,
+      2.26
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Concrete_Stadium",
+      "M_Road_Paint_White",
+      "M_Metal_DarkGreen",
+      "M_Chain_Link"
+    ],
+    "collision_boxes": 6
+  },
+  {
+    "asset": "SM_Sport_Osoppo_Bowls",
+    "triangles": 1944,
+    "size_blender_m": [
+      30.978,
+      37.638,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Gravel_Park",
+      "M_Wood_Bench",
+      "M_Road_Paint_White",
+      "M_Metal_DarkGreen",
+      "M_Metal_Black",
+      "M_Roof_Flat",
+      "M_Chain_Link",
+      "M_Metal_Grey",
+      "M_Light_White"
+    ],
+    "collision_boxes": 33
+  },
+  {
+    "asset": "SM_Sport_Reale_Mutua",
+    "triangles": 3964,
+    "size_blender_m": [
+      97.584,
+      73.214,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Turf_Sport",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_White",
+      "M_Gravel_Park",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 24
+  },
+  {
+    "asset": "SM_Sport_Reale_Mutua_Hall",
+    "triangles": 5670,
+    "size_blender_m": [
+      38.2,
+      73.22,
+      12.57
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Grey",
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Paint_Sky",
+      "M_Concrete_Stadium",
+      "M_Plaster_Cream",
+      "M_Luserna_Stone",
+      "M_Paint_Blue",
+      "M_Light_White",
+      "M_Floor_Resin",
+      "M_Wood_Bench",
+      "M_Roof_Flat",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 273
+  },
+  {
+    "asset": "SM_Sport_Reale_Mutua_Hall_Fit",
+    "triangles": 19374,
+    "size_blender_m": [
+      36.22,
+      70.2,
+      3.954
+    ],
+    "bottom_m": 0.296,
+    "materials": [
+      "M_Paint_Blue",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Paint_Maroon",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Sport_Santa_Rita_Pitches",
+    "triangles": 6625,
+    "size_blender_m": [
+      106.347,
+      63.083,
+      3.95
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Turf_Mown_Light",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Hard_Court_Grey",
+      "M_Metal_Grey",
+      "M_Paint_Red",
+      "M_Hard_Court_Blue"
+    ],
+    "collision_boxes": 52
+  },
+  {
+    "asset": "SM_Sport_Agnelli",
+    "triangles": 2578,
+    "size_blender_m": [
+      66.111,
+      50.493,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Turf_Sport",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 16
+  },
+  {
+    "asset": "SM_Sport_Caprera",
+    "triangles": 1758,
+    "size_blender_m": [
+      24.332,
+      44.568,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Turf_Sport",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 14
+  },
+  {
+    "asset": "SM_Sport_Caprera_Tennis",
+    "triangles": 1702,
+    "size_blender_m": [
+      34.311,
+      19.089,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Hard_Court_Blue",
+      "M_Road_Paint_White",
+      "M_Metal_DarkGreen",
+      "M_Chain_Link",
+      "M_Paint_White",
+      "M_Wood_Bench",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White"
+    ],
+    "collision_boxes": 12
+  },
+  {
+    "asset": "SM_Sport_Madonna_Rose_Pitch",
+    "triangles": 1678,
+    "size_blender_m": [
+      22.616,
+      40.737,
+      9.02
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Turf_Sport",
+      "M_Road_Paint_White",
+      "M_Paint_White",
+      "M_Chain_Link",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 14
+  },
+  {
+    "asset": "SM_Sport_Skating_Natale_Re",
+    "triangles": 1093,
+    "size_blender_m": [
+      13.778,
+      13.85,
+      1.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Concrete_Stadium",
+      "M_Metal_DarkGreen",
+      "M_Road_Paint_White"
+    ],
+    "collision_boxes": 18
+  }
+]

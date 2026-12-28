@@ -111,6 +111,9 @@ The other landmarks, still plain volumes:
   - [x] Study first, no modelling: what is in the park, starting from its trees (species, positions, sizes, rows), then paths, lawns, water, playgrounds, sports areas, monuments, benches, lamps, gates; every item with its source, gaps listed → `art/refs/Piazza_Armi/` (~1)
   - [x] Tree models still missing after the study: willow, Japanese maple, reeds (~1)
   - [x] The park in Blender from the study, with the military strip open to walk in (~3)
+- [x] The schools of Santa Rita (needs review): 23 schools in 24 buildings, from nursery to secondary, every classroom, corridor, stair and gym to walk through. Thirteen follow the published plans of the city's repeated school designs; the inside of the others is invented on the real outline and number of storeys: photos welcome (~3)
+- [x] The gardens of Santa Rita not done yet (needs review): 18 gardens with the paths of the map, trees of the aerial photo, playgrounds, the skatepark of via Dina. Species, lamps and play equipment are mostly invented: photos welcome (~1)
+- [x] The sports grounds of Santa Rita not done yet (needs review): 16 pitches and rinks in 11 models, and the sports hall of the CRAL Reale Mutua. Lines, fences and floodlights are invented; the tennis and basketball courts of the CRAL are missing, no source says where they are (~1)
 - [x] Church of the Madonna delle Rose, outside and inside (needs review):
   - [x] Study first, no modelling: photographs of outside and inside, plans, drawings, texts, existing 3D models with their licences (reuse what may be reused) → `art/refs/Madonna_delle_Rose/`, sources in `art/refs/README.md` (~0.5)
   - [x] The church in Blender from the study, to walk into (~2)

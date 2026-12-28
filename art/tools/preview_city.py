@@ -51,6 +51,11 @@ VIEWS = {
     'Parco_Rignon_Villa': ((-733.5, 356.5, 1.75), (-764, 332, 5.5), 24, 120),
     'Parco_Rignon_Viale': ((-617, 429, 1.75), (-700, 373.5, 3.2), 26, 130),
     'Parco_Rignon_Above': ((-560, 500, 115), (-735, 345, 0), 26, 230),
+    'Schools_Santa_Rita': ((-480, 880, 110), (-660, 770, 0), 24, 300),
+    'Garden_Montu': ((-520, 1330, 85), (-630, 1220, 0), 26, 260),
+    'Garden_Via_Dina': ((-760, 1520, 95), (-890, 1390, 0), 24, 320),
+    'Sport_Reale_Mutua': ((-170, 1330, 110), (-280, 1450, 0), 24, 330),
+    'Sport_Osoppo': ((-400, -620, 90), (-515, -720, 0), 24, 260),
 }
 TRAM = ((272, 184), math.atan2(-425.5, 214))  # on the real track along corso Unione Sovietica
 WALLS = {'Ochre': 'Plaster_Ochre', 'Yellow': 'Plaster_Yellow', 'Cream': 'Plaster_Cream', 'Grey': 'Plaster_Grey', 'Brick': 'Brick_Turin',
