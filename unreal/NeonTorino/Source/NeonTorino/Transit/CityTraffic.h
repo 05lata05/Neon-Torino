@@ -122,6 +122,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
 	float GetNearestPolice() const { return NearestPolice; } // for the tests
 	FString GetTakenTo() const { return TakenTo; } // the station of the last arrest
+	void SeenFromAbove() { FromAbove = 0.5f; } // Transit/PoliceHelicopter
+	// the nearest police cars of a chase, at most Most
+	void GetPoliceCars(const FVector& From, int32 Most, TArray<FTransform>& Out) const;
 	void Forget() { Wanted = 0; } // the police give up
 	// what the last arrest cost, shown by the HUD for a few seconds; 0: nothing to show
 	int32 GetFine() const { return FineTime > 0.f ? Fine : 0; }
@@ -218,6 +221,7 @@ private:
 	int32 ChooseChase(int32 Edge) const;
 	void UpdatePolice(float Dt, const APawn* Pawn);
 	FString TakenTo;
+	float FromAbove = 0.f; // seconds the helicopter still counts as having seen the player
 	float NearestPolice = 0.f; // cm
 	int32 PoliceWanted() const; // cars for the present level
 	bool RedLight(const FNode& Node, const FVector2D& Dir) const;

@@ -72,6 +72,7 @@ int main(int Argc, char** Argv)
 	Try("rain_roof", 0.001f, 0.05f, Dir, [](S& I, float) { I.Rain = 1.f; I.Open = 0.f; });
 	Try("city_day", 0.002f, 0.08f, Dir, [](S& I, float) { I.Hum = 1.f; I.Birds = 1.f; }, 12.f);
 	Try("tram", 0.005f, 0.15f, Dir, [](S& I, float) { I.Tram = 1.f; });
+	Try("helicopter", 0.01f, 0.4f, Dir, [](S& I, float) { I.Rotor = 1.f; });
 	Try("siren", 0.02f, 0.2f, Dir, [](S& I, float) { I.Siren = 1.f; });
 	Try("bells", 0.004f, 0.12f, Dir, [](S& I, float) { I.Bells = 3; }, 9.f);
 	Try("steps", 0.0005f, 0.1f, Dir, [](S& I, float T) { I.Steps = int32_t(T * 2.f); });

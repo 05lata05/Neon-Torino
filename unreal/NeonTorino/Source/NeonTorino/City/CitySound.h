@@ -15,7 +15,7 @@ struct FCitySoundState
 {
 	// 0..1 unless said otherwise; written by the game, read by the sound
 	std::atomic<float> Engine{0.f}, Rpm{900.f} /* turns a minute */, Throttle{0.f}, Speed{0.f} /* m/s */, Skid{0.f};
-	std::atomic<float> Wet{0.f}, Rain{0.f}, Open{1.f}, Hum{0.f}, Birds{0.f}, Tram{0.f}, Siren{0.f}, SirenPan{0.f};
+	std::atomic<float> Wet{0.f}, Rain{0.f}, Open{1.f}, Hum{0.f}, Birds{0.f}, Tram{0.f}, Siren{0.f}, SirenPan{0.f}, Rotor{0.f} /* the police helicopter */;
 	std::atomic<int32_t> Radio{0}; // 0 off, 1 Radio Mole FM, 2 Po Lounge
 	// events: raise the counter, the sound plays once for each
 	std::atomic<int32_t> Steps{0}, Bells{0};
@@ -52,6 +52,7 @@ public:
 			Ease(sTram, In.Tram, 2.f);
 			Ease(sSiren, In.Siren, 3.f);
 			Ease(sPan, In.SirenPan, 3.f);
+			Ease(sRotor, In.Rotor, 2.f);
 			Ease(sRadio, Radio0 > 0.f ? 1.f : 0.f, 3.f);
 			float L = 0.f, R = 0.f;
 			const float N1 = Noise(), N2 = Noise();
@@ -70,7 +71,7 @@ private:
 	static constexpr float Tau = 6.2831853f;
 	float Rate = 48000.f;
 	uint32_t Seed = 22222;
-	float sEngine = 0, sRpm = 900, sThrottle = 0, sSpeed = 0, sSkid = 0, sWet = 0, sRain = 0, sOpen = 1, sHum = 0, sTram = 0, sSiren = 0, sPan = 0, sRadio = 0;
+	float sEngine = 0, sRpm = 900, sThrottle = 0, sSpeed = 0, sSkid = 0, sWet = 0, sRain = 0, sOpen = 1, sHum = 0, sTram = 0, sSiren = 0, sRotor = 0, sPan = 0, sRadio = 0;
 
 	void Ease(float& Value, float Target, float PerSecond) { Value += (Target - Value) * (PerSecond / Rate); }
 	float Noise()
@@ -150,7 +151,8 @@ private:
 
 	// ---- rain, city ----
 	FLow RainHighL, RainHighR, RoofL, RoofR, HumL, HumR, HumL2, HumR2, TramLow;
-	float DropL = 0.f, DropR = 0.f, Swell = 0.f, SirenPhase = 0.f, SirenClock = 0.f, SirenHz = 740.f, TramPhase = 0.f;
+	float DropL = 0.f, DropR = 0.f, Swell = 0.f, SirenPhase = 0.f, SirenClock = 0.f, SirenHz = 740.f, TramPhase = 0.f, RotorPhase = 0.f;
+	FLow RotorLow;
 	float BirdLeft = 0.f, BirdPhase = 0.f, BirdBase = 3600.f, BirdPan = 0.f, BirdWait = 2.f;
 	int32_t BirdNotes = 0;
 
@@ -196,6 +198,16 @@ private:
 			const float X = (std::sin(Tau * SirenPhase) + 0.33f * std::sin(Tau * SirenPhase * 3.f)) * sSiren * 0.13f;
 			L += X * (1.f - 0.7f * (sPan > 0.f ? sPan : 0.f));
 			R += X * (1.f + 0.7f * (sPan < 0.f ? sPan : 0.f));
+		}
+		if (sRotor > 0.002f)
+		{
+			// the blades: a dull blow 23 times a second, with the hiss of the air and the whine of the turbine
+			RotorPhase += 23.3f / Rate;
+			RotorPhase -= RotorPhase >= 1.f ? 1.f : 0.f;
+			const float Blow = std::exp(-RotorPhase * 7.f);
+			const float X = (std::sin(Tau * RotorPhase * 3.f) * Blow * 0.55f + RotorLow.Run(N1, 900.f, Rate) * (0.25f + Blow) * 0.9f) * sRotor * 0.5f;
+			L += X;
+			R += X;
 		}
 		// a bird now and then: a few quick falling notes
 		const float Birds = In.Birds;

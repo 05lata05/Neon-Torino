@@ -256,6 +256,7 @@ simple low-poly people. Pivot: centre on the ground, front = the car's nose.
 | `SM_Car_Old_4x4`, `SM_Car_Old_4x4_Body` (boxy little 4x4 of the 1980s)                              | 3.38 long                                                              | 25k    | M      | model  |
 | `SM_Car_Van`, `SM_Car_Van_Body` (white panel van)                                                   | 5.41 long, 2.05 wide, 2.52 high                                        | 25k    | M      | model  |
 | `SM_Car_Taxi`, `SM_Car_Taxi_Body` (white supermini with the TAXI sign)                              | 4.09 long                                                              | 25k    | M      | model  |
+| `SM_Police_Helicopter`, `SM_Police_Helicopter_Rotor`, `SM_Police_Helicopter_Tail` (`art/tools/build_helicopter.py`: pivots at the top of the file) | 9.8 long | 14k | M | model |
 | `SM_Car_Police`, `SM_Car_Police_Body` (light blue and white, light bar, no emblems)                 | 3.95 long                                                              | 25k    | M      | model  |
 | `SM_Car_Wheel`                                                                                      | Ø 0.60, 0.20 wide, pivot at its centre, outside = the car's right side | 3k     | M      | model  |
 | `SM_GTT_Bus`, `SM_GTT_Bus_Body` (no wheels)                                                         | 12 × 2.55 × 3.25, three double doors on the right                      | 40k    | M      | model  |

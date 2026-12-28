@@ -11,6 +11,7 @@
 #include "CityActivities.h"
 #include "PropertySystem.h"
 #include "Racket.h"
+#include "Transit/PoliceHelicopter.h"
 #include "RaceRivals.h"
 #include "RoofTrack.h"
 #include "StuntRamps.h"
@@ -578,6 +579,19 @@ void AStreetHud::DrawHUD()
 		for (int32 i = 0; i < Traffic->GetWanted(); ++i)
 		{
 			DrawRect(FLinearColor(0.95f, 0.15f, 0.1f), Canvas->ClipX - 28.f * Scale - (i + 1) * (K2 + 8.f * Scale), 28.f * Scale, K2, K2);
+		}
+		if (!Helicopter)
+		{
+			if (TActorIterator<APoliceHelicopter> It(GetWorld()); It)
+			{
+				Helicopter = *It;
+			}
+		}
+		if (const FString Words = Helicopter && Traffic->GetFine() <= 0 ? Helicopter->GetWords(bItalian) : FString(); !Words.IsEmpty())
+		{
+			float Wide = 0.f, High = 0.f;
+			GetTextSize(Words, Wide, High, Font, 1.2f * Scale);
+			Write(Words, FLinearColor(0.6f, 0.8f, 1.f), Canvas->ClipX - 28.f * Scale - Wide, 62.f * Scale, Font, 1.2f * Scale);
 		}
 		if (Traffic->GetFine() > 0)
 		{

@@ -1,0 +1,53 @@
+[
+  {
+    "asset": "SM_Police_Helicopter",
+    "triangles": 2060,
+    "size_blender_m": [
+      2.19,
+      9.768,
+      3.015
+    ],
+    "bottom_m": 0.005,
+    "materials": [
+      "M_Glass_Dark",
+      "M_Paint_Police",
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Light_White",
+      "M_Light_Blue"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Police_Helicopter_Rotor",
+    "triangles": 140,
+    "size_blender_m": [
+      9.85,
+      9.84,
+      0.356
+    ],
+    "bottom_m": -0.158,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Paint_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Police_Helicopter_Tail",
+    "triangles": 60,
+    "size_blender_m": [
+      0.08,
+      1.55,
+      1.55
+    ],
+    "bottom_m": -0.775,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 0
+  }
+]

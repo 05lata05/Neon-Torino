@@ -8,6 +8,7 @@
 #include "Player/OnFootPlayer.h"
 #include "SantaRitaData.h"
 #include "Transit/CityTraffic.h"
+#include "Transit/PoliceHelicopter.h"
 #include "Transit/GttTram.h"
 
 UCitySynth::UCitySynth(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
@@ -198,4 +199,10 @@ void ACityAudio::Tick(float Dt)
 		In.SirenPan = float(FVector::DotProduct(To.GetSafeNormal2D(), FRotationMatrix(FRotator(0.f, View.Yaw, 0.f)).GetUnitAxis(EAxis::Y)));
 	}
 	In.Siren = Siren;
+	float Blades = 0.f;
+	for (TActorIterator<APoliceHelicopter> It(GetWorld()); It; ++It)
+	{
+		Blades = It->IsThere() ? FMath::Square(1.f - FMath::Clamp(float(FVector::Dist(It->GetActorLocation(), Eye)) / 40000.f, 0.f, 1.f)) : 0.f;
+	}
+	In.Rotor = Blades;
 }

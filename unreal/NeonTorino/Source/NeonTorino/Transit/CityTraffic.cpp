@@ -519,7 +519,8 @@ void ACityTraffic::UpdatePolice(float Dt, const APawn* Pawn)
 			Closest = FMath::Min(Closest, FVector2D::Distance(Car.P, Player));
 		}
 	}
-	Unseen = Closest < 7000.0 ? 0.f : Unseen + Dt;
+	FromAbove = FMath::Max(0.f, FromAbove - Dt);
+	Unseen = Closest < 7000.0 || FromAbove > 0.f ? 0.f : Unseen + Dt;
 	if (Unseen > LoseBase + LosePerLevel * Wanted + 10.f) // 10 s more than in the browser game: the cars start farther away
 	{
 		Wanted = 0;
@@ -735,6 +736,20 @@ bool ACityTraffic::GetNearestPolice(const FVector& From, FVector& Out) const
 		}
 	}
 	return Best < MAX_dbl;
+}
+
+void ACityTraffic::GetPoliceCars(const FVector& From, int32 Most, TArray<FTransform>& Out) const
+{
+	Out.Reset();
+	for (const FTrafficCar& Car : Cars)
+	{
+		if (Wanted > 0 && Car.bPolice && Car.Body && Car.Edge != INDEX_NONE && Car.WreckedAt < 0.f)
+		{
+			Out.Emplace(Car.Body->GetComponentRotation(), Car.Body->GetComponentLocation());
+		}
+	}
+	Out.Sort([&From](const FTransform& A, const FTransform& B) { return FVector::DistSquared(A.GetLocation(), From) < FVector::DistSquared(B.GetLocation(), From); });
+	Out.SetNum(FMath::Min(Out.Num(), Most));
 }
 
 void ACityTraffic::GetDrivingCars(TArray<FTransform>& Out) const
