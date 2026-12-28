@@ -125,7 +125,8 @@ def wall(a, p, q, z0, z1, holes=(), out=BRICK, inner=None, t=0.45, solid=True, s
             if i == 0 and b <= z0 + 1e-4:
                 continue
             m = Vector(at((v[0] + w[0]) / 2, (v[1] + w[1]) / 2, -deep / 2))
-            face(a, [at(*v), at(*w), at(*w, -deep), at(*v, -deep)], mid - m, STONE if i == 0 else (inner or out))
+            up = 0.004 if i == 0 and kind in ('door', 'gap', 'leaf') else 0.0  # a threshold lies just above the floor it crosses
+            face(a, [at(v[0], v[1] + up), at(w[0], w[1] + up), at(w[0], w[1] + up, -deep), at(v[0], v[1] + up, -deep)], mid - m, STONE if i == 0 else (inner or out))
         if kind == 'gap':
             continue
         o = -deep * 0.6 if kind != 'dark' else -deep + 0.05

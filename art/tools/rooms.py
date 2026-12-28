@@ -6,6 +6,7 @@ Plans are written in the axes of the building on the map: u along it, v to its r
 A room: dict(kind, r=(u0, u1, v0, v1), z, h). Two rooms of passage (CIRC) that touch are one open space; any other room gets a
 door towards a passage, or towards a neighbour that has one. A `stair` turns half way and has its landing on the side of a
 passage; `steps` join two levels (z at one end, z1 at the other). `shut` is a volume nobody enters.
+`expo` (exhibition) and `theatre` (no windows) are left without furniture: who calls puts it.
 The furniture, the kind of windows and the doors that no plan shows are invented here.
 """
 import math
@@ -332,7 +333,8 @@ class House:
         x, y = ((c + n[0] * 0.5, 0) if ax == 0 else (0, c + n[1] * 0.5))
         size = dict(gym=(2.2, min(2.8, h - 2.2), h - 0.8, 2.7), wc=(0.9, 1.75, h - 0.65, 1.8), stair=(1.2, 1.9, h - 0.6, 2.2), hall=(2.0, 0.45, h - 0.65, 2.6),
                     kitchen=(1.4, 1.2, h - 0.6, 2.2), shut=(1.2, 1.0, h - 0.7, 2.6), store=(0.9, 1.75, h - 0.65, 2.6), steps=(1.0, 2.3, h - 0.6, 2.2),
-                    chapel=(0.9, 1.9, h - 0.9, 2.6), play=(1.9, 0.6, h - 0.65, 2.35)).get(kind, (1.9, 0.95, h - 0.55, 2.35))
+                    chapel=(0.9, 1.9, h - 0.9, 2.6), play=(1.9, 0.6, h - 0.65, 2.35),
+                    expo=(1.25, 0.9, h - 0.6, 2.45), theatre=(9, 0, 0, 9)).get(kind, (1.9, 0.95, h - 0.55, 2.35))
         w, b, t, step = size
         if kind == 'steps':
             t = max(t, 2.9)
@@ -347,7 +349,7 @@ class House:
                 if any(o is not r and o['box'][0] < mid[0] < o['box'][1] and o['box'][2] < mid[1] < o['box'][3]
                        and o['z'] - 0.4 < z + t and o['z'] + o['h'] + 0.6 > z + b for o in self.rooms):
                     continue  # it would look into another body of the building
-                holes.append(hole(at, w, z + b, z + t, 'dark' if kind == 'shut' else 'open', 0.45 if kind == 'chapel' else 0, 2 if w > 1 else 1,
+                holes.append(hole(at, w, z + b, z + t, 'dark' if kind == 'shut' else 'open', 0.45 if kind in ('chapel', 'expo') else 0, 2 if w > 1 else 1,
                                   (0.32,) if t - b > 1.7 and w > 1 else ()))
                 r['glass'].add(self.side(r, e))
         top = z + h

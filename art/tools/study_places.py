@@ -1,6 +1,6 @@
 """Data of the schools, gardens and sports grounds of Santa Rita, for build_schools.py, build_gardens.py, build_sport.py.
 
-    python art/tools/study_places.py <folder with the OSM tiles of tools/fetch_osm.py> <empty folder for the aerial photos>
+    python art/tools/study_places.py <folder with the OSM tiles of tools/fetch_osm.py> <empty folder for the aerial photos> [public]
 
 Writes art/refs/Santa_Rita_Places/places.json: for every place its outline, buildings, paths, pitches, walls and small
 things, all from OpenStreetMap (ODbL), in metres [east, south] from the export's origin; `trees` are [east, south, radius of
@@ -35,6 +35,7 @@ SPORT = dict(
     Osoppo_Pitch=['122455822'], Osoppo_Futsal=['305071206'], Osoppo_Skating=['1126470600'], Osoppo_Bowls=['1503356183'], Reale_Mutua=['287706740'],
     Santa_Rita_Pitches=['252850307', '304926005', '304926006', '304926003', '304926004'], Agnelli=['861316389'],
     Caprera=['151216651', '860988474'], Madonna_Rose_Pitch=['191379107'], Skating_Natale_Re=['914614317'], Hall_Agnelli=['251046220'])
+PUBLIC = dict(Teatro_Ragazzi=['190471280'], Riberi=['111817604'])
 THINGS = ('natural', 'amenity', 'leisure', 'playground', 'barrier', 'entrance', 'tourism', 'historic', 'man_made', 'highway')
 
 
@@ -80,7 +81,10 @@ def main():
     photos = Path(sys.argv[2])
     line = {i: [nodes[n][0] for n in refs if n in nodes] for i, (refs, t) in ways.items()}
     result = {}
-    for kind, places in (('schools', SCHOOLS), ('gardens', GARDENS), ('sport', SPORT)):
+    # `public` as third argument: only the public places, in a file of their own (build_public_places.py)
+    public = 'public' in sys.argv[3:]
+    out = OUT.with_name('public_places.json') if public else OUT
+    for kind, places in ((('public', PUBLIC),) if public else (('schools', SCHOOLS), ('gardens', GARDENS), ('sport', SPORT))):
         for name, ids in places.items():
             rings = [line[i][:-1] for i in ids]
             near = lambda p, m: any(inside(p, r) or edge(p, r) < m for r in rings)  # noqa: E731
@@ -125,7 +129,7 @@ def main():
             result[name] = d
             print('{:20s} {:3d} buildings {:3d} paths {:3d} areas {:3d} things {:3d} trees'.format(
                 name, *(len(d[k]) for k in ('buildings', 'paths', 'areas', 'things', 'trees'))))
-    OUT.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')).replace('},"', '},\n"') + '\n', encoding='utf-8', newline='\n')
+    out.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')).replace('},"', '},\n"') + '\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

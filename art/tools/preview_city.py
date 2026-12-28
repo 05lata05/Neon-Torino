@@ -27,6 +27,10 @@ from art_contract import CITY_SLOTS  # noqa: E402
 DATA = ROOT / 'unreal' / 'import'
 # view: (camera [east, south, up], target, lens, radius of the pieces drawn)
 VIEWS = {
+    'Teatro_Ragazzi': ((612, 545, 34), (528, 572, 3), 28, 170),
+    'Riberi_Garden': ((272, -140, 1.8), (248, -112, 4), 24, 130),
+    'Riberi_Above': ((330, -10, 70), (262, -150, 0), 26, 230),
+    'Kirkeby': ((688, -662, 2.2), (657, -646, 3), 26, 110),
     'Santuario': ((-44, -6, 1.7), (2, 52, 13), 26, 150),
     'Piazza': ((-62, -62, 24), (0, 30, 8), 30, 190),
     'Via_Tripoli': ((-93.5, 176, 1.7), (-141, 293, 6.5), 26, 170),
