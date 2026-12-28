@@ -9,6 +9,9 @@
 // follow the custom of Turin: lunch break, closed on Sunday, on Monday morning what is not food, supermarkets all day long, bars from
 // early morning with a day of rest, small shops on holiday around Ferragosto.
 //
+// Customers look at a few shelves, queue at the till, pay and go out; after a while somebody else comes in. The player waits for their turn
+// behind those who were there before.
+//
 // In a shop with shelves F also takes what one is looking at: it goes in the basket and is paid at the till. These shops have real names, so
 // there is no stealing: what is not paid goes back to its place when one walks out.
 //
@@ -40,6 +43,9 @@ struct FShopper
 	FVector2D At = FVector2D::ZeroVector, Look = FVector2D(0.0, 1.0); // in the room, cm
 	TArray<FVector2D> Way;	// corners still to pass, the last one first
 	float Wait = 0.f, Walked = 0.f;
+	enum class EDoes : uint8 { Looks, Queues, Leaves, Away } Does = EDoes::Looks;
+	int32 Left = 2;	  // shelves still to see before the till
+	int32 Place = -1; // in the queue they walk or stand at
 };
 
 struct FShopRoom
@@ -94,6 +100,8 @@ public:
 	bool IsShopOpen(int32 Index) const { return Rooms.IsValidIndex(Index) && Rooms[Index].bOpen; }
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	int32 CountOpen() const;
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	int32 CountQueue(int32& BeforePlayer) const { BeforePlayer = Ahead; return Queue.Num(); }
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	TArray<FVector> GetShoppers() const;
 
@@ -158,6 +166,16 @@ private:
 	void Survey(const FShopRoom& Room);
 	bool Clear(const FVector2D& A, const FVector2D& B) const;
 	void Send(FShopper& One);
+	bool GoTo(FShopper& One, int32 Goal);
+
+	// the queue at the till: where one stands, first who pays; and who is in it
+	TArray<FVector2D> Spots;
+	TArray<int32> Queue;
+	int32 Entrance = INDEX_NONE; // cell
+	int32 Ahead = 0;			 // people who were there before the player
+	float Paying = 0.f;
+	void LineUp(const FShopRoom& Room);
+	void Serve(float DeltaSeconds);
 	void Walk(float DeltaSeconds);
 
 	int32 Shut = INDEX_NONE; // closed shop whose door is in front of the player

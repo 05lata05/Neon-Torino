@@ -1,6 +1,9 @@
 #include "CityPeople.h"
 
 #include "CityWeather.h"
+#include "Player/DeliverySystem.h"
+#include "Kismet/GameplayStatics.h"
+#include "Neighbours.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -22,6 +25,7 @@ namespace
 	{
 		return LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Art/Life/SM_Life_%s.SM_Life_%s"), Name, Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	}
+	const TCHAR* NeighboursSlot = TEXT("NeonTorinoNeighbours");
 	constexpr float FallTime = 25.f;   // seconds someone stays on the ground
 }
 
@@ -56,6 +60,41 @@ void ACityPeople::BeginPlay()
 			return;
 		}
 		Placed += Spawn(i, true);
+	}
+	// after them, the neighbours
+	Friends = Cast<UNeonTorinoNeighbours>(UGameplayStatics::LoadGameFromSlot(NeighboursSlot, 0));
+	if (!Friends)
+	{
+		Friends = NewObject<UNeonTorinoNeighbours>(this);
+	}
+	Friends->Days.SetNumZeroed(Neighbours::Num);
+	while (Friends->LastDay.Num() < Neighbours::Num)
+	{
+		Friends->LastDay.Add(-1);
+	}
+	FSantaRitaData Data;
+	Data.Load(GetWorld(), DataFile);
+	for (int32 k = 0; k < Neighbours::Num; ++k)
+	{
+		const FNeighbour& One = Neighbours::Get(k);
+		const FVector W = Data.ToWorld(One.East, One.South);
+		int32 Home = INDEX_NONE;
+		double Least = 1e12;
+		for (int32 p = 0; p < Paths.Num(); ++p)
+		{
+			const double Away = FVector2D::Distance(Paths[p].A + Paths[p].Dir * (Paths[p].Length * 0.5f), FVector2D(W));
+			if (Paths[p].Length > 4000.f && Away < Least)
+			{
+				Least = Away;
+				Home = p;
+			}
+		}
+		Homes.Add(Home);
+		FCityPerson& Person = People.AddDefaulted_GetRef();
+		Person.Neighbour = k;
+		Person.Look = One.Look;
+		MakePerson(Person);
+		Hide(Person);
 	}
 	UE_LOG(LogCityPeople, Log, TEXT("People: %d on %d sides of streets"), Placed, Paths.Num() / 2);
 }
@@ -146,7 +185,7 @@ bool ACityPeople::MakePerson(FCityPerson& Person)
 	Person.Capsule->SetNotifyRigidBodyCollision(true);
 	Person.Capsule->OnComponentHit.AddDynamic(this, &ACityPeople::OnPersonHit);
 	Person.Capsule->RegisterComponent();
-	return Person.Body.Build(this, Person.Capsule, Person.Look, -CapsuleHalfHeight, Random.RandRange(0, 7));
+	return Person.Body.Build(this, Person.Capsule, Person.Look, -CapsuleHalfHeight, Person.Neighbour != INDEX_NONE ? Neighbours::Get(Person.Neighbour).Clothes : Random.RandRange(0, 7));
 }
 
 int32 ACityPeople::NextPath(int32 Index) const
@@ -226,26 +265,108 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 		{
 			continue;
 		}
-		Person.Path = i;
-		Person.Next = NextPath(i);
-		Person.From = P;
-		Person.To = CornerOf(i, Person.Next);
-		Person.S = 0.f;
-		Person.P = P;
-		Person.FallenAt = -1.f;
-		Person.Strength = 100.f;
-		Person.Fear = 0.f;
-		Person.Yaw = FMath::RadiansToDegrees(FMath::Atan2(float(Path.Dir.Y), float(Path.Dir.X)));
-		Person.Capsule->SetVisibility(true, true);
-		Equip(Person);
-		Person.Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		Pose(Person);
+		Place(Person, i, S);
 		return true;
 	}
+	Hide(Person);
+	return false;
+}
+
+void ACityPeople::Hide(FCityPerson& Person)
+{
 	Person.Path = INDEX_NONE;
 	Person.Capsule->SetVisibility(false, true);
 	Person.Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	return false;
+}
+
+void ACityPeople::Place(FCityPerson& Person, int32 PathIndex, float S)
+{
+	const FPath& Path = Paths[PathIndex];
+	Person.Path = PathIndex;
+	Person.Next = NextPath(PathIndex);
+	Person.P = Person.From = Path.A + Path.Dir * S;
+	Person.To = CornerOf(PathIndex, Person.Next);
+	Person.S = 0.f;
+	Person.FallenAt = -1.f;
+	Person.Strength = 100.f;
+	Person.Fear = 0.f;
+	Person.Yaw = FMath::RadiansToDegrees(FMath::Atan2(float(Path.Dir.Y), float(Path.Dir.X)));
+	Person.Capsule->SetSimulatePhysics(false);
+	Person.Capsule->SetVisibility(true, true);
+	Equip(Person);
+	Person.Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Pose(Person);
+}
+
+bool ACityPeople::Arrive(FCityPerson& Person)
+{
+	EErrand Errand;
+	const int32 Home = Homes.IsValidIndex(Person.Neighbour) ? Homes[Person.Neighbour] : INDEX_NONE;
+	const APawn* Pawn = GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->GetPawn() : nullptr;
+	if (Home == INDEX_NONE || !Weather || !Pawn || !Neighbours::IsAbout(Person.Neighbour, Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount(), Errand))
+	{
+		return false;
+	}
+	// out of their own door: not under the nose of the player
+	const float S = Paths[Home].Length * (0.2f + 0.6f * CityCalendar::Chance(Weather->GetDay().Index, Person.Neighbour, 92));
+	const double Away = FVector2D::Distance(Paths[Home].A + Paths[Home].Dir * S, FVector2D(Pawn->GetActorLocation()));
+	if (Away > DespawnDistance * 0.9 || Away < 1800.0)
+	{
+		return false;
+	}
+	Place(Person, Home, S);
+	return true;
+}
+
+bool ACityPeople::Known(FCityPerson& Person)
+{
+	const int32 Who = Person.Neighbour, Today = Weather->GetDay().Index;
+	if (Who == INDEX_NONE || !Friends || Person.Fear > 0.f || Person.Strength < 100.f || Person.Spoken > 1)
+	{
+		return false;
+	}
+	if (Person.Spoken == 1)
+	{
+		Said = Neighbours::Story(Who);
+		return true;
+	}
+	if (Friends->LastDay[Who] == Today)
+	{
+		return false; // greeted already
+	}
+	Said = Neighbours::Greeting(Who, Friends->Days[Who]);
+	if (Friends->Days[Who] >= 2)
+	{
+		const FNeighbour& One = Neighbours::Get(Who);
+		if (TActorIterator<ADeliverySystem> Purse(GetWorld()); Purse && One.Euros > 0)
+		{
+			Purse->Earn(One.Euros);
+		}
+		const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+		if (AOnFootPlayer* Player = Controller ? Cast<AOnFootPlayer>(Controller->GetPawn()) : nullptr)
+		{
+			Player->Heal(One.Health);
+		}
+	}
+	++Friends->Days[Who];
+	Friends->LastDay[Who] = Today;
+	UGameplayStatics::SaveGameToSlot(Friends, NeighboursSlot, 0);
+	return true;
+}
+
+FVector ACityPeople::FindNeighbour(int32 Index, FString& Name, int32& Days, FVector& Forward) const
+{
+	Name = Neighbours::Get(Index).Name;
+	Days = Friends && Friends->Days.IsValidIndex(Index) ? Friends->Days[Index] : 0;
+	for (const FCityPerson& Person : People)
+	{
+		if (Person.Neighbour == Index && Person.Path != INDEX_NONE)
+		{
+			Forward = Person.Capsule->GetForwardVector();
+			return Person.Capsule->GetComponentLocation();
+		}
+	}
+	return FVector::ZeroVector;
 }
 
 void ACityPeople::Equip(FCityPerson& Person)
@@ -257,6 +378,11 @@ void ACityPeople::Equip(FCityPerson& Person)
 	Person.Character = ECharacter(Random.RandRange(0, int32(ECharacter::Num) - 1));
 	Person.Spoken = 0;
 	Person.StandsUntil = -1.f;
+	if (Person.Neighbour != INDEX_NONE)
+	{
+		Neighbours::IsAbout(Person.Neighbour, Day, Hour, Rain, Person.Errand);
+		Person.Character = Neighbours::Get(Person.Neighbour).Character;
+	}
 	const bool bOld = FWalkingBody::IsOld(Person.Look);
 	if (bOld && (Person.Errand == EErrand::Run || Person.Errand == EErrand::School || Person.Errand == EErrand::Bike))
 	{
@@ -425,7 +551,7 @@ void ACityPeople::Tick(float DeltaSeconds)
 	if ((NextCount -= Dt) <= 0.f && Weather)
 	{
 		NextCount = 1.f;
-		Wanted = FMath::RoundToInt(People.Num() * FMath::Min(1.f, CityCalendar::Crowd(Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount())));
+		Wanted = FMath::RoundToInt(NumPeople * FMath::Min(1.f, CityCalendar::Crowd(Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount())));
 	}
 	const FVector Ahead = Pawn ? Pawn->GetActorForwardVector() : FVector::ForwardVector;
 	const bool bOnFoot = Pawn && Pawn->IsA(AOnFootPlayer::StaticClass());
@@ -434,6 +560,27 @@ void ACityPeople::Tick(float DeltaSeconds)
 	for (int32 i = 0; i < People.Num(); ++i)
 	{
 		FCityPerson& Person = People[i];
+		if (Person.Neighbour != INDEX_NONE)
+		{
+			EErrand Errand;
+			if (Person.Path == INDEX_NONE)
+			{
+				if (Random.FRand() < Dt)
+				{
+					Arrive(Person);
+				}
+				continue;
+			}
+			// too far, taken away, or their time is over and nobody looks closely
+			const double Gone = FVector2D::Distance(Person.P, Player);
+			if (Gone > DespawnDistance || (Person.FallenAt >= 0.f && Now - Person.FallenAt > FallTime && Gone > 3000.0) ||
+				(Gone > 3000.0 && Weather && !Neighbours::IsAbout(Person.Neighbour, Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount(), Errand)))
+			{
+				Person.Capsule->SetSimulatePhysics(false);
+				Hide(Person);
+				continue;
+			}
+		}
 		if (Person.Path == INDEX_NONE)
 		{
 			if (i < Wanted && Random.FRand() < Dt)
@@ -445,13 +592,13 @@ void ACityPeople::Tick(float DeltaSeconds)
 		const double Away = FVector2D::Distance(Person.P, Player);
 		if (Person.FallenAt >= 0.f)
 		{
-			if (Now - Person.FallenAt > FallTime && Away > 3000.0)
+			if (Person.Neighbour == INDEX_NONE && Now - Person.FallenAt > FallTime && Away > 3000.0)
 			{
 				Spawn(i, false);
 			}
 			continue;
 		}
-		if (Away > DespawnDistance || (i >= Wanted && Away > SpawnDistance)) // too far, or gone home
+		if (Person.Neighbour == INDEX_NONE && (Away > DespawnDistance || (i >= Wanted && Away > SpawnDistance))) // too far, or gone home
 		{
 			Spawn(i, false);
 			continue;
@@ -626,7 +773,11 @@ bool ACityPeople::Talk()
 	FCityPerson& Person = People[Facing];
 	const float Now = float(GetWorld()->GetTimeSeconds());
 	Speaker = Facing;
-	Said = PeopleTalk::Answer(Person.Character, Person.Spoken, Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount(), Person.Errand, Person.Fear > 0.f || Person.Strength < 100.f, Speaker);
+	const bool bKnown = Known(Person);
+	if (!bKnown)
+	{
+		Said = PeopleTalk::Answer(Person.Character, Person.Spoken, Weather->GetDay(), Weather->GetHour(), Weather->GetRainAmount(), Person.Errand, Person.Fear > 0.f || Person.Strength < 100.f, Speaker);
+	}
 	const bool bGoing = Said.bLast && Now < SaidUntil && Person.Spoken > 4; // already said goodbye: they do not stop again
 	++Person.Spoken;
 	SaidUntil = Now + 5.f;
@@ -639,7 +790,16 @@ FString ACityPeople::GetWords(bool bItalian) const
 	if (Speaker != INDEX_NONE && GetWorld()->GetTimeSeconds() < SaidUntil)
 	{
 		const FString& Words = bItalian ? Said.Italian : Said.English;
+		if (People.IsValidIndex(Speaker) && People[Speaker].Neighbour != INDEX_NONE)
+		{
+			return FString::Printf(TEXT("%s: \u00AB%s\u00BB%s"), Neighbours::Get(People[Speaker].Neighbour).Name, *Words, Said.bLast ? TEXT("") : TEXT("   G"));
+		}
 		return FString::Printf(TEXT("\u00AB%s\u00BB%s"), *Words, Said.bLast ? TEXT("") : TEXT("   G"));
+	}
+	if (Facing != INDEX_NONE && People[Facing].Neighbour != INDEX_NONE && People[Facing].Fear <= 0.f && Friends && Friends->Days[People[Facing].Neighbour] > 0)
+	{
+		const TCHAR* Name = Neighbours::Get(People[Facing].Neighbour).Name;
+		return bItalian ? FString::Printf(TEXT("G: saluta %s"), Name) : FString::Printf(TEXT("G: greet %s"), Name);
 	}
 	return Facing != INDEX_NONE && People[Facing].Fear <= 0.f ? FString(bItalian ? TEXT("G: parla") : TEXT("G: talk")) : FString();
 }

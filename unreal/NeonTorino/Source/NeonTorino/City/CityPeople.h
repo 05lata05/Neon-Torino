@@ -4,7 +4,8 @@
 //
 // How it works: a fixed number of people lives within DespawnDistance of the player; one that gets farther away comes
 // back somewhere else, out of sight. A person walks along one side of a street, turns the corner onto the next one
-// without crossing, and turns back where there is no room. Legs and arms swing with the distance walked. Someone hit
+// without crossing, and turns back where there is no room. The last ones of the list are the neighbours (City/Neighbours): always the same, on their own block at
+// their own hours. Legs and arms swing with the distance walked. Someone hit
 // by a vehicle falls (the capsule becomes a physics body) and is replaced after a while. Whoever sees a fight or hears
 // a shot runs the other way.
 //
@@ -45,6 +46,7 @@ struct FCityPerson
 	UPROPERTY()
 	TObjectPtr<class UStaticMeshComponent> Umbrella = nullptr;
 
+	int32 Neighbour = INDEX_NONE; // City/Neighbours: one of those who are met again
 	EErrand Errand = EErrand::Stroll;
 	ECharacter Character = ECharacter::Cheerful;
 	int32 Spoken = 0;		 // times the player spoke to them
@@ -105,6 +107,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
 	FString GetWords(bool bItalian) const;
 
+	// for the tests: where a neighbour is (zero: not about), and how well they know the player
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
+	FVector FindNeighbour(int32 Index, FString& Name, int32& Days, FVector& Forward) const;
 	// for the tests: how many are about, and with which errand (as EErrand; -1: all)
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|People")
 	int32 CountErrand(int32 Errand) const;
@@ -139,6 +144,10 @@ private:
 	bool ReadStreets();
 	bool MakePerson(FCityPerson& Person);
 	bool Spawn(int32 Index, bool bAnywhere);
+	bool Arrive(FCityPerson& Person); // a neighbour, on their own block
+	void Place(FCityPerson& Person, int32 Path, float S);
+	void Hide(FCityPerson& Person);
+	bool Known(FCityPerson& Person); // what a neighbour says of their own; false: as everybody
 	int32 NextPath(int32 Path) const;
 	// where a strip meets the next one
 	FVector2D CornerOf(int32 Path, int32 Next) const;
@@ -150,6 +159,9 @@ private:
 	TObjectPtr<class ACityWeather> Weather;
 	int32 Facing = INDEX_NONE, Speaker = INDEX_NONE; // who one could speak to; who speaks
 	FSaid Said;
+	UPROPERTY()
+	TObjectPtr<class UNeonTorinoNeighbours> Friends;
+	TArray<int32> Homes; // path nearest to the block of each neighbour
 	float SaidUntil = -1.f;
 	int32 Wanted = 0; // people about now, of NumPeople
 	float NextCount = 0.f;

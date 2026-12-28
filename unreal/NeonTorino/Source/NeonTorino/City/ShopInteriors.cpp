@@ -606,6 +606,7 @@ void AShopInteriors::Survey(const FShopRoom& Room)
 		Empty[i] = bOk;
 	}
 	// from the door inwards
+	Entrance = INDEX_NONE;
 	const double DoorX = (Room.Door - Room.Corner) | Room.Right;
 	TArray<int32> Next;
 	for (int32 y = 1; y < FMath::Min(6, Cells.Y) && Next.IsEmpty(); ++y)
@@ -615,6 +616,7 @@ void AShopInteriors::Survey(const FShopRoom& Room)
 		{
 			Next.Add(i);
 			Open[i] = 1;
+			Entrance = i;
 		}
 	}
 	while (!Next.IsEmpty())
@@ -630,6 +632,7 @@ void AShopInteriors::Survey(const FShopRoom& Room)
 			}
 		}
 	}
+	LineUp(Room);
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const FVector2D P((i % Cells.X + 0.5) * Cell, (i / Cells.X + 0.5) * Cell);
@@ -637,6 +640,53 @@ void AShopInteriors::Survey(const FShopRoom& Room)
 		{
 			Goals.Add(i);
 		}
+	}
+}
+
+// the line from the till: 75 cm from one to the next, as straight as the furniture allows
+void AShopInteriors::LineUp(const FShopRoom& Room)
+{
+	Spots.Reset();
+	Queue.Reset();
+	const FVector2D Till((Room.Till - Room.Corner) | Room.Right, (Room.Till - Room.Corner) | Room.In);
+	FVector2D Along = FVector2D::ZeroVector;
+	while (Spots.Num() < 5)
+	{
+		double Best = Spots.IsEmpty() ? -130.0 : 0.0; // the first within reach of the till, the others not doubling back
+		FVector2D Found = FVector2D::ZeroVector;
+		for (int32 i = 0; i < Open.Num(); ++i)
+		{
+			const FVector2D P((i % Cells.X + 0.5) * Cell, (i / Cells.X + 0.5) * Cell);
+			if (!Open[i])
+			{
+				continue;
+			}
+			double Worth = -FVector2D::Distance(P, Till);
+			if (!Spots.IsEmpty())
+			{
+				const FVector2D Step = P - Spots.Last();
+				const bool bNear = Step.Size() > 66.0 && Step.Size() < 100.0;
+				if (!bNear || Spots.ContainsByPredicate([&P](const FVector2D& Q) { return FVector2D::Distance(P, Q) < 66.0; }) || !Clear(Spots.Last(), P))
+				{
+					continue;
+				}
+				Worth = 1.01 + (Along.IsZero() ? FVector2D::DotProduct(Step.GetSafeNormal(), (Spots[0] - Till).GetSafeNormal()) : FVector2D::DotProduct(Step.GetSafeNormal(), Along)) - Step.Size() * 0.002;
+			}
+			if (Worth > Best)
+			{
+				Best = Worth;
+				Found = P;
+			}
+		}
+		if (Found.IsZero())
+		{
+			break;
+		}
+		if (!Spots.IsEmpty())
+		{
+			Along = (Found - Spots.Last()).GetSafeNormal();
+		}
+		Spots.Add(Found);
 	}
 }
 
@@ -664,32 +714,61 @@ void AShopInteriors::Send(FShopper& One)
 	{
 		return;
 	}
+	if (One.Does == FShopper::EDoes::Looks && --One.Left < 0 && Queue.Num() < Spots.Num() && Here != Busy)
+	{
+		// enough: to the till. While the player waits there nobody passes in front
+		One.Does = FShopper::EDoes::Queues;
+		One.Place = INDEX_NONE;
+		Queue.Add(int32(&One - Shoppers.GetData()));
+		return;
+	}
 	const int32 Goal = Goals[FMath::RandHelper(Goals.Num())];
-	const int32 Start = int32(One.At.Y / Cell) * Cells.X + int32(One.At.X / Cell);
-	if (!Open.IsValidIndex(Start) || Start == Goal)
+	if (!GoTo(One, Goal))
 	{
 		return;
 	}
-	TArray<int32> From, Queue;
+	// what they will look at: the nearest piece
+	double Best = 1e9;
+	const FVector2D End((Goal % Cells.X + 0.5) * Cell, (Goal / Cells.X + 0.5) * Cell);
+	for (const FBox2D& Thing : Rooms[Busy].Things)
+	{
+		const FVector2D To = Thing.GetClosestPointTo(End) - End;
+		if (To.SizeSquared() < Best)
+		{
+			Best = To.SizeSquared();
+			One.Look = To.GetSafeNormal();
+		}
+	}
+}
+
+bool AShopInteriors::GoTo(FShopper& One, int32 Goal)
+{
+	One.Way.Reset();
+	const int32 Start = int32(One.At.Y / Cell) * Cells.X + int32(One.At.X / Cell);
+	if (!Open.IsValidIndex(Start) || !Open.IsValidIndex(Goal) || Start == Goal)
+	{
+		return false;
+	}
+	TArray<int32> From, Next;
 	From.Init(INDEX_NONE, Open.Num());
 	From[Goal] = Goal;
-	Queue.Add(Goal); // from the goal back to where they are: the way comes out in the right order
-	for (int32 q = 0; q < Queue.Num() && From[Start] == INDEX_NONE; ++q)
+	Next.Add(Goal); // from the goal back to where they are: the way comes out in the right order
+	for (int32 q = 0; q < Next.Num() && From[Start] == INDEX_NONE; ++q)
 	{
-		const int32 i = Queue[q], X = i % Cells.X, Y = i / Cells.X;
+		const int32 i = Next[q], X = i % Cells.X, Y = i / Cells.X;
 		for (const FIntPoint& D : {FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1)})
 		{
 			const int32 j = (Y + D.Y) * Cells.X + X + D.X;
 			if (X + D.X >= 0 && X + D.X < Cells.X && Y + D.Y >= 0 && Y + D.Y < Cells.Y && Open[j] && From[j] == INDEX_NONE)
 			{
 				From[j] = i;
-				Queue.Add(j);
+				Next.Add(j);
 			}
 		}
 	}
 	if (From[Start] == INDEX_NONE)
 	{
-		return;
+		return false;
 	}
 	auto Middle = [this](int32 i) { return FVector2D((i % Cells.X + 0.5) * Cell, (i / Cells.X + 0.5) * Cell); };
 	// straight on as long as nothing is in between
@@ -708,18 +787,43 @@ void AShopInteriors::Send(FShopper& One)
 	{
 		One.Way.Add(Corners[i]);
 	}
-	// what they will look at: the nearest piece
-	double Best = 1e9;
-	const FVector2D End = Middle(Goal);
-	for (const FBox2D& Thing : Rooms[Busy].Things)
+	return true;
+}
+
+// the queue moves on, the first one pays and goes out
+void AShopInteriors::Serve(float DeltaSeconds)
+{
+	const FShopRoom& Room = Rooms[Busy];
+	Queue.RemoveAll([this](int32 i) { return i >= Inside; });
+	const FVector2D Till((Room.Till - Room.Corner) | Room.Right, (Room.Till - Room.Corner) | Room.In);
+	for (int32 k = 0; k < Queue.Num(); ++k)
 	{
-		const FVector2D To = Thing.GetClosestPointTo(End) - End;
-		if (To.SizeSquared() < Best)
+		FShopper& One = Shoppers[Queue[k]];
+		if (One.Place != k)
 		{
-			Best = To.SizeSquared();
-			One.Look = To.GetSafeNormal();
+			One.Place = k;
+			GoTo(One, int32(Spots[k].Y / Cell) * Cells.X + int32(Spots[k].X / Cell));
+		}
+		One.Look = ((k > 0 ? Spots[k - 1] : Till) - Spots[k]).GetSafeNormal();
+		if (k == 0 && One.Look.IsZero())
+		{
+			One.Look = FVector2D(0.0, 1.0);
 		}
 	}
+	if (!Queue.IsEmpty() && Shoppers[Queue[0]].Way.IsEmpty() && (Paying += DeltaSeconds) > 4.f)
+	{
+		Paying = 0.f;
+		FShopper& One = Shoppers[Queue[0]];
+		Queue.RemoveAt(0);
+		Ahead = FMath::Max(0, Ahead - 1);
+		One.Does = FShopper::EDoes::Leaves;
+		GoTo(One, Entrance);
+	}
+	if (Here != Busy)
+	{
+		Ahead = Queue.Num(); // whoever is there when the player comes
+	}
+	Ahead = FMath::Min(Ahead, Queue.Num());
 }
 
 void AShopInteriors::Browse(const FVector& Eye)
@@ -748,7 +852,8 @@ void AShopInteriors::Browse(const FVector& Eye)
 		if (Nearest != Busy)
 		{
 			Survey(Room);
-			Inside = 0;
+			Inside = Ahead = 0;
+			Paying = 0.f;
 		}
 		const float Hour = Weather->GetHour();
 		auto Rush = [Hour](float At, float Wide) { return FMath::Exp(-FMath::Square((Hour - At) / Wide)); };
@@ -756,20 +861,34 @@ void AShopInteriors::Browse(const FVector& Eye)
 		const float Many = FMath::Min(float(NumShoppers), float(Room.Size.X * Room.Size.Y) / 1e4f / (Room.bBig ? 22.f : 30.f) + 0.6f) * Full;
 		Want = Goals.Num() < 4 ? 0 : FMath::Clamp(FMath::FloorToInt(Many + CityCalendar::Chance(Weather->GetDay().Index * 48 + int32(Hour * 2.f), Nearest, 62)), 0, NumShoppers);
 	}
+	const bool bJustCome = Busy != Nearest;
 	Busy = Nearest;
 	for (int32 i = Inside; i < Want; ++i)
 	{
 		FShopper& One = Shoppers[i];
 		const int32 G = Goals[FMath::RandHelper(Goals.Num())];
 		One.At = FVector2D((G % Cells.X + 0.5) * Cell, (G / Cells.X + 0.5) * Cell);
+		One.Does = FShopper::EDoes::Looks;
+		One.Left = FMath::RandRange(1, 4);
+		if (bJustCome && Queue.Num() < FMath::Min(Spots.Num(), FMath::RoundToInt(Want * 0.4f)))
+		{
+			// some were at the till before the player came
+			One.Does = FShopper::EDoes::Queues;
+			One.Place = Queue.Num();
+			One.At = Spots[One.Place];
+			One.Way.Reset();
+			Queue.Add(i);
+			continue;
+		}
 		Send(One);
 	}
 	Inside = Want;
 	for (int32 i = 0; i < NumShoppers; ++i)
 	{
-		if (Feet[i]->IsVisible() != (i < Inside))
+		const bool bThere = i < Inside && Shoppers[i].Does != FShopper::EDoes::Away;
+		if (Feet[i]->IsVisible() != bThere)
 		{
-			Feet[i]->SetVisibility(i < Inside, true);
+			Feet[i]->SetVisibility(bThere, true);
 		}
 	}
 }
@@ -781,9 +900,28 @@ void AShopInteriors::Walk(float DeltaSeconds)
 		return;
 	}
 	const FShopRoom& Room = Rooms[Busy];
+	Serve(DeltaSeconds);
 	for (int32 i = 0; i < Inside; ++i)
 	{
 		FShopper& One = Shoppers[i];
+		if (One.Does == FShopper::EDoes::Leaves && One.Way.IsEmpty())
+		{
+			One.Does = FShopper::EDoes::Away;
+			One.Wait = FMath::FRandRange(4.f, 12.f);
+			Feet[i]->SetVisibility(false, true);
+		}
+		if (One.Does == FShopper::EDoes::Away)
+		{
+			if ((One.Wait -= DeltaSeconds) <= 0.f)
+			{
+				// somebody else comes in
+				One.Does = FShopper::EDoes::Looks;
+				One.Left = FMath::RandRange(1, 4);
+				Feet[i]->SetVisibility(true, true);
+				Send(One);
+			}
+			continue;
+		}
 		FVector2D Way = One.Look;
 		const bool bGoes = !One.Way.IsEmpty();
 		if (bGoes)
@@ -801,7 +939,7 @@ void AShopInteriors::Walk(float DeltaSeconds)
 			}
 			One.Walked += float(Step);
 		}
-		else if ((One.Wait -= DeltaSeconds) <= 0.f)
+		else if (One.Does == FShopper::EDoes::Looks && (One.Wait -= DeltaSeconds) <= 0.f)
 		{
 			Send(One);
 		}
@@ -811,7 +949,7 @@ void AShopInteriors::Walk(float DeltaSeconds)
 		Feet[i]->SetWorldLocationAndRotation(Room.Corner + Room.Right * One.At.X + Room.In * One.At.Y, FRotator(0.f, Before + Turn, 0.f));
 		FWalkingBody& Body = Browsing[i];
 		Body.Swing(One.Walked, bGoes ? 0.7f : 0.f);
-		if (!bGoes)
+		if (!bGoes && One.Does == FShopper::EDoes::Looks)
 		{
 			// takes something from the shelf, looks at it
 			const float Take = FMath::SmoothStep(0.1f, 0.7f, FMath::Sin(Clock * 0.9f + 2.1f * i));
@@ -825,7 +963,10 @@ TArray<FVector> AShopInteriors::GetShoppers() const
 	TArray<FVector> All;
 	for (int32 i = 0; i < Inside; ++i)
 	{
-		All.Add(Feet[i]->GetComponentLocation());
+		if (Shoppers[i].Does != FShopper::EDoes::Away)
+		{
+			All.Add(Feet[i]->GetComponentLocation());
+		}
 	}
 	return All;
 }
@@ -920,10 +1061,10 @@ void AShopInteriors::LookAtShelves(const APawn* Pawn)
 			for (int32 k = 0; k < Room.Shelves.Num(); ++k)
 			{
 				const FVector2D To = Room.Shelves[k].GetClosestPointTo(P) - P;
-				const double Away = To.Size(), Ahead = Away > 1.0 ? (To / Away) | Way : 0.0;
-				if (Away < 110.0 && Ahead > 0.55 && Ahead - Away / 300.0 > Best)
+				const double Away = To.Size(), Toward = Away > 1.0 ? (To / Away) | Way : 0.0;
+				if (Away < 110.0 && Toward > 0.55 && Toward - Away / 300.0 > Best)
 				{
-					Best = Ahead - Away / 300.0;
+					Best = Toward - Away / 300.0;
 					TArray<int32, TInlineAllocator<8>> Mine;
 					for (int32 w = 0; w < UE_ARRAY_COUNT(Wares); ++w)
 					{
@@ -980,6 +1121,10 @@ bool AShopInteriors::Press()
 		SayTime = 0.f;
 		return true;
 	}
+	if (Here == Busy && Ahead > 0)
+	{
+		return true; // not their turn yet
+	}
 	if (Owed > 0)
 	{
 		Last = Here;
@@ -1026,6 +1171,11 @@ FString AShopInteriors::GetWords(bool bItalian) const
 	}
 	if (Rooms.IsValidIndex(Here))
 	{
+		if (Here == Busy && Ahead > 0)
+		{
+			return bItalian ? FString::Printf(TEXT("%s: aspetta il tuo turno, %s davanti a te"), *Rooms[Here].Name, Ahead == 1 ? TEXT("una persona") : *FString::Printf(TEXT("%d persone"), Ahead))
+							: FString::Printf(TEXT("%s: wait for your turn, %d before you"), *Rooms[Here].Name, Ahead);
+		}
 		if (Owed > 0)
 		{
 			return bItalian ? FString::Printf(TEXT("%s   F: paga la spesa, %d cose  \u20AC %d"), *Rooms[Here].Name, NumTaken, Owed) : FString::Printf(TEXT("%s   F: pay for your shopping, %d things  \u20AC %d"), *Rooms[Here].Name, NumTaken, Owed);
