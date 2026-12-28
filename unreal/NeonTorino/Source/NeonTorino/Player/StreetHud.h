@@ -44,6 +44,9 @@ private:
 	TObjectPtr<class APropertySystem> Properties;
 
 	UPROPERTY()
+	TObjectPtr<class ARacket> Racket;
+
+	UPROPERTY()
 	TObjectPtr<class ACarGarage> Garage;
 
 	UPROPERTY()

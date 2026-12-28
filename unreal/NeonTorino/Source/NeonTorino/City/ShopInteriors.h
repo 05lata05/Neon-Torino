@@ -15,6 +15,9 @@
 // In a shop with shelves F also takes what one is looking at: it goes in the basket and is paid at the till. These shops have real names, so
 // there is no stealing: what is not paid goes back to its place when one walks out.
 //
+// Public services: the emergency room where one wakes up, and where one can be seen to; the police stations, where one is let go after
+// an arrest, or can settle with the police before it.
+//
 // Real data: which shops there are, names, categories, places. Invented details: the furniture, the people, what is sold and its price;
 // the customers at the tables and between the shelves; the hours of each shop, which are not the real ones.
 #pragma once
@@ -63,6 +66,8 @@ struct FShopRoom
 	FTransform Shutter;
 	FVector Door;		// middle of the entrance
 	bool bBig = false;	// a supermarket
+	bool bService = false; // hospital, police: always open, nobody browses
+	FVector Wake;		// where the player finds themself in there
 	bool bOpen = true;
 };
 
@@ -104,6 +109,10 @@ public:
 	int32 CountQueue(int32& BeforePlayer) const { BeforePlayer = Ahead; return Queue.Num(); }
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	TArray<FVector> GetShoppers() const;
+
+	// the nearest emergency room ("care") or police station ("police"): its name, where one comes to and which way one looks; empty: none
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
+	FString FindService(const FString& Kind, FVector Near, FVector& At, FVector& Way) const;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Shops")
 	FString ShopFile = TEXT("../import/santa_rita_shops.json");
@@ -191,7 +200,7 @@ private:
 	int32 Around = INDEX_NONE, Ware = INDEX_NONE; // shop the player is in, goods of the shelf in front
 	int32 BasketOf = INDEX_NONE, Owed = 0, NumTaken = 0; // euros, pieces
 	float Food = 0.f;
-	enum class ESay : uint8 { Bought, Paid, Back } Say = ESay::Bought;
+	enum class ESay : uint8 { Bought, Paid, Back, Settled } Say = ESay::Bought;
 	void LookAtShelves(const APawn* Pawn);
 
 	void Place(const FVector& Eye);

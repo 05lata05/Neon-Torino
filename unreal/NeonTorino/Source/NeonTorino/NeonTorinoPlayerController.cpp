@@ -24,6 +24,7 @@
 #include "City/ShopInteriors.h"
 #include "Player/CityActivities.h"
 #include "Player/PropertySystem.h"
+#include "Player/Racket.h"
 #include "Player/Weaponry.h"
 #include "Player/StreetHud.h"
 #include "Transit/CarModels.h"
@@ -146,7 +147,10 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	}
 	if (WasInputKeyJustPressed(EKeys::B) && !PutCarAway())
 	{
-		if (TActorIterator<APropertySystem> Properties(GetWorld()); Properties)
+		if (TActorIterator<ARacket> Racket(GetWorld()); Racket && Racket->Pay())
+		{
+		}
+		else if (TActorIterator<APropertySystem> Properties(GetWorld()); Properties)
 		{
 			Properties->Buy();
 		}
@@ -288,6 +292,26 @@ void ANeonTorinoPlayerController::TakeCarOut(int32 Index)
 		Garage->TakenOut(Index);
 		Possess(Vehicle);
 		Person->Destroy();
+	}
+}
+
+void ANeonTorinoPlayerController::TakenAway(const FVector& To, const FVector& Way)
+{
+	if (ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(GetPawn()))
+	{
+		UseVehicle();
+	}
+	AOnFootPlayer* Person = Cast<AOnFootPlayer>(GetPawn());
+	if (!Person)
+	{
+		return; // no room to get out: the fine is enough
+	}
+	Person->SetActorLocation(To + FVector(0.f, 0.f, 100.f), false, nullptr, ETeleportType::TeleportPhysics);
+	Person->SetActorRotation(Way.Rotation());
+	SetControlRotation(Way.Rotation());
+	if (PlayerCameraManager)
+	{
+		PlayerCameraManager->StartCameraFade(1.f, 0.f, 1.8f, FLinearColor::Black);
 	}
 }
 

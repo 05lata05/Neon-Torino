@@ -10,6 +10,7 @@
 #include "City/ShopInteriors.h"
 #include "CityActivities.h"
 #include "PropertySystem.h"
+#include "Racket.h"
 #include "RaceRivals.h"
 #include "RoofTrack.h"
 #include "StuntRamps.h"
@@ -223,6 +224,23 @@ void AStreetHud::DrawHUD()
 					DrawRect(One.bMine ? FLinearColor(1.f, 0.62f, 0.05f) : FLinearColor(0.15f, 0.45f, 1.f), C.X + D.X - 4.f * Scale, C.Y + D.Y - 4.f * Scale, 8.f * Scale, 8.f * Scale);
 				}
 			}
+		}
+		if (!Racket)
+		{
+			if (TActorIterator<ARacket> It(GetWorld()); It)
+			{
+				Racket = *It;
+			}
+		}
+		if (Racket && Racket->IsOn() && FMath::Fmod(GetWorld()->GetTimeSeconds(), 0.8f) < 0.55f)
+		{
+			// blinking, at the edge of the map when it is far
+			FVector2D D = OnMap(Racket->GetPlace());
+			if (const double Far = FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)); Far > R - 7.f * Scale)
+			{
+				D = D * ((R - 7.f * Scale) / Far);
+			}
+			DrawRect(FLinearColor(1.f, 0.1f, 0.05f), C.X + D.X - 6.f * Scale, C.Y + D.Y - 6.f * Scale, 12.f * Scale, 12.f * Scale);
 		}
 		if (!Garage)
 		{
@@ -445,6 +463,13 @@ void AStreetHud::DrawHUD()
 				}
 			}
 		}
+		if (Racket)
+		{
+			if (const FString Words = Racket->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(1.f, 0.3f, 0.2f));
+			}
+		}
 		if (Properties && Properties->GetTakings() > 0)
 		{
 			Say(FString::Printf(TEXT("%s  +\u20AC %d"), bItalian ? TEXT("Incasso") : TEXT("Takings"), Properties->GetTakings()), FLinearColor(1.f, 0.75f, 0.25f));
@@ -536,7 +561,8 @@ void AStreetHud::DrawHUD()
 	}
 	if (const ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(PlayerOwner); Mind && Mind->AwakeFor > 0.f)
 	{
-		Write(bItalian ? TEXT("Ti sei ripreso davanti al Santuario: cure  -\u20AC 200") : TEXT("You came round in front of the Santuario: treatment  -\u20AC 200"), FLinearColor(1.f, 0.85f, 0.35f), Canvas->ClipX * 0.5f - 300.f * Scale, Canvas->ClipY * 0.2f, Font, 1.6f * Scale);
+		const FString Where = Mind->AwakeAt.IsEmpty() ? FString(bItalian ? TEXT("davanti al Santuario") : TEXT("in front of the Santuario")) : Mind->AwakeAt;
+		Write(bItalian ? FString::Printf(TEXT("Ti sei ripreso: %s, cure  -\u20AC 200"), *Where) : FString::Printf(TEXT("You came round: %s, treatment  -\u20AC 200"), *Where), FLinearColor(1.f, 0.85f, 0.35f), Canvas->ClipX * 0.5f - 300.f * Scale, Canvas->ClipY * 0.2f, Font, 1.6f * Scale);
 	}
 	if (!Traffic)
 	{
@@ -555,7 +581,7 @@ void AStreetHud::DrawHUD()
 		}
 		if (Traffic->GetFine() > 0)
 		{
-			const FString Text = FString::Printf(TEXT("%s -\u20AC %d"), bItalian ? TEXT("Fermato dalla polizia") : TEXT("Stopped by the police"), Traffic->GetFine());
+			const FString Text = FString::Printf(TEXT("%s -\u20AC %d"), *(FString(bItalian ? TEXT("Fermato dalla polizia") : TEXT("Stopped by the police")) + (Traffic->GetTakenTo().IsEmpty() ? FString() : TEXT(": ") + Traffic->GetTakenTo())), Traffic->GetFine());
 			Write(Text, FLinearColor(1.f, 0.4f, 0.35f), 28.f * Scale, 176.f * Scale, Font, 1.6f * Scale);
 		}
 	}

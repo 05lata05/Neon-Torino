@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Player/DeliverySystem.h"
 #include "Player/OnFootPlayer.h"
+#include "Transit/CityTraffic.h"
 #include "SantaRitaData.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogShops, Log, All);
@@ -37,6 +38,7 @@ namespace
 		{TEXT("groceries"), TEXT("la spesa"), TEXT("groceries"), TEXT("Spesa fatta: hai mangiato qualcosa"), TEXT("Shopping done: you had a bite"), 8, 40.f, 0.f},
 		{TEXT("fruit"), TEXT("due mele"), TEXT("two apples"), TEXT("Fresche fresche"), TEXT("Nice and fresh"), 2, 20.f, 0.f},
 		{TEXT("medicine"), TEXT("medicazioni"), TEXT("first aid"), TEXT("Come nuovo"), TEXT("As good as new"), 15, 100.f, 0.f},
+		{TEXT("care"), TEXT("una visita"), TEXT("an examination"), TEXT("Tutto a posto: come nuovo"), TEXT("All fine: as good as new"), 20, 100.f, 0.f},
 		{TEXT("haircut"), TEXT("un taglio di capelli"), TEXT("a haircut"), TEXT("Stai benissimo"), TEXT("You look great"), 18, 5.f, 0.f},
 		{TEXT("laundry"), TEXT("un lavaggio"), TEXT("a wash"), TEXT("Vestiti puliti e profumati"), TEXT("Clean clothes"), 5, 0.f, 0.f},
 		{TEXT("clothes"), TEXT("una maglia"), TEXT("a top"), TEXT("Ti sta proprio bene"), TEXT("It suits you"), 25, 0.f, 0.f},
@@ -52,6 +54,7 @@ namespace
 		int32 Price;
 		float Health;
 	};
+	constexpr int32 SettleBase = 60, SettlePerLevel = 60; // euros: less than an arrest (Transit/CityTraffic)
 	const FWare Wares[] = {
 		{TEXT("groceries"), TEXT("un pacco di pasta"), TEXT("a packet of pasta"), 1, 8.f},
 		{TEXT("groceries"), TEXT("i grissini"), TEXT("breadsticks"), 2, 8.f},
@@ -107,6 +110,10 @@ bool ShopHours::Of(const FString& Sells, bool bBig, int32 Shop, const FCityDay& 
 		Afternoon = FVector2D::ZeroVector;
 		return true;
 	};
+	if (Sells == TEXT("care") || Sells == TEXT("police"))
+	{
+		return All(0.f, 24.f);
+	}
 	if (bChristmas)
 	{
 		return false;
@@ -257,6 +264,10 @@ void AShopInteriors::BeginPlay()
 		double F0 = 0.0, F1 = W;
 		FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("front")), F0, F1);
 		Room.Door = At((F0 + F1) * 0.5, 0.0);
+		double WX = W * 0.5, WY = 2.0;
+		FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("wake")), WX, WY);
+		Room.Wake = At(WX, WY);
+		Room.bService = Room.Sells == TEXT("care") || Room.Sells == TEXT("police");
 		Room.bBig = Room.Sells == TEXT("groceries") && Room.Size.X > 950.0;
 		// as the pieces of City/FacadeKit: x along the wall from its left end, front +X outwards
 		Room.Shutter = FTransform(FRotationMatrix::MakeFromXZ(-Room.In, FVector::UpVector).Rotator(), At(F0, 0.0), FVector(1.0, (F1 - F0) / 4.5, 1.0));
@@ -304,6 +315,14 @@ void AShopInteriors::BeginPlay()
 							Room.Shelves.Add(Taken);
 							break;
 						}
+					}
+				}
+				if (PieceNames[Piece] == TEXT("SM_Shop_Waiting_Chairs"))
+				{
+					const FVector Way = Faces[int32(Number(N, 3)) & 3], Across(-Way.Y, Way.X, 0.0);
+					for (const double Side : {-60.0, 0.0, 60.0})
+					{
+						Room.Seats.Emplace(Spot + Way * 30.0 + Across * Side, Way);
 					}
 				}
 				if (Piece == Table)
@@ -534,7 +553,7 @@ void AShopInteriors::Seat(const FVector& Eye)
 			continue;
 		}
 		const bool bMeal = Room.Sells == TEXT("meal");
-		const float Full = bMeal ? 0.75f * FMath::Max(Rush(13.f, 0.9f), Rush(20.7f, 1.4f)) : 0.12f + 0.5f * FMath::Max3(Rush(8.3f, 1.2f), Rush(13.f, 1.f), Rush(18.8f, 1.2f));
+		const float Full = Room.bService ? 0.4f : bMeal ? 0.75f * FMath::Max(Rush(13.f, 0.9f), Rush(20.7f, 1.4f)) : 0.12f + 0.5f * FMath::Max3(Rush(8.3f, 1.2f), Rush(13.f, 1.f), Rush(18.8f, 1.2f));
 		for (int32 k = 0; k < Room.Seats.Num(); ++k)
 		{
 			// they come and go: each one stays half an hour or so
@@ -839,7 +858,7 @@ void AShopInteriors::Browse(const FVector& Eye)
 		const FShopRoom& Room = Rooms[i];
 		const FVector Middle = Room.Corner + Room.Right * (Room.Size.X * 0.5) + Room.In * (Room.Size.Y * 0.5);
 		const double Away = FMath::Max(0.0, FVector::Dist2D(Middle, Eye) - Room.Size.GetMax() * 0.5) - (i == Busy ? 150.0 : 0.0);
-		if (Room.bOpen && Away < Best)
+		if (Room.bOpen && !Room.bService && Away < Best)
 		{
 			Best = Away;
 			Nearest = i;
@@ -958,6 +977,25 @@ void AShopInteriors::Walk(float DeltaSeconds)
 	}
 }
 
+FString AShopInteriors::FindService(const FString& Kind, FVector Near, FVector& At, FVector& Way) const
+{
+	const FShopRoom* Found = nullptr;
+	for (const FShopRoom& Room : Rooms)
+	{
+		if (Room.bService && Room.Sells == Kind && (!Found || FVector::Dist2D(Room.Door, Near) < FVector::Dist2D(Found->Door, Near)))
+		{
+			Found = &Room;
+		}
+	}
+	if (!Found)
+	{
+		return FString();
+	}
+	At = Found->Wake;
+	Way = -Found->In;
+	return Found->Name;
+}
+
 TArray<FVector> AShopInteriors::GetShoppers() const
 {
 	TArray<FVector> All;
@@ -1021,6 +1059,13 @@ void AShopInteriors::Tick(float DeltaSeconds)
 			// eating and drinking: the right hand goes from the table to the mouth
 			FWalkingBody& Body = Guests[k];
 			Body.Sit(47.f, 6.f);
+			if (Around != INDEX_NONE && Rooms[Around].bService)
+			{
+				// waiting, the hands on the knees
+				Body.Reach(FWalkingBody::RightArm, 34.f, 40.f);
+				Body.Reach(FWalkingBody::LeftArm, 34.f, 40.f);
+				continue;
+			}
 			const float Bite = FMath::SmoothStep(0.55f, 0.85f, FMath::Sin(Clock * (0.9f + 0.07f * k) + 1.7f * k));
 			Body.Reach(FWalkingBody::RightArm, FMath::Lerp(38.f, 22.f, Bite), FMath::Lerp(22.f, -8.f, Bite));
 			Body.Reach(FWalkingBody::LeftArm, 38.f, 23.f);
@@ -1140,6 +1185,24 @@ bool AShopInteriors::Press()
 		}
 		return true;
 	}
+	if (Rooms[Here].Sells == TEXT("police"))
+	{
+		TActorIterator<ACityTraffic> Police(GetWorld());
+		const int32 Level = Police ? Police->GetWanted() : 0;
+		if (Level > 0)
+		{
+			Last = Here;
+			Say = ESay::Settled;
+			SayTime = SaySeconds;
+			bPoor = Purse->GetMoney() < SettleBase + SettlePerLevel * Level;
+			if (!bPoor)
+			{
+				Purse->Pay(SettleBase + SettlePerLevel * Level);
+				Police->Forget();
+			}
+		}
+		return true;
+	}
 	Say = ESay::Bought;
 	const FGoods& One = GoodsOf(Rooms[Here].Sells);
 	Last = Here;
@@ -1163,6 +1226,10 @@ FString AShopInteriors::GetWords(bool bItalian) const
 		{
 			return bItalian ? TEXT("Hai rimesso a posto quello che non hai pagato") : TEXT("You put back what you had not paid for");
 		}
+		if (Say == ESay::Settled && !bPoor)
+		{
+			return bItalian ? TEXT("Verbale firmato: la polizia non ti cerca pi\u00F9") : TEXT("Report signed: the police are no longer looking for you");
+		}
 		if (Say == ESay::Paid && !bPoor)
 		{
 			return bItalian ? TEXT("Pagato, grazie e arrivederci!") : TEXT("Paid, thank you and goodbye!");
@@ -1175,6 +1242,16 @@ FString AShopInteriors::GetWords(bool bItalian) const
 		{
 			return bItalian ? FString::Printf(TEXT("%s: aspetta il tuo turno, %s davanti a te"), *Rooms[Here].Name, Ahead == 1 ? TEXT("una persona") : *FString::Printf(TEXT("%d persone"), Ahead))
 							: FString::Printf(TEXT("%s: wait for your turn, %d before you"), *Rooms[Here].Name, Ahead);
+		}
+		if (Rooms[Here].Sells == TEXT("police"))
+		{
+			TActorIterator<ACityTraffic> Police(GetWorld());
+			const int32 Level = Police ? Police->GetWanted() : 0;
+			if (Level == 0)
+			{
+				return bItalian ? FString::Printf(TEXT("%s: \u00ABBuongiorno. Tutto tranquillo?\u00BB"), *Rooms[Here].Name) : FString::Printf(TEXT("%s: \u00ABGood day. All quiet?\u00BB"), *Rooms[Here].Name);
+			}
+			return bItalian ? FString::Printf(TEXT("%s   F: mettiti in regola  \u20AC %d"), *Rooms[Here].Name, SettleBase + SettlePerLevel * Level) : FString::Printf(TEXT("%s   F: settle with the police  \u20AC %d"), *Rooms[Here].Name, SettleBase + SettlePerLevel * Level);
 		}
 		if (Owed > 0)
 		{

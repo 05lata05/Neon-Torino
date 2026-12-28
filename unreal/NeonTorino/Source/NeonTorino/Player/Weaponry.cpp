@@ -1,5 +1,7 @@
 #include "Weaponry.h"
 
+#include "Racket.h"
+
 #include "City/CityAudio.h"
 #include "City/CityPeople.h"
 #include "City/SantaRitaData.h"
@@ -371,6 +373,11 @@ void AWeaponry::Meet(const FHitResult& Hit, const FVector& Way, float Damage, fl
 		{
 			Heat(IsGun() ? 2 : 1);
 		}
+		return;
+	}
+	if (ARacket* Gang = Cast<ARacket>(Hit.GetActor()))
+	{
+		Gang->Strike(What, Way * 300.f + FVector(0.f, 0.f, 120.f), Damage);
 		return;
 	}
 	if (Traffic && Hit.GetActor() == Traffic && Traffic->Strike(What, Hit.ImpactPoint, Way, Dent, Damage * 0.3f))

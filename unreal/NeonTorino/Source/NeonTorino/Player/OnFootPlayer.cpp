@@ -11,6 +11,7 @@
 #include "InputCoreTypes.h"
 #include "NeonTorinoPlayerController.h"
 #include "Player/DeliverySystem.h"
+#include "City/ShopInteriors.h"
 #include "Transit/CityTraffic.h"
 
 namespace
@@ -154,7 +155,13 @@ void AOnFootPlayer::WakeUp()
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(OnFootWake), false, this);
 	const FVector Foot = GetWorld()->LineTraceSingleByChannel(Ground, Awake, Awake - FVector(0.f, 0.f, 3000.f), ECC_Visibility, Params) ? Ground.ImpactPoint : FVector(Awake.X, Awake.Y, 0.f);
 	GetCharacterMovement()->StopMovementImmediately();
-	SetActorLocation(Foot + FVector(0.f, 0.f, HalfHeight + 10.f), false, nullptr, ETeleportType::TeleportPhysics);
+	FVector Bed, Way;
+	FString Hospital;
+	if (const TActorIterator<AShopInteriors> Shops(GetWorld()); Shops)
+	{
+		Hospital = Shops->FindService(TEXT("care"), GetActorLocation(), Bed, Way);
+	}
+	SetActorLocation((Hospital.IsEmpty() ? Foot : Bed) + FVector(0.f, 0.f, HalfHeight + 10.f), false, nullptr, ETeleportType::TeleportPhysics);
 	Near.Reset();
 	Heal(100.f);
 	for (TActorIterator<ACityTraffic> It(GetWorld()); It; ++It)
@@ -167,7 +174,8 @@ void AOnFootPlayer::WakeUp()
 	}
 	if (ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(GetController()))
 	{
-		Mind->SetControlRotation(FRotator(-5.f, 70.f, 0.f));
+		Mind->SetControlRotation(FRotator(-5.f, Hospital.IsEmpty() ? 70.f : float(Way.Rotation().Yaw), 0.f));
+		Mind->AwakeAt = Hospital;
 		Mind->AwakeFor = 7.f;
 		Mind->Armour = 0.f;
 		if (Mind->PlayerCameraManager)

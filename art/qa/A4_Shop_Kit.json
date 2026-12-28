@@ -539,6 +539,131 @@
     "collision_boxes": 1
   },
   {
+    "asset": "SM_Shop_Waiting_Chairs",
+    "triangles": 424,
+    "size_blender_m": [
+      1.7,
+      0.504,
+      0.888
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Black",
+      "M_Paint_Blue"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Hospital_Bed",
+    "triangles": 938,
+    "size_blender_m": [
+      1.431,
+      2.015,
+      1.85
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Cloth_White",
+      "M_Paint_Teal",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Eye_White"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Shop_Bed_Curtain",
+    "triangles": 264,
+    "size_blender_m": [
+      0.064,
+      1.9,
+      2.142
+    ],
+    "bottom_m": 0.02,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Paint_Teal"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Desk",
+    "triangles": 256,
+    "size_blender_m": [
+      1.5,
+      0.75,
+      1.195
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Paint_White",
+      "M_Metal_Black",
+      "M_Light_Blue",
+      "M_Cloth_White",
+      "M_Paint_Red",
+      "M_Paint_Blue"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Cell",
+    "triangles": 1384,
+    "size_blender_m": [
+      2.4,
+      2.125,
+      2.405
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Wood_Bench"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Notice_Board",
+    "triangles": 192,
+    "size_blender_m": [
+      1.4,
+      0.047,
+      0.9
+    ],
+    "bottom_m": 1.1,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Cloth_Beige",
+      "M_Cloth_White",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Teal"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Shop_Front_Desk",
+    "triangles": 252,
+    "size_blender_m": [
+      1.9,
+      0.7,
+      1.33
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_White",
+      "M_Wood_Bench",
+      "M_Panel_Dark",
+      "M_Paint_Blue",
+      "M_Metal_Black",
+      "M_Cloth_White",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 1
+  },
+  {
     "asset": "SM_Shop_Ceiling_Light",
     "triangles": 24,
     "size_blender_m": [

@@ -78,6 +78,7 @@ public:
 	// a fine: never below zero
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Jobs")
 	void Pay(int32 Euros);
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Deliveries")
 	void Earn(int32 Euros);
 	// caught by the police: the fine, and the end of a heist
 	void Arrested(int32 Euros);

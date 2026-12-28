@@ -174,7 +174,10 @@ Goal: a reason to drive around and a district to conquer.
   - [x] Health on foot (`Player/OnFootPlayer`): blows from cars and long falls hurt, a kebab and time heal, who faints wakes up in front of the Santuario with a bill (invented) (needs review) (~0.5)
   - [x] Armour: a vest from the gun shop takes four fifths of every shot (`Player/OnFootPlayer`)
 - [x] Punches, weapons, gun shop (`Player/Weaponry`, `art/tools/build_weapons.py`): fists, bat, pistol, shotgun; people run away, cars stop, the police shoot back from three stars; no weapons indoors or in the real places (needs review) (~2)
-- [ ] Hospital and police station, rival gangs and racket (local) (~2)
+- Hospital and police station, rival gangs and racket (local) (~2), in steps:
+  - [x] Emergency room of the Mauriziano, police stations San Secondo and Mirafiori (`tools/shop_interiors.mjs`, `data/santa_rita_services.json`):
+        one wakes up in the ward, is taken to the station after an arrest, can be seen to or settle with the police there (~1)
+  - [x] Rival gang and racket on the invented businesses (`Player/Racket`): pay, fight or lose the till (~1)
 
 ## U6 · Iconic Turin
 
@@ -201,7 +204,10 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
   - [x] Events: Sunday matches at the stadium, the market of Santa Rita set up in the morning, football and runners in piazza d'Armi, fireworks at New Year and Saint John (`City/Fireworks`) (~1)
   - [x] Characters (shy, chatty, quarrelsome, kind…) and talking to people: greet, ask the way, joke, provoke; the answer depends on
         character, role, hour and on what the player did before (~1)
-- [ ] The diary, next steps: people who keep their place in the day (home, office, school), queues in the shops, the same faces met again (~2)
+- The diary, next steps (~2):
+  - [x] The same faces met again: sixteen neighbours with a name, a trade, a block and hours of their own, who get to know the player (`City/Neighbours`)
+  - [x] Queues at the tills: customers look at the shelves, queue, pay and go out; the player waits for their turn
+  - [ ] Everybody keeps their place in the day (home, office, school)
 - [ ] Wanted by the author (27 December 2026), before the boxes below: grow the map towards the centre, roughly along trams 4 and 10; on
       one side as far as the Po, on the other as far as Comala and piazza Bernini. First step: the new borders of the map, loaded in pieces (~3)
 - [ ] Porta Nuova and the centre up to piazza Castello and the Mole (needs review) (~3)

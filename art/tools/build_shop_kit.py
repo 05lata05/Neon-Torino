@@ -420,6 +420,134 @@ def window_goods(name='Window_Goods', rows=(0, 4, 5)):
     return a.collide((1.1, 0.45, 0.8), (0, 0, 0.4))
 
 
+def chairs():
+    """Three seats on a beam, as in every waiting room."""
+    a = make('Waiting_Chairs', 3000)
+    a.box((1.7, 0.05, 0.05), (0, -0.30, 0.36), BLACK)
+    for x in (-0.62, 0.62):
+        a.box((0.05, 0.05, 0.36), (x, -0.30, 0.18), BLACK)
+        a.box((0.06, 0.50, 0.03), (x, -0.30, 0.015), BLACK, bevel=0.01)
+    for k in (-1, 0, 1):
+        x = k * 0.6
+        a.box((0.50, 0.44, 0.035), (x, -0.33, 0.435), 'M_Paint_Blue', bevel=0.015)
+        a.box((0.50, 0.035, 0.42), (x, -0.09, 0.68), 'M_Paint_Blue', rot=(8, 0, 0), bevel=0.015)
+        a.box((0.04, 0.10, 0.30), (x, -0.13, 0.46), BLACK)
+    return a.collide((1.8, 0.6, 0.45), (0, -0.3, 0.225))
+
+
+def bed():
+    """A hospital bed with its rails, the drip and the small cupboard; the head is at the wall."""
+    a = make('Hospital_Bed', 6000)
+    a.box((0.88, 1.95, 0.05), (-0.25, -1.05, 0.42), STEEL)
+    for x in (-0.60, 0.10):
+        for y in (-0.25, -1.85):
+            a.tube([(x, y, 0.08), (x, y, 0.42)], 0.02, STEEL, seg=6)
+            a.cyl(0.06, 0.03, (x, y, 0.06), BLACK, seg=10, rot=(0, 90, 0))
+    a.box((0.86, 1.90, 0.13), (-0.25, -1.05, 0.51), 'M_Cloth_White', bevel=0.04)
+    a.box((0.88, 1.15, 0.05), (-0.25, -1.44, 0.585), 'M_Paint_Teal', bevel=0.02)
+    a.box((0.88, 0.18, 0.055), (-0.25, -0.86, 0.59), 'M_Cloth_White', bevel=0.02)
+    a.box((0.58, 0.36, 0.11), (-0.25, -0.30, 0.62), 'M_Cloth_White', bevel=0.045)
+    for y, h in ((-0.05, 0.98), (-2.03, 0.80)):
+        a.box((0.90, 0.035, h - 0.42), (-0.25, y, (h + 0.42) / 2), WHITE, bevel=0.015)
+    for x in (-0.71, 0.21):
+        for z in (0.68, 0.78):
+            a.tube([(x, -0.45, z), (x, -1.25, z)], 0.011, STEEL, seg=6)
+        for y in (-0.45, -0.85, -1.25):
+            a.tube([(x, y, 0.42), (x, y, 0.78)], 0.010, STEEL, seg=6)
+    a.box((0.42, 0.40, 0.72), (0.50, -0.24, 0.38), WHITE, bevel=0.012)
+    for z in (0.24, 0.52):
+        a.box((0.14, 0.015, 0.02), (0.50, -0.45, z), STEEL)
+    a.cyl(0.03, 0.12, (0.42, -0.24, 0.80), GLASS, seg=10)
+    a.tube([(0.36, -0.62, 0.04), (0.36, -0.62, 1.85)], 0.012, STEEL, seg=6)
+    a.box((0.36, 0.03, 0.03), (0.36, -0.62, 0.03), BLACK)
+    a.box((0.03, 0.36, 0.03), (0.36, -0.62, 0.03), BLACK)
+    a.tube([(0.26, -0.62, 1.84), (0.46, -0.62, 1.84)], 0.008, STEEL, seg=6)
+    a.box((0.11, 0.035, 0.20), (0.45, -0.62, 1.70), 'M_Eye_White', bevel=0.015)
+    a.tube([(0.45, -0.62, 1.60), (0.34, -0.66, 1.05), (0.12, -0.72, 0.66)], 0.004, 'M_Eye_White', seg=5)
+    a.collide((0.95, 2.05, 0.65), (-0.25, -1.03, 0.325))
+    return a.collide((0.45, 0.70, 0.76), (0.5, -0.35, 0.38))
+
+
+def curtain():
+    a = make('Bed_Curtain', 2500)
+    a.tube([(0, 0, 2.15), (0, -1.9, 2.15)], 0.014, STEEL, seg=6)
+    a.tube([(0, -1.88, 2.15), (0, -1.88, 0.02)], 0.014, STEEL, seg=6)
+    rows = []
+    for z in (0.35, 2.12):
+        rows.append([(0.03 * math.sin(k * 1.35), -0.04 - 1.80 * k / 56, z) for k in range(57)])
+    a.grid(rows, 'M_Paint_Teal')
+    a.grid([[(x + 0.004, y, z) for x, y, z in reversed(r)] for r in rows], 'M_Paint_Teal')
+    return a.collide((0.08, 1.9, 2.1), (0, -0.95, 1.05))
+
+
+def desk():
+    a = make('Desk', 3000)
+    a.box((1.5, 0.75, 0.035), (0, 0, 0.735), WOOD, bevel=0.008)
+    for x in (-0.70, 0.70):
+        a.box((0.04, 0.68, 0.72), (x, 0, 0.36), WHITE)
+    a.box((1.36, 0.02, 0.40), (0, -0.30, 0.50), WHITE)
+    a.box((0.22, 0.16, 0.015), (-0.25, 0.05, 0.76), BLACK)
+    a.box((0.04, 0.04, 0.16), (-0.25, 0.02, 0.84), BLACK)
+    a.box((0.54, 0.03, 0.33), (-0.25, 0.0, 1.03), BLACK, bevel=0.008)
+    a.box((0.50, 0.006, 0.28), (-0.25, 0.018, 1.03), 'M_Light_Blue')
+    a.box((0.42, 0.14, 0.02), (-0.25, 0.25, 0.763), BLACK)
+    for k in range(4):
+        a.box((0.22, 0.30, 0.025), (0.42 + 0.01 * k, 0.02 - 0.008 * k, 0.766 + 0.026 * k), ('M_Cloth_White', 'M_Paint_Red', 'M_Cloth_White', 'M_Paint_Blue')[k])
+    a.cyl(0.035, 0.10, (0.12, -0.18, 0.80), BLACK, seg=10)
+    return a.collide((1.5, 0.75, 0.78), (0, 0, 0.39))
+
+
+def front_desk():
+    """The counter of a public office: a pane with a gap to speak through, papers and a screen, nothing to sell."""
+    a = make('Front_Desk', 2500)
+    a.box((1.86, 0.60, 0.95), (0, 0, 0.475), WHITE)
+    a.box((1.9, 0.70, 0.04), (0, 0, 0.97), WOOD, bevel=0.008)
+    a.box((1.86, 0.02, 0.10), (0, -0.305, 0.06), DARK)
+    a.box((1.86, 0.012, 0.05), (0, -0.306, 0.80), 'M_Paint_Blue')
+    a.box((0.40, 0.03, 0.26), (0.45, 0.12, 1.20), BLACK, bevel=0.008)
+    a.box((0.04, 0.04, 0.12), (0.45, 0.14, 1.04), BLACK)
+    a.box((0.20, 0.14, 0.012), (0.45, 0.14, 0.996), BLACK)
+    for k in range(5):
+        a.box((0.21, 0.297, 0.010), (-0.50 + 0.006 * k, 0.05 - 0.005 * k, 0.996 + 0.011 * k), 'M_Cloth_White')
+    a.box((0.20, 0.05, 0.14), (-0.05, -0.18, 1.06), STEEL)
+    a.box((0.17, 0.052, 0.11), (-0.05, -0.181, 1.06), 'M_Cloth_White')
+    a.tube([(-0.22, -0.20, 0.99), (-0.20, -0.20, 1.12)], 0.005, 'M_Paint_Blue', seg=6)
+    return a.collide((1.9, 0.70, 1.0), (0, 0, 0.5))
+
+
+def cell():
+    """The holding cell in the corner: bars on two sides, a bench at the wall."""
+    a = make('Cell', 9000)
+    def bars(x0, y0, x1, y1):
+        n = max(1, round(math.hypot(x1 - x0, y1 - y0) / 0.12))
+        for k in range(n + 1):
+            x, y = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+            a.tube([(x, y, 0.02), (x, y, 2.38)], 0.011, BLACK, seg=6)
+        for z in (0.04, 1.15, 2.38):
+            a.box((abs(x1 - x0) + 0.04, abs(y1 - y0) + 0.04, 0.05), ((x0 + x1) / 2, (y0 + y1) / 2, z), BLACK)
+    bars(-1.18, -2.08, 1.18, -2.08)
+    bars(1.18, -2.08, 1.18, -0.03)
+    bars(-1.18, -2.08, -1.18, -0.03)
+    a.box((0.06, 0.07, 2.36), (-0.45, -2.08, 1.19), BLACK)
+    a.box((0.06, 0.07, 2.36), (0.45, -2.08, 1.19), BLACK)
+    a.box((0.14, 0.09, 0.20), (0.36, -2.09, 1.10), STEEL, bevel=0.01)
+    a.box((2.1, 0.45, 0.05), (0, -0.25, 0.45), WOOD, bevel=0.01)
+    for x in (-0.95, 0.95):
+        a.box((0.05, 0.40, 0.43), (x, -0.25, 0.215), STEEL)
+    return a.collide((2.4, 2.1, 2.4), (0, -1.05, 1.2))
+
+
+def board():
+    a = make('Notice_Board', 1500)
+    a.box((1.4, 0.03, 0.9), (0, -0.015, 1.55), WOOD)
+    a.box((1.32, 0.012, 0.82), (0, -0.034, 1.55), 'M_Cloth_Beige')
+    for k in range(7):
+        x, z = -0.50 + 0.33 * (k % 4) + (0.12 if k > 3 else 0), 1.74 - 0.38 * (k // 4)
+        a.box((0.21, 0.004, 0.297), (x, -0.043, z), 'M_Cloth_White', rot=(0, (-3, 2, 0, 4, -2, 1, 3)[k], 0))
+        a.box((0.16, 0.003, 0.05), (x, -0.046, z + 0.09), ('M_Paint_Blue', 'M_Paint_Red', 'M_Paint_Teal')[k % 3])
+    return a.collide((1.4, 0.05, 0.9), (0, -0.025, 1.55))
+
+
 def lamp():
     a = Asset('SM_Shop_Ceiling_Light', 'Shops', 300, collision=False)
     a.box((1.20, 0.30, 0.05), (0, 0, -0.025), WHITE)
@@ -482,7 +610,8 @@ def main():
     kit = [front(), shutter(), gondola('Shelf_Food', (0, 0, 1, 4, 2)), gondola('Shelf_Home', (5, 5, 5, 0)), wall_shelf('Wall_Food', (0, 1, 4, 3)), wall_shelf('Wall_Drinks', (3,), boards=5),
            wall_shelf('Wall_Pharmacy', (6, 6, 5), height=2.3, boards=8, depth=0.28), wall_shelf('Wall_Books', (7,), mat=WOOD), wall_shelf('Wall_Home', (5, 5, 4)), fridge(), freezer(),
            checkout(), counter(), bar(), bottles(), display('Display_Bread', 'bread'), display('Display_Cakes', 'cakes'), display('Display_Deli', 'deli'),
-           display('Display_IceCream', 'ice'), table(), clothes(), fruit(), barber(), washer(), glasses(), boxes(), mannequin(), window_goods(), window_goods('Window_Pharmacy', (6, 6, 6)), lamp()]
+           display('Display_IceCream', 'ice'), table(), clothes(), fruit(), barber(), washer(), glasses(), boxes(), mannequin(), window_goods(), window_goods('Window_Pharmacy', (6, 6, 6)),
+           chairs(), bed(), curtain(), desk(), cell(), board(), front_desk(), lamp()]
     for a in kit:
         a.export()
 
@@ -494,7 +623,7 @@ def main():
         return
     k, samples = (0.7, 10) if 'draft' in words else (1.0, 24)
     nt.studio((0, 4, 0.7), (0, -10, 2), 40)
-    for r in range(4):
+    for r in range((len(kit) + 7) // 8):
         nt.camera((0, 5.5 * r, 1.0), (0, 5.5 * r - 14.5, 4.6), 26 if r else 26)
         nt.render(nt.ART / 'renders' / ('A4_Shop_Kit_%d.jpg' % r), (round(1800 * k), round(520 * k)), samples)
 

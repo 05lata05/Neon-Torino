@@ -5,6 +5,8 @@
 // From the data: which shops there are, their names, categories and places, the footprints the rooms are cut from.
 // Invented details: everything inside (size of the room within the footprint, furniture, floors, what is sold and its prices); which
 // wall a supermarket opens on when its building has no kit; a building with a supermarket and one storey is at least 4.6 m tall.
+// Public services (data/santa_rita_services.json, places and names from OpenStreetMap, 28 December 2026): the emergency room one wakes up
+// in and the police stations one is taken to. Their rooms are invented as a whole, and so is the wall their door is in.
 // Left closed on purpose: banks, post offices, doctors and the like, workshops, car dealers and undertakers.
 
 export const FRONT = 4.5; // metres, SM_Shop_Front
@@ -45,6 +47,13 @@ export const PIECES = {
   Window_Goods: [1.1, 0.45, false],
   Window_Pharmacy: [1.1, 0.45, false],
   Ceiling_Light: [0, 0, false],
+  Waiting_Chairs: [1.8, 0.6, true],
+  Hospital_Bed: [1.5, 2.1, true],
+  Bed_Curtain: [0.08, 1.9, true],
+  Desk: [1.5, 0.75, false],
+  Cell: [2.4, 2.1, true],
+  Notice_Board: [1.4, 0.08, true],
+  Front_Desk: [1.9, 0.7, false],
 };
 export const PIECE_NAMES = Object.keys(PIECES);
 
@@ -57,6 +66,8 @@ const wash = ['laundry', {}, 'Shop_Floor_Light', 'Shop_Wall_White', 'laundry'];
 const clothes = ['clothes', {}, 'Shop_Floor_Wood', 'Shop_Wall_White', 'clothes'];
 const market = ['market', {}, 'Shop_Floor_Light', 'Shop_Wall_White', 'groceries'];
 export const KINDS = {
+  hospital: ['ward', {}, 'Shop_Floor_Light', 'Shop_Wall_White', 'care'],
+  police: ['station', {}, 'Shop_Floor_Light', 'Shop_Wall_Cream', 'police'],
   supermarket: market,
   convenience: market,
   grocery: market,
@@ -115,10 +126,13 @@ const BOXES =
 for (const k of HOUSE) KINDS[k] = things('Wall_Home', 'things', 'Shop_Floor_Light');
 for (const k of BOXES) KINDS[k] = things('Wall_Boxes', 'things');
 
+const SERVICES = ['hospital', 'police'];
 const kindOf = category => category.split('=')[1];
 // widest room, deepest room wished (metres)
 const WISH = {
   market: [18, 22],
+  ward: [8, 13],
+  station: [7.5, 9.5],
   restaurant: [8, 13],
   bar: [6.5, 11],
   clothes: [6.5, 11],
@@ -130,11 +144,13 @@ const WISH = {
 
 // ---------------------------------------------------------------- the furniture of one room
 // Room: x along the wall from its left end seen from the street, y inwards from the face of the wall; `face`: where the front of a
-// piece looks: 0 the street, 1 right (+x), 2 the back, 3 left. Returns { items: [[piece, x, y, face]], keepers, till: [x, y] }
+// piece looks: 0 the street, 1 right (+x), 2 the back, 3 left. Returns { items: [[piece, x, y, face]], keepers, till: [x, y], wake: [x, y] }
+// (wake: where the player finds themself, in a service)
 export function furnish(layout, what, w, d, f0, f1, rnd) {
   const items = [],
     keepers = [];
-  let till = null;
+  let till = null,
+    wake;
   const door = (f0 + f1) / 2;
   const put = (piece, x, y, face) => items.push([piece, x, y, face]);
   const size = piece => PIECES[piece];
@@ -201,6 +217,31 @@ export function furnish(layout, what, w, d, f0, f1, rnd) {
     }
     if (f0 > 2) put('Fruit_Stand', f0 / 2, 1.35, 0);
     windows('Window_Goods');
+  } else if (layout === 'ward') {
+    // the reception on the left, chairs on the right, then the beds with a curtain between them
+    put('Front_Desk', 1.35, 2.9, 1);
+    keepers.push([0.55, 2.9, 1]);
+    till = [2.3, 2.9];
+    for (let y = 1.9; y < 4.4; y += 1.95) put('Waiting_Chairs', w - 0.02, y, 3);
+    put('Notice_Board', 0.02, 1.0, 1);
+    const from = 5.6,
+      n = Math.max(1, Math.floor((d - 1.2 - from) / 2.0) + 1);
+    for (let k = 0; k < n; k++)
+      for (const left of w >= 6.2 ? [true, false] : [true]) {
+        put('Hospital_Bed', left ? 0.02 : w - 0.02, from + 2.0 * k, left ? 1 : 3);
+        put('Bed_Curtain', left ? 0.02 : w - 0.02, from + 2.0 * k - 1.0, left ? 1 : 3);
+      }
+    keepers.push([w >= 6.2 ? w / 2 + 0.5 : w - 0.8, d - 0.7, 0]);
+    wake = [w >= 6.2 ? w / 2 : (w + 2.1) / 2, from + 0.6];
+  } else if (layout === 'station') {
+    const y = 3.8;
+    across(y, 'Front_Desk');
+    put('Waiting_Chairs', w - 0.02, 1.6, 3);
+    put('Notice_Board', 0.02, 1.8, 1);
+    put('Cell', 1.4, d - 0.02, 0);
+    put('Desk', w - 1.3, y + 2.6, 0);
+    keepers.push([w - 1.3, y + 3.4, 0]);
+    wake = [till[0], 2.0];
   } else if (layout === 'bar') {
     const n = d > 8.6 ? 2 : 1;
     for (let k = 0; k < n; k++) {
@@ -267,7 +308,7 @@ export function furnish(layout, what, w, d, f0, f1, rnd) {
     rows = Math.max(1, Math.round(d / 3.2));
   for (let i = 0; i < cols; i++) for (let k = 0; k < rows; k++) put('Ceiling_Light', (w * (i + 0.5)) / cols, (d * (k + 0.5)) / rows, 0);
   if (rnd) for (const it of items) if (it[0] === 'Table_Set') it[1] += (rnd() - 0.5) * 0.08;
-  return { items, keepers, till };
+  return { items, keepers, till, wake };
 }
 
 // the rectangle a piece takes on the floor: [x0, y0, x1, y1]
@@ -343,7 +384,7 @@ const segDist = (p, a, b) => {
 // layout: of buildFacadeLayout (its shop fronts with a room behind become `D`); buildings: the same list, map metres; roads: [{ pts }];
 // shops: rows of data/santa_rita_shop_signs.json. Returns { file, rooms, cuts }: cuts = holes in the walls, by building index:
 // [{ p, q, t0, t1 }], metres from p along the wall p-q
-export function buildShops(layout, buildings, roads, shops, origin, toLocal) {
+export function buildShops(layout, buildings, roads, shops, origin, toLocal, services = []) {
   const byIndex = new Map(buildings.map(b => [b.index, b]));
   const fromLocal = p => [p[0] + origin[0], p[1] + origin[1]];
   const wanted = []; // { b, wall ends, normal, the front on the wall, shop }
@@ -372,11 +413,12 @@ export function buildShops(layout, buildings, roads, shops, origin, toLocal) {
           });
       }
   }
-  // the supermarkets whose building has no kit front: the wall towards the nearest street
+  // the services, and the supermarkets whose building has no kit front: the wall towards the nearest street
   const reach = p =>
     Math.min(...roads.map(r => (r.pts.length > 1 ? r.pts.slice(1).reduce((m, q, i) => Math.min(m, segDist(p, r.pts[i], q)), 1e9) : 1e9)));
-  for (const [osmId, name, category, level, point] of shops) {
-    if (kindOf(category) !== 'supermarket' || taken.has(osmId) || (level !== 0 && level !== null)) continue;
+  for (const [osmId, name, category, level, point] of [...services, ...shops]) {
+    if ((kindOf(category) !== 'supermarket' && !SERVICES.includes(kindOf(category))) || taken.has(osmId) || (level !== 0 && level !== null))
+      continue;
     const near = buildings
       .map(b => ({
         b,
@@ -406,7 +448,18 @@ export function buildShops(layout, buildings, roads, shops, origin, toLocal) {
       if ([1, 2.5, 4].some(k => buildings.some(o => o !== near.b && inRing(at(k), o.outer)))) continue;
       const cost = reach(at(3)) + 0.5 * segDist(point, p, q);
       if (!best || cost < best.cost)
-        best = { cost, b: near.b, p, q, n, t0: t, t1: t + FRONT, shop: { osmId, name, category }, kind: KINDS.supermarket, own: true };
+        best = {
+          cost,
+          b: near.b,
+          p,
+          q,
+          n,
+          t0: t,
+          t1: t + FRONT,
+          shop: { osmId, name, category },
+          kind: KINDS[kindOf(category)],
+          own: true,
+        };
     }
     if (best) wanted.push(best);
   }
@@ -435,7 +488,7 @@ export function buildShops(layout, buildings, roads, shops, origin, toLocal) {
     ![o.b.outer, ...o.b.holes].some(ring => ring.some(pt => inside(r, pt, -0.02))) &&
     !rooms.some(k => k.o !== o && k.o.b === o.b && (!edge(r, pt => !inside(k.r, pt, 0.1)) || !edge(k.r, pt => !inside(r, pt, 0.1))));
   const closed = { small: 0, kind: 0 };
-  const rank = o => (o.kind[0] === 'market' ? 0 : 1);
+  const rank = o => (o.kind[0] === 'ward' || o.kind[0] === 'station' ? 0 : o.kind[0] === 'market' ? 1 : 2);
   for (const o of [...wanted].sort((a, c) => rank(a) - rank(c))) {
     const deep = WISH[o.kind[0]][1];
     for (let d = deep; d >= 5.5; d -= 0.5) {
@@ -507,6 +560,7 @@ export function buildShops(layout, buildings, roads, shops, origin, toLocal) {
       items: room.items.map(([p, x, y, f]) => [PIECE_NAMES.indexOf(p), r2(x), r2(y), f]),
       keepers: room.keepers.map(k => k.map(r2)),
       till: room.till.map(r2),
+      ...(room.wake && { wake: room.wake.map(r2) }),
     });
     shells.push({ corner, right, n: o.n, w, d: r.d, f0, f1, floor, wall });
   }

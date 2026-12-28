@@ -37,6 +37,7 @@ struct FBusiness
 	int32 Price = 0;
 	bool bMine = false;
 	float Till = 0.f;
+	float Shut = 0.f; // seconds without takings (Player/Racket)
 };
 
 UCLASS()
@@ -50,7 +51,14 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	// B: buys the one the player stands on, if there is enough money
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Businesses")
 	void Buy();
+
+	// the till is emptied and nothing comes in for a while; how much was in it
+	int32 Rob(int32 Index, float Seconds);
+	// for the tests
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Businesses")
+	FVector2D GetPlace(int32 Index) const { return All.IsValidIndex(Index) ? All[Index].P : FVector2D::ZeroVector; }
 
 	// for the HUD
 	const TArray<FBusiness>& GetAll() const { return All; }

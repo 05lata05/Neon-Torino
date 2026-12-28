@@ -119,6 +119,7 @@ public:
 	// a blow or a shot: Dent in m/s as for a crash, Damage out of 100. False: it is not one of the cars
 	bool Strike(UPrimitiveComponent* Which, const FVector& At, const FVector& Push, float Dent, float Damage);
 
+	FString GetTakenTo() const { return TakenTo; } // the station of the last arrest
 	void Forget() { Wanted = 0; } // the police give up
 	// what the last arrest cost, shown by the HUD for a few seconds; 0: nothing to show
 	int32 GetFine() const { return FineTime > 0.f ? Fine : 0; }
@@ -214,6 +215,7 @@ private:
 	// police: the edge that leads to the player by the shortest way
 	int32 ChooseChase(int32 Edge) const;
 	void UpdatePolice(float Dt, const APawn* Pawn);
+	FString TakenTo;
 	int32 PoliceWanted() const; // cars for the present level
 	bool RedLight(const FNode& Node, const FVector2D& Dir) const;
 	// start and end of the lane of an edge, junctions cut off

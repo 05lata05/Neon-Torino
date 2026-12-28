@@ -1,5 +1,7 @@
 #include "CityTraffic.h"
 
+#include "NeonTorinoPlayerController.h"
+#include "City/ShopInteriors.h"
 #include "CarModels.h"
 #include "Player/CarDents.h"
 #include "Player/CarSpecs.h"
@@ -534,6 +536,17 @@ void ACityTraffic::UpdatePolice(float Dt, const APawn* Pawn)
 		for (TActorIterator<ADeliverySystem> It(GetWorld()); It; ++It)
 		{
 			It->Arrested(Fine);
+		}
+		// to the nearest station, and out again
+		TakenTo.Reset();
+		FVector Room, Facing;
+		if (const TActorIterator<AShopInteriors> Shops(GetWorld()); Shops)
+		{
+			TakenTo = Shops->FindService(TEXT("police"), Pawn->GetActorLocation(), Room, Facing);
+		}
+		if (ANeonTorinoPlayerController* Mind = Cast<ANeonTorinoPlayerController>(Pawn->GetController()); Mind && !TakenTo.IsEmpty())
+		{
+			Mind->TakenAway(Room, Facing);
 		}
 	}
 }

@@ -87,6 +87,10 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category = "Neon Torino|On foot")
 	float Armour = 0.f;   // 0-100, the vest (Player/Weaponry)
 	float AwakeFor = 0.f; // seconds left to say where the player woke up
+	FString AwakeAt;      // where; empty: in front of the Santuario
+	// after an arrest: out of the car and into the station
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|On foot")
+	void TakenAway(const FVector& To, const FVector& Way);
 
 private:
 	FGameMenu Menu;

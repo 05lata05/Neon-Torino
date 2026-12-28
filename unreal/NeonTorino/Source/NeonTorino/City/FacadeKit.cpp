@@ -395,8 +395,9 @@ void AFacadeKit::PlaceSign(const FString& Name, const FString& Category, const F
 	}
 	Queue(Board, WallBox(At, Face, 8.f, Width - 30.f, 50.f));
 
-	// the name fits the board: about 20 cm per letter at this size
-	const int32 MaxChars = FMath::Max(8, int32((Width - 60.f) / 20.f));
+	// the name fits the board: about two thirds of its size per letter; long names in smaller letters, then cut
+	const float Size = FMath::Clamp((Width - 60.f) / (0.667f * FMath::Max(1, Name.Len())), 17.f, 30.f);
+	const int32 MaxChars = FMath::Max(8, int32((Width - 60.f) / (0.667f * Size) + 0.01f));
 	const FString Text = Name.Len() > MaxChars ? Name.Left(MaxChars - 3) + TEXT("...") : Name;
 	UTextRenderComponent* Label = NewObject<UTextRenderComponent>(this);
 	Label->SetupAttachment(Root);
@@ -405,7 +406,7 @@ void AFacadeKit::PlaceSign(const FString& Name, const FString& Category, const F
 	Label->SetText(FText::FromString(Text));
 	Label->SetHorizontalAlignment(EHTA_Center);
 	Label->SetVerticalAlignment(EVRTA_TextCenter);
-	Label->SetWorldSize(30.f);
+	Label->SetWorldSize(Size);
 	Label->SetTextRenderColor(FColor::White);
 	if (UMaterialInterface* Shining = ACityWeather::Letters())
 	{

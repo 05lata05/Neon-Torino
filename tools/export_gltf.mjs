@@ -659,6 +659,7 @@ const openFrontOf = (p, q) => {
 };
 const found = new Set();
 const walls = []; // what draws the walls of each building
+const SERVICES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_services.json'), 'utf8'));
 const MARKETS = SHOPS.filter(s => s[2] === 'shop=supermarket').map(s => s[4]);
 const kitBuildings = []; // every building, for the facade kit layout
 for (const [i, b] of DATA.B.entries()) {
@@ -719,7 +720,7 @@ for (const [i, b] of DATA.B.entries()) {
 
 // the walls are drawn when it is known where the shops one can enter are
 const facades = buildFacadeLayout(kitBuildings, roadReach, SHOPS, O, W, (p, q) => !!openFrontOf(p, q));
-const shopRooms = buildShops(facades.layout, kitBuildings, roads, SHOPS, O, W);
+const shopRooms = buildShops(facades.layout, kitBuildings, roads, SHOPS, O, W, SERVICES);
 // the holes [from, to] in the wall p-q, metres from p
 function cutsOn(cuts, p, q) {
   const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.02;

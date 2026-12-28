@@ -122,6 +122,19 @@ void APropertySystem::Save() const
 	}
 }
 
+int32 APropertySystem::Rob(int32 Index, float Seconds)
+{
+	if (!All.IsValidIndex(Index))
+	{
+		return 0;
+	}
+	const int32 Gone = FMath::FloorToInt(All[Index].Till);
+	All[Index].Till = 0.f;
+	All[Index].Shut = Seconds;
+	Save();
+	return Gone;
+}
+
 void APropertySystem::Buy()
 {
 	if (!All.IsValidIndex(Here) || All[Here].bMine || !Purse)
@@ -158,7 +171,8 @@ void APropertySystem::Tick(float DeltaSeconds)
 	for (int32 i = 0; i < All.Num(); ++i)
 	{
 		FBusiness& One = All[i];
-		if (One.bMine)
+		One.Shut = FMath::Max(0.f, One.Shut - DeltaSeconds);
+		if (One.bMine && One.Shut <= 0.f)
 		{
 			One.Till = FMath::Min(One.Till + PerMinute(One) * DeltaSeconds / 60.f, PerMinute(One) * TillHolds);
 		}

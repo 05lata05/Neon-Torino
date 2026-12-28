@@ -123,15 +123,17 @@ settings in the Details panel):
 | `City/StreetPhysics` | parked cars, bins, benches, railings and lamps that move when the player hits them, marks of the tyres | `MaxBodies` |
 | `Player/CarHandling` | how the player's car drives | numbers in `NeonTorino/Config/DefaultGame.ini` |
 | `City/CityPeople` | people on the sidewalks, each with an errand that suits day, hour and weather; talking to them (`City/PeopleTalk`) | `NumPeople` |
+| `City/Neighbours` | the sixteen people one meets again: names, trades, blocks, hours, what they say and give | the table at the top of the .cpp |
 | `City/CityCalendar` | the year: weather, holidays, school, matches, market, snow, leaves, how many people go out and why; pure functions of the date | |
 | `City/CityEvents` | market, football and runners in the park, supporters, Christmas lights | |
 | `City/Fireworks` | fireworks at New Year and on the evening of 24 June | |
-| `City/ShopInteriors` | furniture, shopkeepers, customers, a basket to fill at the shelves and pay at the till, opening hours and shutters of the shops one can enter | `DrawDistance` |
+| `City/ShopInteriors` | furniture, shopkeepers, customers who queue at the till, a basket to fill at the shelves, opening hours and shutters of the shops one can enter; the emergency room and the police stations | `DrawDistance` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against three cars; money | rewards, speeds for times and medals |
 | `Player/CarSpecs` | how each model of car drives (weight, engine, top speed, driven wheels, grip, brakes, steering) and how often it is seen | `[/Script/NeonTorino.CarSpecs]` in `NeonTorino/Config/DefaultGame.ini` |
 | `Player/CarGarage` | the player's garage: a green ring, `B` puts the car away, `1`–`6` on foot takes one out | place (top of the .cpp), radius |
 | `Player/RaceRivals` | the three other cars of a street race | grip in the bends, brakes (top of the .cpp); their speeds are in `DeliverySystem` |
 | `Player/PropertySystem` | eight invented businesses to buy with B (blue discs, gold once bought) that earn while you play | how fast they pay back, how much the till holds |
+| `Player/Racket` | a gang that now and then wants money from one of the businesses of the player: pay with B, fight, or lose the till | `Every`, `Patience` |
 | `Player/CarDents` | dents, folded bonnets, cracked panes and lamps after a crash, on the player's car and the traffic; the bodies of the cars are imported with their triangles readable by the game (`import_art.py`) | `Fine`, `Deep` (top of the .cpp) |
 | `Player/CityActivities` | things to do on foot with F inside the places: kebab, candle, penalties, free throws, swimming, diving, reading, sauna; records | places, prices and rules (top of the .cpp), `Radius` |
 
