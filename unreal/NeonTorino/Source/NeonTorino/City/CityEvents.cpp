@@ -120,6 +120,9 @@ void ACityEvents::BeginPlay()
 	};
 	Stalls.Add(Make(Life(TEXT("Stall_Fruit")), true));
 	Stalls.Add(Make(Life(TEXT("Stall_Clothes")), true));
+	Stalls.Add(Make(Life(TEXT("Stall_Flowers")), true));
+	Stalls.Add(Make(Life(TEXT("Stall_Cheese")), true));
+	Stalls.Add(Make(Life(TEXT("Stall_House")), true));
 	Lights = Make(Life(TEXT("Lights")), false);
 	auto Loose = [this](UStaticMesh* Mesh)
 	{
@@ -383,7 +386,9 @@ void ACityEvents::Tick(float DeltaSeconds)
 				const FVector At = StallAt(i / StallsInARow, i % StallsInARow, Front);
 				if (CityCalendar::Chance(Day.Index, i, 30) < (Day.Weekday == 5 ? 0.97f : 0.8f)) // not everyone comes every day
 				{
-					Stalls[CityCalendar::Chance(7, i, 31) < 0.6f ? 0 : 1]->AddInstance(FTransform(Front.Rotation(), At), true);
+					// always the same trade in the same place: mostly fruit and clothes
+					const float Trade = CityCalendar::Chance(7, i, 31);
+					Stalls[Trade < 0.4f ? 0 : Trade < 0.64f ? 1 : Trade < 0.76f ? 2 : Trade < 0.88f ? 3 : 4]->AddInstance(FTransform(Front.Rotation(), At), true);
 				}
 			}
 		}
