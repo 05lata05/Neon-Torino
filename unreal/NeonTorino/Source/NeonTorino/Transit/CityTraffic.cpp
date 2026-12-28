@@ -525,7 +525,9 @@ void ACityTraffic::UpdatePolice(float Dt, const APawn* Pawn)
 		Wanted = 0;
 		return;
 	}
-	Caught = Closest < 750.0 && Pawn->GetVelocity().Size() < 150.0 ? Caught + Dt : 0.f;
+	NearestPolice = float(Closest);
+	// from behind the queue that forms at a stopped car they come on foot: it takes longer
+	Caught = Closest < 1900.0 && Pawn->GetVelocity().Size() < 150.0 ? Caught + (Closest < 750.0 ? Dt : Dt * 0.35f) : 0.f;
 	if (Caught > BustSeconds)
 	{
 		Fine = FineBase + FinePerLevel * Wanted;
