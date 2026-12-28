@@ -9,7 +9,7 @@
 // Models and materials are the ones imported by unreal/scripts/import_art.py under /Game/Art; a model that is not
 // there is skipped (no placeholders: the streets are simply emptier).
 // Santa Rita is flat: everything stands at the heights of tools/export_gltf.mjs (roads 8 cm, sidewalks 5 cm).
-// Invented details here: the distances beyond which things are not drawn.
+// Invented details here: the distances beyond which things are not drawn, how many lamps of rooms shine at once.
 // The models are static, like the city: cars and people hit them, the trams' look-ahead ignores them.
 #pragma once
 
@@ -20,6 +20,7 @@
 
 class UHierarchicalInstancedStaticMeshComponent;
 class UMaterialInterface;
+class UPointLightComponent;
 class UStaticMesh;
 
 UCLASS()
@@ -60,6 +61,12 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
 	float LampCullDistance = 9000.f;
 
+	// lamps of single rooms: only the nearest ones shine, from a fixed number of lights
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
+	float RoomLampDistance = 3500.f;
+
+	virtual void Tick(float DeltaSeconds) override;
+
 	// the player steals the nearest parked car within Reach (cm): it disappears, the caller puts a vehicle in its place
 	bool TakeCar(const FVector& At, float Reach, FTransform& OutPlace, FString& OutModel, UMaterialInterface*& OutPaint);
 
@@ -69,6 +76,19 @@ protected:
 private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USceneComponent> Root;
+
+	struct FRoomLamp
+	{
+		FVector At;
+		float Candelas = 0.f, Reach = 0.f;
+	};
+	TArray<FRoomLamp> RoomLamps;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UPointLightComponent>> RoomLights;
+	TArray<int32> RoomLit; // the lamp each of them stands for, or INDEX_NONE
+
+	UPointLightComponent* MakeLamp();
 
 	FSantaRitaData Data;
 	TMap<UHierarchicalInstancedStaticMeshComponent*, FString> CarComponents; // parked cars: component -> model name

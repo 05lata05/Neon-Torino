@@ -443,7 +443,11 @@ def collodi_plan():
     return levels, [(k, v0, v1, 59.1 - u1, 59.1 - u0, *rest) for k, u0, u1, v0, v1, *rest in roofs], [(v, 59.1 - u) for u, v in entries]
 
 
-def lamps(h, most=26):
+MOST_LIT = 26  # lamps of a school that shine from afar
+
+
+def lamps(h, most=MOST_LIT):
+    """For the pictures."""
     rows = sorted(h.lamps, key=lambda r: r[5])[:most]
     return [r[:5] for r in rows]
 
@@ -476,7 +480,7 @@ def main():
             if name.startswith('Agnelli'):  # two models; the third outline of the map is a part of the first building
                 points = [mid_inside(b[1][:-1]) for b in place['buildings'] if b[0] == ('191127321' if name == 'Agnelli_Liceo' else '191127318')]
             at, front = [round(v, 2) for v in f.o], [round(v, 4) for v in f.front]
-            props = dict(instances=trees, lights=[[*f.world(x, y), round(z, 2), cd, reach] for x, y, z, cd, reach in lit], keepClear=[[*f.world(*g), 4.5] for g in gates])
+            props = dict(instances=trees, lights=kit.lit(f, h.lamps, MOST_LIT), keepClear=[[*f.world(*g), 4.5] for g in gates])
             if name not in ('Collodi', 'Agnelli_Liceo'):
                 props.update(instead=kit.shrink(place['outline'][0]), ownTrees=True)
             rows[a.name] = (dict(at=at, front=front, hides='School_' + name.replace('_', ''), replaces=points), props)

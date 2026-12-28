@@ -8,7 +8,7 @@
 data/santa_rita_street_scene.json is the extract of the map: roads with their parking tags, crossings, signals,
 fountains, bollards, containers, in metres [east, south] from the export's origin. The scatter file says which model of
 art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale(, height))], ...]}, degrees = direction of the model's
-front, from east towards south; height = metres above (below) the street. `lights` are lamps that really light the covered
+front, from east towards south; height = metres above (below) the street. `lights` (a sixth number, 1: only when the player is near) are lamps that really light the covered
 places: [east, south, height, candelas, reach in metres]. Unreal draws it with City/StreetScene. `walks` are the sides of the streets where people walk: [node, node,
 distance from the axis (metres) on the right, on the left (0: no room)], nodes of santa_rita_data.json's road graph.
 

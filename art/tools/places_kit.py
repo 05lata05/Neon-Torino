@@ -156,6 +156,13 @@ def write(rows):
     path.write_text(json.dumps(old, indent=2) + '\n', encoding='utf-8')
 
 
+def lit(f, lamps, most):
+    """The lamps of a building as rows of `lights`: the `most` important ones always shine, the others (sixth number: 1)
+    only when the player is near, from the fixed number of lights of City/StreetScene."""
+    rows = sorted(lamps, key=lambda q: q[5] if len(q) > 5 else 0)
+    return [[*f.world(q[0], q[1]), round(q[2], 2), q[3], q[4]] + ([1] if i >= most else []) for i, q in enumerate(rows)]
+
+
 def light_scene(lamps, below=-0.02):
     nt.studio((0, 0, 0), (0, -40, 5), 30, sun=(48, 0, 35), ground=False)
     bpy.ops.mesh.primitive_plane_add(size=500, location=(0, 0, below))
@@ -167,4 +174,4 @@ def light_scene(lamps, below=-0.02):
         bpy.context.scene.collection.objects.link(o)
 
 
-__all__ = ['DATA', 'Frame', 'edge_dist', 'fences', 'inside', 'light_scene', 'ribbon', 'runs', 'seg_dist', 'shrink', 'trees', 'way_out', 'write']
+__all__ = ['DATA', 'Frame', 'edge_dist', 'fences', 'inside', 'light_scene', 'lit', 'ribbon', 'runs', 'seg_dist', 'shrink', 'trees', 'way_out', 'write']
