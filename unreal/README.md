@@ -133,6 +133,7 @@ settings in the Details panel):
 | `Player/CarGarage` | the player's garage: a green ring, `B` puts the car away, `1`–`6` on foot takes one out | place (top of the .cpp), radius |
 | `Player/RaceRivals` | the three other cars of a street race | grip in the bends, brakes (top of the .cpp); their speeds are in `DeliverySystem` |
 | `Player/PropertySystem` | eight invented businesses to buy with B (blue discs, gold once bought) that earn while you play | how fast they pay back, how much the till holds |
+| `Transit/PoliceHelicopter` | from four stars a helicopter follows the player with its searchlight and keeps the police on the track; a roof hides from it; blue lights of the police cars on the street | `FromLevel`, `Height`, `Fuel`, `Refuel` |
 | `Player/Racket` | a gang that now and then wants money from one of the businesses of the player: pay with B, fight, or lose the till | `Every`, `Patience` |
 | `Player/CarDents` | dents, folded bonnets, cracked panes and lamps after a crash, on the player's car and the traffic; the bodies of the cars are imported with their triangles readable by the game (`import_art.py`) | `Fine`, `Deep` (top of the .cpp) |
 | `Player/CityActivities` | things to do on foot with F inside the places: kebab, candle, penalties, free throws, swimming, diving, reading, sauna; records | places, prices and rules (top of the .cpp), `Radius` |

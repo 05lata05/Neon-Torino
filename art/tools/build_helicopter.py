@@ -31,12 +31,12 @@ def body():
     nose = [(-2.72, 0.04, 0.04, 0.04, 1.05), (-2.62, 0.30, 0.22, 0.20, 1.07), (-2.30, 0.56, 0.52, 0.42, 1.12), (-1.80, 0.72, 0.86, 0.58, 1.20), (-1.20, 0.79, 1.06, 0.66, 1.26)]
     cabin = [(-1.20, 0.79, 1.06, 0.66, 1.26), (-0.30, 0.82, 1.14, 0.70, 1.30), (0.60, 0.80, 1.12, 0.68, 1.32), (1.30, 0.62, 0.92, 0.46, 1.44), (1.95, 0.34, 0.48, 0.22, 1.72), (2.40, 0.20, 0.24, 0.17, 1.86)]
     boom = [(2.40, 0.20, 0.24, 0.17, 1.86), (4.40, 0.14, 0.15, 0.13, 1.98), (6.55, 0.09, 0.10, 0.09, 2.10), (6.85, 0.02, 0.03, 0.03, 2.12)]
-    a.grid([ring(*s) for s in nose], GLASS, close_u=True)
-    a.grid([ring(*s) for s in cabin], PAINT, close_u=True)
-    a.grid([ring(*s) for s in boom], WHITE, close_u=True)
+    a.grid([ring(*s) for s in nose], GLASS, close_u=True, flip=True)
+    a.grid([ring(*s) for s in cabin], PAINT, close_u=True, flip=True)
+    a.grid([ring(*s) for s in boom], WHITE, close_u=True, flip=True)
     # the floor of the nose, the white band, doors with their panes
-    a.grid([ring(y, rx * 1.012, 0.0, dn * 1.02, z) for y, rx, up, dn, z in nose[1:] + cabin[1:4]], PAINT, close_u=True)
-    a.grid([ring(y, rx * 1.012, 0.10, 0.10, z - 0.22) for y, rx, up, dn, z in cabin[:4]], WHITE, close_u=True)
+    a.grid([ring(y, rx * 1.012, 0.0, dn * 1.02, z) for y, rx, up, dn, z in nose[1:] + cabin[1:4]], PAINT, close_u=True, flip=True)
+    a.grid([ring(y, rx * 1.012, 0.10, 0.10, z - 0.22) for y, rx, up, dn, z in cabin[:4]], WHITE, close_u=True, flip=True)
     for s in (-1, 1):
         a.box((0.03, 0.72, 0.56), (s * 0.775, -0.62, 1.86), GLASS, bevel=0.06, rot=(0, s * -14, 0))
         a.box((0.03, 0.78, 0.50), (s * 0.765, 0.30, 1.88), GLASS, bevel=0.06, rot=(0, s * -14, 0))
