@@ -64,6 +64,8 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 | Giardino Tina Anselmi | paths, playground, basketball court | five free throws |
 | Romo | the kebab shop | eat a kebab: health back, then run faster |
 | School of Management and Economics | halls, stairs, lecture rooms, library | |
+| 23 schools | every classroom, corridors, stairs, gyms, canteens | |
+| 18 gardens and 11 sports grounds | paths, playgrounds, skatepark, pitches, the sports hall of the CRAL Reale Mutua | |
 | Piazza d'Armi | the whole park, its pond and pools, the military sports ground (closed in reality), riding hall, hide for watching birds | |
 | Circolo della Stampa Sporting | club house, courts, stadium, pool | |
 | Centrale del Latte | the hall under the ten parabolic arches | |

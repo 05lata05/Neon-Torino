@@ -94,3 +94,8 @@ The study, with sources, what is known and what is missing: [Filadelfia/STUDY.md
 
 The studies, with sources, what is known and what is missing: [Lingotto/STUDY.md](Lingotto/STUDY.md), [Passerella_Olimpica/STUDY.md](Passerella_Olimpica/STUDY.md),
 [Mercati_Generali/STUDY.md](Mercati_Generali/STUDY.md).
+
+## Schools, gardens and sports grounds of Santa Rita
+
+The study, with sources, what is known and what is missing: [Santa_Rita_Places/STUDY.md](Santa_Rita_Places/STUDY.md); the data read from the
+map and from the aerial photo: `Santa_Rita_Places/places.json`. Plans and photographs were only looked at.

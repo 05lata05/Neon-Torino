@@ -70,9 +70,9 @@ def contour(h, b=None, n=8):
     return [(s0, b), (s1, b), *top]
 
 
-def wall(a, p, q, z0, z1, holes=(), out=BRICK, inner=None, t=0.45, solid=True, skirt=None, low=None):
+def wall(a, p, q, z0, z1, holes=(), out=BRICK, inner=None, t=0.45, solid=True, skirt=None, low=None, caps=True):
     """Wall from p to q; its outer face is on the line, on the right hand; t thick inwards. skirt: material of a 30 cm
-    skirting on the inner side (and outer, if both faces are plaster)."""
+    skirting on the inner side (and outer, if both faces are plaster). caps: close the two ends."""
     d = math.dist(p, q)
     u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d)
     n = (u[1], -u[0])
@@ -105,7 +105,7 @@ def wall(a, p, q, z0, z1, holes=(), out=BRICK, inner=None, t=0.45, solid=True, s
         patch(a, outline, inside, lambda s, z: at(s, z), (*n, 0), out)
         if inner:
             patch(a, outline, inside, lambda s, z: at(s, z, -t), (-n[0], -n[1], 0), inner)
-    if inner and t > 0.05:
+    if inner and t > 0.05 and caps:
         for s, k in ((0.0, -1), (d, 1)):
             face(a, [at(s, z0), at(s, z1), at(s, z1, -t), at(s, z0, -t)], (u[0] * k, u[1] * k, 0), inner)
     for h in holes:
