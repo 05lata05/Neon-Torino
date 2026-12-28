@@ -223,6 +223,40 @@ def stall(name, cloth, goods):
                 for i in range(4):
                     for j in range(3):
                         a.cyl(0.042, 0.06, (x - 0.14 + 0.093 * i, y - 0.09 + 0.09 * j, z + 0.065), m, seg=7, r2=0.022)
+    elif goods == 'flowers':
+        for r in range(3):
+            for k in range(9):
+                x, y, z = -1.28 + 0.32 * k, -0.92 + 0.34 * r, 0.80 + 0.045 * r
+                a.cyl(0.085, 0.20, (x, y, z + 0.10), rnd.choice((STEEL, 'M_Paint_Green', 'M_Cloth_White')), seg=8, r2=0.10)
+                m = ('M_Paint_Red', 'M_GTT_Yellow', 'M_Cloth_White', 'M_Paint_Maroon', 'M_Hard_Court_Orange')[(k * 2 + r) % 5]
+                for i in range(6):
+                    t = math.pi * i / 3 + k
+                    a.tube([(x, y, z + 0.18), (x + 0.07 * math.cos(t), y + 0.07 * math.sin(t), z + 0.38)], 0.005, 'M_Paint_Green', seg=3)
+                    ball(a, (x + 0.075 * math.cos(t), y + 0.075 * math.sin(t), z + 0.40), 0.035, m, seg=6, rings=4)
+    elif goods == 'cheese':
+        a.box((3.0, 0.02, 0.42), (0, -1.08, 1.12), 'M_Polycarbonate')
+        for r in range(2):
+            for k in range(6):
+                x, y, z = -1.22 + 0.48 * k, -0.80 + 0.42 * r, 0.83 + 0.05 * r
+                m = ('M_GTT_Yellow', 'M_Cloth_Beige', 'M_Plaster_Yellow', 'M_Cloth_White')[(k + r) % 4]
+                for i in range(1 + (k + r) % 3):
+                    a.cyl(0.16, 0.09, (x, y, z + 0.05 + 0.095 * i), m, seg=14)
+        for k in range(9):
+            a.cyl(0.035, 0.34, (-1.2 + 0.3 * k, 0.70, 2.18), 'M_Paint_Maroon', seg=8)
+        a.tube([(-1.45, 0.70, 2.38), (1.45, 0.70, 2.38)], 0.012, STEEL, seg=5)
+    elif goods == 'house':
+        for r in range(3):
+            for k in range(8):
+                x, y, z = -1.24 + 0.355 * k, -0.90 + 0.34 * r, 0.81 + 0.045 * r
+                m = rnd.choice(('M_Paint_Blue', 'M_Paint_Red', 'M_Paint_Green', 'M_GTT_Yellow', STEEL, 'M_Cloth_White'))
+                if (k + r) % 2:
+                    a.cyl(0.11, 0.17, (x, y, z + 0.085), m, seg=12, r2=0.14)
+                else:
+                    a.box((0.27, 0.20, 0.13), (x, y, z + 0.07), m, bevel=0.015)
+        for k in range(7):
+            x = -1.2 + 0.4 * k
+            a.tube([(x, 0.72, 0.9), (x, 0.80, 2.2)], 0.012, 'M_Wood_Bench', seg=5)
+            a.box((0.28, 0.06, 0.12), (x, 0.80, 2.24), rnd.choice(('M_Paint_Blue', 'M_Paint_Red', 'M_Paint_Green')))
     else:
         cloths = ['M_Cloth_' + c for c in ('Navy', 'Grey', 'Beige', 'Wine', 'Green', 'White', 'Red', 'Sky')]
         for r in range(3):
@@ -255,10 +289,20 @@ def main():
     words = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     nt.reset()
     kit = [briefcase(), backpack(), shopping(), umbrella(), phone(), dog(), dog_leg(), pram(), bicycle(), wheel(), football(), stall('Stall_Fruit', 'M_Paint_Green', 'fruit'),
-           stall('Stall_Clothes', 'M_Paint_Red', 'clothes'), lights()]
+           stall('Stall_Clothes', 'M_Paint_Red', 'clothes'), lights(),
+           stall('Stall_Flowers', 'M_Cloth_Wine', 'flowers'), stall('Stall_Cheese', 'M_GTT_Yellow', 'cheese'), stall('Stall_House', 'M_Paint_Blue', 'house')]
+    if 'stalls' in words:  # only the three stalls added later: export and picture
+        for a, x in zip(kit[-3:], (-4.2, 0, 4.2)):
+            a.export()
+            a.place((x, 0, 0))
+        nt.write_qa('A6_Street_Life_Stalls', kit[-3:])
+        nt.studio((0, 0, 1), (0, -10, 2), 30)
+        nt.camera((0, -0.4, 1.25), (1.5, -9.5, 2.1), 28)
+        nt.render(nt.ART / 'renders' / 'A6_Street_Life_Stalls.jpg', (1500, 640), 20)
+        return
     for a in kit:
         a.export()
-    spots = [(-1.2, 0, 0.6), (-0.7, 0, 0.7), (-0.2, 0, 0.6), (0.6, 0, 0.6), (1.2, 0, 0.6), (2.0, 0, 0), None, (3.0, 0, 0), (4.4, 0, 0), None, (5.6, 0, 0.11), (-2.5, 7, 0), (2.5, 7, 0), (0, 10, 5)]
+    spots = [(-1.2, 0, 0.6), (-0.7, 0, 0.7), (-0.2, 0, 0.6), (0.6, 0, 0.6), (1.2, 0, 0.6), (2.0, 0, 0), None, (3.0, 0, 0), (4.4, 0, 0), None, (5.6, 0, 0.11), (-2.5, 7, 0), (2.5, 7, 0), (0, 10, 5), (-7.0, 13, 0), (0, 13, 0), (7.0, 13, 0)]
     for a, at in zip(kit, spots):
         a.place(at or (0, 0, -9))
     nt.save('Street_Life')

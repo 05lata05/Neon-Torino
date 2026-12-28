@@ -162,7 +162,7 @@ What is held has its pivot in the hand; dog, pram, bicycle and stall stand on th
 | `SM_Life_Pram`                                                                                   | 0.5 × 0.9    | 6k     | model  |
 | `SM_Life_Bicycle` with two `SM_Life_Wheel`                                                       | 0.6 × 1.8    | 5k     | model  |
 | `SM_Life_Football`                                                                               | 0.22         | 1.2k   | model  |
-| `SM_Life_Stall_Fruit`, `SM_Life_Stall_Clothes`                                                   | 3.6 × 2.9    | 9k     | model  |
+| `SM_Life_Stall_Fruit`, `SM_Life_Stall_Clothes`, `SM_Life_Stall_Flowers`, `SM_Life_Stall_Cheese`, `SM_Life_Stall_House`                                                   | 3.6 × 2.9    | 9k     | model  |
 | `SM_Life_Lights` (Christmas lights across a street, scaled to its width)                         | 14 × 1.5     | 6k     | model  |
 | `SM_Life_Mountains` (`build_mountains.py`: the horizon, summits at their real bearing)           | ring of 9 km | 40k    | model  |
 
@@ -231,6 +231,11 @@ east, +Y = north). Where each one goes and which generated volume it replaces: `
 | `SM_Garden_Atleti_Azzurri`, `SM_Garden_Baratti`, `SM_Garden_Compans`, `SM_Garden_Demarchi`, `SM_Garden_Ferrarotti`, `SM_Garden_Luria`, `SM_Garden_Montu`, `SM_Garden_Morvillo`, `SM_Garden_Novo`, `SM_Garden_Osoppo`, `SM_Garden_Pajetta`, `SM_Garden_Rovereto`, `SM_Garden_Via_Dina`, `SM_Garden_Via_Dina_West`, `SM_Garden_Via_Gaidano` (15 gardens: paths, playgrounds, skatepark, sculptures)                                                                                        | same                                                                                                                   | 90k    | M      | model  |
 | `SM_Sport_Agnelli`, `SM_Sport_Caprera`, `SM_Sport_Caprera_Tennis`, `SM_Sport_Madonna_Rose_Pitch`, `SM_Sport_Osoppo_Bowls`, `SM_Sport_Osoppo_Futsal`, `SM_Sport_Osoppo_Pitch`, `SM_Sport_Osoppo_Skating`, `SM_Sport_Reale_Mutua`, `SM_Sport_Santa_Rita_Pitches`, `SM_Sport_Skating_Natale_Re` (11 sports grounds: pitches, fences, floodlights)                                                                                               | same                                                                                                                   | 90k    | M      | model  |
 | `SM_Sport_Reale_Mutua_Hall`, `SM_Sport_Reale_Mutua_Hall_Fit` (sports hall of the CRAL, to walk through)                                                                                    | same; inside invented                                                                                                  | 40k    | M      | model  |
+| `SM_Teatro_Ragazzi`, `SM_Teatro_Ragazzi_Fit` (Casa del Teatro Ragazzi e Giovani: foyer with round stair and gallery, hall of 300 seats, small hall, arena) | outline OSM; halls and seats from the architect's sheet and photos; fronts, heights, other rooms invented | 90k + 120k | M | model |
+| `SM_Riberi_Pavilion_A`, `SM_Riberi_Pavilion_B`, `SM_Riberi_Pavilion_C`, `SM_Riberi_Pavilion_D`, `SM_Riberi_Pavilion_E`, `SM_Riberi_Pavilion_F` (former military hospital, to walk through) | outlines OSM, look from photos; heights and rooms invented | 60k | M | model |
+| `SM_Riberi_Pavilion_A_Fit`, `SM_Riberi_Pavilion_B_Fit`, `SM_Riberi_Pavilion_C_Fit`, `SM_Riberi_Pavilion_D_Fit`, `SM_Riberi_Pavilion_E_Fit`, `SM_Riberi_Pavilion_F_Fit` | furniture and works on show, invented | 60k | M | model |
+| `SM_Riberi_Galleries`, `SM_Riberi_Command`, `SM_Riberi_Chapel`, `SM_Riberi_Chapel_Fit`, `SM_Riberi_Walls` (glazed galleries, front on corso IV Novembre with its passage, chapel, walls of the compound) | same | 20–90k | M | model |
+| `SM_Opera_per_Torino` (walls of brick by Per Kirkeby, simplified) | size from the Ministry of Culture | 9k | S | model |
 
 Folder `art/exports/Landmarks/`. Pivot and front are in `art/placements.json`; a place on open ground has no `hides`.
 A model that takes the place of a generated building has `replaces` (a point inside it, [east, south], or a list

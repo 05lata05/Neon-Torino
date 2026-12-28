@@ -1,0 +1,490 @@
+[
+  {
+    "asset": "SM_Teatro_Ragazzi",
+    "triangles": 10124,
+    "size_blender_m": [
+      47.33,
+      57.326,
+      14.75
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Cream",
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Paint_Teal",
+      "M_Luserna_Stone",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_Roof_Flat",
+      "M_Wood_Bench",
+      "M_Panel_Dark",
+      "M_Metal_Grey",
+      "M_Plywood_Orange",
+      "M_Paint_Red",
+      "M_Paving_Blocks",
+      "M_Metal_DarkGreen",
+      "M_Chain_Link",
+      "M_Metal_Black",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 339
+  },
+  {
+    "asset": "SM_Teatro_Ragazzi_Fit",
+    "triangles": 26796,
+    "size_blender_m": [
+      28.56,
+      55.6,
+      12.6
+    ],
+    "bottom_m": 0.3,
+    "materials": [
+      "M_Paint_Teal",
+      "M_Metal_Grey",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Wood_Bench",
+      "M_Metal_Black",
+      "M_Paint_Blue",
+      "M_Paint_Maroon",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_Panel_Dark",
+      "M_Plywood_Orange",
+      "M_Seat_Grey",
+      "M_GTT_Yellow",
+      "M_Light_Blue",
+      "M_Cloth_Red",
+      "M_Cloth_Black",
+      "M_Light_White",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_A",
+    "triangles": 8440,
+    "size_blender_m": [
+      16.5,
+      69.639,
+      9.87
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Ochre",
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Plaster_Grey",
+      "M_Luserna_Stone",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_RoofTiles_Coppi",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 249
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_A_Fit",
+    "triangles": 4080,
+    "size_blender_m": [
+      14.45,
+      61.75,
+      2.471
+    ],
+    "bottom_m": 2.4,
+    "materials": [
+      "M_Metal_DarkGreen",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Wood_Bench",
+      "M_Paint_Maroon",
+      "M_Paint_Blue",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_Metal_Black",
+      "M_GTT_Yellow",
+      "M_Cloth_Beige",
+      "M_Hard_Court_Orange",
+      "M_Paint_Teal"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_B",
+    "triangles": 8440,
+    "size_blender_m": [
+      16.5,
+      69.639,
+      9.87
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Ochre",
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Plaster_Grey",
+      "M_Luserna_Stone",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_RoofTiles_Coppi",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 249
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_B_Fit",
+    "triangles": 4128,
+    "size_blender_m": [
+      14.45,
+      57.95,
+      2.489
+    ],
+    "bottom_m": 2.4,
+    "materials": [
+      "M_Metal_DarkGreen",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Wood_Bench",
+      "M_Paint_Maroon",
+      "M_Paint_Red",
+      "M_Paint_Blue",
+      "M_Paint_Green",
+      "M_Metal_Black",
+      "M_Paint_Teal",
+      "M_GTT_Yellow",
+      "M_Hard_Court_Orange",
+      "M_Cloth_Beige"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_C",
+    "triangles": 8440,
+    "size_blender_m": [
+      16.5,
+      69.639,
+      9.87
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Ochre",
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Plaster_Grey",
+      "M_Luserna_Stone",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_RoofTiles_Coppi",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 248
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_C_Fit",
+    "triangles": 4008,
+    "size_blender_m": [
+      14.45,
+      61.75,
+      2.473
+    ],
+    "bottom_m": 2.4,
+    "materials": [
+      "M_Metal_DarkGreen",
+      "M_Paint_White",
+      "M_Plaster_Cream",
+      "M_Wood_Bench",
+      "M_Paint_Maroon",
+      "M_Paint_Red",
+      "M_Paint_Blue",
+      "M_Paint_Green",
+      "M_Metal_Black",
+      "M_Hard_Court_Orange",
+      "M_Paint_Teal",
+      "M_Cloth_Beige",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_D",
+    "triangles": 6556,
+    "size_blender_m": [
+      17.2,
+      69.639,
+      9.87
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Ochre",
+      "M_Plaster_White",
+      "M_Plaster_Grey",
+      "M_Plaster_Cream",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Luserna_Stone",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_RoofTiles_Coppi",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 351
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_D_Fit",
+    "triangles": 17088,
+    "size_blender_m": [
+      14.1,
+      61.7,
+      2.0
+    ],
+    "bottom_m": 2.4,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Plaster_Cream",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_Paint_Maroon",
+      "M_Paint_Blue",
+      "M_Paint_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_E",
+    "triangles": 6556,
+    "size_blender_m": [
+      17.2,
+      69.639,
+      9.87
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Ochre",
+      "M_Plaster_White",
+      "M_Plaster_Grey",
+      "M_Plaster_Cream",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Luserna_Stone",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_RoofTiles_Coppi",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 351
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_E_Fit",
+    "triangles": 17088,
+    "size_blender_m": [
+      14.1,
+      61.7,
+      2.0
+    ],
+    "bottom_m": 2.4,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Plaster_Cream",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_Paint_Blue",
+      "M_Paint_Maroon",
+      "M_Paint_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_F",
+    "triangles": 6556,
+    "size_blender_m": [
+      17.2,
+      69.639,
+      9.87
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Ochre",
+      "M_Plaster_White",
+      "M_Plaster_Grey",
+      "M_Plaster_Cream",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Luserna_Stone",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_RoofTiles_Coppi",
+      "M_Glass_Dark"
+    ],
+    "collision_boxes": 351
+  },
+  {
+    "asset": "SM_Riberi_Pavilion_F_Fit",
+    "triangles": 17088,
+    "size_blender_m": [
+      14.1,
+      61.7,
+      2.0
+    ],
+    "bottom_m": 2.4,
+    "materials": [
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Metal_Black",
+      "M_Metal_DarkGreen",
+      "M_Plaster_Cream",
+      "M_Paint_Red",
+      "M_Paint_Green",
+      "M_Paint_Blue",
+      "M_Paint_Maroon",
+      "M_Paint_White"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Chapel",
+    "triangles": 2410,
+    "size_blender_m": [
+      22.33,
+      28.467,
+      9.85
+    ],
+    "bottom_m": -0.05,
+    "materials": [
+      "M_Plaster_Yellow",
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Paint_White",
+      "M_Marble_Cream",
+      "M_Luserna_Stone",
+      "M_Metal_DarkGreen",
+      "M_Floor_Resin",
+      "M_Light_White",
+      "M_Roof_Flat",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 84
+  },
+  {
+    "asset": "SM_Riberi_Chapel_Fit",
+    "triangles": 1104,
+    "size_blender_m": [
+      18.92,
+      27.387,
+      3.4
+    ],
+    "bottom_m": 0.45,
+    "materials": [
+      "M_Luserna_Stone",
+      "M_Marble_White",
+      "M_Wood_Bench",
+      "M_Metal_DarkGreen",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Riberi_Command",
+    "triangles": 14516,
+    "size_blender_m": [
+      13.23,
+      107.66,
+      12.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Stone_Light",
+      "M_Glass_Dark",
+      "M_Paint_White",
+      "M_Luserna_Stone",
+      "M_Roof_Flat"
+    ],
+    "collision_boxes": 15
+  },
+  {
+    "asset": "SM_Riberi_Galleries",
+    "triangles": 72476,
+    "size_blender_m": [
+      92.547,
+      71.53,
+      7.225
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Mosaic_Marble",
+      "M_Plaster_Cream",
+      "M_Plaster_White",
+      "M_Roof_Flat",
+      "M_Stone_Light",
+      "M_Metal_Black",
+      "M_Polycarbonate",
+      "M_Paint_White",
+      "M_Paint_Maroon",
+      "M_Luserna_Stone"
+    ],
+    "collision_boxes": 242
+  },
+  {
+    "asset": "SM_Riberi_Walls",
+    "triangles": 11204,
+    "size_blender_m": [
+      283.85,
+      367.174,
+      3.8
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Stone_Light",
+      "M_Grass_Park",
+      "M_Metal_Black",
+      "M_Light_White"
+    ],
+    "collision_boxes": 295
+  },
+  {
+    "asset": "SM_Opera_per_Torino",
+    "triangles": 1626,
+    "size_blender_m": [
+      25.44,
+      6.08,
+      5.88
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paving_Blocks",
+      "M_Brick_Turin",
+      "M_Stone_Light",
+      "M_Metal_Black",
+      "M_Marble_Green"
+    ],
+    "collision_boxes": 38
+  }
+]

@@ -99,3 +99,15 @@ The studies, with sources, what is known and what is missing: [Lingotto/STUDY.md
 
 The study, with sources, what is known and what is missing: [Santa_Rita_Places/STUDY.md](Santa_Rita_Places/STUDY.md); the data read from the
 map and from the aerial photo: `Santa_Rita_Places/places.json`. Plans and photographs were only looked at.
+
+## Theatre, hospital Riberi and Opera per Torino
+
+Data read from the map and from the aerial photo: `Santa_Rita_Places/public_places.json`. Texts and photographs were only looked at.
+
+- Casa del Teatro Ragazzi e Giovani: https://www.agostinomagnaghi.it/portfolio/teatro-ragazzi/ (areas, seats),
+  https://www.archilovers.com/projects/252367/teatro-dei-ragazzi.html (photographs of the inside),
+  https://www.teatrionline.it/2019/10/storia-casa-teatro-ragazzi-e-giovani/ (history). No photograph of the outside found.
+- Riberi: https://www.ospedaliditalialalorostoriadalmedioevoadoggi.it/ospedale-militare-riberi.html (history),
+  https://www.artribune.com/professioni-e-professionisti/fiere/2019/09/torino-la-fiera-the-others-fair-cambia-sede-e-va-in-un-ex-ospedale-militare-in-stile-liberty/
+  (photographs of pavilions and galleries), https://www.exibart.com/fiere-e-manifestazioni/the-others-fairs-cambia-sede-e-sceglie-un-ex-ospedale-militare/
+- Opera per Torino: https://luoghidelcontemporaneo.cultura.gov.it/en/esplora/opera-per-torino_en/ (size, materials)

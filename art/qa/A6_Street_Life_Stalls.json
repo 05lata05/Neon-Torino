@@ -1,0 +1,65 @@
+[
+  {
+    "asset": "SM_Life_Stall_Flowers",
+    "triangles": 8180,
+    "size_blender_m": [
+      3.6,
+      2.912,
+      2.62
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Cloth_White",
+      "M_Cloth_Wine",
+      "M_Wood_Bench",
+      "M_Paint_Green",
+      "M_Paint_Red",
+      "M_Hard_Court_Orange",
+      "M_GTT_Yellow",
+      "M_Paint_Maroon"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Life_Stall_Cheese",
+    "triangles": 1824,
+    "size_blender_m": [
+      3.6,
+      2.912,
+      2.62
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Cloth_White",
+      "M_GTT_Yellow",
+      "M_Wood_Bench",
+      "M_Polycarbonate",
+      "M_Cloth_Beige",
+      "M_Plaster_Yellow",
+      "M_Paint_Maroon"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Life_Stall_House",
+    "triangles": 1548,
+    "size_blender_m": [
+      3.6,
+      2.912,
+      2.62
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Grey",
+      "M_Cloth_White",
+      "M_Paint_Blue",
+      "M_Wood_Bench",
+      "M_Paint_Green",
+      "M_Paint_Red",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 1
+  }
+]

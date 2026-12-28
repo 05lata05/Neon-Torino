@@ -66,6 +66,8 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 | School of Management and Economics | halls, stairs, lecture rooms, library | |
 | 23 schools | every classroom, corridors, stairs, gyms, canteens | |
 | 18 gardens and 11 sports grounds | paths, playgrounds, skatepark, pitches, the sports hall of the CRAL Reale Mutua | |
+| Casa del Teatro Ragazzi e Giovani | foyer with its round stair, hall of 300 seats, stage, small hall, open-air arena | |
+| Former military hospital Riberi | six pavilions, glazed galleries, chapel, the passage from corso IV Novembre | |
 | Piazza d'Armi | the whole park, its pond and pools, the military sports ground (closed in reality), riding hall, hide for watching birds | |
 | Circolo della Stampa Sporting | club house, courts, stadium, pool | |
 | Centrale del Latte | the hall under the ten parabolic arches | |
