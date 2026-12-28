@@ -123,7 +123,8 @@ def big_hall(a, fit, h):
         x = m + s * 7.0
         flight(a, (x - 0.6, x + 0.6), (front + 6 * 0.3, front), F, F + 1.0, 6, 0.3, 'y', DARK, DARK)
     for s in (-1, 1):  # frame of the stage
-        block(a, *((sorted((m + s * 5.6, m + s * 9.35))), (front - 0.6, front - 0.25), (F, F + 11.5)), CONCRETE)
+        block(a, *((sorted((m + s * 5.6, m + s * 8.0))), (front - 0.6, front - 0.25), (F, F + 11.5)), CONCRETE)
+        block(a, *((sorted((m + s * 8.0, m + s * 9.35))), (front - 0.6, front - 0.25), (F + 2.4, F + 11.5)), CONCRETE)  # way to the dressing rooms
     block(a, (m - 5.6, m + 5.6), (front - 0.6, front - 0.25), (F + 7.2, F + 11.5), CONCRETE)
     for x0, x1, z0 in ((m - 5.7, m - 4.6, F + 1.0), (m + 4.6, m + 5.7, F + 1.0), (m - 5.7, m + 5.7, F + 6.0)):  # red curtain in folds
         n = max(4, round((x1 - x0) / 0.16))
@@ -135,13 +136,15 @@ def big_hall(a, fit, h):
         for s in (-1, 1):
             x = m + s * 6.6
             span(fit, (x - 0.9, x + 0.9), (Y_END + 2 + 2 * k, Y_END + 2.04 + 2 * k), (F + 1.0, F + 8.5), 'M_Cloth_Black')
-    # pillars, orange panels and lamps of the walls
+    # pillars, orange panels and lamps of the walls; over a door the pillar starts above it
+    hall = next(r for r in h.rooms if r['kind'] == 'theatre' and r['box'][1] > X1 - 0.1)
     for s, x in ((1, X0 + 0.07), (-1, X1 - 0.07)):
         for k in range(7):
             y = -22.6 - 3.95 * k
             if y < front:
                 break
-            block(a, sorted((x, x + s * 0.4)), (y - 0.3, y + 0.3), (F, F + NAVE - 0.3), CONCRETE)
+            door = any(d[0] == ('x0' if s > 0 else 'x1') and abs(d[1] - y) < d[2] / 2 + 0.5 for d in hall['doors'])
+            block(a, sorted((x, x + s * 0.4)), (y - 0.3, y + 0.3), (F + (2.4 if door else 0), F + NAVE - 0.3), CONCRETE)
             y1 = y - 0.35
             for z0, z1 in ((3.6, 4.6), (4.65, 5.65), (5.7, 6.7), (8.0, 9.0), (9.05, 10.05)):
                 span(fit, sorted((x + s * 0.02, x + s * 0.12)), (max(front, y1 - 3.2), y1), (z0, z1), PLY)

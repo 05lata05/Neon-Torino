@@ -203,6 +203,9 @@ class House:
         length = s1 - s0
         z0, z1 = min(lo['z'], hi['z']), max(lo['z'] + lo['h'], hi['z'] + hi['h'])
         z0 = min(z0, lo.get('z1', z0), hi.get('z1', z0))
+        if all(r['kind'] in ('hall', 'steps') for r in (lo, hi)) and any(r['kind'] == 'steps' and ax == self.climb(r) for r in (lo, hi)):
+            # at the end of a flight the wall starts from the floor there, or it would hang in the passage of the storey below
+            z0 = min((r['z1'] if (r is lo) == (r['up'] > 0) else r['z']) if r['kind'] == 'steps' else r['z'] for r in (lo, hi))
         holes = []
         for r in (lo, hi):
             if r['kind'] == 'stair' and not r.get('side'):

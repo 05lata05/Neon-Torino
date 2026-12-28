@@ -230,13 +230,13 @@ def sinigaglia():
     def floor(i):
         core = ('stair=3.6 wc=5 library lab hall=6 lab store=4 wc=5 stair=3.6' if i else 'stair=3.6 wc=5 canteen office hall=6 office kitchen=5 wc=5 stair=3.6')
         side = 'class class class class class class class'
-        out = [strip('v', 0, 7.6, 0, 57.5, side), room('hall', 7.6, 11.4, 0, 57.5), strip('v', 11.4, 25.5, 0, 57.5, core), room('hall', 25.5, 29.3, 0, 57.5),
+        # the corner u < 8.9, v > 55.2 is the wall of the Piscina Sebastopoli next door
+        out = [strip('v', 0, 7.6, 0, 55.2, side), room('hall', 7.6, 11.4, 0, 55.2), room('hall', 8.9, 11.4, 55.2, 57.5), strip('v', 11.4, 25.5, 0, 57.5, core), room('hall', 25.5, 29.3, 0, 57.5),
                strip('v', 29.3, 36.9, 0, 57.5, side if i else 'class class class hall=7 class class class')]
         if not i:
-            out += [strip('u', 8.7, 28.1, 57.5, 63.0, 'wc hall=3.4 wc'), room('gym', 8.7, 28.1, 63.0, 82.4, h=7)]
-            out[1] = room('hall', 7.6, 11.4, 0, 57.5)
+            out += [strip('u', 8.9, 28.1, 57.5, 63.0, 'hall=2.5 wc wc'), room('gym', 8.9, 28.1, 63.0, 82.4, h=7)]
         return out
-    roofs = [('flat', 0, 36.9, 0, 57.5, 11.4), ('flat', 8.7, 28.1, 57.5, 63.0, 4.2), ('flat', 8.7, 28.1, 63.0, 82.4, 7.6)]
+    roofs = [('flat', 0, 36.9, 0, 55.2, 11.4), ('flat', 8.9, 36.9, 55.2, 57.5, 11.4), ('flat', 8.9, 28.1, 57.5, 63.0, 4.2), ('flat', 8.9, 28.1, 63.0, 82.4, 7.6)]
     return [level(0.6 + 3.6 * i, 3.6, *floor(i)) for i in range(3)], roofs, [(36.9, 28.75)]
 
 
