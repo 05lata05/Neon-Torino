@@ -90,6 +90,7 @@ void AStreetScene::BeginPlay()
 		bool bCar = false;
 		bool bTree = false;
 		bool bFlat = false; // lines painted on the road
+		bool bRoom = false; // furniture: what is solid of it is in the model of the building
 		TArray<FTransform> At;
 	};
 	TArray<FBatch> Batches;
@@ -118,6 +119,7 @@ void AStreetScene::BeginPlay()
 		Batch.Model = Model;
 		Batch.bCar = Model.StartsWith(TEXT("SM_Car"));
 		Batch.bTree = Model.StartsWith(TEXT("SM_Tree"));
+		Batch.bRoom = Model.StartsWith(TEXT("SM_Room"));
 		Batch.bFlat = Model.StartsWith(TEXT("SM_Road"));
 		const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
 		if (!Entry.Value.IsValid() || !Entry.Value->TryGetArray(Rows))
@@ -152,7 +154,7 @@ void AStreetScene::BeginPlay()
 	for (const FBatch& Batch : Batches)
 	{
 		UHierarchicalInstancedStaticMeshComponent* C =
-			MakeInstances(Batch.Mesh, !Batch.bFlat, Batch.bCar ? CarCullDistance : Batch.bTree ? TreeCullDistance : PropCullDistance);
+			MakeInstances(Batch.Mesh, !Batch.bFlat && !Batch.bRoom, Batch.bRoom ? RoomCullDistance : Batch.bCar ? CarCullDistance : Batch.bTree ? TreeCullDistance : PropCullDistance);
 		if (Batch.Paint)
 		{
 			C->SetMaterial(0, Batch.Paint); // art/ASSETS.md: the paint is the first slot of the cars

@@ -435,6 +435,9 @@ def import_mesh(entry):
     path = destination + '/' + entry['name']
     if is_current(path, sha1):
         return lib.load_asset(path), False
+    if lib.does_asset_exist(path):
+        # a re-import keeps the first name of a slot: without slots it takes those of the file, also when the materials changed
+        lib.load_asset(path).set_editor_property('static_materials', [])
     mesh = run_import(entry['path'], destination, entry['name'], fbx_options(settings['nanite']))
     if not isinstance(mesh, unreal.StaticMesh):
         unreal.log_error('Art: could not import {} as a static mesh'.format(entry['path']))
@@ -449,7 +452,6 @@ def import_mesh(entry):
 
 def assign_materials(mesh, instances, sets, category=''):
     """Puts MI_<Set> on the slots (art_contract.material_for_slot); returns the slots left without a set."""
-    # a re-import keeps the first name of a slot: when a script gives a model another material, delete the model's asset first
     slots = mesh.static_materials
     changed, bare = False, []
     for index, slot in enumerate(slots):

@@ -89,9 +89,69 @@
       "tile_metres": 1.5,
       "source": "Poly Haven, bark_platanus (CC0)"
     },
+    "Wall_Painted": {
+      "tile_metres": 2.5,
+      "source": "Poly Haven, plastered_wall_04 (CC0)"
+    },
+    "Floor_Graniglia": {
+      "tile_metres": 4.0,
+      "source": "Poly Haven, marble_tiles (CC0)"
+    },
+    "Floor_Linoleum": {
+      "tile_metres": 2.0,
+      "source": "Poly Haven, linoleum_brown (CC0)"
+    },
+    "Floor_Parquet": {
+      "tile_metres": 2.0,
+      "source": "Poly Haven, herringbone_parquet (CC0)"
+    },
+    "Floor_Laminate": {
+      "tile_metres": 2.0,
+      "source": "Poly Haven, laminate_floor_02 (CC0)"
+    },
     "Wood_Bench": {
       "tile_metres": 1.5,
       "source": "Poly Haven, wood_planks (CC0)"
+    },
+    "Room_Desk": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, SchoolDesk_01 (CC0)"
+    },
+    "Room_Chair": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, SchoolChair_01 (CC0)"
+    },
+    "Room_Chair_Red": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, SchoolChair_01 (CC0)"
+    },
+    "Room_Chair_Green": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, SchoolChair_01 (CC0)"
+    },
+    "Room_Chair_Yellow": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, SchoolChair_01 (CC0)"
+    },
+    "Room_Teacher_Desk": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, metal_office_desk (CC0)"
+    },
+    "Room_Clock": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, wall_clock (CC0)"
+    },
+    "Room_Plant_Small": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, potted_plant_04 (CC0)"
+    },
+    "Room_Plant_Pot": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, potted_plant_02 (CC0)"
+    },
+    "Room_Plant_Leaves": {
+      "tile_metres": 1.0,
+      "source": "Poly Haven, potted_plant_02 (CC0)"
     },
     "Metal_DarkGreen": {
       "tile_metres": 1.0,

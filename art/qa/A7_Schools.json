@@ -10,7 +10,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Cream",
@@ -20,34 +20,33 @@
       "M_Metal_Black",
       "M_Paint_Red",
       "M_Glass_Dark",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
       "M_Paint_Maroon",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 1068
+    "collision_boxes": 1080
   },
   {
     "asset": "SM_School_Don_Milani_Fit",
-    "triangles": 33978,
+    "triangles": 14790,
     "size_blender_m": [
       45.42,
       45.4,
-      9.354
+      9.404
     ],
     "bottom_m": 2.096,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
-      "M_Paint_Red",
-      "M_Paint_White",
       "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Paint_Red",
+      "M_Plaster_Cream",
+      "M_Paint_White",
       "M_Paint_Blue",
       "M_Paint_Green",
       "M_Paint_Maroon"
@@ -65,7 +64,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Cream",
@@ -75,34 +74,33 @@
       "M_Metal_Black",
       "M_Paint_Blue",
       "M_Glass_Dark",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 994
+    "collision_boxes": 1004
   },
   {
     "asset": "SM_School_Colombatto_Negri_Fit",
-    "triangles": 29658,
+    "triangles": 13374,
     "size_blender_m": [
-      45.47,
+      44.72,
       43.1,
-      9.354
+      9.404
     ],
     "bottom_m": 2.096,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
+      "M_Metal_Black",
+      "M_Metal_Grey",
       "M_Plaster_Cream",
       "M_Paint_Blue",
       "M_Paint_White",
-      "M_Metal_Black",
       "M_Paint_Green",
       "M_Paint_Maroon",
       "M_Paint_Red"
@@ -120,7 +118,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Sky",
@@ -129,37 +127,37 @@
       "M_Luserna_Stone",
       "M_Metal_Black",
       "M_Paint_Green",
-      "M_Floor_Resin",
+      "M_Floor_Parquet",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Graniglia",
+      "M_Floor_Linoleum",
+      "M_Floor_Beech",
       "M_RoofTiles_Coppi",
       "M_Roof_Flat",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 1998
+    "collision_boxes": 2010
   },
   {
     "asset": "SM_School_Casalegno_Fit",
-    "triangles": 104466,
+    "triangles": 60786,
     "size_blender_m": [
-      47.36,
+      47.2,
       67.62,
-      16.554
+      16.604
     ],
     "bottom_m": 0.926,
     "materials": [
       "M_Wood_Bench",
       "M_Metal_Grey",
       "M_Metal_Black",
-      "M_Paint_Green",
       "M_Plaster_Cream",
+      "M_Paint_Green",
       "M_Paint_Maroon",
       "M_Paint_Red",
       "M_Paint_Blue",
-      "M_Paint_White",
-      "M_Panel_Dark",
-      "M_Plywood_Orange"
+      "M_Paint_White"
     ],
     "collision_boxes": 0
   },
@@ -174,7 +172,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Concrete_Stadium",
@@ -183,38 +181,38 @@
       "M_Luserna_Stone",
       "M_Metal_Black",
       "M_Paint_Blue",
-      "M_Floor_Resin",
+      "M_Floor_Parquet",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Graniglia",
+      "M_Floor_Beech",
+      "M_Floor_Linoleum",
       "M_RoofTiles_Coppi",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 2203
+    "collision_boxes": 2216
   },
   {
     "asset": "SM_School_Cefalonia_Fit",
-    "triangles": 118266,
+    "triangles": 73830,
     "size_blender_m": [
       65.92,
       49.675,
-      16.554
+      16.604
     ],
     "bottom_m": 0.926,
     "materials": [
       "M_Wood_Bench",
       "M_Metal_Grey",
       "M_Metal_Black",
-      "M_Paint_Blue",
       "M_Plaster_Cream",
+      "M_Paint_Blue",
       "M_Paint_Red",
       "M_Paint_Green",
       "M_Paint_Maroon",
-      "M_Paint_White",
-      "M_Plywood_Orange",
-      "M_Panel_Dark"
+      "M_Paint_White"
     ],
     "collision_boxes": 0
   },
@@ -229,7 +227,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Teal",
@@ -237,38 +235,40 @@
       "M_Plaster_Cream",
       "M_Luserna_Stone",
       "M_Paint_Red",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
+      "M_Floor_Linoleum",
+      "M_Floor_Laminate",
       "M_Metal_Black",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 1682
+    "collision_boxes": 1710
   },
   {
     "asset": "SM_School_Antonelli_Fit",
-    "triangles": 64182,
+    "triangles": 31698,
     "size_blender_m": [
       65.561,
       43.82,
-      14.534
+      14.584
     ],
     "bottom_m": 0.446,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
-      "M_Paint_Red",
-      "M_Paint_White",
       "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Paint_Red",
+      "M_Plaster_Cream",
+      "M_Paint_White",
       "M_Paint_Maroon",
       "M_Paint_Green",
-      "M_Paint_Blue"
+      "M_Paint_Blue",
+      "M_Panel_Dark"
     ],
     "collision_boxes": 0
   },
@@ -283,7 +283,7 @@
     "bottom_m": -0.08,
     "materials": [
       "M_Plaster_Grey",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Cream",
@@ -291,33 +291,33 @@
       "M_Luserna_Stone",
       "M_Paint_Blue",
       "M_Light_White",
-      "M_Floor_Resin",
-      "M_Wood_Bench",
+      "M_Floor_Graniglia",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
+      "M_Floor_Linoleum",
       "M_Metal_Black",
       "M_Roof_Flat",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 934
+    "collision_boxes": 942
   },
   {
     "asset": "SM_School_Chiovini_Fit",
-    "triangles": 28122,
+    "triangles": 9462,
     "size_blender_m": [
       43.8,
       52.82,
-      9.754
+      9.804
     ],
     "bottom_m": 0.196,
     "materials": [
       "M_Paint_Blue",
       "M_Paint_White",
       "M_Plaster_Cream",
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
       "M_Metal_Black",
+      "M_Metal_Grey",
       "M_Paint_Green",
       "M_Paint_Maroon",
       "M_Paint_Red"
@@ -335,7 +335,7 @@
     "bottom_m": -0.08,
     "materials": [
       "M_Plaster_Grey",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
@@ -343,34 +343,34 @@
       "M_Luserna_Stone",
       "M_Paint_Red",
       "M_Light_White",
-      "M_Floor_Resin",
-      "M_Wood_Bench",
+      "M_Floor_Graniglia",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
+      "M_Floor_Linoleum",
       "M_Metal_Black",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 944
+    "collision_boxes": 952
   },
   {
     "asset": "SM_School_Cavour_Fit",
-    "triangles": 29046,
+    "triangles": 10302,
     "size_blender_m": [
       48.625,
       53.35,
-      9.754
+      9.804
     ],
     "bottom_m": 0.196,
     "materials": [
       "M_Paint_Red",
       "M_Paint_White",
       "M_Plaster_Cream",
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
       "M_Metal_Black",
+      "M_Metal_Grey",
       "M_Paint_Green",
       "M_Paint_Blue",
       "M_Paint_Maroon"
@@ -388,7 +388,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Concrete_Stadium",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Sky",
@@ -397,21 +397,23 @@
       "M_Metal_Black",
       "M_GTT_Yellow",
       "M_Glass_Dark",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Parquet",
+      "M_Floor_Linoleum",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 411
+    "collision_boxes": 422
   },
   {
     "asset": "SM_School_Nicholas_Green_Fit",
-    "triangles": 11622,
+    "triangles": 7398,
     "size_blender_m": [
-      56.06,
-      38.435,
+      55.65,
+      38.025,
       2.0
     ],
     "bottom_m": 0.8,
@@ -419,12 +421,12 @@
       "M_Wood_Bench",
       "M_Metal_Grey",
       "M_Metal_Black",
-      "M_GTT_Yellow",
       "M_Plaster_Cream",
       "M_Paint_Green",
       "M_Paint_Red",
       "M_Paint_Blue",
       "M_Paint_Maroon",
+      "M_GTT_Yellow",
       "M_Paint_White"
     ],
     "collision_boxes": 0
@@ -440,7 +442,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
@@ -449,21 +451,23 @@
       "M_Luserna_Stone",
       "M_Metal_Black",
       "M_GTT_Yellow",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Parquet",
+      "M_Floor_Linoleum",
       "M_Metal_Grey",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 631
+    "collision_boxes": 659
   },
   {
     "asset": "SM_School_Munari_Fit",
-    "triangles": 21128,
+    "triangles": 16136,
     "size_blender_m": [
-      47.685,
+      47.475,
       45.08,
       2.0
     ],
@@ -494,7 +498,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Sky",
@@ -503,21 +507,23 @@
       "M_Luserna_Stone",
       "M_Metal_Black",
       "M_Paint_Green",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Linoleum",
+      "M_Floor_Parquet",
       "M_Paint_Maroon",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 576
+    "collision_boxes": 604
   },
   {
     "asset": "SM_School_Violetta_Parra_Fit",
-    "triangles": 19704,
+    "triangles": 13464,
     "size_blender_m": [
-      45.335,
+      44.925,
       49.2,
       2.0
     ],
@@ -548,24 +554,26 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Cream",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
       "M_Luserna_Stone",
       "M_Paint_Green",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Parquet",
+      "M_Floor_Linoleum",
       "M_Paint_Maroon",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 317
+    "collision_boxes": 321
   },
   {
     "asset": "SM_School_Melo_Fiorito_Fit",
-    "triangles": 13274,
+    "triangles": 7898,
     "size_blender_m": [
       56.4,
       37.18,
@@ -598,24 +606,26 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Cream",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Teal",
       "M_Luserna_Stone",
       "M_Paint_Red",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Parquet",
+      "M_Floor_Linoleum",
       "M_Paint_Maroon"
     ],
-    "collision_boxes": 300
+    "collision_boxes": 302
   },
   {
     "asset": "SM_School_Collodi_Fit",
-    "triangles": 13276,
+    "triangles": 6988,
     "size_blender_m": [
-      37.06,
-      57.085,
+      37.0,
+      57.025,
       2.0
     ],
     "bottom_m": 0.6,
@@ -645,7 +655,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
@@ -655,21 +665,22 @@
       "M_Metal_Black",
       "M_Paint_Blue",
       "M_Glass_Dark",
-      "M_Floor_Resin",
+      "M_Floor_Linoleum",
       "M_Light_White",
+      "M_Floor_Graniglia",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 328
+    "collision_boxes": 334
   },
   {
     "asset": "SM_School_Arborea_Fit",
-    "triangles": 11836,
+    "triangles": 5884,
     "size_blender_m": [
-      42.385,
-      31.065,
+      41.975,
+      30.225,
       2.0
     ],
     "bottom_m": 1.3,
@@ -695,7 +706,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Brick_Turin",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Teal",
@@ -704,38 +715,38 @@
       "M_Luserna_Stone",
       "M_Metal_Black",
       "M_Paint_Green",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Linoleum",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
       "M_Metal_Grey",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 2161
+    "collision_boxes": 2209
   },
   {
     "asset": "SM_School_Ada_Negri_Fit",
-    "triangles": 86154,
+    "triangles": 55074,
     "size_blender_m": [
       102.3,
       52.5,
-      9.354
+      9.404
     ],
     "bottom_m": 0.896,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
+      "M_Metal_Black",
+      "M_Metal_Grey",
       "M_Paint_Green",
+      "M_Plaster_Cream",
       "M_Paint_White",
       "M_Paint_Blue",
       "M_Paint_Maroon",
-      "M_Paint_Red",
-      "M_Metal_Black"
+      "M_Paint_Red"
     ],
     "collision_boxes": 0
   },
@@ -750,7 +761,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Yellow",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Teal",
@@ -758,34 +769,34 @@
       "M_Luserna_Stone",
       "M_Metal_Black",
       "M_Paint_Green",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Linoleum",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
       "M_RoofTiles_Coppi",
       "M_Roof_Flat",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 1482
+    "collision_boxes": 1501
   },
   {
     "asset": "SM_School_Mazzini_Fit",
-    "triangles": 65490,
+    "triangles": 37122,
     "size_blender_m": [
       49.65,
       72.7,
-      9.554
+      9.604
     ],
     "bottom_m": 0.996,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
-      "M_Paint_Green",
-      "M_Paint_White",
       "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Paint_Green",
+      "M_Plaster_Cream",
+      "M_Paint_White",
       "M_Paint_Maroon",
       "M_Paint_Red",
       "M_Paint_Blue"
@@ -794,7 +805,7 @@
   },
   {
     "asset": "SM_School_Sinigaglia",
-    "triangles": 29260,
+    "triangles": 29390,
     "size_blender_m": [
       123.981,
       85.703,
@@ -803,7 +814,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Grey",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
@@ -811,38 +822,38 @@
       "M_Plaster_Cream",
       "M_Luserna_Stone",
       "M_Paint_Blue",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
+      "M_Floor_Linoleum",
       "M_Metal_Black",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 1882
+    "collision_boxes": 1905
   },
   {
     "asset": "SM_School_Sinigaglia_Fit",
-    "triangles": 85254,
+    "triangles": 45558,
     "size_blender_m": [
       35.7,
-      81.56,
-      9.354
+      81.4,
+      9.404
     ],
     "bottom_m": 0.596,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
-      "M_Paint_Blue",
-      "M_Paint_White",
       "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Paint_Blue",
+      "M_Plaster_Cream",
+      "M_Paint_White",
       "M_Paint_Red",
-      "M_Paint_Green",
       "M_Paint_Maroon",
+      "M_Paint_Green",
       "M_Paint_Silver"
     ],
     "collision_boxes": 0
@@ -858,24 +869,26 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Cream",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Yellow",
       "M_Luserna_Stone",
       "M_GTT_Yellow",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Linoleum",
+      "M_Floor_Parquet",
       "M_Roof_Flat",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 531
+    "collision_boxes": 535
   },
   {
     "asset": "SM_School_Lindgren_Fit",
-    "triangles": 25334,
+    "triangles": 14822,
     "size_blender_m": [
       69.4,
       32.03,
@@ -908,16 +921,19 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Yellow",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
       "M_Plaster_Cream",
       "M_Luserna_Stone",
       "M_Paint_Red",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Linoleum",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
+      "M_Floor_Laminate",
       "M_Metal_Black",
       "M_RoofTiles_Coppi",
       "M_Roof_Flat",
@@ -925,30 +941,29 @@
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 2549
+    "collision_boxes": 2578
   },
   {
     "asset": "SM_School_Colombatto_Fit",
-    "triangles": 119778,
+    "triangles": 56874,
     "size_blender_m": [
       96.02,
       143.3,
-      16.154
+      16.204
     ],
     "bottom_m": 0.596,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
+      "M_Metal_Black",
+      "M_Metal_Grey",
       "M_Plaster_Cream",
       "M_Paint_Red",
       "M_Paint_White",
-      "M_Metal_Black",
       "M_Paint_Maroon",
       "M_Paint_Green",
       "M_Paint_Blue",
-      "M_Paint_Silver"
+      "M_Paint_Silver",
+      "M_Panel_Dark"
     ],
     "collision_boxes": 0
   },
@@ -963,44 +978,47 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
       "M_Paint_Blue",
       "M_Luserna_Stone",
       "M_Plaster_Cream",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Parquet",
+      "M_Floor_Linoleum",
+      "M_Floor_Beech",
+      "M_Floor_Laminate",
       "M_Metal_Black",
       "M_Roof_Flat",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 1281
+    "collision_boxes": 1301
   },
   {
     "asset": "SM_School_Buddies_Fit",
-    "triangles": 66870,
+    "triangles": 30966,
     "size_blender_m": [
-      82.06,
+      81.9,
       36.4,
-      5.954
+      6.004
     ],
     "bottom_m": 0.396,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
+      "M_Metal_Black",
+      "M_Metal_Grey",
       "M_Paint_Blue",
+      "M_Plaster_Cream",
       "M_Paint_Red",
       "M_Paint_Green",
       "M_Paint_Maroon",
       "M_Paint_White",
-      "M_Metal_Black",
-      "M_Paint_Silver"
+      "M_Paint_Silver",
+      "M_Panel_Dark"
     ],
     "collision_boxes": 0
   },
@@ -1015,7 +1033,7 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Yellow",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Cream",
@@ -1023,33 +1041,33 @@
       "M_Luserna_Stone",
       "M_Paint_Green",
       "M_Metal_Black",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Parquet",
+      "M_Floor_Linoleum",
       "M_RoofTiles_Coppi",
       "M_Paving_Blocks",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 2116
+    "collision_boxes": 2136
   },
   {
     "asset": "SM_School_Consolatrice_Fit",
-    "triangles": 82512,
+    "triangles": 21900,
     "size_blender_m": [
       88.15,
       61.45,
-      10.15
+      10.2
     ],
     "bottom_m": 0.3,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
+      "M_Metal_Black",
+      "M_Metal_Grey",
       "M_Plaster_Cream",
       "M_Paint_Green",
       "M_Paint_White",
-      "M_Metal_Black",
       "M_Paint_Maroon",
       "M_Paint_Red",
       "M_Paint_Blue",
@@ -1070,39 +1088,39 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Cream",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Yellow",
       "M_Luserna_Stone",
       "M_Paint_Blue",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Parquet",
+      "M_Floor_Linoleum",
       "M_Metal_Black",
       "M_Roof_Flat",
       "M_RoofTiles_Coppi",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 597
+    "collision_boxes": 604
   },
   {
     "asset": "SM_School_Domenicane_Fit",
-    "triangles": 25096,
+    "triangles": 11536,
     "size_blender_m": [
-      54.07,
+      53.85,
       39.93,
-      5.75
+      5.8
     ],
     "bottom_m": 0.6,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
-      "M_Paint_Blue",
       "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Paint_Blue",
+      "M_Plaster_Cream",
       "M_Paint_Red",
       "M_Paint_Green",
       "M_Paint_Maroon",
@@ -1123,28 +1141,30 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Yellow",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Ochre",
       "M_Plaster_Cream",
       "M_Luserna_Stone",
       "M_Paint_Blue",
-      "M_Floor_Resin",
+      "M_Floor_Parquet",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Graniglia",
+      "M_Floor_Linoleum",
+      "M_Floor_Beech",
       "M_Metal_Black",
       "M_RoofTiles_Coppi"
     ],
-    "collision_boxes": 2582
+    "collision_boxes": 2603
   },
   {
     "asset": "SM_School_Agnelli_Fit",
-    "triangles": 161166,
+    "triangles": 86934,
     "size_blender_m": [
-      70.774,
+      70.6,
       108.6,
-      5.754
+      5.804
     ],
     "bottom_m": 0.596,
     "materials": [
@@ -1156,8 +1176,6 @@
       "M_Paint_Red",
       "M_Paint_Maroon",
       "M_Paint_Green",
-      "M_Panel_Dark",
-      "M_Plywood_Orange",
       "M_Paint_White",
       "M_Paint_Silver"
     ],
@@ -1174,38 +1192,38 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Yellow",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Plaster_Cream",
       "M_Luserna_Stone",
       "M_Paint_Red",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
+      "M_Floor_Linoleum",
+      "M_Floor_Parquet",
       "M_Metal_Black",
       "M_RoofTiles_Coppi",
       "M_Roof_Flat"
     ],
-    "collision_boxes": 2523
+    "collision_boxes": 2533
   },
   {
     "asset": "SM_School_Agnelli_Liceo_Fit",
-    "triangles": 126468,
+    "triangles": 49896,
     "size_blender_m": [
       55.45,
-      128.86,
-      9.35
+      127.75,
+      9.4
     ],
     "bottom_m": 0.6,
     "materials": [
-      "M_Panel_Dark",
-      "M_Metal_Grey",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Plaster_Cream",
-      "M_Paint_Red",
-      "M_Paint_White",
       "M_Metal_Black",
+      "M_Metal_Grey",
+      "M_Paint_Red",
+      "M_Plaster_Cream",
+      "M_Paint_White",
       "M_Paint_Maroon",
       "M_Paint_Blue",
       "M_Paint_Green"
@@ -1223,40 +1241,40 @@
     "bottom_m": -0.05,
     "materials": [
       "M_Plaster_Cream",
-      "M_Plaster_White",
+      "M_Wall_Painted",
       "M_Stone_Light",
       "M_Paint_White",
       "M_Paint_Teal",
       "M_Luserna_Stone",
       "M_Metal_Black",
       "M_Paint_Red",
-      "M_Floor_Resin",
+      "M_Floor_Graniglia",
       "M_Light_White",
-      "M_Wood_Bench",
+      "M_Floor_Linoleum",
+      "M_Floor_Parquet",
+      "M_Floor_Beech",
       "M_RoofTiles_Coppi",
       "M_Roof_Flat",
       "M_Metal_DarkGreen",
       "M_Chain_Link"
     ],
-    "collision_boxes": 1682
+    "collision_boxes": 1693
   },
   {
     "asset": "SM_School_Cottini_Fit",
-    "triangles": 78558,
+    "triangles": 48738,
     "size_blender_m": [
-      119.51,
+      119.155,
       49.8,
-      9.354
+      9.404
     ],
     "bottom_m": 0.896,
     "materials": [
       "M_Paint_Red",
       "M_Metal_Grey",
-      "M_Panel_Dark",
       "M_Wood_Bench",
-      "M_Plywood_Orange",
-      "M_Paint_White",
       "M_Metal_Black",
+      "M_Paint_White",
       "M_Plaster_Cream",
       "M_Paint_Maroon",
       "M_Paint_Blue",

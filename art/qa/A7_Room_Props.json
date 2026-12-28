@@ -1,0 +1,87 @@
+[
+  {
+    "asset": "SM_Room_Desk",
+    "triangles": 2081,
+    "size_blender_m": [
+      0.65,
+      0.5,
+      0.74
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Room_Desk"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Room_Chair",
+    "triangles": 2536,
+    "size_blender_m": [
+      0.46,
+      0.54,
+      0.83
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Room_Chair"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Room_Teacher_Desk",
+    "triangles": 3448,
+    "size_blender_m": [
+      1.5,
+      0.7,
+      0.76
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Room_Teacher_Desk"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Room_Clock",
+    "triangles": 1725,
+    "size_blender_m": [
+      0.32,
+      0.05,
+      0.32
+    ],
+    "bottom_m": -0.16,
+    "materials": [
+      "M_Room_Clock"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Room_Plant",
+    "triangles": 17450,
+    "size_blender_m": [
+      0.75,
+      0.7,
+      1.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Room_Plant_Pot",
+      "M_Room_Plant_Leaves"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_Room_Plant_Small",
+    "triangles": 3570,
+    "size_blender_m": [
+      0.17,
+      0.18,
+      0.27
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Room_Plant_Small"
+    ],
+    "collision_boxes": 0
+  }
+]

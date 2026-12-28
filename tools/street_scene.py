@@ -549,7 +549,7 @@ def layout(scene):
         poles.add(row[:2], 9.0)
     solid = Grid()
     for key, rows_ in out.items():
-        if not key.startswith(('SM_Car', 'SM_Road')):
+        if not key.startswith(('SM_Car', 'SM_Road', 'SM_Room')):
             for row in rows_:
                 solid.add(row[:2], 0.7)
     for n, r in enumerate(roads):

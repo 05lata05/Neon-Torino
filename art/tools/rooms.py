@@ -20,12 +20,14 @@ import bpy  # noqa: E402,F401 (first: it makes bmesh importable)
 from build_circolo_stampa import face, flat, span  # noqa: E402
 from sme_parts import flight, hole, rail, wall  # noqa: E402
 
-PLASTER, WHITE, RESIN, STONE, WOOD = 'M_Plaster_White', 'M_Paint_White', 'M_Floor_Resin', 'M_Luserna_Stone', 'M_Wood_Bench'
+PLASTER, WHITE, CHIPS, STONE, WOOD = 'M_Wall_Painted', 'M_Paint_White', 'M_Floor_Graniglia', 'M_Luserna_Stone', 'M_Wood_Bench'
 GREY, BLACK, DARK, LIGHT = 'M_Metal_Grey', 'M_Metal_Black', 'M_Panel_Dark', 'M_Light_White'
 RED, BLUE, GREEN, YELLOW, PLY = 'M_Paint_Red', 'M_Paint_Blue', 'M_Paint_Green', 'M_GTT_Yellow', 'M_Plywood_Orange'
 CONCRETE, TILES, FLAT = 'M_Concrete_Stadium', 'M_RoofTiles_Coppi', 'M_Roof_Flat'
 CIRC = ('hall', 'stair', 'steps')
-FLOORS = dict(gym=WOOD, wc=STONE, kitchen=STONE, stair=STONE, steps=STONE)
+FLOORS = dict(gym='M_Floor_Beech', wc=STONE, kitchen=STONE, stair=STONE, steps=STONE, office='M_Floor_Parquet', library='M_Floor_Parquet',
+              play='M_Floor_Linoleum', lab='M_Floor_Linoleum', stage='M_Floor_Laminate')
+CHAIRS = (('Red', ('Red', 'Maroon', 'Granata')), ('Green', ('Green', 'Teal')), ('Yellow', ('Yellow', 'Ochre', 'Orange')))
 T_OUT, T_IN, SLAB = 0.36, 0.14, 0.3
 
 
@@ -76,6 +78,7 @@ class House:
         self.brick, self.band, self.accent, self.small = brick, band, accent, small
         self.dado_mat = dado
         self.rnd, self.lamps, self.used, self.steps = random.Random(seed), [], set(), []
+        self.things = []  # furniture that is a model of its own (build_room_props.py): see instances()
         for k, rooms in enumerate(levels):
             for r in rooms:
                 u0, u1, v0, v1 = r['r']
@@ -415,7 +418,7 @@ class House:
             return
         below = any(o['kind'] == 'stair' and o['level'] == r['level'] - 1 and self.over(o, r) for o in self.rooms) if kind == 'stair' else False
         if kind != 'steps' and not (kind == 'stair' and below):
-            flat(self.a, ring, z, FLOORS.get(kind, RESIN))
+            flat(self.a, ring, z, FLOORS.get(kind, CHIPS))
             span(self.a, (x0, x1), (y0, y1), (z - SLAB, z), None, True)
         above = any(o['kind'] == 'stair' and o['level'] == r['level'] + 1 and self.over(o, r) for o in self.rooms) if kind == 'stair' else False
         r['above'], r['below'] = above, below
@@ -556,6 +559,18 @@ class House:
         a.collide_hull([*c, r0, r1])
 
     # ---- furniture ----
+    def thing(self, model, x, y, dx, dy, z, scale=1.0):
+        """SM_Room_<model> at (x, y), its front towards (dx, dy)."""
+        self.things.append((model, x, y, dx, dy, z, scale))
+
+    def instances(self, frame, more=()):
+        """Rows for `instances` in art/placements.json, added to those of `more`."""
+        out = {k: list(v) for k, v in dict(more).items()}
+        for model, x, y, dx, dy, z, scale in self.things:
+            row = [*frame.world(x, y), frame.heading(dx, dy), scale, round(z - 0.05, 2)]  # they are placed from the sidewalk, at 5 cm
+            out.setdefault('SM_Room_' + model, []).append(row)
+        return out
+
     def furnish(self, r):
         kind = r['kind']
         if kind in ('stair', 'steps', 'shut'):
@@ -595,10 +610,8 @@ class House:
                 span(f, (e - 0.02, e + 0.02), (y - d / 2 + 0.04, y + d / 2 - 0.04), (z, z + h - 0.03), legs)
 
         def chair(x, y, dx, dy, h, mat):  # it looks towards (dx, dy)
-            span(f, (x - 0.19, x + 0.19), (y - 0.19, y + 0.19), (z + h - 0.03, z + h), mat)
-            bx, by = x - dx * 0.19, y - dy * 0.19
-            tx, ty = (0.02, 0.19) if dx else (0.19, 0.02)
-            span(f, (bx - tx, bx + tx), (by - ty, by + ty), (z, z + h + 0.38), mat if h < 0.4 else GREY)
+            colour = next((c for c, words in CHAIRS if any(w in mat for w in words)), None)
+            self.thing('Chair' + ('|Room_Chair_' + colour if colour else ''), x, y, dx, dy, z, round(h / 0.44, 2))
         walls = []
         for name in ('y0', 'y1', 'x0', 'x1'):
             length = x1 - x0 if name[0] == 'y' else y1 - y0
@@ -630,14 +643,22 @@ class House:
                 slab(blank, -0.6, 0.6, 0.4, 0.46, 2.7, 2.82, WOOD)
             else:
                 w = min(1.9, width * 0.27)
-                slab(blank, -w, w, 0.07 + T_OUT * 0.8, 0.13 + T_OUT * 0.8, 0.95, 2.15, DARK)
+                if kind == 'stage':
+                    slab(blank, -w, w, 0.07 + T_OUT * 0.8, 0.13 + T_OUT * 0.8, 0.95, 2.15, DARK)
+                else:  # a slate in its wooden frame
+                    slab(blank, -w - 0.05, w + 0.05, 0.07 + T_OUT * 0.8, 0.115 + T_OUT * 0.8, 0.95, 2.2, WOOD)
+                    slab(blank, -w, w, 0.1 + T_OUT * 0.8, 0.12 + T_OUT * 0.8, 1.0, 2.15, BLACK)
                 slab(blank, -w, w, 0.1 + T_OUT * 0.8, 0.2 + T_OUT * 0.8, 0.88, 0.94, GREY)
                 b = on(blank, -0.75, 0.75, 1.2, 1.85)
                 if put(b, 0.3):
                     x, y = (b[0] + b[1]) / 2, (b[2] + b[3]) / 2
-                    table(x, y, b[1] - b[0], b[3] - b[2], 0.76, WOOD)
+                    self.thing('Teacher_Desk', x, y, *back, z)
                     span(self.a, b[:2], b[2:], (z, z + 0.76), None, True)
-                    chair(*p(0, 0.95), *d, 0.46, PLY)
+                    chair(*p(0, 0.95), *d, 0.46, self.accent)
+                    if len(self.things) % 3 == 0:
+                        self.thing('Plant_Small', *p(0.55, 1.5), *d, z + 0.76)
+                if kind != 'stage':
+                    self.thing('Clock', *p(w - 0.3, 0.07 + T_OUT * 0.8), *d, z + 2.5)
             bench = kind in ('chapel', 'stage')
             wide, pitch, dv = (3.0, 4.2, 1.05) if bench else (1.3, 2.05, 1.5)
             cols = max(1, int((width - 1.0 + pitch - wide) / pitch))
@@ -661,10 +682,14 @@ class House:
                     count += 1
                     c = p(t, s)
                     b2 = on(blank, t - wide / 2, t + wide / 2, s - 0.25, s + 0.25)
-                    table(*c, b2[1] - b2[0], b2[3] - b2[2], 0.72, 'M_Plaster_Cream' if kind == 'class' else WHITE)
+                    if kind == 'class':  # two single desks side by side
+                        for k in (-0.33, 0.33):
+                            self.thing('Desk', *p(t + k, s), *back, z)
+                    else:
+                        table(*c, b2[1] - b2[0], b2[3] - b2[2], 0.72, WHITE)
                     span(self.a, b2[:2], b2[2:], (z, z + 0.72), None, True)
                     for k in (-0.33, 0.33):
-                        chair(*p(t + k, s + 0.48), *back, 0.44, PLY)
+                        chair(*p(t + k, s + 0.48), *back, 0.44, self.accent)
                         if kind == 'lab':
                             slab(blank, t + k - 0.24, t + k + 0.24, s - 0.16, s - 0.13, 0.8, 1.1, BLACK)
                             slab(blank, t + k - 0.04, t + k + 0.04, s - 0.16, s - 0.12, 0.72, 0.82, GREY)
@@ -731,6 +756,7 @@ class House:
                         span(self.a, (x - 0.8, x + 0.8), (y - 0.4, y + 0.4), (z, z + 0.74), None, True)
                         span(f, (x - 0.27, x + 0.27), (y - 0.02, y + 0.02), (z + 0.84, z + 1.16), BLACK)
                         chair(x, y - 0.7, 0, 1, 0.46, BLACK)
+                        self.thing('Plant_Small', x + 0.62, y + 0.2, 0, -1, z + 0.74)
                         chair(x, y + 0.75, 0, -1, 0.46, self.accent)
             self.shelves(r, frame, on, put, slab, 1.9)
         elif kind == 'library':
@@ -794,6 +820,14 @@ class House:
                             for k in (-0.8, 0.8):
                                 slab(name, t + k - 0.03, t + k + 0.03, 0.48, 0.72, 0, 0.4, GREY)
         elif kind == 'hall':
+            stairs = [q['box'] for q in self.rooms if q['kind'] in ('stair', 'steps') and q['level'] == r['level']]
+            if min(x1 - x0, y1 - y0) > 2.9:  # a plant in the corners that are free
+                for x, y in ((X0 + 0.4, Y0 + 0.4), (X1 - 0.4, Y1 - 0.4), (X0 + 0.4, Y1 - 0.4), (X1 - 0.4, Y0 + 0.4)):
+                    if any(q[0] - 2.2 < x < q[1] + 2.2 and q[2] - 2.2 < y < q[3] + 2.2 for q in stairs):
+                        continue
+                    if put((x - 0.35, x + 0.35, y - 0.35, y + 0.35)):
+                        self.thing('Plant', x, y, 0, -1, z)
+                        span(self.a, (x - 0.22, x + 0.22), (y - 0.22, y + 0.22), (z, z + 0.45), None, True)
             for name in ('x0', 'x1', 'y0', 'y1'):
                 ln = frame(name)[2]
                 if min(x1 - x0, y1 - y0) < 2.9 or name not in r['glass']:

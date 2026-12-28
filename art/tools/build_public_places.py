@@ -682,7 +682,7 @@ def main():
         done((a, fit), 'Teatro_Ragazzi')
         ring = [f.world(*p) for p in [(0, 0), (12.3, 0), (12.3, -8.5), *FENCE[::-1], (0, Y_END)]]
         rows[a.name] = (dict(where(f), hides='TeatroRagazzi', replaces=[mid_inside(DATA['Teatro_Ragazzi']['outline'][0])]),
-                        dict(instances={}, lights=kit.lit(f, h.lamps, 24), instead=[list(p) for p in ring], ownTrees=True, keepClear=[[*f.world(18.25, -5.0), 4.5]]))
+                        dict(instances=h.instances(f), lights=kit.lit(f, h.lamps, 24), instead=[list(p) for p in ring], ownTrees=True, keepClear=[[*f.world(18.25, -5.0), 4.5]]))
         rows[fit.name] = (where(f), None)
         if not none:
             kit.light_scene([q[:5] for q in h.lamps])
@@ -697,7 +697,7 @@ def main():
             a, fit, h, f, _far = pavilion(name)
             assert not h.closed_rooms(), (name, h.closed_rooms())
             done((a, fit), 'Riberi_Pavilion_' + name)
-            rows[a.name] = (dict(where(f), hides='RiberiPavilion' + name, replaces=[centre({**ROW1, **ROW2}[name])]), dict(instances={}, lights=kit.lit(f, h.lamps, 14)))
+            rows[a.name] = (dict(where(f), hides='RiberiPavilion' + name, replaces=[centre({**ROW1, **ROW2}[name])]), dict(instances=h.instances(f), lights=kit.lit(f, h.lamps, 14)))
             rows[fit.name] = (where(f), None)
             done_.append(name)
             if not none and name == 'A':
@@ -708,7 +708,7 @@ def main():
         a, fit, h, f = chapel()
         assert not h.closed_rooms(), h.closed_rooms()
         done((a, fit), 'Riberi_Chapel')
-        rows[a.name] = (dict(where(f), hides='RiberiChapel', replaces=[centre(w) for w in ('425273135', '425273125', '425273100', '425273102')]), dict(instances={}, lights=kit.lit(f, h.lamps, 10)))
+        rows[a.name] = (dict(where(f), hides='RiberiChapel', replaces=[centre(w) for w in ('425273135', '425273125', '425273100', '425273102')]), dict(instances=h.instances(f), lights=kit.lit(f, h.lamps, 10)))
         rows[fit.name] = (where(f), None)
         if not none:
             kit.light_scene([q[:5] for q in h.lamps])

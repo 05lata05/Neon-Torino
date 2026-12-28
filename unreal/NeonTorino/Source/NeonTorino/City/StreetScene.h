@@ -54,6 +54,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
 	float PropCullDistance = 20000.f;
 
+	// furniture of the rooms (SM_Room_*): seen from inside or through a window
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
+	float RoomCullDistance = 5000.f;
+
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
 	float TreeCullDistance = 80000.f;
 
