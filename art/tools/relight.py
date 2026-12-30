@@ -1,5 +1,5 @@
-"""Writes again the lamps of the schools, the gym of the CRAL, the theatre and the hospital in art/placements.json, without
-exporting the models: for when only the lamps change.
+"""Writes again the lamps, the furniture that is a model of its own and who sits there of the schools, the gym of the CRAL, the theatre and the hospital in art/placements.json, without
+exporting the models: for when only these change.
 
     blender -b --python art/tools/relight.py
     npm run unreal; python tools/street_scene.py --layout
@@ -17,29 +17,30 @@ import places_kit as kit  # noqa: E402
 
 
 def buildings():
-    """(model, frame, lamps, how many always shine), one at a time."""
+    """(model, frame, house, how many lamps always shine, props), one at a time."""
     for name in schools.SCHOOLS:
-        a, _fit, h, f, *_ = schools.build(name)
-        yield a.name, f, h.lamps, schools.MOST_LIT
+        a, _fit, h, f, trees, _gates = schools.build(name)
+        who = schools.people(name)
+        yield a.name, f, h, schools.MOST_LIT, dict(instances=h.instances(f, trees, **who), stands=h.stands(f, **who))
     a, _fit, h, f, _b = air.build('Reale_Mutua').hall()
-    yield a.name, f, h.lamps, 12
+    yield a.name, f, h, 12, dict(instances=h.instances(f, number=40))
     a, _fit, h, f = public.theatre()
-    yield a.name, f, h.lamps, 24
+    yield a.name, f, h, 24, dict(instances=h.instances(f, number=41), stands=h.stands(f, number=41))
     for name in (*public.ROW1, *public.ROW2):
         a, _fit, h, f, _far = public.pavilion(name)
-        yield a.name, f, h.lamps, 14
+        yield a.name, f, h, 14, dict(instances=h.instances(f, number=42 + 'ABCDEF'.index(name)))
     a, _fit, h, f = public.chapel()
-    yield a.name, f, h.lamps, 10
+    yield a.name, f, h, 10, dict(instances=h.instances(f))
 
 
 def main():
     path = nt.ART / 'placements.json'
     data = json.loads(path.read_text(encoding='utf-8'))
     nt.reset()
-    for name, f, lamps, most in buildings():
-        rows = kit.lit(f, lamps, most)
+    for name, f, h, most, props in buildings():
+        rows = kit.lit(f, h.lamps, most)
         print('  {:28s} {:3d} lamps, {} only when near'.format(name, len(rows), sum(len(r) > 5 for r in rows)))
-        data['props'][name]['lights'] = rows
+        data['props'][name].update(props, lights=rows)
         nt.reset()
     path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 

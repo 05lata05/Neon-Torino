@@ -27,6 +27,9 @@ CONCRETE, TILES, FLAT = 'M_Concrete_Stadium', 'M_RoofTiles_Coppi', 'M_Roof_Flat'
 CIRC = ('hall', 'stair', 'steps')
 FLOORS = dict(gym='M_Floor_Beech', wc=STONE, kitchen=STONE, stair=STONE, steps=STONE, office='M_Floor_Parquet', library='M_Floor_Parquet',
               play='M_Floor_Linoleum', lab='M_Floor_Linoleum', stage='M_Floor_Laminate')
+# whose chair it is, and the school: the order is the one of City/RoomPeople.cpp
+WHO = ('nobody', 'pupil', 'teacher', 'stands', 'reader', 'clerk', 'visitor', 'eater', 'child', 'laboratory')
+NURSERY, PRIMARY, MIDDLE, HIGH, ADULTS = range(5)
 CHAIRS = (('Red', ('Red', 'Maroon', 'Granata')), ('Green', ('Green', 'Teal')), ('Yellow', ('Yellow', 'Ochre', 'Orange')))
 T_OUT, T_IN, SLAB = 0.36, 0.14, 0.3
 
@@ -97,7 +100,8 @@ class House:
             elif r['kind'] == 'steps':
                 self.half_flight(r)
         assert len(self.used) == len(self.entries), ('entries not on an outer wall', [e for i, e in enumerate(self.entries) if i not in self.used])
-        for r in self.rooms:
+        for i, r in enumerate(self.rooms):
+            self.room = i
             self.furnish(r)
         self.solids = len(a.ucx)  # what comes later (roofs, fence) is not in the way of the rooms
 
@@ -559,17 +563,28 @@ class House:
         a.collide_hull([*c, r0, r1])
 
     # ---- furniture ----
-    def thing(self, model, x, y, dx, dy, z, scale=1.0):
-        """SM_Room_<model> at (x, y), its front towards (dx, dy)."""
-        self.things.append((model, x, y, dx, dy, z, scale))
+    def thing(self, model, x, y, dx, dy, z, scale=1.0, who=None):
+        """SM_Room_<model> at (x, y), its front towards (dx, dy). who: whose chair it is (WHO); 'stands': a place without a chair."""
+        self.things.append((model, x, y, dx, dy, z, scale, who, self.room))
 
-    def instances(self, frame, more=()):
-        """Rows for `instances` in art/placements.json, added to those of `more`."""
+    def instances(self, frame, more=(), stage=ADULTS, number=0):
+        """Rows for `instances` in art/placements.json, added to those of `more`. Chairs have two numbers more, read by City/RoomPeople:
+        ten times the stage of the school (STAGES) plus whose chair it is (WHO), and the room (number of the building x 1000 + its own)."""
         out = {k: list(v) for k, v in dict(more).items()}
-        for model, x, y, dx, dy, z, scale in self.things:
+        for model, x, y, dx, dy, z, scale, who, room_ in self.things:
+            if stage == PRIMARY and (model == 'Desk' or who == 'pupil'):
+                scale = round(scale * 0.83, 2)  # desks and chairs for children
             row = [*frame.world(x, y), frame.heading(dx, dy), scale, round(z - 0.05, 2)]  # they are placed from the sidewalk, at 5 cm
-            out.setdefault('SM_Room_' + model, []).append(row)
+            if who:
+                row += [stage * 10 + WHO.index(who), number * 1000 + room_]
+            if who != 'stands':
+                out.setdefault('SM_Room_' + model, []).append(row)
         return out
+
+    def stands(self, frame, stage=ADULTS, number=0):
+        """Rows for `stands`: where a teacher stands by the board, as the rows of the chairs."""
+        return [[*frame.world(x, y), frame.heading(dx, dy), 1.0, round(z - 0.05, 2), stage * 10 + WHO.index(who), number * 1000 + room_]
+                for _m, x, y, dx, dy, z, _s, who, room_ in self.things if who == 'stands']
 
     def furnish(self, r):
         kind = r['kind']
@@ -609,9 +624,9 @@ class House:
                 e = x + i * (w / 2 - 0.05)
                 span(f, (e - 0.02, e + 0.02), (y - d / 2 + 0.04, y + d / 2 - 0.04), (z, z + h - 0.03), legs)
 
-        def chair(x, y, dx, dy, h, mat):  # it looks towards (dx, dy)
+        def chair(x, y, dx, dy, h, mat, who):  # it looks towards (dx, dy)
             colour = next((c for c, words in CHAIRS if any(w in mat for w in words)), None)
-            self.thing('Chair' + ('|Room_Chair_' + colour if colour else ''), x, y, dx, dy, z, round(h / 0.44, 2))
+            self.thing('Chair' + ('|Room_Chair_' + colour if colour else ''), x, y, dx, dy, z, round(h / 0.44, 2), who)
         walls = []
         for name in ('y0', 'y1', 'x0', 'x1'):
             length = x1 - x0 if name[0] == 'y' else y1 - y0
@@ -654,7 +669,8 @@ class House:
                     x, y = (b[0] + b[1]) / 2, (b[2] + b[3]) / 2
                     self.thing('Teacher_Desk', x, y, *back, z)
                     span(self.a, b[:2], b[2:], (z, z + 0.76), None, True)
-                    chair(*p(0, 0.95), *d, 0.46, self.accent)
+                    chair(*p(0, 0.95), *d, 0.46, self.accent, 'teacher')
+                    self.thing('', *p(1.15, 0.95), *d, z, 1.0, 'stands')
                     if len(self.things) % 3 == 0:
                         self.thing('Plant_Small', *p(0.55, 1.5), *d, z + 0.76)
                 if kind != 'stage':
@@ -689,7 +705,7 @@ class House:
                         table(*c, b2[1] - b2[0], b2[3] - b2[2], 0.72, WHITE)
                     span(self.a, b2[:2], b2[2:], (z, z + 0.72), None, True)
                     for k in (-0.33, 0.33):
-                        chair(*p(t + k, s + 0.48), *back, 0.44, self.accent)
+                        chair(*p(t + k, s + 0.48), *back, 0.44, self.accent, 'pupil' if kind == 'class' else 'laboratory')
                         if kind == 'lab':
                             slab(blank, t + k - 0.24, t + k + 0.24, s - 0.16, s - 0.13, 0.8, 1.1, BLACK)
                             slab(blank, t + k - 0.04, t + k + 0.04, s - 0.16, s - 0.12, 0.72, 0.82, GREY)
@@ -719,7 +735,7 @@ class House:
                     table(x, y, 1.1, 1.1, 0.5, 'M_Plaster_Cream', mat)
                     span(self.a, (x - 0.55, x + 0.55), (y - 0.55, y + 0.55), (z, z + 0.5), None, True)
                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        chair(x - dx * 0.75, y - dy * 0.75, dx, dy, 0.28, mat)
+                        chair(x - dx * 0.75, y - dy * 0.75, dx, dy, 0.28, mat, 'child')
             for name in ('x0', 'x1', 'y0', 'y1'):
                 ln = frame(name)[2]
                 if name in r['glass']:
@@ -739,7 +755,7 @@ class House:
                         span(self.a, (x - 0.9, x + 0.9), (y - 0.4, y + 0.4), (z, z + h), None, True)
                         for k in (-0.6, 0, 0.6):
                             for d in (-1, 1):
-                                chair(x + k, y - d * 0.62, 0, d, 0.28 if self.small else 0.44, self.accent)
+                                chair(x + k, y - d * 0.62, 0, d, 0.28 if self.small else 0.44, self.accent, 'eater')
         elif kind == 'kitchen':
             for name in ('x0', 'x1', 'y0', 'y1'):
                 ln = frame(name)[2]
@@ -755,9 +771,9 @@ class House:
                         table(x, y, 1.6, 0.8, 0.74, WOOD)
                         span(self.a, (x - 0.8, x + 0.8), (y - 0.4, y + 0.4), (z, z + 0.74), None, True)
                         span(f, (x - 0.27, x + 0.27), (y - 0.02, y + 0.02), (z + 0.84, z + 1.16), BLACK)
-                        chair(x, y - 0.7, 0, 1, 0.46, BLACK)
+                        chair(x, y - 0.7, 0, 1, 0.46, BLACK, 'clerk')
                         self.thing('Plant_Small', x + 0.62, y + 0.2, 0, -1, z + 0.74)
-                        chair(x, y + 0.75, 0, -1, 0.46, self.accent)
+                        chair(x, y + 0.75, 0, -1, 0.46, self.accent, 'visitor')
             self.shelves(r, frame, on, put, slab, 1.9)
         elif kind == 'library':
             for x in _spread(X0 + 1.4, X1 - 1.4, 3.2):
@@ -767,7 +783,7 @@ class House:
                         span(self.a, (x - 0.8, x + 0.8), (y - 0.45, y + 0.45), (z, z + 0.74), None, True)
                         for k in (-0.4, 0.4):
                             for d in (-1, 1):
-                                chair(x + k, y - d * 0.72, 0, d, 0.44, PLY)
+                                chair(x + k, y - d * 0.72, 0, d, 0.44, PLY, 'reader')
             self.shelves(r, frame, on, put, slab, 2.0)
         elif kind == 'store':
             self.shelves(r, frame, on, put, slab, 2.0)

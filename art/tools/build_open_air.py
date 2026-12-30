@@ -522,7 +522,7 @@ def main():
                 fit.export()
                 report += [a, fit]
                 place = dict(at=[round(v, 2) for v in f.o], front=[round(v, 4) for v in f.front])
-                rows[a.name] = (dict(place, hides='Sport_Reale_Mutua_Hall', replaces=[round(v, 2) for v in kit_mid(b[1][:-1])]), dict(instances=h.instances(f), lights=kit.lit(f, h.lamps, 12)))
+                rows[a.name] = (dict(place, hides='Sport_Reale_Mutua_Hall', replaces=[round(v, 2) for v in kit_mid(b[1][:-1])]), dict(instances=h.instances(f, number=40), lights=kit.lit(f, h.lamps, 12)))
                 rows[fit.name] = (place, None)
         s.a.place()
         if tris and not draft and not only:

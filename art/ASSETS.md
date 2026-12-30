@@ -249,7 +249,8 @@ ground (`openFront`, the two ends of a wall of the export: its ground floor is l
 Parco Rignon share pivot and front, and so do the four of the School of Management and the first four of Piazza d'Armi.
 Trees, benches, bins, lamps and hedges of a place are not in its mesh: its script lists them under `props` in the same
 file and `python tools/street_scene.py --layout` puts them in the game. A fifth number is the height above or below the
-street (cars in the garage); `ownTrees`: the trees of the map inside `instead` are left to the script too; `lights` are lamps that really light covered places, `keepClear` spots without parked cars.
+street (cars in the garage); `ownTrees`: the trees of the map inside `instead` are left to the script too; `lights` are lamps that really light covered places,
+the rows of `SM_Room_Chair` carry whose chair it is and the room, `stands` where a teacher stands (`rooms.py`, read by `City/RoomPeople`; `relight.py` writes them without exporting), `keepClear` spots without parked cars.
 
 ## Vehicles and people (A6)
 

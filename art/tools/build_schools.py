@@ -23,7 +23,7 @@ import bpy  # noqa: E402,F401
 import nt_art as nt  # noqa: E402
 import places_kit as kit  # noqa: E402
 from nt_art import Asset  # noqa: E402
-from rooms import CONCRETE, House, level, room, strip  # noqa: E402
+from rooms import CONCRETE, HIGH, House, MIDDLE, NURSERY, PRIMARY, level, room, strip  # noqa: E402
 
 BRICK, CREAM, YELLOW, GREYP, WHITE = 'M_Brick_Turin', 'M_Plaster_Cream', 'M_Plaster_Yellow', 'M_Plaster_Grey', 'M_Plaster_White'
 SLATE = 'M_Roof_Flat'
@@ -443,6 +443,18 @@ def collodi_plan():
     return levels, [(k, v0, v1, 59.1 - u1, 59.1 - u0, *rest) for k, u0, u1, v0, v1, *rest in roofs], [(v, 59.1 - u) for u, v in entries]
 
 
+# who goes there, from the names of OpenStreetMap; Buddies, Domenicane, Consolatrice: only the primary school of the institute
+STAGE = {n: NURSERY for n in ('Nicholas_Green', 'Munari', 'Violetta_Parra', 'Melo_Fiorito', 'Collodi', 'Arborea', 'Lindgren')}
+STAGE.update({n: MIDDLE for n in ('Cefalonia', 'Ada_Negri', 'Antonelli')})
+STAGE.update({n: HIGH for n in ('Cavour', 'Colombatto', 'Colombatto_Negri', 'Agnelli', 'Agnelli_Liceo', 'Cottini')})
+STAGE.update({n: PRIMARY for n in SCHOOLS if n not in STAGE})
+
+
+def people(name):
+    """Arguments of House.instances and House.stands."""
+    return dict(stage=STAGE[name], number=1 + list(SCHOOLS).index(name))
+
+
 MOST_LIT = 26  # lamps of a school that shine from afar
 
 
@@ -480,7 +492,7 @@ def main():
             if name.startswith('Agnelli'):  # two models; the third outline of the map is a part of the first building
                 points = [mid_inside(b[1][:-1]) for b in place['buildings'] if b[0] == ('191127321' if name == 'Agnelli_Liceo' else '191127318')]
             at, front = [round(v, 2) for v in f.o], [round(v, 4) for v in f.front]
-            props = dict(instances=h.instances(f, trees), lights=kit.lit(f, h.lamps, MOST_LIT), keepClear=[[*f.world(*g), 4.5] for g in gates])
+            props = dict(instances=h.instances(f, trees, **people(name)), stands=h.stands(f, **people(name)), lights=kit.lit(f, h.lamps, MOST_LIT), keepClear=[[*f.world(*g), 4.5] for g in gates])
             if name not in ('Collodi', 'Agnelli_Liceo'):
                 props.update(instead=kit.shrink(place['outline'][0]), ownTrees=True)
             rows[a.name] = (dict(at=at, front=front, hides='School_' + name.replace('_', ''), replaces=points), props)

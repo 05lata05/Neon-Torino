@@ -126,6 +126,7 @@ settings in the Details panel):
 | `City/Neighbours` | the sixteen people one meets again: names, trades, blocks, hours, what they say and give | the table at the top of the .cpp |
 | `City/CityCalendar` | the year: weather, holidays, school, matches, market, snow, leaves, how many people go out and why; pure functions of the date | |
 | `City/CityEvents` | market, football and runners in the park, supporters, Christmas lights | |
+| `City/RoomPeople` | pupils, teachers, readers and clerks on the chairs of schools and offices, by day and hour | |
 | `City/Fireworks` | fireworks at New Year and on the evening of 24 June | |
 | `City/ShopInteriors` | furniture, shopkeepers, customers who queue at the till, a basket to fill at the shelves, opening hours and shutters of the shops one can enter; the emergency room and the police stations | `DrawDistance` |
 | `Player/DeliverySystem` | the jobs: parcels, taxi fares, races against three cars; money | rewards, speeds for times and medals |

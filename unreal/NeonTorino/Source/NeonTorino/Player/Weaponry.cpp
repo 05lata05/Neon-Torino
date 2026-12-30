@@ -4,6 +4,7 @@
 
 #include "City/CityAudio.h"
 #include "City/CityPeople.h"
+#include "City/RoomPeople.h"
 #include "City/SantaRitaData.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -328,7 +329,8 @@ bool AWeaponry::Attack()
 	{
 		return false;
 	}
-	if (!IsAllowed(*Who))
+	const TActorIterator<ARoomPeople> Rooms(GetWorld());
+	if (!IsAllowed(*Who) || (Rooms && Rooms->IsInside())) // schools and offices
 	{
 		SayNo = 2.5f;
 		return false;

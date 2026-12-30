@@ -207,7 +207,8 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
 - The diary, next steps (~2):
   - [x] The same faces met again: sixteen neighbours with a name, a trade, a block and hours of their own, who get to know the player (`City/Neighbours`)
   - [x] Queues at the tills: customers look at the shelves, queue, pay and go out; the player waits for their turn
-  - [ ] Everybody keeps their place in the day (home, office, school)
+  - [x] Everybody has their place in school and in the offices (`City/RoomPeople`): pupils, teachers, readers, clerks, at their hours and days
+  - [ ] Everybody keeps their place in the day at home too
 - [ ] Wanted by the author (27 December 2026), before the boxes below: grow the map towards the centre, roughly along trams 4 and 10; on
       one side as far as the Po, on the other as far as Comala and piazza Bernini. First step: the new borders of the map, loaded in pieces (~3)
 - [ ] Porta Nuova and the centre up to piazza Castello and the Mole (needs review) (~3)

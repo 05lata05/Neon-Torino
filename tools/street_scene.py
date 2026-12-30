@@ -632,6 +632,7 @@ def layout(scene):
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],
                   angle='degrees from east towards south: direction of the front of the model',
                   walks=walks, lights=[row for place in places for row in place.get('lights', ())],
+                  stands=[row for place in places for row in place.get('stands', ())],
                   instances={k: sorted(v) for k, v in sorted(out.items())})
     SCATTER.write_text(json.dumps(result, separators=(',', ':'), ensure_ascii=False).replace('"SM_', '\n"SM_') + '\n', encoding='utf-8')
     return result
