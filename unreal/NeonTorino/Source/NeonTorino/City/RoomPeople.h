@@ -3,7 +3,7 @@
 //
 // Spawned automatically in the SantaRita level by UTransitSubsystem. Whose each chair is comes from art/tools/rooms.py (WHO) through
 // unreal/import/santa_rita_scatter.json; who is there is a function of day, hour, chair and room (City/CityCalendar), so the same pupil
-// has the same desk every day, and nothing is saved. A fixed number of people is lent to the chairs nearest to the player; nobody comes or
+// has the same desk every day, and nothing is saved. A fixed number of people is lent to the rooms nearest to the player, whole rooms first; nobody comes or
 // goes while the player is looking at them, unless the hour is changed. Nobody here can be hurt: they are no target for the weapons, which
 // stay in the pocket in these buildings (Player/Weaponry).
 //
@@ -50,7 +50,7 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	static constexpr int32 NumPeople = 60;
+	static constexpr int32 NumPeople = 90; // three classes
 
 	struct FSeat
 	{
@@ -83,6 +83,7 @@ private:
 	bool bInside = false;
 	FString SaidItalian, SaidEnglish;
 
+	static bool IsYoung(const FSeat& Seat);
 	bool IsTaken(int32 Index) const;
 	bool CanSee(const FVector& Eye, const FVector& Ahead, int32 Index) const;
 	void Look(const FVector& Me, const FVector& Eye, const FVector& Ahead);

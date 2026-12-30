@@ -37,6 +37,8 @@ namespace
 		Adults
 	};
 	constexpr double Cell = 1000.0, Reach = 2800.0; // cm
+	constexpr int32 NumYoung = 74, MostYoung = 68;	// the first bodies can be pupils; how many pupils at once
+	const int32 YoungLooks[] = {1, 2, 4, 5, 7}, OtherLooks[] = {0, 3, 6};
 	constexpr int32 Bearded = 0;				// of FWalkingBody's looks
 	constexpr int32 JokeRoom = 3021;				// building 3, Casalegno: a class on the first floor
 	constexpr float Awake = 1300.f;					// cm: nearer than this they move
@@ -44,6 +46,7 @@ namespace
 
 	FIntPoint CellOf(const FVector& P) { return FIntPoint(FMath::FloorToInt(P.X / Cell), FMath::FloorToInt(P.Y / Cell)); }
 	bool IsGrown(int32 Kind) { return Kind == Teacher || Kind == Stands || Kind == Clerk || Kind == Visitor; }
+	int32 LookOf(int32 Who) { return Who < NumYoung ? YoungLooks[Who % 5] : OtherLooks[(Who - NumYoung) % 3]; }
 	bool Between(float Hour, float From, float To) { return Hour >= From && Hour < To; }
 
 	struct FLine
@@ -142,7 +145,7 @@ void ARoomPeople::BeginPlay()
 	}
 	for (int32 i = 0; i < NumPeople; ++i)
 	{
-		People.AddDefaulted_GetRef().Build(this, Places[i], i, 0.f, i / FWalkingBody::NumLooks * 3 + i + 1); // each face in other clothes
+		People.AddDefaulted_GetRef().Build(this, Places[i], LookOf(i), 0.f, i / 5 * 5 + i % 5 * 2 + 1); // each face in other clothes
 		Places[i]->SetVisibility(false, true);
 	}
 	TArray<UStaticMeshComponent*> Parts;
@@ -154,6 +157,11 @@ void ARoomPeople::BeginPlay()
 	Sitting.Init(INDEX_NONE, NumPeople);
 	Turned.SetNumZeroed(NumPeople);
 	UE_LOG(LogRoomPeople, Log, TEXT("Rooms: %d chairs with an owner"), Seats.Num());
+}
+
+bool ARoomPeople::IsYoung(const FSeat& Seat)
+{
+	return !IsGrown(Seat.Role) && Seat.Stage != Adults;
 }
 
 bool ARoomPeople::IsTaken(int32 Index) const
@@ -335,12 +343,13 @@ void ARoomPeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 	const FCityDay& Day = Weather->GetDay();
 	const float Hour = Weather->GetHour();
 	// after a jump in time or place everything may change at once
-	const bool bAll = Day.Index != SeenDay || FMath::Abs(Hour - SeenHour) > 0.2f || FVector::Dist(Eye, SeenEye) > 2500.0;
+	const bool bAll = Day.Index != SeenDay || FMath::Abs(Hour - SeenHour) > 0.2f || FVector::Dist(Eye, SeenEye) > 800.0;
 	SeenDay = Day.Index;
 	SeenHour = Hour;
 	SeenEye = Eye;
 
 	TArray<TPair<double, int32>> Near;
+	TMap<int32, double> Rooms; // how far the nearest taken chair of each is
 	bInside = false;
 	const FIntPoint Mid = CellOf(Me);
 	for (int32 dx = -3; dx <= 3; ++dx)
@@ -357,11 +366,22 @@ void ARoomPeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 				if (Far < Reach && IsTaken((*Here)[k]))
 				{
 					Near.Emplace(Far, (*Here)[k]);
+					double& Room = Rooms.FindOrAdd(Seat.Room, Far);
+					Room = FMath::Min(Room, Far);
 				}
 			}
 		}
 	}
-	Near.Sort([](const auto& A, const auto& B) { return A.Key < B.Key; });
+	// whole rooms, the nearest first: who walks into a class must not find half of it
+	Near.Sort(
+		[this, &Rooms](const TPair<double, int32>& A, const TPair<double, int32>& B)
+		{
+			const int32 RoomA = Seats[A.Value].Room, RoomB = Seats[B.Value].Room;
+			const double FarA = Rooms[RoomA], FarB = Rooms[RoomB];
+			return RoomA == RoomB ? A.Key < B.Key : FarA != FarB ? FarA < FarB : RoomA < RoomB;
+		});
+	int32 Young = 0;
+	Near.RemoveAll([this, &Young](const TPair<double, int32>& One) { return IsYoung(Seats[One.Value]) && ++Young > MostYoung; });
 	Near.SetNum(FMath::Min(Near.Num(), NumPeople));
 	TSet<int32> Wanted;
 	for (const TPair<double, int32>& One : Near)
@@ -383,13 +403,11 @@ void ARoomPeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 		}
 		// always the same face when it is free; no grey hair or beard among the pupils
 		const FSeat& Seat = Seats[One.Value];
-		const bool bYoung = !IsGrown(Seat.Role) && Seat.Stage != Adults;
 		const int32 First = int32(CityCalendar::Chance(0, Seat.Role == Teacher || Seat.Role == Stands ? -Seat.Room : One.Value, 505) * NumPeople);
 		for (int32 k = 0; k < NumPeople; ++k)
 		{
 			const int32 Who = (First + k) % NumPeople;
-			if (Sitting[Who] == INDEX_NONE && (One.Value != Joke || Who % FWalkingBody::NumLooks == Bearded) &&
-				!(bYoung && One.Value != Joke && (FWalkingBody::IsOld(Who) || (Seat.Stage != High && Who % FWalkingBody::NumLooks == Bearded))))
+			if (Sitting[Who] == INDEX_NONE && (One.Value != Joke || LookOf(Who) == Bearded) && (Who < NumYoung || One.Value == Joke || !IsYoung(Seat)))
 			{
 				Place(Who, One.Value);
 				break;
