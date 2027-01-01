@@ -236,7 +236,7 @@ def shell(a, glass, pane, inside):
 SEAT = [(-0.055, 0.93), (-0.045, 0.86), (-0.015, 0.68), (0.015, 0.54), (0.045, 0.475), (0.10, 0.445), (0.22, 0.440), (0.36, 0.455), (0.425, 0.450), (0.445, 0.425)]
 
 
-def seat(a, back, r, floor=SILL, way=1, leg=True):
+def seat(a, back, r, floor=SILL, way=1, leg=True, pad=BLUE):
     """A plastic city-bus seat with a pad; back: f of its back, way: 1 looks forward."""
     def strip(line, d0, d1, wide, mat, bevel):
         hi, lo = [], []
@@ -249,7 +249,7 @@ def seat(a, back, r, floor=SILL, way=1, leg=True):
         outline = [(-(back + way * u), floor + v) for u, v in hi + lo[::-1]]
         a.prism(outline, wide, mat, axis='x', at=(-r, 0, 0), bevel=bevel, smooth=True)
     strip(SEAT, -0.016, 0.010, 0.44, PANEL, 0.006)
-    strip(SEAT[1:-1], 0.010, 0.032, 0.385, BLUE, 0.009)
+    strip(SEAT[1:-1], 0.010, 0.032, 0.385, pad, 0.009)
     if leg:
         box(a, sorted((back + way * 0.10, back + way * 0.36)), (r - 0.03, r + 0.03), (floor + 0.37, floor + 0.43), GREY)
         box(a, sorted((back + way * 0.19, back + way * 0.25)), (r - 0.025, r + 0.025), (floor, floor + 0.40), GREY)

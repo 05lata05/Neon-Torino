@@ -53,6 +53,7 @@ struct FCityPerson
 	float StandsUntil = -1.f; // seconds: they have stopped to talk
 	bool bWet = false; // the umbrella is open
 	int32 Look = 0;
+	bool bShadows = true; // of arms and legs
 	int32 Path = INDEX_NONE, Next = INDEX_NONE;
 	FVector2D From = FVector2D::ZeroVector, To = FVector2D::ZeroVector; // the straight stretch being walked
 	float S = 0.f;          // cm along it

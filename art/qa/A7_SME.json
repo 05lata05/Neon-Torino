@@ -67,7 +67,7 @@
   },
   {
     "asset": "SM_SME_Polo",
-    "triangles": 36422,
+    "triangles": 36430,
     "size_blender_m": [
       46.65,
       110.03,
@@ -99,7 +99,7 @@
       "M_Grass_Park",
       "M_Concrete_Stadium"
     ],
-    "collision_boxes": 495
+    "collision_boxes": 497
   },
   {
     "asset": "SM_SME_Seats",

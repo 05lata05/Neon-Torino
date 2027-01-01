@@ -2,16 +2,39 @@
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
+#include "City/CityWeather.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SplineComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "Player/DeliverySystem.h"
+#include "Player/OnFootPlayer.h"
 #include "Components/TextRenderComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/SoftObjectPath.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogGttTram, Log, All);
+
+namespace
+{
+	constexpr int32 Ticket = 2; // euros, invented
+	constexpr float DoorAt = 100.f; // cm before and behind the middle of modules 1 and 3
+	// art/tools/build_tram_inside.py (cm, in the frame of each module's model)
+	constexpr float AisleFloor = 35.f, AisleFront = 85.f, AisleBack = -200.f;
+	struct FTramSeat
+	{
+		int32 Module;
+		float X, Y, Floor, Yaw, Seat; // Yaw 0: looking forward; the driver first
+	};
+	const FTramSeat TramSeats[] = {{0, 192.f, 0.f, 50.f, 0.f, 46.f}, {0, -164.f, -87.f, 35.f, 0.f, 47.f}, {0, 16.f, 87.f, 35.f, 0.f, 47.f}, {0, -36.f, -87.f, 35.f, 180.f, 47.f},
+		{1, 82.f, -87.f, 35.f, 0.f, 47.f}, {1, 152.f, -87.f, 35.f, 0.f, 47.f}, {2, -64.f, 87.f, 35.f, 0.f, 47.f}, {2, 116.f, -87.f, 35.f, 0.f, 47.f},
+		{3, -121.f, -87.f, 35.f, 0.f, 47.f}, {3, 15.f, -87.f, 35.f, 0.f, 47.f}, {3, 151.f, -87.f, 35.f, 0.f, 47.f}, {4, -24.f, 87.f, 35.f, 0.f, 47.f},
+		{4, -254.f, 0.f, 35.f, 0.f, 47.f}};
+}
 
 float AGttTram::ModuleLength(int32 Index)
 {
@@ -155,10 +178,11 @@ AGttTram::AGttTram()
 	}
 }
 
-void AGttTram::Setup(USplineComponent* InPath, const TArray<float>& InStops, const FString& InLine, float Start)
+void AGttTram::Setup(USplineComponent* InPath, const TArray<float>& InStops, const TArray<FString>& InNames, const FString& InLine, float Start)
 {
 	Path = InPath;
 	Stops = InStops;
+	Names = InNames;
 	Line = InLine;
 	S = FMath::Max(Start, TotalLength() + 100.f);
 	Speed = 0.f;
@@ -304,6 +328,19 @@ void AGttTram::ApplyArtMeshes()
 		// contract pivot: centre of the module at rail-top height (the box's centre is half the height above it)
 		Model->SetRelativeLocation(FVector(0.f, 0.f, -50.f));
 		Model->RegisterComponent();
+		Models.Add(Model);
+		// the see-through panes are a mesh of their own (art/tools/build_tram.py)
+		const FString Pane = FString::Printf(TEXT("SM_GTT8000_Module%d_Glass"), i);
+		if (UStaticMesh* Glass = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Art/Tram/%s.%s"), *Pane, *Pane)))
+		{
+			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+			C->SetupAttachment(Model);
+			C->SetMobility(EComponentMobility::Movable);
+			C->SetStaticMesh(Glass);
+			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			C->RegisterComponent();
+			bHasInside = true;
+		}
 	}
 
 	bDoorLeafModel = DoorLeafMesh != nullptr;
@@ -339,7 +376,9 @@ void AGttTram::UpdateDoors(float DeltaSeconds)
 		{
 			Cm += FVector(Leaf.Extent * LeafWidth / 2, 0.f, LeafHeight / 2);
 		}
-		Cm += FVector(-Leaf.Extent * Slide, Out, 0.f);
+		// between the two doors of a module two open leaves pass over each other: one further out
+		const bool bOver = Leaf.Extent > 0.f && Leaf.Hinge.X > 0.f;
+		Cm += FVector(-Leaf.Extent * Slide, bOver ? Out * 1.75f : Out, 0.f);
 		// the module is a 100 cm cube scaled to its size: relative locations are in its scaled units
 		DoorLeaves[k]->SetRelativeLocation(Cm / ModuleSizeCm(Leaf.Module) * 100.f);
 	}
@@ -386,6 +425,11 @@ void AGttTram::Tick(float DeltaSeconds)
 		}
 	}
 
+	if (Rider.IsValid())
+	{
+		// gently to the end of the line, with the player on board
+		Target = FMath::Min(Target, FMath::Sqrt(FMath::Max(0.f, Length - 180.f - S) * 2.f * ServiceBraking * 0.8f) + 20.f);
+	}
 	const float Obstacle = ObstacleDistance();
 	if (Obstacle < LookAhead)
 	{
@@ -404,7 +448,12 @@ void AGttTram::Tick(float DeltaSeconds)
 	S += Speed * Dt;
 
 	// end of the line: start again from its beginning
-	if (S > Length - 100.f)
+	if (S > Length - 180.f && Rider.IsValid())
+	{
+		Speed = 0.f;
+		Dwell = DoorTime + 1.f; // it waits until the player is out
+	}
+	else if (S > Length - 100.f)
 	{
 		S = TotalLength() + 100.f;
 		Speed = 0.f;
@@ -412,6 +461,221 @@ void AGttTram::Tick(float DeltaSeconds)
 	}
 	Place();
 	UpdateDoors(Dt);
+	CarryRider();
+
+	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+	const double Away = Pawn && Modules.Num() ? FVector::Dist2D(Pawn->GetActorLocation(), Modules[NumModules / 2]->GetComponentLocation()) : 1e9;
+	if (bHasInside && Away < 9000.0)
+	{
+		Inhabit();
+	}
+	else if (Away > 14000.0 && Seats.Num())
+	{
+		Empty();
+	}
+}
+
+void AGttTram::Inhabit()
+{
+	if (Seats.Num() < UE_ARRAY_COUNT(TramSeats)) // one a frame
+	{
+		const FTramSeat& Seat = TramSeats[Seats.Num()];
+		USceneComponent* C = NewObject<USceneComponent>(this);
+		C->SetupAttachment(Models[Seat.Module]);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetRelativeLocationAndRotation(FVector(Seat.X, Seat.Y, Seat.Floor), FRotator(0.f, Seat.Yaw, 0.f));
+		C->RegisterComponent();
+		const bool bDriver = Seats.Num() == 0;
+		Seats.Add(C);
+		FWalkingBody& Person = Aboard.AddDefaulted_GetRef();
+		if ((bDriver || FMath::FRand() < 0.6f) && Person.Build(this, C, FMath::RandRange(0, FWalkingBody::NumLooks - 1), 0.f, FMath::RandRange(0, 7)))
+		{
+			Person.Sit(Seat.Seat, 4.f);
+			for (const int32 Hand : {FWalkingBody::RightArm, FWalkingBody::LeftArm})
+			{
+				Person.Reach(Hand, bDriver ? 42.f : 34.f, bDriver ? 34.f : 40.f);
+			}
+			TArray<USceneComponent*> Parts;
+			C->GetChildrenComponents(true, Parts);
+			for (USceneComponent* Part : Parts)
+			{
+				if (UStaticMeshComponent* Piece = Cast<UStaticMeshComponent>(Part))
+				{
+					Piece->SetCastShadow(false);
+					Piece->SetCullDistance(6000.f);
+				}
+			}
+		}
+	}
+	else if (Lamps.IsEmpty())
+	{
+		for (int32 i = 0; i < Models.Num(); ++i)
+		{
+			UPointLightComponent* Lamp = NewObject<UPointLightComponent>(this);
+			Lamp->SetupAttachment(Models[i]);
+			Lamp->SetMobility(EComponentMobility::Movable);
+			Lamp->SetIntensityUnits(ELightUnits::Candelas);
+			Lamp->SetLightColor(FLinearColor(1.f, 0.96f, 0.9f));
+			Lamp->SetAttenuationRadius(450.f);
+			Lamp->SetCastShadows(false);
+			Lamp->SetRelativeLocation(FVector(0.f, 0.f, 215.f));
+			Lamp->SetIntensity(0.f);
+			Lamp->RegisterComponent();
+			Lamps.Add(Lamp);
+		}
+	}
+	const TActorIterator<ACityWeather> Weather(GetWorld());
+	const float Dark = Weather ? Weather->GetNight() : 0.f;
+	for (UPointLightComponent* Lamp : Lamps)
+	{
+		Lamp->SetIntensity(5.f * Dark);
+		Lamp->SetVisibility(Dark > 0.05f);
+	}
+}
+
+void AGttTram::Empty()
+{
+	for (USceneComponent* Seat : Seats)
+	{
+		TArray<USceneComponent*> Parts;
+		Seat->GetChildrenComponents(true, Parts);
+		for (USceneComponent* Part : Parts)
+		{
+			Part->DestroyComponent();
+		}
+		Seat->DestroyComponent();
+	}
+	for (UPointLightComponent* Lamp : Lamps)
+	{
+		Lamp->DestroyComponent();
+	}
+	Seats.Reset();
+	Aboard.Reset();
+	Lamps.Reset();
+}
+
+FVector AGttTram::FindOpenDoor(const FVector& Near) const
+{
+	FVector Best = FVector::ZeroVector;
+	if (!bHasInside || DoorOpen < 0.7f)
+	{
+		return Best;
+	}
+	for (const int32 Module : {1, 3})
+	{
+		for (const float X : {-DoorAt, DoorAt})
+		{
+			const FVector At = Models[Module]->GetComponentTransform().TransformPositionNoScale(FVector(X, Width / 2 + 60.f, 0.f));
+			if (Best.IsZero() || FVector::DistSquared(At, Near) < FVector::DistSquared(Best, Near))
+			{
+				Best = At;
+			}
+		}
+	}
+	return Best;
+}
+
+void AGttTram::Stand(AOnFootPlayer& Person, int32 Module, float X)
+{
+	// through the bellows one comes into the next module
+	RiderIn = Module;
+	const float Half = ModuleLength(Module) / 2 + Gap / 2 + 1.f;
+	Person.Board(Models[Module], FVector(X, 0.f, AisleFloor), Module == NumModules - 1 ? AisleBack : -Half, Module == 0 ? AisleFront : Half);
+}
+
+void AGttTram::CarryRider()
+{
+	AOnFootPlayer* Person = Rider.Get();
+	if (!Person || !Person->IsRiding())
+	{
+		Rider = nullptr;
+		return;
+	}
+	const float X = float(Person->GetPlace().X), Half = (ModuleLength(RiderIn) + Gap) / 2;
+	if (X > Half && RiderIn > 0)
+	{
+		Stand(*Person, RiderIn - 1, X - Half - (ModuleLength(RiderIn - 1) + Gap) / 2);
+	}
+	else if (X < -Half && RiderIn < NumModules - 1)
+	{
+		Stand(*Person, RiderIn + 1, X + Half + (ModuleLength(RiderIn + 1) + Gap) / 2);
+	}
+}
+
+bool AGttTram::Board(AOnFootPlayer* Person)
+{
+	const FVector At = Person->GetActorLocation(), Door = FindOpenDoor(At);
+	if (Door.IsZero() || Person->HasFainted() || FVector::Dist2D(Door, At) > 190.0 || FMath::Abs(Door.Z - At.Z) > 250.0)
+	{
+		return false;
+	}
+	for (const int32 Module : {1, 3})
+	{
+		const float X = float(Models[Module]->GetComponentTransform().InverseTransformPositionNoScale(Door).X);
+		if (FMath::Abs(FMath::Abs(X) - DoorAt) < 5.f)
+		{
+			Rider = Person;
+			Stand(*Person, Module, X);
+			if (const TActorIterator<ADeliverySystem> Purse(GetWorld()); Purse)
+			{
+				Purse->Pay(Ticket);
+			}
+			return true;
+		}
+	}
+	return false;
+}
+
+bool AGttTram::Alight(AOnFootPlayer* Person)
+{
+	if (Rider != Person || DoorOpen < 0.7f)
+	{
+		return false;
+	}
+	const FVector Door = FindOpenDoor(Person->GetActorLocation());
+	Rider = nullptr;
+	Person->Alight(Door + FVector(0.0, 0.0, 105.0), float(Models[RiderIn]->GetComponentRotation().Yaw) + 90.f);
+	return true;
+}
+
+FString AGttTram::StopName() const
+{
+	const bool bHere = Dwell > 0.f || DoorOpen > 0.f;
+	for (int32 i = 0; i < Stops.Num() && i < Names.Num(); ++i)
+	{
+		if (bHere ? FMath::Abs(Stops[i] - LastStop) < 1.f : Stops[i] > LastStop + 400.f && Stops[i] > S - 60.f)
+		{
+			return Names[i];
+		}
+	}
+	return FString();
+}
+
+FString AGttTram::GetWords(const AOnFootPlayer& Person, bool bItalian) const
+{
+	const FString Stop = StopName();
+	if (Rider == &Person)
+	{
+		const bool bHere = Dwell > 0.f || DoorOpen > 0.f;
+		FString Words = TEXT("Tram ") + Line;
+		if (Stop.IsEmpty())
+		{
+			Words += bItalian ? TEXT("  |  Capolinea") : TEXT("  |  End of the line");
+		}
+		else
+		{
+			Words += bHere ? (bItalian ? TEXT("  |  Fermata: ") : TEXT("  |  Stop: ")) : (bItalian ? TEXT("  |  Prossima fermata: ") : TEXT("  |  Next stop: "));
+			Words += Stop;
+		}
+		return DoorOpen >= 0.7f ? Words + (bItalian ? TEXT("  |  E: scendi") : TEXT("  |  E: get off")) : Words;
+	}
+	const FVector At = Person.GetActorLocation(), Door = Person.IsRiding() ? FVector::ZeroVector : FindOpenDoor(At);
+	if (Door.IsZero() || FVector::Dist2D(Door, At) > 190.0)
+	{
+		return FString();
+	}
+	return (bItalian ? TEXT("E: sali sul tram ") : TEXT("E: take tram ")) + Line + FString::Printf(TEXT(" (%d \u20AC)"), Ticket);
 }
 
 float AGttTram::ObstacleDistance() const

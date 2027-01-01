@@ -128,7 +128,7 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - [x] A sports car of its own (needs review): `SM_Car_Sport`, with its inside, in the traffic, the races and parked (~0.7)
 - [x] ⇄ An inside for the city bus (needs review): open doorways, seats, leaves of the doors as meshes, passengers, lamps at night (~0.7)
 - [x] Ride the bus: E at the open doors, 2 euros, the next stop on the screen, E again to get off (`Transit/CityTraffic`, `Player/OnFootPlayer`) (needs review) (~0.5)
-- [ ] Ride the trams 4 and 10 in the same way (~0.7)
+- [x] ⇄ Ride the trams 4 and 10 in the same way, in the inside made in Blender, from one module to the other (`Transit/GttTram`) (needs review) (~0.7)
 - [x] Traffic: a simpler traffic of our own on `santa_rita_data.json` rather than City Sample's MassTraffic (it needs lanes drawn by hand or a ZoneGraph, and gigabytes of assets); written from scratch (~1)
 - [x] Speed limits (`maxspeed`) from OpenStreetMap in the gameplay data export (~1)
 - Traffic on the real road graph, with traffic lights at junctions (~2), in steps:

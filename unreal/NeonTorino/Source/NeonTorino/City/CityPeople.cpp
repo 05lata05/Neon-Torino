@@ -4,6 +4,7 @@
 #include "Player/DeliverySystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "Neighbours.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -541,6 +542,12 @@ void ACityPeople::Tick(float DeltaSeconds)
 	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
 	const FVector At = Pawn ? Pawn->GetActorLocation() : FVector::ZeroVector;
 	const FVector2D Player(At.X, At.Y);
+	FVector2D Eye = Player, Look = FVector2D::ZeroVector;
+	if (Controller && Controller->PlayerCameraManager)
+	{
+		Eye = FVector2D(Controller->PlayerCameraManager->GetCameraLocation());
+		Look = FVector2D(Controller->PlayerCameraManager->GetCameraRotation().Vector());
+	}
 	if (!Weather)
 	{
 		if (TActorIterator<ACityWeather> It(GetWorld()); It)
@@ -648,7 +655,23 @@ void ACityPeople::Tick(float DeltaSeconds)
 			const float Delta = FMath::FindDeltaAngleDegrees(Person.Yaw, FMath::RadiansToDegrees(FMath::Atan2(float(Dir.Y), float(Dir.X))));
 			Person.Yaw += FMath::Clamp(Delta, -240.f * Dt, 240.f * Dt);
 		}
-		Pose(Person);
+		// nine moving pieces each: far away or behind the camera they move once in a few frames
+		const bool bBehind = Away > 1200.0 && FVector2D::DotProduct(Person.P - Eye, Look) < 0.0;
+		const uint64 Every = bBehind ? 8 : Away > 6000.0 ? 3 : Away > 3000.0 ? 2 : 1;
+		if ((GFrameCounter + i) % Every == 0)
+		{
+			Pose(Person);
+		}
+		// far away only the trunk casts a shadow
+		if (const bool bClose = Away < (Person.bShadows ? 3500.0 : 3000.0); bClose != Person.bShadows)
+		{
+			Person.bShadows = bClose;
+			for (int32 k = 0; k < Person.Body.Limbs.Num(); ++k)
+			{
+				Person.Body.Limbs[k]->SetCastShadow(bClose);
+				Person.Body.Lower[k]->SetCastShadow(bClose);
+			}
+		}
 	}
 }
 

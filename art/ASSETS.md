@@ -110,17 +110,25 @@ Real: 28 m, 2.40 wide, 3.48 tall, five modules on three bogies, single-ended, tw
 **right side** of each suspended module, blue cab and roof, yellow lower sides,
 black band of windows and doors (design Giugiaro). One mesh per module:
 
-| Asset                                         | Length (m) | Pivot / front                                     | Budget | Detail | Status |
-| --------------------------------------------- | ---------- | ------------------------------------------------- | ------ | ------ | ------ |
-| `SM_GTT8000_Module0` (cab, on bogie)          | 7.0        | centre of the module at rail-top height / cab end | 60k    | L      | model  |
-| `SM_GTT8000_Module1` (suspended, 2 doors)     | 4.4        | same                                              | 30k    | L      | model  |
-| `SM_GTT8000_Module2` (on bogie, pantograph)   | 5.6        | same                                              | 40k    | L      | model  |
-| `SM_GTT8000_Module3` (suspended, 2 doors)     | 4.4        | same                                              | 30k    | L      | model  |
-| `SM_GTT8000_Module4` (rear, lounge, on bogie) | 6.2        | same                                              | 50k    | L      | model  |
+| Asset                                                                                                                                                                      | Length (m) | Pivot / front                                     | Budget  | Detail | Status |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------- | ------- | ------ | ------ |
+| `SM_GTT8000_Module0` (cab, on bogie)                                                                                                                                       | 7.0        | centre of the module at rail-top height / cab end | 60k     | L      | model  |
+| `SM_GTT8000_Module1` (suspended, 2 doors)                                                                                                                                  | 4.4        | same                                              | 30k     | L      | model  |
+| `SM_GTT8000_Module2` (on bogie, pantograph)                                                                                                                                | 5.6        | same                                              | 40k     | L      | model  |
+| `SM_GTT8000_Module3` (suspended, 2 doors)                                                                                                                                  | 4.4        | same                                              | 30k     | L      | model  |
+| `SM_GTT8000_Module4` (rear, lounge, on bogie)                                                                                                                              | 6.2        | same                                              | 50k     | L      | model  |
+| `SM_GTT8000_Module0_Glass`, `SM_GTT8000_Module1_Glass`, `SM_GTT8000_Module2_Glass`, `SM_GTT8000_Module3_Glass`, `SM_GTT8000_Module4_Glass` (the see-through panes of each) | same       | that of its module: attached to it at zero        | 3k each | L      | model  |
+| `SM_GTT8000_DoorLeaf` (one leaf with its pane)                                                                                                                             | 0.65 × 2.1 | see below                                         | 3k      | L      | model  |
 
 Doors as separate objects named `SM_GTT8000_DoorLeaf` (one leaf, 0.65 × 2.1 m, pivot at its hinge side, the leaf going
 from the pivot towards Unreal's −Y; the code mirrors it for the other half of the door). The line-number display at
 the top of the windscreen has its own slot, `M_Display`; its centre is 2.58 m up.
+
+The modules have a real inside (`art/tools/build_tram_inside.py`, where what is published and what is invented is listed).
+Measures in each module's frame, metres: floor 0.35 up (driver's 0.50), ceiling 2.60; doorways on the right 1.22 clear, from 0.35 to
+2.15, their middle at −1.0 and +1.0; ways between modules 1.36 wide and 2.24 high. The bellows of modules 1 and 3 go 0.25 beyond their
+ends, into the next module. Panes have the slot `M_Shop_Glass` and are meshes without Nanite, as for the bus. The two leaves that slide
+between the doors of a module would be one in the other: the front door's must come out 0.105, the others 0.06.
 
 ## Facade kit (A4) — 1950s–70s blocks of Santa Rita
 

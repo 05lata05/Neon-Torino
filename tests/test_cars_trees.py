@@ -86,7 +86,7 @@ class SportAndBus(unittest.TestCase):
     def test_exported_with_their_panes(self):
         for name in ('SM_Car_Sport', 'SM_Car_Sport_Body', 'SM_Car_Sport_Glass', 'SM_GTT_Bus', 'SM_GTT_Bus_Body', 'SM_GTT_Bus_Glass', 'SM_GTT_Bus_Leaf'):
             self.assertTrue(os.path.exists(os.path.join(ROOT, 'art', 'exports', 'Vehicles', name + '.fbx')), name)
-        apart = re.findall(r"'(\w+)'", re.search(r'^SEE_THROUGH = \((.*?)\)', read('unreal', 'scripts', 'import_art.py'), re.M)[1])
+        apart = re.findall(r"'(\w+)'", re.search(r'^SEE_THROUGH = \((.*?)\)', read('unreal', 'scripts', 'import_art.py'), re.M | re.S)[1])
         for asset in list(self.report('A6_Bus').values()) + list(self.report('A6_Car_Sport').values()):
             # see-through slots only on the meshes that import_art.py keeps out of Nanite
             self.assertEqual('M_Shop_Glass' in asset['materials'], asset['asset'] in apart, asset['asset'])

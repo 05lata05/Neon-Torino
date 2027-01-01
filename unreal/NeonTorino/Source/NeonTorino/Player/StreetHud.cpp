@@ -28,6 +28,7 @@
 #include "NeonTorinoPawn.h"
 #include "OnFootPlayer.h"
 #include "Transit/CityTraffic.h"
+#include "Transit/TramNetwork.h"
 #include "Weaponry.h"
 
 void AStreetHud::BeginPlay()
@@ -432,6 +433,13 @@ void AStreetHud::DrawHUD()
 		if (TActorIterator<ACityTraffic> Buses(GetWorld()); Buses)
 		{
 			if (const FString Words = Buses->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(1.f, 0.8f, 0.25f));
+			}
+		}
+		if (TActorIterator<ATramNetwork> Trams(GetWorld()); Trams)
+		{
+			if (const FString Words = Trams->GetWords(bItalian); !Words.IsEmpty())
 			{
 				Say(Words, FLinearColor(1.f, 0.8f, 0.25f));
 			}

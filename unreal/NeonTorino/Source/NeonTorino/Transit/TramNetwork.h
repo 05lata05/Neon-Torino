@@ -18,6 +18,7 @@
 class UInstancedStaticMeshComponent;
 class USplineComponent;
 class AGttTram;
+class AOnFootPlayer;
 
 USTRUCT()
 struct FTramLineRoute
@@ -32,6 +33,7 @@ struct FTramLineRoute
 
 	// distances along the path (cm) where the tram stops
 	TArray<float> Stops;
+	TArray<FString> StopNames;
 };
 
 UCLASS()
@@ -60,6 +62,18 @@ public:
 	const TArray<FTramLineRoute>& GetRoutes() const { return Routes; }
 	// a wheel that went from Was to Now (cm): has it gone over a rail? bOn: it is on one now, whose direction is Along
 	bool CrossesRail(const FVector2D& Was, const FVector2D& Now, bool& bOn, FVector2D& Along) const;
+
+	// key E: on a tram through its open doors, and off it. False: no open door here
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Trams")
+	bool Board(AOnFootPlayer* Person);
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Trams")
+	bool Alight(AOnFootPlayer* Person);
+	// the tram one can take, or the next stop of the one the player is in
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Trams")
+	FString GetWords(bool bItalian) const;
+	// for the tests: in front of the nearest open door; zero: none
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Trams")
+	FVector FindOpenDoor(const FVector& Near) const;
 
 	// data metres [east, south] → Unreal world (cm)
 	FVector ToWorld(double East, double South, double Up = 0.0) const { return Data.ToWorld(East, South, Up); }

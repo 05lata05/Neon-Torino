@@ -30,6 +30,7 @@
 #include "Player/StreetHud.h"
 #include "Transit/CarModels.h"
 #include "Transit/CityTraffic.h"
+#include "Transit/TramNetwork.h"
 
 void ANeonTorinoPlayerController::BeginPlay()
 {
@@ -371,11 +372,16 @@ void ANeonTorinoPlayerController::UseVehicle()
 		return;
 	}
 
-	// a bus: in and out of its open doors
+	// a bus or a tram: in and out of its open doors
 	if (AOnFootPlayer* Person = Cast<AOnFootPlayer>(Current))
 	{
 		TActorIterator<ACityTraffic> Buses(GetWorld());
 		if (Buses && (Person->IsRiding() ? Buses->Alight(Person) : Buses->Board(Person)))
+		{
+			return;
+		}
+		TActorIterator<ATramNetwork> Trams(GetWorld());
+		if (Trams && (Person->IsRiding() ? Trams->Alight(Person) : Trams->Board(Person)))
 		{
 			return;
 		}
@@ -427,6 +433,10 @@ void ANeonTorinoPlayerController::UseVehicle()
 
 void ANeonTorinoPlayerController::OnPawnDestroyed(AActor* DestroyedPawn)
 {
+	if (GetPawn() && GetPawn() != DestroyedPawn)
+	{
+		return; // a car left behind: the player is somebody else by now
+	}
 	// find the player start
 	TArray<AActor*> ActorList;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), APlayerStart::StaticClass(), ActorList);

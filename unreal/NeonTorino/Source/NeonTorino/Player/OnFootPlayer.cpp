@@ -185,8 +185,10 @@ void AOnFootPlayer::WakeUp()
 	}
 }
 
-void AOnFootPlayer::Board(USceneComponent* Bus, const FVector& At)
+void AOnFootPlayer::Board(USceneComponent* Bus, const FVector& At, float Back, float Front)
 {
+	AisleBack = Back;
+	AisleFront = Front;
 	bRiding = true;
 	Carrier = Bus;
 	Aboard = At;
@@ -232,7 +234,7 @@ void AOnFootPlayer::Stand(float DeltaSeconds)
 	Keys->SetControlRotation(Look);
 	const float Ahead = (Keys->IsInputKeyDown(EKeys::W) ? 1.f : 0.f) - (Keys->IsInputKeyDown(EKeys::S) ? 1.f : 0.f);
 	const float Along = FMath::Cos(FMath::DegreesToRadians(Look.Yaw - Yaw));
-	Aboard.X = FMath::Clamp(Aboard.X + Ahead * Along * 120.f * DeltaSeconds, -440.f, 420.f);
+	Aboard.X = FMath::Clamp(Aboard.X + Ahead * Along * 120.f * DeltaSeconds, AisleBack, AisleFront);
 	SetActorRelativeLocation(Aboard + FVector(0.f, 0.f, 90.f));
 	SetActorRelativeRotation(FRotator::ZeroRotator);
 	Arm->TargetArmLength = 0.f;

@@ -1,6 +1,7 @@
 #include "TramNetwork.h"
 
 #include "GttTram.h"
+#include "Player/OnFootPlayer.h"
 #include "Dom/JsonObject.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SplineComponent.h"
@@ -129,12 +130,14 @@ bool ATramNetwork::CrossesRail(const FVector2D& Was, const FVector2D& Now, bool&
 void ATramNetwork::BuildRoutes()
 {
 	TArray<FVector> StopPoints;
+	TArray<FString> Names;
 	for (const TSharedPtr<FJsonValue>& S : Data.Array(TEXT("tramStops")))
 	{
 		double E, N;
 		if (FSantaRitaData::ReadPosition(S->AsObject(), E, N))
 		{
 			StopPoints.Add(ToWorld(E, N, RailHeight / 100.0));
+			S->AsObject()->TryGetStringField(TEXT("name"), Names.AddDefaulted_GetRef());
 		}
 	}
 
@@ -171,8 +174,10 @@ void ATramNetwork::BuildRoutes()
 		Route.Path = Spline;
 
 		// stops: platforms close to this track, projected onto it; both directions' platforms are merged
-		for (const FVector& Stop : StopPoints)
+		TArray<TPair<float, FString>> Found;
+		for (int32 i = 0; i < StopPoints.Num(); ++i)
 		{
+			const FVector& Stop = StopPoints[i];
 			const float Key = Spline->FindInputKeyClosestToWorldLocation(Stop);
 			const FVector OnTrack = Spline->GetLocationAtSplineInputKey(Key, ESplineCoordinateSpace::World);
 			if (FVector::Dist2D(OnTrack, Stop) > StopSearchCm)
@@ -180,12 +185,17 @@ void ATramNetwork::BuildRoutes()
 				continue;
 			}
 			const float D = Spline->GetDistanceAlongSplineAtSplineInputKey(Key);
-			if (!Route.Stops.ContainsByPredicate([D](float Other) { return FMath::Abs(Other - D) < StopMergeCm; }))
+			if (!Found.ContainsByPredicate([D](const TPair<float, FString>& Other) { return FMath::Abs(Other.Key - D) < StopMergeCm; }))
 			{
-				Route.Stops.Add(D);
+				Found.Emplace(D, Names[i]);
 			}
 		}
-		Route.Stops.Sort();
+		Found.Sort([](const TPair<float, FString>& A, const TPair<float, FString>& B) { return A.Key < B.Key; });
+		for (const TPair<float, FString>& Stop : Found)
+		{
+			Route.Stops.Add(Stop.Key);
+			Route.StopNames.Add(Stop.Value);
+		}
 		UE_LOG(LogNeonTrams, Log, TEXT("Trams: line %s, %.0f m, %d stops"), *Route.Line, Spline->GetSplineLength() / 100.0, Route.Stops.Num());
 		Routes.Add(Route);
 	}
@@ -206,10 +216,50 @@ void ATramNetwork::SpawnTrams()
 			{
 				// spread the trams along the line
 				const float Start = Length * (k + 0.5f) / FMath::Max(1, TramsPerRoute);
-				Tram->Setup(Route.Path, Route.Stops, Route.Line, Start);
+				Tram->Setup(Route.Path, Route.Stops, Route.StopNames, Route.Line, Start);
 				Trams.Add(Tram);
 			}
 		}
 	}
 	UE_LOG(LogNeonTrams, Log, TEXT("Trams: %d trams on %d routes"), Trams.Num(), Routes.Num());
+}
+
+FVector ATramNetwork::FindOpenDoor(const FVector& Near) const
+{
+	FVector Best = FVector::ZeroVector;
+	for (const AGttTram* Tram : Trams)
+	{
+		const FVector Door = Tram ? Tram->FindOpenDoor(Near) : FVector::ZeroVector;
+		if (!Door.IsZero() && (Best.IsZero() || FVector::DistSquared(Door, Near) < FVector::DistSquared(Best, Near)))
+		{
+			Best = Door;
+		}
+	}
+	return Best;
+}
+
+bool ATramNetwork::Board(AOnFootPlayer* Person)
+{
+	return Trams.ContainsByPredicate([Person](AGttTram* Tram) { return Tram && Tram->Board(Person); });
+}
+
+bool ATramNetwork::Alight(AOnFootPlayer* Person)
+{
+	return Trams.ContainsByPredicate([Person](AGttTram* Tram) { return Tram && Tram->Alight(Person); });
+}
+
+FString ATramNetwork::GetWords(bool bItalian) const
+{
+	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
+	if (const AOnFootPlayer* Person = Controller ? Cast<AOnFootPlayer>(Controller->GetPawn()) : nullptr)
+	{
+		for (const AGttTram* Tram : Trams)
+		{
+			if (const FString Words = Tram ? Tram->GetWords(*Person, bItalian) : FString(); !Words.IsEmpty())
+			{
+				return Words;
+			}
+		}
+	}
+	return FString();
 }

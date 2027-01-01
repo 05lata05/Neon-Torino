@@ -417,7 +417,8 @@ def is_car_body(entry):
     return entry['name'].startswith(('SM_Car_', 'SM_GTT_Bus')) and entry['name'].endswith('_Body')
 
 
-SEE_THROUGH = ('SM_GTT_Bus_Glass', 'SM_GTT_Bus_Leaf', 'SM_Car_Sport_Glass')  # slot M_Shop_Glass: Nanite draws no see-through material
+SEE_THROUGH = ('SM_GTT_Bus_Glass', 'SM_GTT_Bus_Leaf', 'SM_Car_Sport_Glass', 'SM_GTT8000_DoorLeaf', 'SM_GTT8000_Module0_Glass',
+               'SM_GTT8000_Module1_Glass', 'SM_GTT8000_Module2_Glass', 'SM_GTT8000_Module3_Glass', 'SM_GTT8000_Module4_Glass')  # slot M_Shop_Glass: Nanite draws no see-through material
 
 
 def shop_pane():

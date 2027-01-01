@@ -1,7 +1,7 @@
 [
   {
     "asset": "SM_GTT8000_Module0",
-    "triangles": 7153,
+    "triangles": 20694,
     "size_blender_m": [
       2.559,
       7.052,
@@ -16,16 +16,35 @@
       "M_GTT_Blue",
       "M_GTT_Yellow",
       "M_Glass_Dark",
-      "M_Light_White"
+      "M_Light_White",
+      "M_Seat_Grey",
+      "M_Panel_Dark",
+      "M_Hard_Court_Blue",
+      "M_Paint_White",
+      "M_Light_Red"
     ],
     "collision_boxes": 1
   },
   {
-    "asset": "SM_GTT8000_Module1",
-    "triangles": 1780,
+    "asset": "SM_GTT8000_Module0_Glass",
+    "triangles": 1276,
     "size_blender_m": [
-      2.401,
-      4.504,
+      2.394,
+      6.95,
+      1.78
+    ],
+    "bottom_m": 1.02,
+    "materials": [
+      "M_Shop_Glass"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_GTT8000_Module1",
+    "triangles": 10738,
+    "size_blender_m": [
+      2.451,
+      4.94,
       3.135
     ],
     "bottom_m": 0.2,
@@ -37,13 +56,46 @@
       "M_Light_Red",
       "M_GTT_Blue",
       "M_Metal_Black",
-      "M_Glass_Dark"
+      "M_Glass_Dark",
+      "M_Seat_Grey",
+      "M_Panel_Dark",
+      "M_Hard_Court_Blue",
+      "M_Paint_White",
+      "M_Display"
     ],
-    "collision_boxes": 1
+    "collision_boxes": 1,
+    "doorways": [
+      {
+        "middle_m": -1.0,
+        "clear_width_m": 1.22,
+        "floor_m": 0.36,
+        "top_m": 2.15
+      },
+      {
+        "middle_m": 1.0,
+        "clear_width_m": 1.22,
+        "floor_m": 0.36,
+        "top_m": 2.15
+      }
+    ]
+  },
+  {
+    "asset": "SM_GTT8000_Module1_Glass",
+    "triangles": 98,
+    "size_blender_m": [
+      2.394,
+      4.4,
+      1.785
+    ],
+    "bottom_m": 1.015,
+    "materials": [
+      "M_Shop_Glass"
+    ],
+    "collision_boxes": 0
   },
   {
     "asset": "SM_GTT8000_Module2",
-    "triangles": 3678,
+    "triangles": 14410,
     "size_blender_m": [
       2.417,
       5.704,
@@ -57,16 +109,37 @@
       "M_Paint_Red",
       "M_GTT_Yellow",
       "M_Glass_Dark",
-      "M_Rubber_Black"
+      "M_Rubber_Black",
+      "M_Seat_Grey",
+      "M_Panel_Dark",
+      "M_Hard_Court_Blue",
+      "M_Paint_White",
+      "M_Light_White",
+      "M_Light_Red",
+      "M_Display"
     ],
     "collision_boxes": 1
   },
   {
-    "asset": "SM_GTT8000_Module3",
-    "triangles": 1780,
+    "asset": "SM_GTT8000_Module2_Glass",
+    "triangles": 160,
     "size_blender_m": [
-      2.401,
-      4.504,
+      2.394,
+      5.6,
+      1.78
+    ],
+    "bottom_m": 1.02,
+    "materials": [
+      "M_Shop_Glass"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_GTT8000_Module3",
+    "triangles": 12050,
+    "size_blender_m": [
+      2.451,
+      4.94,
       3.135
     ],
     "bottom_m": 0.2,
@@ -78,13 +151,46 @@
       "M_Light_Red",
       "M_GTT_Blue",
       "M_Metal_Black",
-      "M_Glass_Dark"
+      "M_Glass_Dark",
+      "M_Seat_Grey",
+      "M_Panel_Dark",
+      "M_Hard_Court_Blue",
+      "M_Paint_White",
+      "M_Display"
     ],
-    "collision_boxes": 1
+    "collision_boxes": 1,
+    "doorways": [
+      {
+        "middle_m": -1.0,
+        "clear_width_m": 1.22,
+        "floor_m": 0.36,
+        "top_m": 2.15
+      },
+      {
+        "middle_m": 1.0,
+        "clear_width_m": 1.22,
+        "floor_m": 0.36,
+        "top_m": 2.15
+      }
+    ]
+  },
+  {
+    "asset": "SM_GTT8000_Module3_Glass",
+    "triangles": 98,
+    "size_blender_m": [
+      2.394,
+      4.4,
+      1.785
+    ],
+    "bottom_m": 1.015,
+    "materials": [
+      "M_Shop_Glass"
+    ],
+    "collision_boxes": 0
   },
   {
     "asset": "SM_GTT8000_Module4",
-    "triangles": 5665,
+    "triangles": 18674,
     "size_blender_m": [
       2.417,
       6.25,
@@ -99,16 +205,35 @@
       "M_GTT_Yellow",
       "M_Glass_Dark",
       "M_Rubber_Black",
-      "M_Light_Red"
+      "M_Light_Red",
+      "M_Seat_Grey",
+      "M_Panel_Dark",
+      "M_Hard_Court_Blue",
+      "M_Paint_White",
+      "M_Light_White"
     ],
     "collision_boxes": 1
   },
   {
+    "asset": "SM_GTT8000_Module4_Glass",
+    "triangles": 1132,
+    "size_blender_m": [
+      2.394,
+      6.143,
+      1.78
+    ],
+    "bottom_m": 1.02,
+    "materials": [
+      "M_Shop_Glass"
+    ],
+    "collision_boxes": 0
+  },
+  {
     "asset": "SM_GTT8000_DoorLeaf",
-    "triangles": 188,
+    "triangles": 326,
     "size_blender_m": [
       0.648,
-      0.068,
+      0.065,
       2.1
     ],
     "bottom_m": 0.0,
@@ -116,7 +241,8 @@
       "M_Metal_Black",
       "M_Glass_Dark",
       "M_Rubber_Black",
-      "M_GTT_Yellow"
+      "M_GTT_Yellow",
+      "M_Shop_Glass"
     ],
     "collision_boxes": 0
   }

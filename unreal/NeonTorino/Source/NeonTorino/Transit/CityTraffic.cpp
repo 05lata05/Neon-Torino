@@ -688,7 +688,7 @@ bool ACityTraffic::Board(AOnFootPlayer* Person)
 		if (FMath::Abs(Local.X) < 600.0 && FMath::Abs(Local.Y) < 250.0)
 		{
 			Ridden = i;
-			Person->Board(Cars[i].Body, FVector(Local.X, 0.0, DoorBottom));
+			Person->Board(Cars[i].Body, FVector(Local.X, 0.0, DoorBottom), -440.f, 420.f);
 			if (TActorIterator<ADeliverySystem> Purse(GetWorld()); Purse)
 			{
 				Purse->Pay(Ticket);
@@ -754,6 +754,10 @@ FString ACityTraffic::GetWords(bool bItalian) const
 			Words += (bHere ? FString(bItalian ? TEXT("  |  Fermata: ") : TEXT("  |  Stop: ")) : FString(bItalian ? TEXT("  |  Prossima fermata: ") : TEXT("  |  Next stop: "))) + Stop;
 		}
 		return bOpen ? Words + (bItalian ? TEXT("  |  E: scendi") : TEXT("  |  E: get off")) : Words;
+	}
+	if (Person->IsRiding())
+	{
+		return FString(); // in a tram
 	}
 	const FVector At = Person->GetActorLocation(), Door = FindOpenDoor(At);
 	if (Door.IsZero() || FVector::Dist2D(Door, At) > 190.0)

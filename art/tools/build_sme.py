@@ -1264,6 +1264,10 @@ def tail(a, ch):
     ring = [(22.8, 91.6), *TAIL[1:-1], (59.2, 91.6)]
     patch(a, ring, [eye], lambda x, y: (x, y, P0), (0, 0, 1), RESIN)
     patch(a, ring, [eye], lambda x, y: (x, y, P0 - 0.3), (0, 0, -1), PLASTER)
+    for x0, x1 in ((22.8, G0), (G1, 59.2)):  # up to the wall of the north wing, over the rooms of the basement
+        flat(a, rect(x0, x1, 89.0, 91.6), P0, RESIN)
+        flat(a, rect(x0, x1, 89.0, 91.6), P0 - 0.3, PLASTER, down=True)
+        solid(a, (x0, x1), (89.0, 91.0), (P0 - 0.3, P0))
     r2 = [(cx + 4.45 * math.cos(2 * math.pi * i / n), cy + 4.45 * math.sin(2 * math.pi * i / n), P0) for i in range(n + 1)]
     rail(a, r2, step=0.16)
     # collision of the floor: round the pit, then to the back door

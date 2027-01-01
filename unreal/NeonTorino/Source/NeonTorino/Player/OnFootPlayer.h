@@ -46,8 +46,9 @@ public:
 	float Bend[2] = {0.f, 0.f};               // of the elbows
 	const FWalkingBody& GetBody() const { return Body; }
 
-	// standing in a bus (Transit/CityTraffic): At on its floor (cm), seen with the eyes of the player, who can walk along the aisle
-	void Board(USceneComponent* Bus, const FVector& At);
+	// standing in a bus or a tram (Transit/CityTraffic, GttTram): At on its floor (cm), seen with the eyes of the player, who can walk
+	// along the aisle, from Back to Front
+	void Board(USceneComponent* Bus, const FVector& At, float Back, float Front);
 	void Alight(const FVector& To, float Yaw);
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|On foot")
 	bool IsRiding() const { return bRiding; }
@@ -76,7 +77,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Carrier;
 	FVector Aboard = FVector::ZeroVector;
-	float CarrierYaw = 0.f;
+	float CarrierYaw = 0.f, AisleBack = 0.f, AisleFront = 0.f;
 	bool bRiding = false;
 	void Stand(float DeltaSeconds);
 

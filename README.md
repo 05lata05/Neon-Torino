@@ -42,7 +42,7 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
   fireworks at New Year and on Saint John's evening. On warm evenings people lean on their balconies; in the morning they leave by
   the front door and later come home; children sit in their classes at school.
 - **Talk** to people: six characters, and answers that depend on the day, the weather and on how you behave.
-- **Look around**: trams on lines 4 and 10, buses on twenty real GTT lines that you can ride from stop to stop (E at the open doors), traffic, day and night, radio.
+- **Look around**: trams on lines 4 and 10 and buses on twenty real GTT lines, all of them to ride from stop to stop (E at the open doors), traffic, day and night, radio.
 
 ## Places you can enter
 
@@ -97,7 +97,7 @@ git clone https://github.com/05lata05/Neon-Torino.git
 | `W A S D`       | drive, walk                    | `F`              | do something, on a sea-green ring         |
 | `Space`         | handbrake, jump                | `B`              | buy a business, put the car in the garage |
 | `Shift`         | run                            | `1`–`6`          | take a car out of the garage              |
-| `E`             | get out, take a car or a bus   | `R` `V`          | radio, sound                              |
+| `E`             | get out, take a car, bus, tram | `R` `V`          | radio, sound                              |
 | mouse, `C`, `X` | look around, camera, behind    | `T` `P`          | one hour later, rain                      |
 | `G`             | talk to who is in front of you | `N`, `Shift`+`N` | next day, a month later                   |
 | `Esc`           | menu                           |                  |                                           |

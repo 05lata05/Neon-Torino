@@ -25,12 +25,18 @@
 // about like the real swing-plug doors, 3 s each way), the doors closing in the last 3 s of the stop, and the way the
 // leaf model lies (art/ASSETS.md): outer face at its front (+X), the leaf going from its hinge pivot towards Unreal
 // −Y (Blender +X); bFlipDoorLeafModel mirrors it if a model is the other way round.
+//
+// With the models that have an inside (art/tools/build_tram_inside.py) the player can ride: E at the open doors, 2 euros (invented), a walk
+// along the aisle through the bellows, E again at a stop. The passengers, invented too, sit there only while the player is near.
 #pragma once
 
+#include "City/WalkingBody.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "GttTram.generated.h"
 
+class AOnFootPlayer;
+class UPointLightComponent;
 class USplineComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -43,10 +49,16 @@ class AGttTram : public AActor
 public:
 	AGttTram();
 
-	// path: the line's track; stops: distances along it (cm); start: distance of the tram's front (cm)
-	void Setup(USplineComponent* InPath, const TArray<float>& InStops, const FString& InLine, float Start);
+	// path: the line's track; stops: distances along it (cm) and their names; start: distance of the tram's front (cm)
+	void Setup(USplineComponent* InPath, const TArray<float>& InStops, const TArray<FString>& InNames, const FString& InLine, float Start);
 
 	virtual void Tick(float DeltaSeconds) override;
+
+	// the player in and out of the open doors (Transit/TramNetwork); only once the models with their inside are imported
+	FVector FindOpenDoor(const FVector& Near) const; // where one stands to get on; zero: the doors are shut
+	bool Board(AOnFootPlayer* Person);
+	bool Alight(AOnFootPlayer* Person);
+	FString GetWords(const AOnFootPlayer& Person, bool bItalian) const;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Tram")
 	float TopSpeed = 1390.f; // cm/s, 50 km/h
@@ -112,13 +124,35 @@ private:
 	UPROPERTY()
 	TObjectPtr<USplineComponent> Path;
 
+	// of the models of the modules, in their order; empty while the boxes are in use
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Models;
+
+	// who sits inside and the lamps, there only while the player is near: the driver first
+	UPROPERTY()
+	TArray<TObjectPtr<USceneComponent>> Seats;
+	UPROPERTY()
+	TArray<FWalkingBody> Aboard;
+	UPROPERTY()
+	TArray<TObjectPtr<UPointLightComponent>> Lamps;
+	void Inhabit();
+	void Empty();
+
+	TWeakObjectPtr<AOnFootPlayer> Rider;
+	int32 RiderIn = 0; // the module the player is in
+	void CarryRider();
+	void Stand(AOnFootPlayer& Person, int32 Module, float X);
+	FString StopName() const; // the one it is at, or the next one
+
 	TArray<float> Stops;
+	TArray<FString> Names;
 	float S = 0.f;          // distance of the front along the path (cm)
 	float Speed = 0.f;      // cm/s
 	float Dwell = 0.f;      // seconds left at the current stop
 	float LastStop = -1e9f; // distance of the last stop served
 	float DoorOpen = 0.f;   // 0 closed … 1 open
 	bool bDoorLeafModel = false;
+	bool bHasInside = false; // the models have see-through panes
 
 	static constexpr float Gap = 10.f;          // cm between modules (bellows)
 	static constexpr float Width = 240.f;
