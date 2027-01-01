@@ -226,26 +226,29 @@ def leg(who):
     n, h = who['name'], who['height']
     wide = who.get('wide', 1.0)
     fem = who.get('fem', 0.0)
+    drop, long = who.get('thigh', THIGH), who.get('foot', 1.0)  # children (build_children.py) have their own
     a = Body('SM_Person_{}_Leg'.format(n), h, 1800)
-    thigh = melt(0.03, bone((-0.004, 0.0, 0.0), (0.0, -0.002, -THIGH), 0.087 * wide, 0.059 * wide, (1, 1.06, 1)), ell((0.0, -0.022, -0.18), (0.066 * wide, 0.066 * wide, 0.17)),
+    thigh = melt(0.03, bone((-0.004, 0.0, 0.0), (0.0, -0.002, -drop), 0.087 * wide, 0.059 * wide, (1, 1.06, 1)), ell((0.0, -0.022, -0.18), (0.066 * wide, 0.066 * wide, 0.17)),
                  ell((0.0, 0.026, -0.05), (0.070 * wide, 0.066 * wide, 0.09)))
-    crease = lambda p: 0.3 + np.exp(-((p[:, 2] + THIGH) / 0.07) ** 2) + 0.7 * np.exp(-((p[:, 2] + 0.05) / 0.06) ** 2)  # noqa: E731
+    crease = lambda p: 0.3 + np.exp(-((p[:, 2] + drop) / 0.07) ** 2) + 0.7 * np.exp(-((p[:, 2] + 0.05) / 0.06) ** 2)  # noqa: E731
     a.clay(folds(thigh, 0.0032, crease, seed=5), who['legs'], (-0.12, -0.12, -0.51), (0.12, 0.13, 0.10), 0.006, 1500)
     b = Body('SM_Person_{}_Shin'.format(n), h, 4200)
-    z = THIGH - HIP[1]                     # the ground
+    z = drop - who.get('hip', HIP[1])  # the ground
     cuff = who.get('cuff', 0.055)
     shin = melt(0.03, bone((0, -0.002, 0), (0, 0.010, z + 0.095), 0.057 * wide, cuff), ell((0, 0.022, -0.13), (0.054 * wide, 0.052 * wide, 0.11)))
     crease = lambda p: 0.25 + np.exp(-(p[:, 2] / 0.06) ** 2) + 1.3 * np.exp(-((p[:, 2] - z - 0.12) / 0.05) ** 2)  # noqa: E731
     b.clay(both(folds(shin, 0.0035, crease, seed=8), half(2, z + 0.062, 1), 0.004), who['legs'], (-0.10, -0.10, z + 0.055), (0.10, 0.12, 0.07), 0.0055, 1500)
     foot = melt(0.02, bone((0, 0.022, z + 0.050), (0.006, -0.110, z + 0.030), 0.040, 0.034, (1, 1, 0.9)), ell((0.004, -0.060, z + 0.036), (0.047, 0.115, 0.036)),
                 bone((0, 0.016, z + 0.06), (0, 0.022, z + 0.115), 0.040, 0.040 - 0.006 * fem), ell((0.006, -0.128, z + 0.030), (0.041, 0.046, 0.030)))
+    if long != 1:
+        foot = (lambda p, short=foot: short(p * (1, 1 / long, 1)))
     shoe = both(foot, half(2, z + 0.020, 1), 0.004)
-    b.clay(shoe, who['shoe'], (-0.07, -0.20, z + 0.015), (0.07, 0.09, z + 0.125), 0.0042, 1300)
+    b.clay(shoe, who['shoe'], (-0.07, -0.20 * long, z + 0.015), (0.07, 0.09 * long, z + 0.125), 0.0042, 1300)
     outline = both(grow(both(foot, half(2, z + 0.012, 1), 0.002), 0.0045), both(half(2, z + 0.002, 1), half(2, z + (0.034 if who['sole'] == 'M_Cloth_White' else 0.024), -1)), 0.004)
-    b.clay(outline, who['sole'], (-0.07, -0.21, z - 0.002), (0.07, 0.09, z + 0.04), 0.0045, 600)
+    b.clay(outline, who['sole'], (-0.07, -0.21 * long, z - 0.002), (0.07, 0.09 * long, z + 0.04), 0.0045, 600)
     if who['sole'] == 'M_Cloth_White':     # laces
         for i in range(4):
-            y, up = -0.075 + 0.018 * i, 0.066 + 0.0085 * i
+            y, up = (-0.075 + 0.018 * i) * long, 0.066 + 0.0085 * i
             b.tube([(-0.022, y + 0.004, z + up - 0.004), (0.002, y - 0.004, z + up + 0.0035), (0.026, y + 0.004, z + up - 0.004)], 0.0026, 'M_Cloth_White', seg=5)
     return a, b
 
@@ -253,13 +256,14 @@ def leg(who):
 def arm(who):
     n, h = who['name'], who['height']
     slim = 1 - 0.12 * who.get('fem', 0.0)
+    upper = who.get('upper', UPPER)
     thick = {'coat': 0.013, 'jacket': 0.010, 'hoodie': 0.010, 'sweater': 0.006, 'shirt': 0.004}[who['top']]
     a = Body('SM_Person_{}_Arm'.format(n), h, 1800)
-    up = melt(0.02, bone((-0.004, 0.004, -0.004), (0.004, 0.006, -UPPER), 0.043 * slim + thick * 0.5, 0.036 * slim + thick, (1, 1.05, 1)), ell((0.004, 0.0, -0.055), (0.043 * slim, 0.050 * slim, 0.066)))
-    crease = lambda p: 0.25 + 1.1 * np.exp(-((p[:, 2] + UPPER) / 0.06) ** 2)  # noqa: E731
+    up = melt(0.02, bone((-0.004, 0.004, -0.004), (0.004, 0.006, -upper), 0.043 * slim + thick * 0.5, 0.036 * slim + thick, (1, 1.05, 1)), ell((0.004, 0.0, -0.055), (0.043 * slim, 0.050 * slim, 0.066)))
+    crease = lambda p: 0.25 + 1.1 * np.exp(-((p[:, 2] + upper) / 0.06) ** 2)  # noqa: E731
     a.clay(folds(up, 0.0034, crease, seed=11, scale=(10, 10, 46)), who['cloth'], (-0.09, -0.09, -0.36), (0.10, 0.10, 0.07), 0.0055, 1500)
     b = Body('SM_Person_{}_Forearm'.format(n), h, 5200)
-    end = -0.250
+    end = -who.get('fore', 0.250)
     low = bone((0.004, 0.006, 0), (0.002, 0.0, end), 0.036 * slim + thick, 0.026 * slim + thick, (1, 1.1, 1))
     crease = lambda p: 0.2 + np.exp(-(p[:, 2] / 0.05) ** 2) + 0.7 * np.exp(-((p[:, 2] - end) / 0.05) ** 2)  # noqa: E731
     b.clay(both(folds(low, 0.0032, crease, seed=13, scale=(10, 10, 46)), half(2, end + 0.004, 1), 0.004), who['cloth'], (-0.08, -0.08, end - 0.002), (0.08, 0.09, 0.06), 0.005, 1400)

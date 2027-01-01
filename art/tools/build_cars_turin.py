@@ -271,10 +271,9 @@ class Car:
             else:
                 self.lay(a, view, outline, mat, out, 0.10)
 
-    def details(self, a):
-        F, w = self.F, self.w
+    def windows(self, a):
+        """Black surround, then the dark glasses."""
         side = self.parts['side']
-        # windows: black surround, then the glasses
         self.both(a, rounded(side['surround'], side.get('r', 0.05)), BLACK if side.get('pillars', True) else self.paint, 0.006, 0.045)
         for g in side['glass']:
             self.both(a, rounded(g, side.get('gr', 0.03)), GLASS, 0.010)
@@ -282,6 +281,11 @@ class Car:
             for grow, mat, out in ((0.028, BLACK, 0.004), (0.0, GLASS, 0.008)):
                 o = [(-hw0 - grow, v0 - grow), (hw0 + grow, v0 - grow), (hw1 + grow, v1 + grow), (-hw1 - grow, v1 + grow)]
                 self.lay(a, view, rounded(o, r + grow * 0.5), mat, out + 0.002, 0.05)
+
+    def details(self, a):
+        F, w = self.F, self.w
+        side = self.parts['side']
+        self.windows(a)
         # doors, handles, sills
         for d in side['joints']:
             self.joint(a, d)
@@ -341,9 +345,11 @@ class Car:
             pts = [self.hit('above', x0 + (x1 - x0) * k / 4, base + (up - base) * (0.02 + 0.13 * k / 4))[0] for k in range(5)]
             a.tube([(p.x, p.y, p.z + 0.016) for p in pts], 0.007, BLACK, seg=4)
         ra = self.parts['aerial']
-        p, _n = self.hit('above', 0, ra)
-        a.tube([(0, p.y, p.z - 0.005), (0, p.y + 0.13, p.z + 0.17)], [0.007, 0.003], BLACK, seg=5)
-        a.cyl(0.024, 0.14, (-w * 0.55, -(self.R + 0.12), self.sill(self.R + 0.2) + 0.012), GREY, axis='y', seg=10)
+        if ra is not None:
+            p, _n = self.hit('above', 0, ra)
+            a.tube([(0, p.y, p.z - 0.005), (0, p.y + 0.13, p.z + 0.17)], [0.007, 0.003], BLACK, seg=5)
+        if self.parts.get('pipe', True):
+            a.cyl(0.024, 0.14, (-w * 0.55, -(self.R + 0.12), self.sill(self.R + 0.2) + 0.012), GREY, axis='y', seg=10)
         a.box((w * 1.5, self.L - 0.9, 0.05), (0, 0, self.sill(0) + 0.0), BLACK)
         if self.extra:
             self.extra(self, a)
@@ -395,12 +401,12 @@ def rails(car, a):
         a.tube([(x, y, z + (0.0 if k in (0, 8) else 0.045)) for k, ((x, y), z) in enumerate(zip(pts, zs))], 0.014, BLACK, seg=6)
 
 
-def model(name, paint, size, base, front, r, nose, cowl, head, peak, back, tail, belt, sill, roof, cuts, cab_parts, **kw):
+def model(name, paint, size, base, front, r, nose, cowl, head, peak, back, tail, belt, sill, roof, cuts, cab_parts, maker=Car, **kw):
     """A car from its key lines. size: length, width, height; base: wheelbase; front: overhang ahead of the front wheels.
     nose: height of the bonnet's edge; cowl, head: foot and top of the windscreen; peak: the roof's highest point; back: end of the
     roof; tail: foot of the rear window (d, z), d from the nose for the first three and from the tail for the last two.
     belt: height of the waist at the tail and at the nose. roof: half widths of the top, as shares of the car's: tail, back, head, cowl, nose.
-    cuts: the side windows, [(lower rear, upper rear, lower front, upper front)] in f; cab_parts: the rest."""
+    cuts: the side windows, [(lower rear, upper rear, lower front, upper front)] in f; cab_parts: the rest; maker: the class."""
     L, W, H = size
     F, R, w = L / 2, -L / 2, W / 2
     crown = kw.get('crown', 0.025)
@@ -429,7 +435,7 @@ def model(name, paint, size, base, front, r, nose, cowl, head, peak, back, tail,
     side.setdefault('r', 0.03)
     parts = dict(cab_parts, side=side, cab=(R + 0.25, F - cowl[0]))
     axle = F - front
-    return Car(name, paint, size, (axle - base, axle), r, top=top, belt=[(R, belt[0]), (F, belt[1])], sill=sills, roof=widths, parts=parts, **kw)
+    return maker(name, paint, size, (axle - base, axle), r, top=top, belt=[(R, belt[0]), (F, belt[1])], sill=sills, roof=widths, parts=parts, **kw)
 
 
 def doors(front, mid, rear, z0, z1, belt, slope=0.0, wheel=None):

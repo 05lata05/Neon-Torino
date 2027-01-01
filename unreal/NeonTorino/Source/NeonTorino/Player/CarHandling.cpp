@@ -18,6 +18,8 @@
 #include "Materials/MaterialInterface.h"
 #include "NeonTorinoPawn.h"
 #include "Transit/CarModels.h"
+#include "Transit/TramNetwork.h"
+#include "City/CityAudio.h"
 
 UCarHandling::UCarHandling()
 {
@@ -400,6 +402,39 @@ float UCarHandling::GripUnder(const FVector& At, bool& bGrass) const
 	return bGrass ? FMath::Lerp(GripGrass, GripGrassWet, Wet) : FMath::Lerp(1.f, GripWet, Wet);
 }
 
+float UCarHandling::Rail(int32 k, const FVector& Ground, float Kmh)
+{
+	const FVector2D Now(Ground), Was = WheelWas[k];
+	const bool bKnew = bWheelKnown[k] && FVector2D::DistSquared(Now, Was) < FMath::Square(500.0);
+	WheelWas[k] = Now;
+	bWheelKnown[k] = true;
+	bool bOn = false;
+	FVector2D Along;
+	if (!Trams || !Trams->CrossesRail(bKnew ? Was : Now, Now, bOn, Along) && !bOn)
+	{
+		return 1.f;
+	}
+	const FVector2D Way = FVector2D(Car->GetVelocity()).GetSafeNormal();
+	const float With = bOn ? float(FMath::Abs(FVector2D::DotProduct(Way, Along))) : 0.f;
+	if (With > 0.94f) // within 20 degrees: the tyre runs on the steel
+	{
+		return FMath::Lerp(GripRail, GripRailWet, Weather ? Weather->GetWet() : 0.f);
+	}
+	bool bOnNow = false;
+	FVector2D Unused;
+	if (bKnew && Kmh > 8.f && Trams->CrossesRail(Was, Now, bOnNow, Unused))
+	{
+		const float Strong = FMath::Clamp(Kmh / 50.f, 0.2f, 1.6f);
+		Car->GetMesh()->AddImpulseAtLocation(FVector(0, 0, Car->GetMesh()->GetMass() * 0.25f * RailKnock * Strong), Ground);
+		Shake(0.15f * Strong, 0.06f);
+		if (Audio && k % 2 == 0)
+		{
+			Audio->Thump(0.14f * Strong);
+		}
+	}
+	return 1.f;
+}
+
 void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(Dt, TickType, ThisTickFunction);
@@ -407,6 +442,10 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 	{
 		TActorIterator<ACityWeather> It(GetWorld());
 		Weather = It ? *It : nullptr;
+		TActorIterator<ATramNetwork> Lines(GetWorld());
+		Trams = Lines ? *Lines : nullptr;
+		TActorIterator<ACityAudio> Ear(GetWorld());
+		Audio = Ear ? *Ear : nullptr;
 	}
 	const float Kmh = float(Car->GetVelocity().Size()) * 0.036f;
 
@@ -431,6 +470,14 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 		Now *= bGrass ? Spec.Grass : 1.f;
 		Now *= k >= 2 && bHandbrake ? GripHandbrake : 1.f;
 		OnGrass += bGrass && State.bInContact;
+		if (State.bInContact)
+		{
+			Now *= Rail(k, State.ContactPoint, Kmh);
+		}
+		else
+		{
+			bWheelKnown[k] = false;
+		}
 		if (FMath::Abs(Now - Grip[k]) > 0.02f)
 		{
 			Grip[k] = Now;

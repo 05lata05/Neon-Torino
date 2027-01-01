@@ -1,0 +1,82 @@
+[
+  {
+    "asset": "SM_GTT_Bus",
+    "triangles": 10534,
+    "size_blender_m": [
+      2.96,
+      12.232,
+      3.285
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_GTT_Yellow",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Rubber_Black",
+      "M_GTT_Blue",
+      "M_Light_White",
+      "M_Display",
+      "M_Paint_White",
+      "M_Light_Red",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT_Bus_Body",
+    "triangles": 29042,
+    "size_blender_m": [
+      2.96,
+      12.232,
+      3.085
+    ],
+    "bottom_m": 0.2,
+    "materials": [
+      "M_GTT_Yellow",
+      "M_Glass_Dark",
+      "M_Metal_Black",
+      "M_Rubber_Black",
+      "M_GTT_Blue",
+      "M_Light_White",
+      "M_Display",
+      "M_Paint_White",
+      "M_Light_Red",
+      "M_Metal_Grey",
+      "M_Panel_Dark",
+      "M_Floor_Laminate",
+      "M_Seat_Grey"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_GTT_Bus_Glass",
+    "triangles": 562,
+    "size_blender_m": [
+      2.55,
+      11.992,
+      1.52
+    ],
+    "bottom_m": 1.03,
+    "materials": [
+      "M_Shop_Glass"
+    ],
+    "collision_boxes": 0
+  },
+  {
+    "asset": "SM_GTT_Bus_Leaf",
+    "triangles": 340,
+    "size_blender_m": [
+      0.086,
+      0.62,
+      2.06
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Metal_Black",
+      "M_Rubber_Black",
+      "M_Shop_Glass",
+      "M_GTT_Yellow"
+    ],
+    "collision_boxes": 0
+  }
+]

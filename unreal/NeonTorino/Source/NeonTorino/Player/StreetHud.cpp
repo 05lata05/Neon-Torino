@@ -429,6 +429,13 @@ void AStreetHud::DrawHUD()
 				Say(Words, FLinearColor(1.f, 0.95f, 0.75f));
 			}
 		}
+		if (TActorIterator<ACityTraffic> Buses(GetWorld()); Buses)
+		{
+			if (const FString Words = Buses->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(1.f, 0.8f, 0.25f));
+			}
+		}
 		if (TActorIterator<ARoomPeople> Seated(GetWorld()); Seated)
 		{
 			if (const FString Words = Seated->GetWords(bItalian); !Words.IsEmpty())

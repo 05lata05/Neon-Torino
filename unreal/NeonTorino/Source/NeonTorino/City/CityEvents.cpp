@@ -103,7 +103,7 @@ void ACityEvents::BeginPlay()
 	Super::BeginPlay();
 	for (int32 i = 0; i < NumPeople; ++i)
 	{
-		People.AddDefaulted_GetRef().Build(this, Stands[i], i, -Half, i * 5 + 2);
+		People.AddDefaulted_GetRef().Build(this, Stands[i], i % FWalkingBody::NumLooks, -Half, i * 5 + 2);
 		Stands[i]->SetVisibility(false, true);
 	}
 	Was.SetNum(NumPeople);

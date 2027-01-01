@@ -1,10 +1,9 @@
-"""Vehicles (A6): three city cars of typical Italian street shapes and the GTT city bus.
+"""Vehicles (A6): three city cars of typical Italian street shapes. The GTT bus is in build_bus.py.
 
     blender --background --python art/tools/build_vehicles.py      (or plain Python with bpy)
 
 References looked at: the parked cars in a street photo of Turin (Panoramax, 45.0521 N 7.6754 E), only for the kinds of
-car seen (small hatchback, tall small car, compact SUV) and their proportions; photos of GTT buses were not found, so the
-bus takes the livery of the tram (yellow lower side, blue roof and front).
+car seen (small hatchback, tall small car, compact SUV) and their proportions.
 Invented details: every shape and measure. No model copies a real one; no brands, logos or readable number plates.
 
 Every car comes three times: complete (parked cars, simple traffic), _Body without wheels and a shared SM_Car_Wheel
@@ -283,118 +282,11 @@ CARS = [
 CARS.append(Car('SM_Car_Police', 'M_Paint_Police', CARS[0].stations, CARS[0].axles, CARS[0].r, CARS[0].w, police=True))
 
 
-def bus(wheels=True):
-    """GTT city bus, 12 m, low floor, three double doors on its right side (Blender -X)."""
-    a = Asset('SM_GTT_Bus' + ('' if wheels else '_Body'), 'Vehicles', 40000)
-    L, W, H = 12.0, 2.55, 3.05
-    Y, B = 'M_GTT_Yellow', 'M_GTT_Blue'
-    hw = W / 2
-    prof = [(0.32, hw - 0.06), (0.50, hw), (1.15, hw), (2.55, hw - 0.03), (2.78, hw - 0.09), (2.96, hw - 0.28), (3.02, hw - 0.6), (H, 0.0)]
-
-    def half(z):
-        for (z0, w0), (z1, w1) in zip(prof, prof[1:]):
-            if z <= z1:
-                return w0 + (w1 - w0) * max(0, z - z0) / (z1 - z0)
-        return 0
-
-    def panel(s, f0, f1, z0, z1, mat, out=0.0, step=1.0):
-        zs = [z0] + [z for z, _ in prof if z0 + 1e-6 < z < z1 - 1e-6] + [z1]
-        n = max(1, round((f1 - f0) / step))
-        rows = [[(s * (half(z) + out), -(f0 + (f1 - f0) * i / n), z) for i in range(n + 1)] for z in zs]
-        a.grid(rows, mat, flip=s > 0)
-    r, axles = 0.48, (-3.05, 2.95)
-    end, f0, f1 = 0.35, -L / 2 + 0.35, L / 2 - 0.35
-    doors = (4.55, -0.05, -4.55)
-    # sides, split at the wheel arches and (right side) at the doors
-    for s in (-1, 1):
-        cuts = [(x - r - 0.10, x + r + 0.10) for x in axles]
-        solid = cuts + ([(d - 0.62, d + 0.62) for d in doors] if s < 0 else [])
-        marks = sorted({f0, f1, *[c for q in solid for c in q]})
-        for p, q in zip(marks, marks[1:]):
-            m = (p + q) / 2
-            is_arch = any(x < m < y for x, y in cuts)
-            is_door = s < 0 and any(d - 0.62 < m < d + 0.62 for d in doors)
-            if is_door:
-                panel(s, p, q, 0.36, 2.42, BLACK, -0.04)
-                for e in (0, 1):
-                    c0 = p + 0.03 + e * 0.59
-                    panel(s, c0 + 0.03, c0 + 0.55, 0.46, 2.34, GLASS, -0.03)
-                    panel(s, c0 + 0.55, c0 + 0.57, 0.36, 2.40, TYRE, -0.02)
-                panel(s, p, q, 2.42, 2.55, BLACK)
-                for e in (p, q):  # jambs: the doors lie a little inside the skin
-                    a.box((0.09, 0.03, 2.12), (s * (hw - 0.055), -e, 1.42), BLACK)
-            else:
-                if is_arch:
-                    c, n = m, 14
-                    pts = [(c + (r + 0.09) * math.cos(math.pi * k / n), 0.48 + (r + 0.09) * math.sin(math.pi * k / n)) for k in range(n + 1)]
-                    for (fa, za), (fb, zb) in zip(pts, pts[1:]):  # the panel above the arch
-                        a.quad([(s * hw, -fa, za), (s * hw, -fb, zb), (s * hw, -fb, 1.15), (s * hw, -fa, 1.15)][::s], Y)
-                        a.quad([(s * hw, -fa, za), (s * hw, -fb, zb), (s * (hw - 0.45), -fb, zb), (s * (hw - 0.45), -fa, za)][::-s], BLACK)
-                    a.box((0.02, 2 * r + 0.2, 1.0), (s * (hw - 0.45), -c, 0.7), BLACK)
-                else:
-                    panel(s, p, q, 0.32, 1.15, Y)
-                panel(s, p, q, 1.15, 2.55, GLASS)
-        for f in [f0 + (f1 - f0) * k / 8 for k in range(1, 8)]:
-            if s > 0 or all(abs(f - d) > 0.7 for d in doors):
-                panel(s, f - 0.012, f + 0.012, 1.15, 2.55, TYRE, 0.004)
-        panel(s, f0, f1, 2.12, 2.135, TYRE, 0.003)
-        panel(s, f0, f1, 2.55, H, B)
-        panel(s, f0, f1, 1.135, 1.16, TYRE, 0.004)
-    # rounded front and back
-    for g, base in ((1, f1), (-1, -f0)):
-        n = 2.8
-        cols = [math.pi * k / 28 for k in range(29)]
-        zs = [0.32, 0.50, 0.72, 0.95, 1.15] + [1.15 + 1.4 * k / 7 for k in range(1, 8)] + [2.66, 2.78, 2.90, 2.96, 3.0, 3.02, H]
-
-        def p(t, z):
-            c, q = math.cos(t), math.sin(t)
-            lean = 0.10 * max(0, z - 1.15) / 1.9 if g > 0 else 0.04 * max(0, z - 1.15) / 1.9
-            f = base + (end - lean) * abs(q) ** (2 / n)
-            return (math.copysign(abs(c) ** (2 / n), c) * half(z), -g * f, z)
-        for za, zb in zip(zs, zs[1:]):
-            for ta, tb in zip(cols, cols[1:]):
-                z, e = (za + zb) / 2, min(ta, math.pi - tb)
-                if g > 0:
-                    mat = GLASS if z > 1.15 and z < 2.78 and e > 0.30 else BLACK if 0.72 < z < 1.15 and e > 0.45 else B if z > 1.15 else (B if e > 0.22 else Y)
-                else:
-                    mat = GLASS if 1.5 < z < 2.55 and e > 0.40 else B if z > 1.15 else Y
-                q = [p(ta, za), p(tb, za), p(tb, zb), p(ta, zb)]
-                a.quad(q if g < 0 else q[::-1], mat, smooth=True)
-        for s in (-1, 1):
-            def on(t, z, s=s):
-                x, y, h = p(t if s > 0 else math.pi - t, z)
-                return (x * 1.004, y - g * 0.014, h)
-            for k in range(4):
-                t0 = 0.50 + 0.07 * k
-                z0, z1, mat = (0.80, 0.98, WHITE) if g > 0 else (0.62, 1.05, RED)
-                q = [on(t0, z0), on(t0 + 0.066, z0), on(t0 + 0.066, z1), on(t0, z1)]
-                a.quad(q if (s > 0) != (g > 0) else q[::-1], mat)
-        z0, z1 = (2.50, 2.76) if g > 0 else (2.60, 2.80)
-        ts = [math.pi / 2 - 0.55 + 1.1 * k / 8 for k in range(9)]
-        for k, (ta, tb) in enumerate(zip(ts, ts[1:])):
-            q = [(x, y - g * 0.016, z) for x, y, z in (p(ta, z0), p(tb, z0), p(tb, z1), p(ta, z1))]
-            a.quad(q if g < 0 else q[::-1], 'M_Display')
-        a.box((0.52, 0.02, 0.11), (0, -g * (base + end + 0.012), 0.55), 'M_Paint_White')
-    for s in (-1, 1):  # mirrors on long arms, wipers
-        a.tube([(s * 1.1, -(L / 2 - 0.22), 2.62), (s * 1.32, -(L / 2 + 0.10), 2.66), (s * 1.38, -(L / 2 + 0.16), 2.45)], 0.022, BLACK, seg=6)
-        a.box((0.20, 0.10, 0.42), (s * 1.38, -(L / 2 + 0.16), 2.20), BLACK, bevel=0.04, seg=2)
-        a.tube([(s * 0.15, -(L / 2 + 0.005), 1.20), (s * 0.70, -(L / 2 - 0.02), 1.62)], 0.012, BLACK, seg=5)
-    # underbody, roof units, wheels
-    a.box((W - 0.3, L - 0.8, 0.12), (0, 0, 0.36), BLACK)
-    for f, ln in ((3.2, 2.2), (-0.6, 2.6), (-3.9, 2.4)):
-        a.box((1.7, ln, 0.24), (0, -f, H + 0.09), B, bevel=0.05, seg=2)
-        a.box((1.3, ln - 0.5, 0.03), (0, -f, H + 0.22), GREY, bevel=0.01)
-    for f in axles if wheels else ():
-        for s in (-1, 1):
-            wheel(a, r, (s * (hw - 0.17), -f, r), s)
-    return a.collide((W, L, 2.9), (0, 0, 1.6))
-
-
 def main():
     nt.reset()
     built = [c.build() for c in CARS]
-    b, bare, w = bus(), bus(wheels=False), shared_wheel()
-    for a in [x for pair in built for x in pair] + [b, bare, w]:
+    w = shared_wheel()
+    for a in [x for pair in built for x in pair] + [w]:
         a.export()
     built[0][0].place((-3.1, 0, 0))
     built[1][0].place((0, 0, 0))
@@ -404,11 +296,8 @@ def main():
     nt.render(nt.ART / 'renders' / 'A6_Cars.jpg', (1500, 750), 20)
     nt.camera((0.1, 0, 0.7), (6.2, 8.4, 2.3), 42)
     nt.render(nt.ART / 'renders' / 'A6_Cars_Back.jpg', (1300, 650), 16)
-    b.place((-14, 0, 0))
-    nt.camera((-14, 0, 1.5), (-22.5, -12.5, 2.4), 36)
-    nt.render(nt.ART / 'renders' / 'A6_Bus.jpg', (1400, 800), 20)
     nt.save('Vehicles')
-    nt.write_qa('A6', [x for pair in built for x in pair] + [b, bare, w])
+    nt.write_qa('A6', [x for pair in built for x in pair] + [w])
 
 
 if __name__ == '__main__':

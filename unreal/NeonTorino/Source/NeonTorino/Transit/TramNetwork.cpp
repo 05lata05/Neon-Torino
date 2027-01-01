@@ -13,6 +13,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogNeonTrams, Log, All);
 
 namespace
 {
+	constexpr double RailSquare = 1000.0; // cm
 	constexpr double GaugeCm = 143.5;       // standard gauge, Turin
 	constexpr double StopSearchCm = 1500.0; // a platform belongs to a route if it is this close to its track
 	constexpr double StopMergeCm = 3000.0;  // platforms of both directions project to nearly the same point
@@ -82,10 +83,47 @@ void ATramNetwork::BuildRails()
 				const FVector Mid = (A + B) / 2 + Side * Offset + FVector(0, 0, RailHeight - 4.0);
 				Rails->AddInstance(FTransform(Rot, Mid, FVector((Len + 20.0) / 100.0, 0.07, 0.08)), true);
 				++Count;
+				// pieces shorter than a square, each in the square of its middle
+				const FVector2D From(A + Side * Offset), Step = FVector2D(Dir) * Len / FMath::CeilToDouble(Len / RailSquare);
+				for (int32 k = 0; k < FMath::CeilToInt(Len / RailSquare); ++k)
+				{
+					const FVector2D P0 = From + Step * k, M = P0 + Step / 2;
+					RailMap.FindOrAdd(FIntPoint(FMath::FloorToInt(M.X / RailSquare), FMath::FloorToInt(M.Y / RailSquare))).Emplace(P0, P0 + Step);
+				}
 			}
 		}
 	}
 	UE_LOG(LogNeonTrams, Log, TEXT("Trams: %d rail pieces"), Count);
+}
+
+bool ATramNetwork::CrossesRail(const FVector2D& Was, const FVector2D& Now, bool& bOn, FVector2D& Along) const
+{
+	bOn = false;
+	bool bOver = false;
+	const FIntPoint Mid(FMath::FloorToInt(Now.X / RailSquare), FMath::FloorToInt(Now.Y / RailSquare));
+	for (int32 dx = -1; dx <= 1; ++dx)
+	{
+		for (int32 dy = -1; dy <= 1; ++dy)
+		{
+			const TArray<TPair<FVector2D, FVector2D>>* Here = RailMap.Find(Mid + FIntPoint(dx, dy));
+			for (int32 k = 0; Here && k < Here->Num(); ++k)
+			{
+				const FVector2D A = (*Here)[k].Key, B = (*Here)[k].Value, Dir = (B - A).GetSafeNormal();
+				const double S0 = FVector2D::CrossProduct(Dir, Was - A), S1 = FVector2D::CrossProduct(Dir, Now - A), T = FVector2D::DotProduct(Now - A, Dir);
+				if (T < 0.0 || T > FVector2D::Distance(A, B))
+				{
+					continue;
+				}
+				bOver |= S0 * S1 < 0.0;
+				if (FMath::Abs(S1) < 9.0) // half a tyre
+				{
+					bOn = true;
+					Along = Dir;
+				}
+			}
+		}
+	}
+	return bOver;
 }
 
 void ATramNetwork::BuildRoutes()

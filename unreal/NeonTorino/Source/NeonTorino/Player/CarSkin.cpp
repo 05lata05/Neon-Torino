@@ -47,6 +47,10 @@ void UCarSkin::Wear(int32 Model, UMaterialInterface* Paint)
 	{
 		Body->SetMaterial(0, Paint); // art/ASSETS.md: the paint is the first slot
 	}
+	if (UStaticMesh* Glass = CarModels::LoadGlass(Model))
+	{
+		Part(Glass, FVector::ZeroVector);
+	}
 	Worn = Model;
 	PaintPath = Paint ? Paint->GetPathName() : FString();
 	Radius = Car.WheelRadius;

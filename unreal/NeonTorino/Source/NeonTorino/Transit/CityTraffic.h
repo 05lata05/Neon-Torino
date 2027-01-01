@@ -15,16 +15,22 @@
 // lights. Out of their sight for a while the stars go; stopped next to one of them, the player is fined and let go.
 // Rules and numbers from the browser game (POLICE in src/config.js). Invented: no real police force is portrayed.
 //
-// Buses: 12 m long, mostly on the streets at least 9 m wide or with a bus stop; they halt at the real bus stops of OpenStreetMap. Their lines are
-// not followed: at a junction they choose like the others. No doors open yet. Taxis and vans drive as cars do.
+// Buses: 12 m long, on the real GTT lines that cross the map (unreal/import/santa_rita_bus_lines.json, tools/bus_lines.py). Each
+// has a line and a direction, in their hours of service; it follows the path, halts at the stops of its line, opens the doors and
+// shows number and terminus at the front, the number at the back. Where its line leaves the map it goes on out of service until nobody
+// sees it, then begins again on a line near the player. Without that file they wander, mostly on the streets at least 9 m
+// wide or with a bus stop, and halt at every stop. Taxis and vans drive as cars do.
+// On foot one gets in by the open doors (E), rides, walks along the aisle and gets off at a stop. Invented: who sits in it; the ticket of 2 euros.
 //
-// Real data: the roads, the bus stops, their direction and speed limits, which junctions have traffic lights (the ones mapped, as
+// Real data: the roads, the bus lines with paths, termini, stops and hours (first and last bus), the bus stops, their direction and speed limits, which junctions have traffic lights (the ones mapped, as
 // placed by tools/street_scene.py). Invented details: number and kind of cars, colours, speeds below the limit,
 // lane positions (derived from the width rule of tools/export_gltf.mjs, inside the parked cars), light phases (17 s
-// per direction, 3 of them all red), who goes first at a junction.
+// per direction, 3 of them all red), who goes first at a junction; how many buses there are and when one comes (no timetable is
+// followed), how long it halts, how its doors move (they turn inwards), the layout of its sign.
 // Models: SM_Car_*_Body and SM_Car_Wheel of art/ASSETS.md (A6), found under /Game/Art; boxes when they are missing.
 #pragma once
 
+#include "City/WalkingBody.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "City/SantaRitaData.h"
@@ -34,6 +40,9 @@ class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
 class UInstancedStaticMeshComponent;
+class UTextRenderComponent;
+class UPointLightComponent;
+class AOnFootPlayer;
 
 USTRUCT()
 struct FTrafficCar
@@ -62,8 +71,26 @@ struct FTrafficCar
 	FVector2D P = FVector2D::ZeroVector, Dir = FVector2D(1, 0); // on its path: the middle of a car, the front axle of a bus
 	FVector2D Middle = FVector2D::ZeroVector, Heading = FVector2D(1, 0); // of the body: a bus drags its tail through the bends
 	FVector2D Tail = FVector2D::ZeroVector; // rear axle of a bus
-	int32 Served = INDEX_NONE; // last stop of this edge where the bus has been
+	int32 Served = INDEX_NONE; // last stop where the bus has been: of its line, or of this edge when it has none
 	float Halt = 0.f;          // seconds left at the stop
+	int32 Line = INDEX_NONE;   // the bus line it follows, INDEX_NONE: out of service
+	int32 Step = 0;            // which edge of the line it is on
+	float DoorOpen = 0.f;      // 0 closed … 1 open
+
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Leaves; // two for each door, the one towards the back first
+
+	UPROPERTY()
+	TArray<TObjectPtr<USceneComponent>> Seats; // of a bus: the driver first
+
+	UPROPERTY()
+	TArray<FWalkingBody> Aboard; // who sits there
+
+	UPROPERTY()
+	TObjectPtr<UPointLightComponent> Lamp = nullptr; // inside, at night
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextRenderComponent>> Sign; // number in front, two rows of the terminus, number at the back
 };
 
 UCLASS()
@@ -81,10 +108,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic")
 	FString ScatterFile = TEXT("../import/santa_rita_scatter.json");
 
+	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic")
+	FString BusLinesFile = TEXT("../import/santa_rita_bus_lines.json");
+
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic", meta = (ClampMin = "0", ClampMax = "200"))
 	int32 NumCars = 50;
 
-	// how many of them are buses, mostly on the wide streets, halting at the real bus stops
+	// how many of them are buses, at most: only where and when a line runs
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic", meta = (ClampMin = "0", ClampMax = "30"))
 	int32 NumBuses = 6;
 
@@ -132,6 +162,19 @@ public:
 	// the player steals the nearest slow car within Reach (cm): it leaves the traffic, the caller puts a vehicle in its place
 	bool TakeCar(const FVector& At, float Reach, FTransform& OutPlace, int32& OutModel, UMaterialInterface*& OutPaint);
 
+	// key E: into a bus through its open doors (a ticket is 2 euros), and out of it. False: no open door here
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
+	bool Board(AOnFootPlayer* Person);
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
+	bool Alight(AOnFootPlayer* Person);
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
+	FString GetWords(bool bItalian) const; // the bus one can take, or the next stop of the one the player is in
+	// for the tests: where the player would stand to take the nearest bus with open doors; zero: none
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
+	FVector FindOpenDoor(const FVector& Near) const;
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Traffic")
+	FString GetNextStop() const;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -162,6 +205,17 @@ private:
 		float HeldAt = 0.f;
 	};
 
+	struct FBusLine
+	{
+		FString Number;
+		TArray<FString> Terminus;      // one or two rows
+		TArray<int32> Steps;           // edges, in order
+		TArray<float> Begins;          // cm from the beginning of the line to that of each of them
+		TArray<float> Stops;           // cm from the beginning of the line
+		TArray<FString> StopNames;
+		TArray<FVector2D> Hours[3];    // from, to on weekdays, Saturdays, Sundays and holidays; past 24 is after midnight
+	};
+
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USceneComponent> Root;
 
@@ -185,6 +239,7 @@ private:
 	TArray<float> Way; // cm by road from every junction to the player
 	TArray<FEdge> Edges;
 	TArray<FNode> Nodes;
+	TArray<FBusLine> BusLines;
 
 	// a traffic light of the street scene, whose green or red lamp follows the phase of its junction
 	struct FSignal
@@ -215,6 +270,16 @@ private:
 	void Drive(int32 Index, float Dt, const FVector& Player);
 	int32 ChooseNext(int32 Edge, bool bBus = false);
 	void ReadStops(const FSantaRitaData& Data);
+	void ReadBusLines(const FSantaRitaData& Data);
+	void FindRunning(TArray<int32>& Out) const; // the bus lines in service now
+	int32 NextOf(const FTrafficCar& Car);		// the edge after the present one
+	float AlongLine(const FTrafficCar& Car) const; // cm from the beginning of its line to P
+	bool InView(const FVector2D& Place) const;	// in front of the camera
+	void MakeBusParts(FTrafficCar& Car);
+	void FillBus(FTrafficCar& Car); // other passengers
+	int32 Ridden = INDEX_NONE; // the bus the player is in
+	void WriteSign(FTrafficCar& Car);
+	static void MoveDoors(FTrafficCar& Car, float Open);
 	static void Follow(FTrafficCar& Car); // Middle and Heading from P and Dir
 	static float Nose(const FTrafficCar& Car); // cm from P to its front
 	// police: the edge that leads to the player by the shortest way

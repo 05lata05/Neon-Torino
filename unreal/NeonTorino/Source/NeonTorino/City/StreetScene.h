@@ -91,6 +91,8 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UPointLightComponent>> RoomLights;
 	TArray<int32> RoomLit; // the lamp each of them stands for, or INDEX_NONE
+	UPROPERTY()
+	TObjectPtr<class ACityWeather> Weather;
 
 	UPointLightComponent* MakeLamp();
 

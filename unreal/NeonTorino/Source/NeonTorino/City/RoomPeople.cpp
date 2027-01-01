@@ -39,14 +39,14 @@ namespace
 	constexpr double Cell = 1000.0, Reach = 2800.0; // cm
 	constexpr int32 NumYoung = 74, MostYoung = 68;	// the first bodies can be pupils; how many pupils at once
 	const int32 YoungLooks[] = {1, 2, 4, 5, 7}, OtherLooks[] = {0, 3, 6};
+	const int32 SmallLooks[] = {8, 9, 10, 11, 9, 10}; // of FWalkingBody; 9 and 10 wear no smock: the ones for the middle school
 	constexpr int32 Bearded = 0;				// of FWalkingBody's looks
 	constexpr int32 JokeRoom = 3021;				// building 3, Casalegno: a class on the first floor
 	constexpr float Awake = 1300.f;					// cm: nearer than this they move
-	const float Sizes[] = {0.62f, 0.76f, 0.91f, 1.f, 1.f};
+	const float Sizes[] = {0.8f, 1.f, 1.17f, 1.f, 1.f}; // by stage; up to the middle school of the child models, 1.28 m tall
 
 	FIntPoint CellOf(const FVector& P) { return FIntPoint(FMath::FloorToInt(P.X / Cell), FMath::FloorToInt(P.Y / Cell)); }
 	bool IsGrown(int32 Kind) { return Kind == Teacher || Kind == Stands || Kind == Clerk || Kind == Visitor; }
-	int32 LookOf(int32 Who) { return Who < NumYoung ? YoungLooks[Who % 5] : OtherLooks[(Who - NumYoung) % 3]; }
 	bool Between(float Hour, float From, float To) { return Hour >= From && Hour < To; }
 
 	struct FLine
@@ -145,7 +145,9 @@ void ARoomPeople::BeginPlay()
 	}
 	for (int32 i = 0; i < NumPeople; ++i)
 	{
-		People.AddDefaulted_GetRef().Build(this, Places[i], LookOf(i), 0.f, i / 5 * 5 + i % 5 * 2 + 1); // each face in other clothes
+		const int32 Small = i - NumShown;
+		const int32 Face = Small >= 0 ? SmallLooks[Small % 6] : i < NumYoung ? YoungLooks[i % 5] : OtherLooks[(i - NumYoung) % 3];
+		People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, Small >= 0 ? Small / 6 + Small % 6 * 2 + 1 : i / 5 * 5 + i % 5 * 2 + 1); // each face in other clothes
 		Places[i]->SetVisibility(false, true);
 	}
 	TArray<UStaticMeshComponent*> Parts;
@@ -162,6 +164,11 @@ void ARoomPeople::BeginPlay()
 bool ARoomPeople::IsYoung(const FSeat& Seat)
 {
 	return !IsGrown(Seat.Role) && Seat.Stage != Adults;
+}
+
+bool ARoomPeople::IsSmall(int32 Index) const
+{
+	return Index != Joke && IsYoung(Seats[Index]) && Seats[Index].Stage <= Middle;
 }
 
 bool ARoomPeople::IsTaken(int32 Index) const
@@ -277,7 +284,7 @@ void ARoomPeople::Place(int32 Who, int32 Index)
 		return;
 	}
 	const FSeat& Seat = Seats[Index];
-	const float Size = IsGrown(Seat.Role) || Seat.Stage == Adults ? 1.f : Sizes[Seat.Stage] * (0.95f + 0.1f * CityCalendar::Chance(0, Index, 503));
+	const float Size = IsGrown(Seat.Role) || Seat.Stage == Adults ? 1.f : Index == Joke ? 0.76f : Sizes[Seat.Stage] * (0.95f + 0.1f * CityCalendar::Chance(0, Index, 503));
 	const FRotator Turn(0.f, Seat.Yaw, 0.f);
 	Places[Who]->SetWorldLocationAndRotation(Seat.At + Turn.Vector() * (Seat.Role == Stands ? 0.0 : 3.0), Turn);
 	Places[Who]->SetWorldScale3D(FVector(Size));
@@ -312,7 +319,7 @@ void ARoomPeople::Pose(int32 Who, const FVector& Me, float DeltaSeconds)
 		const float Up = Seat.Seat / Size;
 		Body.Sit(Up, Seat.Role == Visitor ? 0.f : 7.f);
 		// the top of the table, 30 cm above the seat, from the shoulders
-		const float Below = 9.f + 50.f * Body.GetSize() - 31.f / FMath::Max(Size, 0.7f);
+		const float Below = Body.ShoulderOverSeat() - (Seat.Stage == Nursery ? 27.f : Seat.Stage == Middle ? 35.f : 31.f) / Size, Arm = IsSmall(Index) ? 0.8f : 1.f;
 		if (Seat.Role == Visitor)
 		{
 			Body.Reach(FWalkingBody::RightArm, 34.f, 40.f);
@@ -321,13 +328,13 @@ void ARoomPeople::Pose(int32 Who, const FVector& Me, float DeltaSeconds)
 		else if (Seat.Role == Eater)
 		{
 			const float Bite = FMath::SmoothStep(0.55f, 0.85f, FMath::Sin(Own));
-			Body.Reach(FWalkingBody::RightArm, FMath::Lerp(38.f, 22.f, Bite), FMath::Lerp(Below, -8.f, Bite));
-			Body.Reach(FWalkingBody::LeftArm, 38.f, Below);
+			Body.Reach(FWalkingBody::RightArm, FMath::Lerp(38.f, 22.f, Bite) * Arm, FMath::Lerp(Below, -8.f, Bite));
+			Body.Reach(FWalkingBody::LeftArm, 38.f * Arm, Below);
 		}
 		else
 		{
-			Body.Reach(FWalkingBody::RightArm, 37.f + 1.5f * FMath::Sin(Own * 5.f), Below);
-			Body.Reach(FWalkingBody::LeftArm, 34.f, Below);
+			Body.Reach(FWalkingBody::RightArm, 37.f * Arm + 1.5f * FMath::Sin(Own * 5.f), Below);
+			Body.Reach(FWalkingBody::LeftArm, 34.f * Arm, Below);
 			// a hand goes up for some seconds
 			if ((Seat.Role == Pupil || Seat.Role == Child) && CityCalendar::Chance(int32(Clock / 7.f), Index, 504) < 0.05f)
 			{
@@ -382,7 +389,7 @@ void ARoomPeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 		});
 	int32 Young = 0;
 	Near.RemoveAll([this, &Young](const TPair<double, int32>& One) { return IsYoung(Seats[One.Value]) && ++Young > MostYoung; });
-	Near.SetNum(FMath::Min(Near.Num(), NumPeople));
+	Near.SetNum(FMath::Min(Near.Num(), NumShown));
 	TSet<int32> Wanted;
 	for (const TPair<double, int32>& One : Near)
 	{
@@ -403,11 +410,13 @@ void ARoomPeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 		}
 		// always the same face when it is free; no grey hair or beard among the pupils
 		const FSeat& Seat = Seats[One.Value];
-		const int32 First = int32(CityCalendar::Chance(0, Seat.Role == Teacher || Seat.Role == Stands ? -Seat.Room : One.Value, 505) * NumPeople);
-		for (int32 k = 0; k < NumPeople; ++k)
+		const int32 From = IsSmall(One.Value) ? NumShown : 0, Num = From > 0 ? NumPupils : NumShown;
+		const int32 First = int32(CityCalendar::Chance(0, Seat.Role == Teacher || Seat.Role == Stands ? -Seat.Room : One.Value, 505) * Num);
+		for (int32 k = 0; k < Num; ++k)
 		{
-			const int32 Who = (First + k) % NumPeople;
-			if (Sitting[Who] == INDEX_NONE && (One.Value != Joke || LookOf(Who) == Bearded) && (Who < NumYoung || One.Value == Joke || !IsYoung(Seat)))
+			const int32 Who = From + (First + k) % Num;
+			if (Sitting[Who] == INDEX_NONE && (From == 0 || Seat.Stage != Middle || SmallLooks[(Who - From) % 6] == 9 || SmallLooks[(Who - From) % 6] == 10) &&
+				(One.Value != Joke || (Who >= NumYoung && OtherLooks[(Who - NumYoung) % 3] == Bearded)) && (From > 0 || Who < NumYoung || One.Value == Joke || !IsYoung(Seat)))
 			{
 				Place(Who, One.Value);
 				break;

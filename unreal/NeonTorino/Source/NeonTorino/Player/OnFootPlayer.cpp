@@ -185,6 +185,62 @@ void AOnFootPlayer::WakeUp()
 	}
 }
 
+void AOnFootPlayer::Board(USceneComponent* Bus, const FVector& At)
+{
+	bRiding = true;
+	Carrier = Bus;
+	Aboard = At;
+	CarrierYaw = Bus->GetComponentRotation().Yaw;
+	bAim = false;
+	Near.Reset();
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+	SetActorEnableCollision(false);
+	Pose->SetVisibility(false, true);
+	AttachToComponent(Bus, FAttachmentTransformRules::KeepWorldTransform);
+	Stand(0.f);
+}
+
+void AOnFootPlayer::Alight(const FVector& To, float Yaw)
+{
+	bRiding = false;
+	Carrier = nullptr;
+	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	SetActorLocationAndRotation(To, FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+	SetActorEnableCollision(true);
+	Pose->SetVisibility(true, true);
+	Arm->SetRelativeLocation(FVector::ZeroVector);
+	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+}
+
+void AOnFootPlayer::Stand(float DeltaSeconds)
+{
+	APlayerController* Keys = Cast<APlayerController>(GetController());
+	if (!Carrier || !Keys)
+	{
+		return;
+	}
+	float MouseX = 0.f, MouseY = 0.f;
+	Keys->GetInputMouseDelta(MouseX, MouseY);
+	AddControllerYawInput(MouseX);
+	AddControllerPitchInput(-MouseY);
+	// the eyes turn with the bus
+	const float Yaw = Carrier->GetComponentRotation().Yaw;
+	FRotator Look = Keys->GetControlRotation();
+	Look.Yaw += FMath::FindDeltaAngleDegrees(CarrierYaw, Yaw);
+	CarrierYaw = Yaw;
+	Keys->SetControlRotation(Look);
+	const float Ahead = (Keys->IsInputKeyDown(EKeys::W) ? 1.f : 0.f) - (Keys->IsInputKeyDown(EKeys::S) ? 1.f : 0.f);
+	const float Along = FMath::Cos(FMath::DegreesToRadians(Look.Yaw - Yaw));
+	Aboard.X = FMath::Clamp(Aboard.X + Ahead * Along * 120.f * DeltaSeconds, -440.f, 420.f);
+	SetActorRelativeLocation(Aboard + FVector(0.f, 0.f, 90.f));
+	SetActorRelativeRotation(FRotator::ZeroRotator);
+	Arm->TargetArmLength = 0.f;
+	Arm->SocketOffset = FVector::ZeroVector;
+	Arm->SetRelativeLocation(FVector(0.f, 0.f, 74.f)); // 1.64 m over the floor
+	Camera->SetFieldOfView(85.f);
+}
+
 void AOnFootPlayer::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -203,6 +259,11 @@ void AOnFootPlayer::Tick(float DeltaSeconds)
 		{
 			WakeUp();
 		}
+		return;
+	}
+	if (bRiding)
+	{
+		Stand(DeltaSeconds);
 		return;
 	}
 	MindTheCars(DeltaSeconds);

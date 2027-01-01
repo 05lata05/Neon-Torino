@@ -294,7 +294,9 @@ void ACityWeather::Sky()
 	if (Values)
 	{
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Night"), Night);
-		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Windows"), LitWindows(Hour));
+		// fewer lights in the weeks of August when the city is empty, and on Saturday night
+	const float Home = Today.Month == 8 && Today.Date > 7 && Today.Date < 24 ? 0.55f : Today.Weekday == 5 && Hour > 20.f ? 0.8f : 1.f;
+	UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Windows"), LitWindows(Hour) * Home);
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Wet"), Wet);
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Rain"), Today.bSnow ? 0.f : Rain);
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Values, TEXT("Snow"), Snow);

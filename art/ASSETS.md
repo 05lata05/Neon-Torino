@@ -257,27 +257,40 @@ the rows of `SM_Room_Chair` carry whose chair it is and the room, `stands` where
 Cars of typical Italian city shapes **without real brands or logos**; pedestrians via MetaHuman (code track) or
 simple low-poly people. Pivot: centre on the ground, front = the car's nose.
 
-| Asset                                                                                                                                              | Size (m)                                                               | Budget | Detail | Status |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ | ------ | ------ |
-| `SM_Car_Hatchback`, `SM_Car_City_Tall`, `SM_Car_SUV` (complete, for parked cars and simple traffic)                                                | 3.95 / 3.65 / 4.2 long                                                 | 25k    | M      | model  |
-| `SM_Car_Hatchback_Body`, `SM_Car_City_Tall_Body`, `SM_Car_SUV_Body` (no wheels)                                                                    | same                                                                   | 25k    | M      | model  |
-| `SM_Car_City_Square`, `SM_Car_City_Square_Body` (squared-off tall city car)                                                                        | 3.69 long                                                              | 25k    | M      | model  |
-| `SM_Car_Retro`, `SM_Car_Retro_Body` (small round three-door)                                                                                       | 3.57 long                                                              | 25k    | M      | model  |
-| `SM_Car_Chic`, `SM_Car_Chic_Body` (small elegant five-door)                                                                                        | 3.84 long                                                              | 25k    | M      | model  |
-| `SM_Car_Supermini`, `SM_Car_Supermini_Body` (plain five-door supermini)                                                                            | 4.09 long                                                              | 25k    | M      | model  |
-| `SM_Car_Crossover`, `SM_Car_Crossover_Body` (small crossover)                                                                                      | 4.08 long                                                              | 25k    | M      | model  |
-| `SM_Car_Offroad`, `SM_Car_Offroad_Body` (family 4x4)                                                                                               | 4.34 long                                                              | 25k    | M      | model  |
-| `SM_Car_Old_4x4`, `SM_Car_Old_4x4_Body` (boxy little 4x4 of the 1980s)                                                                             | 3.38 long                                                              | 25k    | M      | model  |
-| `SM_Car_Van`, `SM_Car_Van_Body` (white panel van)                                                                                                  | 5.41 long, 2.05 wide, 2.52 high                                        | 25k    | M      | model  |
-| `SM_Car_Taxi`, `SM_Car_Taxi_Body` (white supermini with the TAXI sign)                                                                             | 4.09 long                                                              | 25k    | M      | model  |
-| `SM_Police_Helicopter`, `SM_Police_Helicopter_Rotor`, `SM_Police_Helicopter_Tail` (`art/tools/build_helicopter.py`: pivots at the top of the file) | 9.8 long                                                               | 14k    | M      | model  |
-| `SM_Car_Police`, `SM_Car_Police_Body` (light blue and white, light bar, no emblems)                                                                | 3.95 long                                                              | 25k    | M      | model  |
-| `SM_Car_Wheel`                                                                                                                                     | Ø 0.60, 0.20 wide, pivot at its centre, outside = the car's right side | 3k     | M      | model  |
-| `SM_GTT_Bus`, `SM_GTT_Bus_Body` (no wheels)                                                                                                        | 12 × 2.55 × 3.25, three double doors on the right                      | 40k    | M      | model  |
+| Asset                                                                                                                                              | Size (m)                                                               | Budget   | Detail | Status |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------- | ------ | ------ |
+| `SM_Car_Hatchback`, `SM_Car_City_Tall`, `SM_Car_SUV` (complete, for parked cars and simple traffic)                                                | 3.95 / 3.65 / 4.2 long                                                 | 25k      | M      | model  |
+| `SM_Car_Hatchback_Body`, `SM_Car_City_Tall_Body`, `SM_Car_SUV_Body` (no wheels)                                                                    | same                                                                   | 25k      | M      | model  |
+| `SM_Car_City_Square`, `SM_Car_City_Square_Body` (squared-off tall city car)                                                                        | 3.69 long                                                              | 25k      | M      | model  |
+| `SM_Car_Retro`, `SM_Car_Retro_Body` (small round three-door)                                                                                       | 3.57 long                                                              | 25k      | M      | model  |
+| `SM_Car_Chic`, `SM_Car_Chic_Body` (small elegant five-door)                                                                                        | 3.84 long                                                              | 25k      | M      | model  |
+| `SM_Car_Supermini`, `SM_Car_Supermini_Body` (plain five-door supermini)                                                                            | 4.09 long                                                              | 25k      | M      | model  |
+| `SM_Car_Crossover`, `SM_Car_Crossover_Body` (small crossover)                                                                                      | 4.08 long                                                              | 25k      | M      | model  |
+| `SM_Car_Offroad`, `SM_Car_Offroad_Body` (family 4x4)                                                                                               | 4.34 long                                                              | 25k      | M      | model  |
+| `SM_Car_Old_4x4`, `SM_Car_Old_4x4_Body` (boxy little 4x4 of the 1980s)                                                                             | 3.38 long                                                              | 25k      | M      | model  |
+| `SM_Car_Van`, `SM_Car_Van_Body` (white panel van)                                                                                                  | 5.41 long, 2.05 wide, 2.52 high                                        | 25k      | M      | model  |
+| `SM_Car_Taxi`, `SM_Car_Taxi_Body` (white supermini with the TAXI sign)                                                                             | 4.09 long                                                              | 25k      | M      | model  |
+| `SM_Police_Helicopter`, `SM_Police_Helicopter_Rotor`, `SM_Police_Helicopter_Tail` (`art/tools/build_helicopter.py`: pivots at the top of the file) | 9.8 long                                                               | 14k      | M      | model  |
+| `SM_Car_Police`, `SM_Car_Police_Body` (light blue and white, light bar, no emblems)                                                                | 3.95 long                                                              | 25k      | M      | model  |
+| `SM_Car_Wheel`                                                                                                                                     | Ø 0.60, 0.20 wide, pivot at its centre, outside = the car's right side | 3k       | M      | model  |
+| `SM_Car_Sport` (invented low coupé, two seats; complete, dark glasses, for parked cars)                                                            | 4.35 × 1.88 × 1.23                                                     | 25k      | M      | model  |
+| `SM_Car_Sport_Body` (no wheels, open windows, inside), `SM_Car_Sport_Glass` (its see-through panes, same pivot)                                    | same                                                                   | 40k + 3k | L      | model  |
+| `SM_GTT_Bus` (parked: wheels, shut doors, dark panes, nothing inside)                                                                              | 12 × 2.55 × 3.25                                                       | 20k      | M      | model  |
+| `SM_GTT_Bus_Body` (no wheels; three open doorways on the right, window holes, the inside)                                                          | same                                                                   | 60k      | L      | model  |
+| `SM_GTT_Bus_Glass` (its see-through panes, same pivot), `SM_GTT_Bus_Leaf` (one leaf of a door)                                                     | leaf 0.62 × 2.06                                                       | 2k each  | L      | model  |
 
 The paint is the first slot of the cars (`M_Paint_…`): the code can put any other paint on it. Wheel centres (forward of
 the pivot, metres): hatchback ±1.24, tall car −1.15 / 1.17 (radius 0.29), SUV −1.30 / 1.32 (radius 0.335);
 the seven of `build_cars_turin.py`: `Transit/CarModels.cpp` (checked by `tests/test_cars_trees.py`).
+
+Sports car (`build_car_sport.py`): wheel centres 1.315 / −1.305, ±0.825 to the side, radius 0.335; eye of the driver −0.36 forward,
+0.37 to the left, 1.02 up. Bus (`build_bus.py`): wheel centres 2.95 / −3.05, ±1.105, radius 0.48; eye 4.44 forward, 0.74 to the left,
+1.90 up; floor 0.36, doorways 1.24 wide from 0.36 to 2.42 with their middle at 4.55, −0.05 and −4.55.
+The leaf has its pivot at the bottom of the hinge edge, in the middle of its thickness, and goes towards Unreal's +X with the outside
+at +Y. Shut: hinge at the edge of the doorway (middle ∓ 0.62), 1.214 to the right, 0.36 up; the one on the front side is mirrored
+(scale X −1). It turns inwards up to 88° without touching anything (checked by the script).
+`M_Shop_Glass` is not a texture set: `import_art.py` puts the panes of the shops on it (`M_CityPane`). Nanite draws nothing
+see-through, so panes are meshes of their own without Nanite; the code puts the `_Glass` mesh on the `_Body`.
 
 | Asset                                                                                                                                                                                  | What                                                                                                                                                                                                   | Budget | Detail | Status |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | ------ |
@@ -294,3 +307,17 @@ elbows, without a skeleton. Pivot of the trunk: on the ground between the feet, 
 to the sides; knees 0.43 m below; shoulders at 1.40 m, ±0.188 m (B, E, G ±0.166); elbows 0.29 m below, all times the
 person's height / 1.75: A 1.78, B 1.68, C 1.75, D 1.66, E 1.70, F 1.82, G 1.61, H 1.73. The game also swaps the `M_Cloth_…`
 materials for others of the same family. Invented people: nobody real.
+
+Children of about eight (`art/tools/build_children.py`), 1.28 m tall, in the same nine parts with the same pivots and axes:
+
+| Asset                                                                                      | What                                                                                                                                                                                     | Budget | Detail | Status |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------ |
+| `SM_Person_I`, `SM_Person_J`, `SM_Person_K`, `SM_Person_L`                                 | trunk and head: girl with fair bunches in a light blue school smock, boy with dark hair in a hoodie, girl with two puffs in a red sweater, boy with a fringe and glasses in a navy smock | 22k    | S      | model  |
+| `SM_Person_I_Leg`, `SM_Person_J_Leg`, `SM_Person_K_Leg`, `SM_Person_L_Leg`                 | one thigh, pivot at the hip                                                                                                                                                              | 1.8k   | S      | model  |
+| `SM_Person_I_Shin`, `SM_Person_J_Shin`, `SM_Person_K_Shin`, `SM_Person_L_Shin`             | one shin with the shoe, pivot at the knee                                                                                                                                                | 4.2k   | S      | model  |
+| `SM_Person_I_Arm`, `SM_Person_J_Arm`, `SM_Person_K_Arm`, `SM_Person_L_Arm`                 | one upper arm, pivot at the shoulder                                                                                                                                                     | 1.8k   | S      | model  |
+| `SM_Person_I_Forearm`, `SM_Person_J_Forearm`, `SM_Person_K_Forearm`, `SM_Person_L_Forearm` | one forearm with the hand, pivot at the elbow                                                                                                                                            | 5.2k   | S      | model  |
+
+Their joints, in metres times 1.28 / 1.75: hips at 0.84, ±0.080 to the sides; knees 0.40 below; shoulders at 1.34, ±0.150;
+elbows 0.265 below, the middle of the hand 0.315 below the elbow. The head is a sixth of the height. The game scales them
+for other ages and never dyes the smocks (I, L). Invented too.

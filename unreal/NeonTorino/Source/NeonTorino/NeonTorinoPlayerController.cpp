@@ -371,6 +371,20 @@ void ANeonTorinoPlayerController::UseVehicle()
 		return;
 	}
 
+	// a bus: in and out of its open doors
+	if (AOnFootPlayer* Person = Cast<AOnFootPlayer>(Current))
+	{
+		TActorIterator<ACityTraffic> Buses(GetWorld());
+		if (Buses && (Person->IsRiding() ? Buses->Alight(Person) : Buses->Board(Person)))
+		{
+			return;
+		}
+		if (Person->IsRiding())
+		{
+			return; // the doors are shut
+		}
+	}
+
 	// on foot: first a vehicle already there, then the traffic, then the parked cars
 	const FVector At = Current->GetActorLocation();
 	constexpr float Reach = 380.f;

@@ -17,8 +17,9 @@ struct FWalkingBody
 	GENERATED_BODY()
 
 	static constexpr int32 RightArm = 2, LeftArm = 3; // of Limbs and Lower
-	static constexpr int32 NumLooks = 8; // SM_Person_A … SM_Person_H
-	static constexpr float UpperArm = 29.f, HandAt = 34.f; // cm: shoulder to elbow, elbow to the middle of the hand
+	static constexpr int32 NumLooks = 8; // the adults, SM_Person_A … SM_Person_H
+	static constexpr int32 FirstChild = 8, NumChildren = 4; // SM_Person_I … SM_Person_L, 1.28 m tall: girl, boy, girl, boy
+	static constexpr float UpperArm = 29.f, HandAt = 34.f; // cm, adults: shoulder to elbow, elbow to the middle of the hand
 
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Trunk = nullptr;
@@ -30,7 +31,8 @@ struct FWalkingBody
 	TArray<TObjectPtr<UStaticMeshComponent>> Lower; // hanging from them: shins with the shoes, forearms with the hands
 
 	// hangs the meshes on Parent; Feet: height of the ground from Parent's origin (cm, negative for a capsule).
-	// Clothes: 0 as modelled, else another colour of coat and trousers. False when the art is not imported yet
+	// Clothes: 0 as modelled, else another colour of coat and trousers (school smocks keep theirs). Look: an adult, modulo
+	// NumLooks, or FirstChild … FirstChild + NumChildren - 1. False when the art is not imported yet
 	bool Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes = 0);
 
 	// Walked: distance (cm); Amount: 0 standing … 1 walking … 1.6 running
@@ -45,11 +47,15 @@ struct FWalkingBody
 	// on a bicycle, its saddle at Seat cm; Turned: of the pedals, degrees
 	void Ride(float Seat, float Turned);
 	float GetSize() const { return Size; }
+	// how far the shoulders of someone sitting upright are above the seat (cm): Reach measures Below from there
+	float ShoulderOverSeat() const;
 	FVector Shoulder(bool bLeft) const; // from the origin of the parent, standing
 
-	static bool IsOld(int32 Look) { return Look % NumLooks == 3 || Look % NumLooks == 6; }
+	static bool IsChild(int32 Look) { return Look >= FirstChild && Look < FirstChild + NumChildren; }
+	static bool IsOld(int32 Look) { return !IsChild(Look) && (Look % NumLooks == 3 || Look % NumLooks == 6); }
 
 private:
 	float Size = 1.f, Ground = 0.f, Side = 18.f;
+	bool bChild = false;
 	void HipsAt(float Up, float Lean);
 };

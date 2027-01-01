@@ -50,7 +50,8 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	static constexpr int32 NumPeople = 90; // three classes
+	static constexpr int32 NumShown = 90, NumPupils = 74; // three classes; child bodies, kept apart from the others
+	static constexpr int32 NumPeople = NumShown + NumPupils;
 
 	struct FSeat
 	{
@@ -84,6 +85,7 @@ private:
 	FString SaidItalian, SaidEnglish;
 
 	static bool IsYoung(const FSeat& Seat);
+	bool IsSmall(int32 Index) const; // one of the child models sits there
 	bool IsTaken(int32 Index) const;
 	bool CanSee(const FVector& Eye, const FVector& Ahead, int32 Index) const;
 	void Look(const FVector& Me, const FVector& Eye, const FVector& Ahead);

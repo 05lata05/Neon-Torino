@@ -9,6 +9,7 @@
 #include "Fireworks.h"
 #include "StreetScene.h"
 #include "CityPeople.h"
+#include "City/HomePeople.h"
 #include "City/RoomPeople.h"
 #include "CityWeather.h"
 #include "City/CityAudio.h"
@@ -78,6 +79,7 @@ void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		InWorld.SpawnActor<ACityActivities>(ACityActivities::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ACityEvents>(ACityEvents::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<ARoomPeople>(ARoomPeople::StaticClass(), FTransform::Identity);
+		InWorld.SpawnActor<AHomePeople>(AHomePeople::StaticClass(), FTransform::Identity);
 		InWorld.SpawnActor<AFireworks>(AFireworks::StaticClass(), FTransform::Identity);
 	}
 	if (!TActorIterator<AStreetScene>(&InWorld))

@@ -97,6 +97,15 @@ void ARaceRivals::Begin(const TArray<FVector2D>& Way, const float (&Seconds)[Num
 		Car.Body->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 		Car.Body->SetCollisionObjectType(ECC_Vehicle); // the traffic brakes for them
 		Car.Body->RegisterComponent();
+		if (UStaticMesh* Glass = CarModels::LoadGlass(Car.Model))
+		{
+			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+			C->SetupAttachment(Car.Body);
+			C->SetMobility(EComponentMobility::Movable);
+			C->SetStaticMesh(Glass);
+			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			C->RegisterComponent();
+		}
 		const FCarModel& Model = CarModels::Get(Car.Model);
 		for (int32 w = 0; Wheel && w < 4; ++w)
 		{

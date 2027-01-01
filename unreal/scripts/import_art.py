@@ -417,6 +417,13 @@ def is_car_body(entry):
     return entry['name'].startswith(('SM_Car_', 'SM_GTT_Bus')) and entry['name'].endswith('_Body')
 
 
+SEE_THROUGH = ('SM_GTT_Bus_Glass', 'SM_GTT_Bus_Leaf', 'SM_Car_Sport_Glass')  # slot M_Shop_Glass: Nanite draws no see-through material
+
+
+def shop_pane():
+    return lib.load_asset('{}/{}'.format(weather_materials.FOLDER, weather_materials.PANE))
+
+
 def keep_triangles(mesh):
     """Bodies of the cars: the game reads all their triangles to dent them (Player/CarDents)."""
     settings = mesh.get_editor_property('nanite_settings')
@@ -431,6 +438,8 @@ def import_mesh(entry):
     settings = dict(MESH_SETTINGS, lods=FOLIAGE_LODS, nanite=False) if is_foliage(entry) else MESH_SETTINGS
     if is_car_body(entry):
         settings = dict(MESH_SETTINGS, dents=1)
+    if entry['name'] in SEE_THROUGH:
+        settings = dict(MESH_SETTINGS, nanite=False)
     sha1 = file_sha1(entry['path'], settings)
     path = destination + '/' + entry['name']
     if is_current(path, sha1):
@@ -456,6 +465,11 @@ def assign_materials(mesh, instances, sets, category=''):
     changed, bare = False, []
     for index, slot in enumerate(slots):
         slot_name = str(slot.material_slot_name)
+        if slot_name.endswith('Shop_Glass'):
+            if slot.material_interface != shop_pane():
+                mesh.set_material(index, shop_pane())
+                changed = True
+            continue
         set_name = art_contract.material_for_slot(slot_name, mesh.get_name(), len(slots), sets)
         if set_name is None:
             bare.append(slot_name)
@@ -482,7 +496,7 @@ def dress_city(instances, sets):
             set_name = art_contract.city_set(slot_name, sets)
             set_name = set_name and variant(set_name, city_slot=slot_name)
             if slot_name.endswith('Shop_Glass'):
-                pane = lib.load_asset('{}/{}'.format(weather_materials.FOLDER, weather_materials.PANE))
+                pane = shop_pane()
                 if slot.material_interface != pane:
                     mesh.set_material(index, pane)
                     dirty = True

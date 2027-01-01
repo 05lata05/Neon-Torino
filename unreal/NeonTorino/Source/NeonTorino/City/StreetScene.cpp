@@ -2,12 +2,14 @@
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
+#include "CityWeather.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceConstant.h"
@@ -255,6 +257,13 @@ void AStreetScene::Tick(float DeltaSeconds)
 			Lamp = INDEX_NONE;
 		}
 	}
+	if (!Weather)
+	{
+		TActorIterator<ACityWeather> It(GetWorld());
+		Weather = It ? *It : nullptr;
+	}
+	// by day the sun must stay the stronger one: with brighter lamps the camera would show night outside the windows
+	const float Share = Weather ? FMath::Lerp(0.02f, 0.35f, Weather->GetNight()) : 0.35f;
 	for (int32 k = 0; k < RoomLights.Num(); ++k)
 	{
 		if (RoomLit[k] == INDEX_NONE && !Wanted.IsEmpty())
@@ -263,8 +272,11 @@ void AStreetScene::Tick(float DeltaSeconds)
 			Wanted.RemoveAt(0);
 			const FRoomLamp& Lamp = RoomLamps[RoomLit[k]];
 			RoomLights[k]->SetWorldLocation(Lamp.At);
-			RoomLights[k]->SetIntensity(Lamp.Candelas);
 			RoomLights[k]->SetAttenuationRadius(Lamp.Reach);
+		}
+		if (RoomLit[k] != INDEX_NONE)
+		{
+			RoomLights[k]->SetIntensity(RoomLamps[RoomLit[k]].Candelas * Share);
 		}
 		RoomLights[k]->SetVisibility(RoomLit[k] != INDEX_NONE);
 	}

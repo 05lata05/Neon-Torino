@@ -46,6 +46,13 @@ public:
 	float Bend[2] = {0.f, 0.f};               // of the elbows
 	const FWalkingBody& GetBody() const { return Body; }
 
+	// standing in a bus (Transit/CityTraffic): At on its floor (cm), seen with the eyes of the player, who can walk along the aisle
+	void Board(USceneComponent* Bus, const FVector& At);
+	void Alight(const FVector& To, float Yaw);
+	UFUNCTION(BlueprintCallable, Category = "Neon Torino|On foot")
+	bool IsRiding() const { return bRiding; }
+	FVector GetPlace() const { return Aboard; } // in the bus
+
 	float Energy = 0.f; // seconds of faster running left (Player/CityActivities: something to eat)
 
 protected:
@@ -65,6 +72,13 @@ private:
 	TObjectPtr<USceneComponent> Pose; // lies down when the player faints
 
 	TMap<TWeakObjectPtr<UPrimitiveComponent>, FVector> Near; // where the vehicles around were in the last frame
+
+	UPROPERTY()
+	TObjectPtr<USceneComponent> Carrier;
+	FVector Aboard = FVector::ZeroVector;
+	float CarrierYaw = 0.f;
+	bool bRiding = false;
+	void Stand(float DeltaSeconds);
 
 	float Down = -1.f; // seconds since the player fainted
 	float SinceHarm = 100.f;

@@ -368,7 +368,7 @@ void AShopInteriors::BeginPlay()
 	Shutters->RegisterComponent();
 	for (int32 i = 0; i < NumKeepers; ++i)
 	{
-		People.AddDefaulted_GetRef().Build(this, Stands[i], i * 3 + 1, 0.f, i);
+		People.AddDefaulted_GetRef().Build(this, Stands[i], (i * 3 + 1) % FWalkingBody::NumLooks, 0.f, i);
 		Stands[i]->SetVisibility(false, true);
 	}
 	for (int32 i = 0; i < NumGuests; ++i)
@@ -378,7 +378,7 @@ void AShopInteriors::BeginPlay()
 	}
 	for (int32 i = 0; i < NumShoppers; ++i)
 	{
-		Browsing.AddDefaulted_GetRef().Build(this, Feet[i], i * 3 + 2, 0.f, i * 5 + 3);
+		Browsing.AddDefaulted_GetRef().Build(this, Feet[i], (i * 3 + 2) % FWalkingBody::NumLooks, 0.f, i * 5 + 3);
 		Feet[i]->SetVisibility(false, true);
 	}
 	Shoppers.SetNum(NumShoppers);

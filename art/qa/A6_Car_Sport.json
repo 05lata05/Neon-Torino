@@ -1,0 +1,65 @@
+[
+  {
+    "asset": "SM_Car_Sport",
+    "triangles": 19406,
+    "size_blender_m": [
+      2.097,
+      4.385,
+      1.227
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Paint_Red",
+      "M_Metal_Black",
+      "M_Glass_Dark",
+      "M_Rubber_Black",
+      "M_Light_White",
+      "M_Light_Amber",
+      "M_Light_Red",
+      "M_Road_Paint_Blue",
+      "M_Metal_Grey"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_Sport_Body",
+    "triangles": 22331,
+    "size_blender_m": [
+      2.097,
+      4.385,
+      1.127
+    ],
+    "bottom_m": 0.1,
+    "materials": [
+      "M_Paint_Red",
+      "M_Metal_Black",
+      "M_Cloth_Beige",
+      "M_Rubber_Black",
+      "M_Light_White",
+      "M_Light_Amber",
+      "M_Light_Red",
+      "M_Road_Paint_Blue",
+      "M_Glass_Dark",
+      "M_Metal_Grey",
+      "M_Cloth_Black",
+      "M_Leather_Brown",
+      "M_Panel_Dark",
+      "M_Display"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Car_Sport_Glass",
+    "triangles": 1742,
+    "size_blender_m": [
+      1.728,
+      2.626,
+      0.335
+    ],
+    "bottom_m": 0.82,
+    "materials": [
+      "M_Shop_Glass"
+    ],
+    "collision_boxes": 0
+  }
+]

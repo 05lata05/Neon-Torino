@@ -325,7 +325,7 @@ bool AWeaponry::IsAllowed(const AOnFootPlayer& Who) const
 bool AWeaponry::Attack()
 {
 	AOnFootPlayer* Who = GetMan();
-	if (!Who || bToStrike || SinceAttack < Kinds[Now].Wait)
+	if (!Who || Who->IsRiding() || bToStrike || SinceAttack < Kinds[Now].Wait)
 	{
 		return false;
 	}

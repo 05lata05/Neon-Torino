@@ -65,7 +65,7 @@ Goal: a C++ project in the repository that everyone can open, and a level rebuil
 - [x] Gameplay data export: road graph with lanes and one-ways, tram tracks and lines, tram and bus stops → `unreal/import/santa_rita_data.json` (~1)
 - [x] Art import script `unreal/scripts/import_art.py`: imports `art/exports/**` into `/Game/Art/` with fixed settings (scale, axes, collision from `UCX_`, normal maps, material instances from a master PBR material); reports names that break `art/ASSETS.md` (~1)
 - [ ] ⇄ A0: try it with `SM_Calibration_Arrow`, confirm the axes, fix the pipeline doc if needed (local) (~0.5)
-- [ ] Automated Unreal check run before every Unreal pull request: the level loads, the car drives (Unreal automation test from the command line) (local) (~1)
+- [x] Automated Unreal check to run before every Unreal pull request (`check_game.bat`): the level loads, everything that lives in the city is there, the car drives and brakes, the ground holds and the game keeps its pace in four streets (~1)
 - [x] `package.bat`: makes the Windows build with one double click (~0.3)
 - [ ] First Windows build in the GitHub Releases and a "how to play" page for friends (manual) (~1)
 
@@ -114,7 +114,8 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
 - Driving physics (Chaos Vehicles; today the car is the one of Unreal's template), in steps:
   - [x] The player's car (needs review): engine, grip, brakes with ABS, handbrake that lets the tail go, steering that softens with speed (`Player/CarHandling`, numbers in `Config/DefaultGame.ini`); measured on a flat track: 0-100 km/h in 6.4 s, 38 m to stop from 100, 41 m in the wet (~1.5)
   - [x] Surfaces, first part (needs review): grip of asphalt, grass and wet road, grass slows down, spray sound in the wet (~0.5)
-  - [ ] Surfaces, second part: porphyry setts and tram rails with their own grip and sound; kerbs one can climb slowly (local) (~0.5)
+  - [x] Surfaces, second part (needs review): wheels slide and knock on the tram rails, more in the wet (~0.3)
+  - [ ] Surfaces, third part: kerbs one can climb slowly; porphyry setts when the map reaches the centre (OpenStreetMap has none in Santa Rita) (local) (~0.3)
   - [x] Sound (needs review): engine, tyres, bumps, rain, city, birds, trams, siren, bells of the Santuario, steps and the two radios, all computed in `City/CitySound.h`, nothing recorded; R changes radio, V sound off (~1.5)
   - [x] Collisions (needs review): parked cars, bins, benches, railings, containers and street lamps move or fall when hit, each with its weight (`City/StreetPhysics`) (~1.5)
   - [x] Camera and feel, first part: the view widens with speed, black marks of the tyres (~0.5)
@@ -123,7 +124,11 @@ Goal: driving around Santa Rita must be fun on its own. Numbers from the browser
   - [ ] Camera and feel, second part: bumps (local) (~0.2)
 - [x] The four models there are (hatchback, city car, SUV, police) each with its engine and grip (`UCarHandling::Be`) (~0.3)
 - [x] Van and taxi to drive, city buses in the traffic that halt at the real stops (needs review) (~1.5)
-- [ ] A sports car of its own, buses that open their doors and follow their real lines (local) (~1.5)
+- [x] Buses on the real GTT lines (`tools/bus_lines.py`), with number and terminus, that open their doors at their stops (needs review) (~1)
+- [x] A sports car of its own (needs review): `SM_Car_Sport`, with its inside, in the traffic, the races and parked (~0.7)
+- [x] ⇄ An inside for the city bus (needs review): open doorways, seats, leaves of the doors as meshes, passengers, lamps at night (~0.7)
+- [x] Ride the bus: E at the open doors, 2 euros, the next stop on the screen, E again to get off (`Transit/CityTraffic`, `Player/OnFootPlayer`) (needs review) (~0.5)
+- [ ] Ride the trams 4 and 10 in the same way (~0.7)
 - [x] Traffic: a simpler traffic of our own on `santa_rita_data.json` rather than City Sample's MassTraffic (it needs lanes drawn by hand or a ZoneGraph, and gigabytes of assets); written from scratch (~1)
 - [x] Speed limits (`maxspeed`) from OpenStreetMap in the gameplay data export (~1)
 - Traffic on the real road graph, with traffic lights at junctions (~2), in steps:
@@ -208,7 +213,9 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
   - [x] The same faces met again: sixteen neighbours with a name, a trade, a block and hours of their own, who get to know the player (`City/Neighbours`)
   - [x] Queues at the tills: customers look at the shelves, queue, pay and go out; the player waits for their turn
   - [x] Everybody has their place in school and in the offices (`City/RoomPeople`): pupils, teachers, readers, clerks, at their hours and days
-  - [ ] Everybody keeps their place in the day at home too
+  - [x] Everybody keeps their place in the day at home too (needs review): balconies and front doors (`City/HomePeople`)
+  - [x] Children of their own models in nurseries, primary and middle schools (needs review)
+  - [ ] Windows lit by the habits of each household (per-instance data in `City/FacadeKit`, `weather_materials.py`)
 - [ ] Wanted by the author (27 December 2026), before the boxes below: grow the map towards the centre, roughly along trams 4 and 10; on
       one side as far as the Po, on the other as far as Comala and piazza Bernini. First step: the new borders of the map, loaded in pieces (~3)
 - [ ] Porta Nuova and the centre up to piazza Castello and the Mole (needs review) (~3)

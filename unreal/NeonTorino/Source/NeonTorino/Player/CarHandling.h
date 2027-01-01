@@ -1,5 +1,5 @@
 // How the player's car drives, on top of Unreal's vehicle (ANeonTorinoPawn): weight and engine of a city car, tyres that hold
-// less on wet road, grass and kerbs, steering that softens with speed, a handbrake that lets the tail go, a view that widens
+// less on wet road, grass, kerbs and along the tram rails (which also knock when one goes over them), steering that softens with speed, a handbrake that lets the tail go, a view that widens
 // when one goes fast, turns with the mouse and has four places (C); every model of car has its own weight, engine, driven wheels, brakes, grip and steering (Player/CarSpecs), and crashes damage it: the engine
 // loses power and smokes (Player/CarSmoke), never dies; the metal is dented and the glass cracks (Player/CarDents). Another car is the only repair. All the numbers are in unreal/NeonTorino/Config/DefaultGame.ini, section [/Script/NeonTorino.CarHandling]:
 // change them there, no compiling needed. Made by the pawn itself in the SantaRita level.
@@ -16,6 +16,8 @@ class ACityWeather;
 class ANeonTorinoPawn;
 class UChaosWheeledVehicleMovementComponent;
 class UStaticMeshComponent;
+class ATramNetwork;
+class ACityAudio;
 
 UCLASS(Config = Game)
 class UCarHandling : public UActorComponent
@@ -79,6 +81,12 @@ public:
 	float GripHandbrake = 0.5f; // rear wheels, handbrake on
 	UPROPERTY(Config)
 	float GrassDrag = 0.5f; // slowing on grass, 1/s
+	UPROPERTY(Config)
+	float GripRail = 0.75f; // times the grip of a tyre that runs along a tram rail
+	UPROPERTY(Config)
+	float GripRailWet = 0.45f;
+	UPROPERTY(Config)
+	float RailKnock = 26.f; // cm/s given to the corner of the car by a rail crossed at 50 km/h
 
 	UPROPERTY(Config)
 	float SteerFastSpeed = 110.f; // km/h at which the steering is softest
@@ -149,4 +157,12 @@ private:
 	void SetUp(); // brakes, drag, lock: lost every time the vehicle is made again
 	void SetEngine();
 	float Grip[4] = {-1.f, -1.f, -1.f, -1.f};
+	// tram rails: what they leave of the grip of wheel k; knocks the car when it goes over one
+	float Rail(int32 k, const FVector& Ground, float Kmh);
+	UPROPERTY()
+	TObjectPtr<ATramNetwork> Trams;
+	UPROPERTY()
+	TObjectPtr<ACityAudio> Audio;
+	FVector2D WheelWas[4];
+	bool bWheelKnown[4] = {false, false, false, false};
 };

@@ -39,39 +39,40 @@ city. On top of it, the landmarks are modelled one by one in Blender, from photo
 - **Live the year**: a calendar of 365 days with its weather and holidays. Yellow leaves, bare trees, Christmas lights, snow on the
   ground and on the Alps, muggy August; people go to work, to school, shopping, run, cycle, walk the dog, open umbrellas; the market of
   corso Sebastopoli in the morning, a kickabout and runners in piazza d'Armi, supporters outside the stadium on match days,
-  fireworks at New Year and on Saint John's evening.
+  fireworks at New Year and on Saint John's evening. On warm evenings people lean on their balconies; in the morning they leave by
+  the front door and later come home; children sit in their classes at school.
 - **Talk** to people: six characters, and answers that depend on the day, the weather and on how you behave.
-- **Look around**: trams on lines 4 and 10, buses, traffic, day and night, radio.
+- **Look around**: trams on lines 4 and 10, buses on twenty real GTT lines that you can ride from stop to stop (E at the open doors), traffic, day and night, radio.
 
 ## Places you can enter
 
-| Place | Inside | To do there |
-|---|---|---|
-| Santuario di Santa Rita | nave, aisles, dome, altars, organ | light a candle |
-| Madonna delle Rose | upper church, lower church, sacristy | |
-| Aquatica | covered pool, 50 m pool with the roof open, small pool, changing rooms, sauna | swim fifty metres, sit in the sauna: health back |
-| Piscina Sebastopoli | two pools, gallery, changing rooms, spa, gym | five free throws |
-| Torino Nuoto | pool, foyer, changing rooms, fitness and upper room | swim a hundred metres |
-| Lingotto | up the spiral ramps by car to the test track on the roof, banked curves and all; hall, garden, the stair to the gallery box | a timed lap: three prizes |
-| Olympic arch and footbridge | 364 m over the railway under the red arch, then the covered walkway into the Lingotto | |
-| Former wholesale market (1934) | two halls of seven aisles of parabolic arches, entrance with the tower | |
-| Stadio Filadelfia | both pitches, covered stand up to the gallery, open terraces, square with the steles, gym, press room, changing rooms, the tunnel to the pitch | take five penalties |
-| Stadio Olimpico Grande Torino | changing rooms, press rooms, tunnel, pitch, stands | five penalties |
-| Parco Rignon | Villa Amoretti, the library, the Arancera, Sala dei Centomila | read a book |
-| Inalpi Arena | foyers, stands with 11,774 seats, court | |
-| Piscina Monumentale (1933) | hall, stands, pool | dive from the ten metres |
-| Palazzo del Nuoto | hall, stand, 50 m pool | swim two lengths |
-| Giardino Tina Anselmi | paths, playground, basketball court | five free throws |
-| Romo | the kebab shop | eat a kebab: health back, then run faster |
-| School of Management and Economics | halls, stairs, lecture rooms, library | |
-| 23 schools | every classroom, corridors, stairs, gyms, canteens | |
-| 18 gardens and 11 sports grounds | paths, playgrounds, skatepark, pitches, the sports hall of the CRAL Reale Mutua | |
-| Casa del Teatro Ragazzi e Giovani | foyer with its round stair, hall of 300 seats, stage, small hall, open-air arena | |
-| Former military hospital Riberi | six pavilions, glazed galleries, chapel, the passage from corso IV Novembre | |
-| Piazza d'Armi | the whole park, its pond and pools, the military sports ground (closed in reality), riding hall, hide for watching birds | |
-| Circolo della Stampa Sporting | club house, courts, stadium, pool | |
-| Centrale del Latte | the hall under the ten parabolic arches | |
-| Via San Marino 11 | open ground floor, garden, garage | |
+| Place                              | Inside                                                                                                                                         | To do there                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Santuario di Santa Rita            | nave, aisles, dome, altars, organ                                                                                                              | light a candle                                   |
+| Madonna delle Rose                 | upper church, lower church, sacristy                                                                                                           |                                                  |
+| Aquatica                           | covered pool, 50 m pool with the roof open, small pool, changing rooms, sauna                                                                  | swim fifty metres, sit in the sauna: health back |
+| Piscina Sebastopoli                | two pools, gallery, changing rooms, spa, gym                                                                                                   | five free throws                                 |
+| Torino Nuoto                       | pool, foyer, changing rooms, fitness and upper room                                                                                            | swim a hundred metres                            |
+| Lingotto                           | up the spiral ramps by car to the test track on the roof, banked curves and all; hall, garden, the stair to the gallery box                    | a timed lap: three prizes                        |
+| Olympic arch and footbridge        | 364 m over the railway under the red arch, then the covered walkway into the Lingotto                                                          |                                                  |
+| Former wholesale market (1934)     | two halls of seven aisles of parabolic arches, entrance with the tower                                                                         |                                                  |
+| Stadio Filadelfia                  | both pitches, covered stand up to the gallery, open terraces, square with the steles, gym, press room, changing rooms, the tunnel to the pitch | take five penalties                              |
+| Stadio Olimpico Grande Torino      | changing rooms, press rooms, tunnel, pitch, stands                                                                                             | five penalties                                   |
+| Parco Rignon                       | Villa Amoretti, the library, the Arancera, Sala dei Centomila                                                                                  | read a book                                      |
+| Inalpi Arena                       | foyers, stands with 11,774 seats, court                                                                                                        |                                                  |
+| Piscina Monumentale (1933)         | hall, stands, pool                                                                                                                             | dive from the ten metres                         |
+| Palazzo del Nuoto                  | hall, stand, 50 m pool                                                                                                                         | swim two lengths                                 |
+| Giardino Tina Anselmi              | paths, playground, basketball court                                                                                                            | five free throws                                 |
+| Romo                               | the kebab shop                                                                                                                                 | eat a kebab: health back, then run faster        |
+| School of Management and Economics | halls, stairs, lecture rooms, library                                                                                                          |                                                  |
+| 23 schools                         | every classroom, corridors, stairs, gyms, canteens                                                                                             |                                                  |
+| 18 gardens and 11 sports grounds   | paths, playgrounds, skatepark, pitches, the sports hall of the CRAL Reale Mutua                                                                |                                                  |
+| Casa del Teatro Ragazzi e Giovani  | foyer with its round stair, hall of 300 seats, stage, small hall, open-air arena                                                               |                                                  |
+| Former military hospital Riberi    | six pavilions, glazed galleries, chapel, the passage from corso IV Novembre                                                                    |                                                  |
+| Piazza d'Armi                      | the whole park, its pond and pools, the military sports ground (closed in reality), riding hall, hide for watching birds                       |                                                  |
+| Circolo della Stampa Sporting      | club house, courts, stadium, pool                                                                                                              |                                                  |
+| Centrale del Latte                 | the hall under the ten parabolic arches                                                                                                        |                                                  |
+| Via San Marino 11                  | open ground floor, garden, garage                                                                                                              |                                                  |
 
 Where no photograph or plan was found, rooms and furniture are invented, and the header of each script in
 [`art/tools/`](art/tools/) says so. If you know one of these places and something is wrong, open an issue: that is the best help.
@@ -91,15 +92,15 @@ git clone https://github.com/05lata05/Neon-Torino.git
 
 **`package.bat`** makes a version for a PC without Unreal. Problems and details: [`unreal/README.md`](unreal/README.md).
 
-| Key | | Key | |
-|---|---|---|---|
-| `W A S D` | drive, walk | `F` | do something, on a sea-green ring |
-| `Space` | handbrake, jump | `B` | buy a business, put the car in the garage |
-| `Shift` | run | `1`–`6` | take a car out of the garage |
-| `E` | get out, take a car | `R` `V` | radio, sound |
-| mouse, `C`, `X` | look around, camera, behind | `T` `P` | one hour later, rain |
-| `G` | talk to who is in front of you | `N`, `Shift`+`N` | next day, a month later |
-| `Esc` | menu | | |
+| Key             |                                | Key              |                                           |
+| --------------- | ------------------------------ | ---------------- | ----------------------------------------- |
+| `W A S D`       | drive, walk                    | `F`              | do something, on a sea-green ring         |
+| `Space`         | handbrake, jump                | `B`              | buy a business, put the car in the garage |
+| `Shift`         | run                            | `1`–`6`          | take a car out of the garage              |
+| `E`             | get out, take a car or a bus   | `R` `V`          | radio, sound                              |
+| mouse, `C`, `X` | look around, camera, behind    | `T` `P`          | one hour later, rain                      |
+| `G`             | talk to who is in front of you | `N`, `Shift`+`N` | next day, a month later                   |
+| `Esc`           | menu                           |                  |                                           |
 
 ## How it is made
 
@@ -109,13 +110,13 @@ photographs, plans, archives  ─► Blender scripts in art/tools/ ─► art/ex
 game logic                    ─► C++ in unreal/NeonTorino/Source/
 ```
 
-| Folder | |
-|---|---|
-| [`unreal/`](unreal/README.md) | the game: C++ project, generated city, import scripts |
-| [`art/`](art/README.md) | models and textures, the Blender scripts that build them, [the contract with the code](art/ASSETS.md) |
-| [`tools/`](tools), [`data/`](data) | from OpenStreetMap to the map |
-| [`docs/`](docs) | [realism](docs/REALISM.md), [team](docs/TEAM.md), [credits](docs/CREDITS.md), [how it is built](docs/ARCHITECTURE.md) |
-| `src/`, `index.html` | the first prototype, [a browser game](docs/BROWSER_GAME.md) in Three.js: frozen, still playable |
+| Folder                             |                                                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [`unreal/`](unreal/README.md)      | the game: C++ project, generated city, import scripts                                                                 |
+| [`art/`](art/README.md)            | models and textures, the Blender scripts that build them, [the contract with the code](art/ASSETS.md)                 |
+| [`tools/`](tools), [`data/`](data) | from OpenStreetMap to the map                                                                                         |
+| [`docs/`](docs)                    | [realism](docs/REALISM.md), [team](docs/TEAM.md), [credits](docs/CREDITS.md), [how it is built](docs/ARCHITECTURE.md) |
+| `src/`, `index.html`               | the first prototype, [a browser game](docs/BROWSER_GAME.md) in Three.js: frozen, still playable                       |
 
 ## Where it stands, and helping
 

@@ -8,11 +8,22 @@
 namespace
 {
 	// art/ASSETS.md, A6: names, heights, half distance of the shoulders; joints for someone 1.75 m tall
-	const TCHAR* const PersonNames[FWalkingBody::NumLooks] = {TEXT("SM_Person_A"), TEXT("SM_Person_B"), TEXT("SM_Person_C"), TEXT("SM_Person_D"),
-		TEXT("SM_Person_E"), TEXT("SM_Person_F"), TEXT("SM_Person_G"), TEXT("SM_Person_H")};
-	constexpr float PersonHeights[FWalkingBody::NumLooks] = {178.f, 168.f, 175.f, 166.f, 170.f, 182.f, 161.f, 173.f};
-	constexpr float ShoulderSides[FWalkingBody::NumLooks] = {18.8f, 16.6f, 18.8f, 18.8f, 16.6f, 18.8f, 16.6f, 18.8f};
-	constexpr float HipSide = 9.5f, HipUp = 90.f, ShoulderUp = 140.f, Thigh = 43.f;
+	constexpr int32 AllLooks = FWalkingBody::NumLooks + FWalkingBody::NumChildren;
+	const TCHAR* const PersonNames[AllLooks] = {TEXT("SM_Person_A"), TEXT("SM_Person_B"), TEXT("SM_Person_C"), TEXT("SM_Person_D"),
+		TEXT("SM_Person_E"), TEXT("SM_Person_F"), TEXT("SM_Person_G"), TEXT("SM_Person_H"),
+		TEXT("SM_Person_I"), TEXT("SM_Person_J"), TEXT("SM_Person_K"), TEXT("SM_Person_L")};
+	constexpr float PersonHeights[AllLooks] = {178.f, 168.f, 175.f, 166.f, 170.f, 182.f, 161.f, 173.f, 128.f, 128.f, 128.f, 128.f};
+	constexpr float ShoulderSides[AllLooks] = {18.8f, 16.6f, 18.8f, 18.8f, 16.6f, 18.8f, 16.6f, 18.8f, 15.f, 15.f, 15.f, 15.f};
+	struct FJoints
+	{
+		float HipSide, HipUp, ShoulderUp, Thigh, UpperArm, HandAt;
+	};
+	// the children are not small adults (art/tools/build_children.py): also for 1.75 m, then scaled
+	constexpr FJoints AdultJoints = {9.5f, 90.f, 140.f, 43.f, FWalkingBody::UpperArm, FWalkingBody::HandAt};
+	constexpr FJoints ChildJoints = {8.f, 84.f, 134.f, 40.f, 26.5f, 31.5f};
+	const FJoints& JointsOf(bool bChild) { return bChild ? ChildJoints : AdultJoints; }
+	constexpr float HipOverSeat = 9.f; // cm
+	constexpr int32 Smocks[] = {8, 11}; // I and L: the school smock is never dyed
 	constexpr float StepCycle = 145.f; // cm walked in two steps
 
 	// the same cut in other colours: which cloth takes the place of which
@@ -49,7 +60,10 @@ namespace
 
 bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes)
 {
-	const int32 Who = Look % NumLooks;
+	bChild = IsChild(Look);
+	const FJoints& J = JointsOf(bChild);
+	const int32 Who = bChild ? Look : Look % NumLooks;
+	const int32 Top = Who == Smocks[0] || Who == Smocks[1] ? 0 : Clothes; // colour of trunk and arms
 	const FString Name = PersonNames[Who];
 	UStaticMesh* Body = LoadPart(Name);
 	UStaticMesh* Upper[2] = {LoadPart(Name + TEXT("_Leg")), LoadPart(Name + TEXT("_Arm"))};
@@ -61,7 +75,7 @@ bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, flo
 	Size = PersonHeights[Who] / 175.f;
 	Ground = Feet;
 	Side = ShoulderSides[Who];
-	auto Part = [Owner, Clothes](UStaticMesh* Mesh, USceneComponent* On, const FVector& At, bool bMirror)
+	auto Part = [Owner](UStaticMesh* Mesh, USceneComponent* On, const FVector& At, bool bMirror, int32 Colour)
 	{
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Owner);
 		C->SetupAttachment(On);
@@ -70,18 +84,18 @@ bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, flo
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetRelativeLocation(At);
 		C->SetRelativeScale3D(FVector(1.f, bMirror ? -1.f : 1.f, 1.f));
-		Dye(*C, Clothes);
+		Dye(*C, Colour);
 		C->RegisterComponent();
 		return C;
 	};
-	Trunk = Part(Body, Parent, FVector(0.f, 0.f, Feet), false);
+	Trunk = Part(Body, Parent, FVector(0.f, 0.f, Feet), false, Top);
 	for (int32 i = 0; i < 4; ++i)
 	{
 		const bool bLeg = i < 2, bLeft = i % 2 == 1;
-		const FVector At(0.f, (bLeg ? HipSide : ShoulderSides[Who]) * (bLeft ? -Size : Size), (bLeg ? HipUp : ShoulderUp) * Size);
+		const FVector At(0.f, (bLeg ? J.HipSide : Side) * (bLeft ? -Size : Size), (bLeg ? J.HipUp : J.ShoulderUp) * Size);
 		// the models are the left ones (Blender +X, Unreal −Y): mirrored on the right. Arms follow the trunk, legs do not
-		Limbs.Add(bLeg ? Part(Upper[0], Parent, At + FVector(0.f, 0.f, Feet), !bLeft) : Part(Upper[1], Trunk, At, !bLeft));
-		Lower.Add(Part(Under[bLeg ? 0 : 1], Limbs.Last(), FVector(0.f, 0.f, (bLeg ? -Thigh : -UpperArm) * Size), false));
+		Limbs.Add(bLeg ? Part(Upper[0], Parent, At + FVector(0.f, 0.f, Feet), !bLeft, Clothes) : Part(Upper[1], Trunk, At, !bLeft, Top));
+		Lower.Add(Part(Under[bLeg ? 0 : 1], Limbs.Last(), FVector(0.f, 0.f, (bLeg ? -J.Thigh : -J.UpperArm) * Size), false, bLeg ? Clothes : Top));
 	}
 	Swing(0.f, 0.f);
 	return true;
@@ -93,11 +107,13 @@ void FWalkingBody::Swing(float Walked, float Amount)
 	{
 		return;
 	}
-	const float Phase = Walked / StepCycle * 2.f * PI;
+	const float HipUp = JointsOf(bChild).HipUp;
+	// shorter legs, shorter steps; adults keep theirs, whatever their height
+	const float Phase = Walked / (bChild ? StepCycle * Size : StepCycle) * 2.f * PI;
 	const float Run = FMath::Clamp((Amount - 1.f) / 0.6f, 0.f, 1.f), Going = FMath::Min(Amount, 1.f);
 	const float Stride = 23.f * Amount * FMath::Sin(Phase);
 	// the hips sink as the legs open, and leave the ground a little when running
-	const float Sink = HipUp * Size * (1.f - FMath::Cos(FMath::DegreesToRadians(Stride))) * (1.f - 0.6f * Run) - 5.f * Run * FMath::Square(FMath::Sin(Phase));
+	const float Sink = HipUp * Size * (1.f - FMath::Cos(FMath::DegreesToRadians(Stride))) * (1.f - 0.6f * Run) - (bChild ? 5.f * Size : 5.f) * Run * FMath::Square(FMath::Sin(Phase));
 	const FRotator Lean(-2.f * Going - 9.f * Run, 5.f * Going * FMath::Sin(Phase), 0.f);
 	const FVector Hip(0.f, 0.f, HipUp * Size);
 	Trunk->SetRelativeLocationAndRotation(FVector(0.f, 0.f, Ground - Sink) + Hip - Lean.RotateVector(Hip), Lean);
@@ -133,11 +149,18 @@ void FWalkingBody::Hold(int32 Limb, const FRotator& Turn, float Bend)
 	}
 }
 
-FVector FWalkingBody::Shoulder(bool bLeft) const { return FVector(0.f, bLeft ? -Side * Size : Side * Size, Ground + ShoulderUp * Size); }
+FVector FWalkingBody::Shoulder(bool bLeft) const { return FVector(0.f, bLeft ? -Side * Size : Side * Size, Ground + JointsOf(bChild).ShoulderUp * Size); }
+
+float FWalkingBody::ShoulderOverSeat() const
+{
+	const FJoints& J = JointsOf(bChild);
+	return (bChild ? HipOverSeat * Size : HipOverSeat) + (J.ShoulderUp - J.HipUp) * Size;
+}
 
 void FWalkingBody::Reach(int32 Arm, float Front, float Below)
 {
-	const float A = UpperArm * Size, B = HandAt * Size;
+	const FJoints& J = JointsOf(bChild);
+	const float A = J.UpperArm * Size, B = J.HandAt * Size;
 	const float Far = FMath::Clamp(FMath::Sqrt(Front * Front + Below * Below), 12.f, A + B - 0.5f);
 	const float Elbow = FMath::Acos((A * A + B * B - Far * Far) / (2.f * A * B)), Before = FMath::Acos((A * A + Far * Far - B * B) / (2.f * A * Far));
 	Hold(Arm, FRotator(FMath::RadiansToDegrees(FMath::Atan2(Front, Below) - Before), 0.f, 0.f), 180.f - FMath::RadiansToDegrees(Elbow));
@@ -145,7 +168,7 @@ void FWalkingBody::Reach(int32 Arm, float Front, float Below)
 
 void FWalkingBody::HipsAt(float Up, float Lean)
 {
-	const FVector Hip(0.f, 0.f, HipUp * Size);
+	const FVector Hip(0.f, 0.f, JointsOf(bChild).HipUp * Size);
 	const FRotator Turn(-Lean, 0.f, 0.f);
 	Trunk->SetRelativeLocationAndRotation(FVector(0.f, 0.f, Ground + Up) - Turn.RotateVector(Hip), Turn);
 	for (int32 i = 0; i < 2; ++i)
@@ -162,7 +185,17 @@ void FWalkingBody::Sit(float Seat, float Lean)
 	{
 		return;
 	}
-	HipsAt(Seat + 9.f, Lean); // the hip joint is above the seat
+	if (bChild)
+	{
+		// the feet towards the floor: thighs sloping down from a chair that is high for them, knees up on a low one
+		const float Up = Seat + HipOverSeat * Size, Shin = (ChildJoints.HipUp - ChildJoints.Thigh) * Size;
+		const float Fold = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp((Up - Shin) / (ChildJoints.Thigh * Size), -0.1f, 0.24f)));
+		HipsAt(Up, Lean);
+		Hold(0, FRotator(Fold, 0.f, 0.f), Fold);
+		Hold(1, FRotator(Fold - 2.f, 0.f, 0.f), Fold - 8.f);
+		return;
+	}
+	HipsAt(Seat + HipOverSeat, Lean); // the hip joint is above the seat
 	Hold(0, FRotator(86.f, 0.f, 0.f), 86.f);
 	Hold(1, FRotator(84.f, 0.f, 0.f), 80.f);
 }
@@ -173,13 +206,14 @@ void FWalkingBody::Ride(float Seat, float Turned)
 	{
 		return;
 	}
-	HipsAt(Seat + 9.f, 14.f);
+	const FJoints& J = JointsOf(bChild);
+	HipsAt(Seat + HipOverSeat, 14.f);
 	for (int32 i = 0; i < 2; ++i)
 	{
 		// the foot goes round with the pedal: 17 cm around the axle, 25 cm ahead of the hip
 		const float Angle = FMath::DegreesToRadians(Turned + 180.f * i);
-		const float Front = 18.f + 15.f * FMath::Cos(Angle), Below = Seat + 9.f - 29.f - 9.f - 12.f * FMath::Sin(Angle);
-		const float A = Thigh * Size, C = (HipUp - Thigh) * Size - 7.f;
+		const float Front = 18.f + 15.f * FMath::Cos(Angle), Below = Seat + HipOverSeat - 29.f - 9.f - 12.f * FMath::Sin(Angle);
+		const float A = J.Thigh * Size, C = (J.HipUp - J.Thigh) * Size - 7.f;
 		const float Far = FMath::Clamp(FMath::Sqrt(Front * Front + Below * Below), 20.f, A + C - 0.5f);
 		const float Knee = FMath::Acos((A * A + C * C - Far * Far) / (2.f * A * C)), Before = FMath::Acos((A * A + Far * Far - C * C) / (2.f * A * Far));
 		Hold(i, FRotator(FMath::RadiansToDegrees(FMath::Atan2(Front, Below) + Before), 0.f, 0.f), 180.f - FMath::RadiansToDegrees(Knee));

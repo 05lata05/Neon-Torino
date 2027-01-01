@@ -227,7 +227,7 @@ void FGameMenu::Draw(AHUD* Hud, float Width, float Height) const
 	const TCHAR* const Lines[][2] = {
 		{TEXT("W A S D|guida, cammina"), TEXT("W A S D|drive, walk")},
 		{TEXT("Spazio|freno a mano, salta"), TEXT("Space|handbrake, jump")},
-		{TEXT("E|scendi, sali su un'auto"), TEXT("E|get out, take a car")},
+		{TEXT("E|scendi, sali su un'auto o su un bus alla fermata"), TEXT("E|get out, take a car or a bus at its stop")},
 		{TEXT("F|fai qualcosa, sui cerchi verde acqua dentro i posti"), TEXT("F|do something, on the sea-green rings inside the places")},
 		{TEXT("G|parla con chi hai davanti"), TEXT("G|talk to who is in front of you")},
 		{TEXT("Mouse sx  dx  Q|colpisci, mira, cambia arma (a piedi)"), TEXT("Mouse L  R  Q|strike, aim, next weapon (on foot)")},

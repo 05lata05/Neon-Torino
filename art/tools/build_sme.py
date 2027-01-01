@@ -1545,8 +1545,10 @@ def placement():
         return [[round(v, 2) for v in world(*p)] for p in points]
     old['landmarks'][OUTER] = dict(at, hides='Poveri_Vecchi', replacesLandmarks=['sme'])
     old['landmarks'][WING] = dict(at, opening=out(rect(NX0 + 0.1, NX1 - 0.1, NY0 + 0.1, NY1 - 0.1)))
+    # the ground goes 20 cm under the floor of the hall: with the same edge a slit stayed open at the back doors
+    under = [(x + (0.2 if x < 40 else -0.2), y - 0.2 if y > 100 else y) for x, y in TAIL]
     # the small house behind the south wing is an ordinary building of the map: a volume of its own, hidden with this mesh
-    old['landmarks'][POLO] = dict(at, hides='Casa_Vecchiaia', replaces=[[187.0, 1024.67]], opening=out([(PX0, 24.3), (PX1, 24.3), *TAIL[::-1], (PX0, 89.0)]))
+    old['landmarks'][POLO] = dict(at, hides='Casa_Vecchiaia', replaces=[[187.0, 1024.67]], opening=out([(PX0, 24.3), (PX1, 24.3), *under[::-1], (PX0, 89.0)]))
     old['landmarks'][SEATS] = dict(at)
     yard = [(-142, RAIL_Y - 0.4), (176, RAIL_Y - 0.4), (177, 91), (62.6, 133.6), (-75, 126), (-177, 95), (-176, 12.5), (-142, 12)]
     lights = [[*(round(v, 2) for v in world(x, y)), round(z, 2), cd, reach] for x, y, z, cd, reach in LAMPS]

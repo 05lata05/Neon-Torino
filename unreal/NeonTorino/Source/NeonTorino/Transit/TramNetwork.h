@@ -58,6 +58,8 @@ public:
 	float RailHeight = 12.f;
 
 	const TArray<FTramLineRoute>& GetRoutes() const { return Routes; }
+	// a wheel that went from Was to Now (cm): has it gone over a rail? bOn: it is on one now, whose direction is Along
+	bool CrossesRail(const FVector2D& Was, const FVector2D& Now, bool& bOn, FVector2D& Along) const;
 
 	// data metres [east, south] → Unreal world (cm)
 	FVector ToWorld(double East, double South, double Up = 0.0) const { return Data.ToWorld(East, South, Up); }
@@ -83,4 +85,7 @@ private:
 	void BuildRails();
 	void BuildRoutes();
 	void SpawnTrams();
+
+	// both rails of every track, by squares of 10 m
+	TMap<FIntPoint, TArray<TPair<FVector2D, FVector2D>>> RailMap;
 };
