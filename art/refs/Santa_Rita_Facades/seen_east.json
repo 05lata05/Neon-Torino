@@ -1,0 +1,777 @@
+{
+  "buildings": [
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 81-83 / corso Bramante 6",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54315045/",
+        "https://www.casa.it/immobili/53461430/",
+        "https://www.casa.it/immobili/54753013/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "render with full-height fins",
+      "colour": "cream-grey, brick-red/orange fins",
+      "ground": "dark grey stone shops, pharmacy at the corso Bramante corner; window band with continuous balcony above",
+      "balconies": "small, concrete slab and light metal railing; wrap-around on corners",
+      "shutters": "roller shutters, pale",
+      "roof": "flat, slab eave",
+      "bays": "concave corner front: B W | B | W W | B | W B (bars are fins)",
+      "notes": "PICTURE. Three notices, matching facades read as one building. 1970s per notice. Corso side was under scaffolding: colours may have changed."
+    },
+    {
+      "osm": null,
+      "address": "corso Bramante 10",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54319369/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "flat ribbed panels or render",
+      "colour": "light grey middle, salmon-orange sides and top",
+      "ground": "green-grey stone, shops, metal door, number readable",
+      "balconies": "stack on the right; loggia-terraces on the top floors",
+      "shutters": "roller shutters, pale",
+      "roof": "flat, thin slab",
+      "bays": "",
+      "notes": "PICTURE. Trees hide the lower half, about ten floors. 1970s per notice. Photo colours look processed."
+    },
+    {
+      "osm": null,
+      "address": "corso Galileo Ferraris 155",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55322396/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "thin brick-like courses, pale string courses",
+      "colour": "brick red, off-white bands",
+      "ground": "rough yellow-grey split stone, grey marble door frame, brass and iron door",
+      "balconies": "corner balconies between concrete posts, metal and frosted panels",
+      "shutters": "roller shutters, pale",
+      "roof": "flat, thin slab",
+      "bays": "corner B W W W W corner B",
+      "notes": "PICTURE. Number readable. About ten floors above ground, top hidden by leaves. 1958 per notice."
+    },
+    {
+      "osm": null,
+      "address": "corso Galileo Ferraris 158",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55431340/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "dark red brick-like tiles, grey stone chamfered corner",
+      "colour": "dark red, grey",
+      "ground": "grey stone",
+      "balconies": "none on the corner tower",
+      "shutters": "roller shutters, orange-tan",
+      "roof": "flat, slab eave",
+      "bays": "",
+      "notes": "PICTURE. Corner tower of about 9-10 floors, lower wing with loggias on the side street. Number not readable."
+    },
+    {
+      "osm": null,
+      "address": "corso Giovanni Agnelli 119",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54685234/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "small pale tiles or render",
+      "colour": "white-grey, pale yellow loggia backs",
+      "ground": "dark stone shops, pharmacy and bar",
+      "balconies": "stacks with pale parapet sides and thin railings, green awnings",
+      "shutters": "roller shutters, green or pale",
+      "roof": "flat",
+      "bays": "",
+      "notes": "PICTURE. Large corner block, about nine floors."
+    },
+    {
+      "osm": null,
+      "address": "corso Giovanni Agnelli 70",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55419306/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "brick-like at the corner, render along the corso",
+      "colour": "orange brick, pale grey-cream",
+      "ground": "grey stone over two levels, no shops",
+      "balconies": "small, metal railings, in stacks",
+      "shutters": "",
+      "roof": "projecting eave",
+      "bays": "",
+      "notes": "PICTURE. Corner building. 2 levels in stone + 6."
+    },
+    {
+      "osm": null,
+      "address": "corso Giovanni Agnelli 82, corner via San Marino",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55114139/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "render, red brick behind corner balconies",
+      "colour": "pale sage green, cream balconies",
+      "ground": "beige stone-like slabs, no shops",
+      "balconies": "wide wrap-around at the corner, small single ones; cream railings",
+      "shutters": "roller shutters, pale",
+      "roof": "thin projecting eave",
+      "bays": "",
+      "notes": "PICTURE. Plan in the notice names via San Marino."
+    },
+    {
+      "osm": null,
+      "address": "corso Giovanni Agnelli 94",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54984610/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "vertical frame holding the balconies",
+      "colour": "off-white posts, ochre-yellow parapets",
+      "ground": "",
+      "balconies": "full-width grid, each half solid parapet, half railing",
+      "shutters": "roller shutters, dark",
+      "roof": "flat",
+      "bays": "B B B B",
+      "notes": "PICTURE. Seen at an angle; the white ribbon-window front beside it may belong to it. Late 1950s per notice."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 153, corner corso Sebastopoli",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/50699162/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "facing brick, pale string courses",
+      "colour": "salmon-red, dark green metalwork",
+      "ground": "dark green metal boarding, shop windows, green metal canopy",
+      "balconies": "double square balconies hung on green rods round a green pier; curved on the corner",
+      "shutters": "roller shutters, green",
+      "roof": "flat, set-back top floor",
+      "bays": "corner B | W narrow, W wide | B B | W | glazed strip",
+      "notes": "PICTURE. Corner from the notice; the plate seems to read 153."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 163",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54966610/",
+        "https://www.casa.it/immobili/53886524/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "old worn render",
+      "colour": "ochre-grey",
+      "ground": "render, shops, barred windows",
+      "balconies": "small, wrought iron",
+      "shutters": "louvred, grey-beige",
+      "roof": "pitched",
+      "bays": "",
+      "notes": "PICTURE. Old corner building, tall part 6 levels, lower wing 4."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 171-173",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54659185/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "panels between continuous bands",
+      "colour": "lilac panels, cream-grey bands, teal awnings",
+      "ground": "grey stone piers, cafe and shops",
+      "balconies": "loggia-balconies with slatted parapets, wrap-around corner",
+      "shutters": "roller shutters, white or pale green",
+      "roof": "flat, slab eave",
+      "bays": "",
+      "notes": "PICTURE. Corner building; notice says both 171 and 173."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 209",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54892448/",
+        "https://www.casa.it/immobili/54876756/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "brick-like sides, white facing in the middle",
+      "colour": "orange-brown, white",
+      "ground": "grey speckled stone over two levels, shops",
+      "balconies": "rounded pierced concrete parapets in the centre, rectangular on the sides",
+      "shutters": "roller shutters",
+      "roof": "thin slab eave",
+      "bays": "chamfered front: B W | B W B W B W B | W B",
+      "notes": "PICTURE. Two notices. 2 levels in stone + 6."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 239, corner via Poirino",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54902301/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 4,
+      "cladding": "facing brick",
+      "colour": "dark red, cream window frames",
+      "ground": "cream rusticated blocks, arched brown gate, roller-shuttered shops",
+      "balconies": "single wrought iron; stone balustrade over the gate",
+      "shutters": "dark, louvred or plain",
+      "roof": "pitched, very deep dark eave",
+      "bays": "W B W W W B",
+      "notes": "PICTURE. Year not given."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 241",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54281334/",
+        "https://www.casa.it/immobili/52643562/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "brick or brick-like tiles",
+      "colour": "orange-brown, red-pink metalwork",
+      "ground": "grey slabs, dark red shutters",
+      "balconies": "long corner balconies, red or pink railings",
+      "shutters": "roller shutters, pale",
+      "roof": "flat, slab eave",
+      "bays": "narrow front: B W W B",
+      "notes": "PICTURE. Free-standing tower behind a garden, 1970s; 10 levels also in the notice text."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 245",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55547831/",
+        "https://www.casa.it/immobili/54841285/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "shingle-like clay tiles",
+      "colour": "orange-tan, white railings",
+      "ground": "grey granite piers, driveway on the left, number readable",
+      "balconies": "wide, white metal railings",
+      "shutters": "roller shutters, white",
+      "roof": "flat with terrace",
+      "bays": "B W B",
+      "notes": "PICTURE. Middle one of three joined fronts. One notice says seven floors; counted ground + 7."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 252 bis, int. 12",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/52602483/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "white square tiles, render",
+      "colour": "white, brick red",
+      "ground": "open parking level with piers",
+      "balconies": "rounded solid end and metal railing, striped awnings",
+      "shutters": "roller shutters, arched windows in a gable strip",
+      "roof": "pitched",
+      "bays": "",
+      "notes": "PICTURE. Inner building, not on the corso. Top not fully seen."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 409 (Torre Mirafiori)",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54645316/",
+        "https://www.casa.it/immobili/54938864/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "dark frame, pale panels, yellow tiles in loggias",
+      "colour": "black-grey, cream, red and green details",
+      "ground": "recessed dark glass lobby, round 409 sign, grey columns",
+      "balconies": "recessed, red grid railings",
+      "shutters": "red-orange",
+      "roof": "irregular crown",
+      "bays": "",
+      "notes": "PICTURE. Tower near corso Traiano, south of the zone; over ten floors."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 122-124",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55291331/",
+        "https://www.casa.it/immobili/55389965/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "thin brick-like tiles, wood-effect panels between windows",
+      "colour": "grey-beige, honey brown",
+      "ground": "grey stone, raised ground floor, gold metal doors, 124 readable",
+      "balconies": "single stacks, pale railings; wrap-around corners",
+      "shutters": "roller shutters, white",
+      "roof": "flat, white slab eave",
+      "bays": "from the left corner: B W B W B W B W B, front continues",
+      "notes": "PICTURE. Same block in two notices; which street the counted front faces is not certain."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 130-132",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54323234/",
+        "https://www.casa.it/immobili/54331787/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "large rectangular slabs",
+      "colour": "purple-pink, cream behind balconies",
+      "ground": "grey stone, bar-pastry shop, dark red awnings",
+      "balconies": "long wrap-around corner balconies, dark railings, striped awnings",
+      "shutters": "roller shutters, brown-orange or white",
+      "roof": "flat, thin slab",
+      "bays": "from the corner: B(3 openings) W B W B W B W B, front continues",
+      "notes": "PICTURE. Same building in two notices. Lower wing on the side street."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 149",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55453895/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "small dark tiles",
+      "colour": "dark brown, white parapets",
+      "ground": "two low levels under a continuous balcony",
+      "balconies": "long, white slatted parapets",
+      "shutters": "roller shutters, white",
+      "roof": "flat",
+      "bays": "",
+      "notes": "PICTURE. About eight floors above the continuous balcony."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 167",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55505770/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "brick-like, pale string courses",
+      "colour": "orange, white panels over windows",
+      "ground": "grey stone, shops, driveway",
+      "balconies": "wide corner balconies, glass parapets",
+      "shutters": "roller shutters, grey-beige",
+      "roof": "flat, set-back terrace floor",
+      "bays": "W W W W | W W | B(corner)",
+      "notes": "PICTURE. 8 at the corner, 7 and a set-back floor elsewhere."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 229",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54170517/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "brick with vertical ribs",
+      "colour": "red-orange, sage-green parapets",
+      "ground": "grey-green stone, shop windows",
+      "balconies": "long, solid green parapets with white railing parts",
+      "shutters": "roller shutters, white",
+      "roof": "flat, slab eave",
+      "bays": "",
+      "notes": "PICTURE. Corner building, 1970s per notice; west of corso Agnelli."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 33",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55468100/",
+        "https://www.casa.it/immobili/55469179/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "render",
+      "colour": "cream, pale green behind balconies",
+      "ground": "pale stone, violet-grey plinth and shops",
+      "balconies": "wide, two openings each, metal railings",
+      "shutters": "roller shutters",
+      "roof": "flat, set-back top floor",
+      "bays": "B W B W W B W (left end cut)",
+      "notes": "PICTURE. Corner building opposite the Filadelfia stadium."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 57",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/52283392/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "rough render, moulded bands",
+      "colour": "periwinkle lilac, cream bands",
+      "ground": "travertine-like, shops, red awnings, tobacconist at the corner",
+      "balconies": "recessed loggias, solid cream parapets",
+      "shutters": "roller shutters, pale",
+      "roof": "flat, roof terrace",
+      "bays": "loggia W W loggia loggia W W W loggia(corner)",
+      "notes": "PICTURE. Long front."
+    },
+    {
+      "osm": null,
+      "address": "via Giordano Bruno 53-59 (Parco Bramante 2)",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54464836/",
+        "https://www.casa.it/immobili/53633920/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick below, render on upper floors",
+      "colour": "orange-red, white-cream",
+      "ground": "tall pale grey stone, shop windows",
+      "balconies": "loggia stacks with frosted glass; rounded at the corner",
+      "shutters": "roller shutters, white",
+      "roof": "flat, light metal canopies",
+      "bays": "",
+      "notes": "PICTURE. Two notices seem to show one complex; corner block lower than the long wing."
+    },
+    {
+      "osm": null,
+      "address": "via Giordano Bruno 54",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55427655/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "render, strip of brick",
+      "colour": "beige (night photo, unreliable)",
+      "ground": "fenced garden, no shops",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "PICTURE. One night photo: taller block between lower wings."
+    },
+    {
+      "osm": null,
+      "address": "via Giordano Bruno 89",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/53768964/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "small speckled tiles",
+      "colour": "white-grey, green shutters",
+      "ground": "pale stone, two roller shutters, lattice door",
+      "balconies": "small, pale metal railings",
+      "shutters": "roller shutters, green",
+      "roof": "set-back top floor, terrace",
+      "bays": "B W B",
+      "notes": "PICTURE. Taken to be the white front between a pink and a brown one; the notice does not say."
+    },
+    {
+      "osm": null,
+      "address": "via Giovanni Spano 14",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55331883/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "render, brick panel round one window column",
+      "colour": "grey-beige, brick red",
+      "ground": "pale stone, wooden door",
+      "balconies": "single, pale metal railings",
+      "shutters": "roller shutters, pale",
+      "roof": "set-back top floor",
+      "bays": "right end: B W B, more to the left",
+      "notes": "PICTURE. 1961 per notice; may face an inner street."
+    },
+    {
+      "osm": null,
+      "address": "via Giovanni Spano 3",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54813178/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "facing brick",
+      "colour": "dark red, cream frames",
+      "ground": "white-cream rough stone, gate, shop door",
+      "balconies": "single wrought iron on brackets",
+      "shutters": "dark",
+      "roof": "pitched, two dormers",
+      "bays": "B W W B",
+      "notes": "PICTURE. Next to a low brick house on the right."
+    },
+    {
+      "osm": null,
+      "address": "via Tunisi 103, corner via Reduzzi",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54903219/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "facing brick",
+      "colour": "light brown",
+      "ground": "pale stone, shops",
+      "balconies": "dark railings, green striped awnings",
+      "shutters": "roller shutters, light green or white",
+      "roof": "set-back top floor, terrace",
+      "bays": "right front: W W B",
+      "notes": "PICTURE. Plan in the notice names both streets."
+    },
+    {
+      "osm": null,
+      "address": "via Tunisi 120-122",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54273461/",
+        "https://www.casa.it/immobili/54682156/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "thin pale bricks",
+      "colour": "cream-yellow",
+      "ground": "black-green marble, shops, brown door",
+      "balconies": "pierced concrete balustrades",
+      "shutters": "roller shutters, brown-beige",
+      "roof": "set-back top floor, terrace",
+      "bays": "B B W B B W B B W B W(three lights) B",
+      "notes": "PICTURE. 120 seen whole; 122 only from its balcony. Bays probably take in both doors."
+    },
+    {
+      "osm": null,
+      "address": "via Tunisi 124",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55250121/",
+        "https://www.casa.it/immobili/54401390/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "render",
+      "colour": "mustard yellow",
+      "ground": "supermarket and shop, dark ribbon window above",
+      "balconies": "loggias in the middle, projecting at both ends, solid parapets",
+      "shutters": "",
+      "roof": "flat, set-back top floor",
+      "bays": "projecting B | four loggias | projecting B",
+      "notes": "PICTURE. Notice says 1908, which does not fit this modern front."
+    },
+    {
+      "osm": null,
+      "address": "via Tunisi 63, int. 9-11",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55319335/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "brick between render base and top",
+      "colour": "brown-red, cream",
+      "ground": "cream render, doors 9 and 11",
+      "balconies": "small, dark iron",
+      "shutters": "roller shutters, brown",
+      "roof": "thin eave",
+      "bays": "(cut) W B | W B W B | W W",
+      "notes": "PICTURE. Photo marked \"Render IA\": processed by software, check elsewhere."
+    },
+    {
+      "osm": null,
+      "address": "via Tunisi 63, int. 6",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55319335/",
+        "https://www.casa.it/immobili/55305180/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "brick-like corner, render",
+      "colour": "orange-red, cream",
+      "ground": "grey stone, garage shutters",
+      "balconies": "long, white or glass parapets, striped awnings",
+      "shutters": "roller shutters, white",
+      "roof": "set-back top floor, planted terraces",
+      "bays": "",
+      "notes": "PICTURE. Photo marked \"Render IA\": processed by software, check elsewhere."
+    },
+    {
+      "osm": null,
+      "address": "via Tunisi 69",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55312171/",
+        "https://www.casa.it/immobili/54786270/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "pale stone slabs",
+      "colour": "cream to pinkish white",
+      "ground": "same stone, no shops",
+      "balconies": "short, solid pale parapets",
+      "shutters": "roller shutters, beige",
+      "roof": "flat, planted roof terrace",
+      "bays": "right front from the corner: W B W B, continues",
+      "notes": "PICTURE. Corner building; 1960s per notice."
+    },
+    {
+      "osm": null,
+      "address": "via Tunisi 95-97",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55120910/",
+        "https://www.casa.it/immobili/54698216/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "thin facing brick",
+      "colour": "yellow-brown, cream balconies",
+      "ground": "grey stone, no shops",
+      "balconies": "small, pierced concrete balustrade",
+      "shutters": "roller shutters, pale",
+      "roof": "projecting eave",
+      "bays": "B W B | B W B",
+      "notes": "PICTURE. Photo from 97; balcony photos of 95 show the same materials."
+    },
+    {
+      "osm": null,
+      "address": "piazza Tancredi Galimberti 20",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55425403/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "render",
+      "colour": "peach-pink",
+      "ground": "shops, brown metal and glass door",
+      "balconies": "single, solid render parapets",
+      "shutters": "roller shutters, green or pale",
+      "roof": "thin eave",
+      "bays": "",
+      "notes": "PICTURE. Trees hide most of it."
+    },
+    {
+      "osm": null,
+      "address": "piazza Tancredi Galimberti 8",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55455469/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "render",
+      "colour": "reddish pink",
+      "ground": "",
+      "balconies": "small, rounded, green iron railing",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "PICTURE. Only a strip of wall and a balcony seen; six floors and 1934 are from the text."
+    },
+    {
+      "osm": null,
+      "address": "piazza Tancredi Galimberti 26",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55131519/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY. Nine floors stated."
+    },
+    {
+      "osm": null,
+      "address": "corso Unione Sovietica 91",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55508293/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY. Nine floors stated."
+    },
+    {
+      "osm": null,
+      "address": "corso Giovanni Agnelli 32",
+      "confidence": "likely",
+      "sources": [
+        "https://www.gabetti.it/casa/vendita/torino/appartamento/1335415"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "klinker tiles",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY. 1960s. Read only in a search digest; page gone (404)."
+    },
+    {
+      "osm": null,
+      "address": "corso Giovanni Agnelli 38",
+      "confidence": "likely",
+      "sources": [
+        "https://www.gabetti.it/casa/vendita/torino/appartamento/3088093",
+        "https://www.fiammengofederico.com/lavori/lavori-terminati/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "plaster, marble, mosaic",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY. Floors and 1963 from a search digest (page gone); materials from a building firm list of works, 2022."
+    }
+  ]
+}

@@ -1,0 +1,547 @@
+{
+  "buildings": [
+    {
+      "osm": null,
+      "address": "corso Cosenza 101",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55206586/",
+        "https://www.casa.it/immobili/55237562/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "pale vertical fins the full height over loggias; brick-coloured blank end wall",
+      "colour": "brick red-brown, cream fins",
+      "ground": "recessed entrance between red-brown stone piers, garden with hedge and dark railing on the entrance side; shops on another side",
+      "balconies": "continuous loggias between the fins, dark panel parapets",
+      "shutters": "",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture, number 101 visible at the gate. Text: 9 floors above ground floor (ninth is the last), 1970s, porter."
+    },
+    {
+      "osm": null,
+      "address": "corso Cosenza 123",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54679032/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "light render between red-brown vertical strips",
+      "colour": "cream, red-brown strips",
+      "ground": "grey stone slab cladding, vertical wooden panel over two gold-framed glass doors, front garden, white railing",
+      "balconies": "continuous long balconies on every floor, pale railings, some frosted panels",
+      "shutters": "white roller shutters",
+      "roof": "flat with projecting slab",
+      "bays": "",
+      "notes": "Picture. At least 8 balcony floors visible. Garden front; side not established."
+    },
+    {
+      "osm": null,
+      "address": "corso Cosenza 40",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55018992/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "orange-red brick panels between pale bands that hold the balconies",
+      "colour": "orange-red and pale grey-cream",
+      "ground": "shops; entrance recessed between grey stone piers, aluminium glass door",
+      "balconies": "small single balconies stacked in columns, pale railings",
+      "shutters": "pale roller shutters",
+      "roof": "flat with thin projecting eave",
+      "bays": "",
+      "notes": "Picture, number 40 visible at the door. Text: corner corso Agnelli, built 1964, ten storeys."
+    },
+    {
+      "osm": null,
+      "address": "corso Cosenza 35",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54745831/",
+        "https://www.casa.it/immobili/55435195/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "dark brown-red facing with a central field of pale balconies",
+      "colour": "brown-red and pale",
+      "ground": "grey stone base with large windows, railings; white band above",
+      "balconies": "stacked pale balconies in the middle bays",
+      "shutters": "brown-red roller shutters low down",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Corner building at a traffic light. Text: 1970s, roof and facades redone, porter."
+    },
+    {
+      "osm": null,
+      "address": "corso Cosenza 85",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54936332/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "grey render; dark narrow brick-like tiles on the balcony recesses",
+      "colour": "grey, dark brown-purple",
+      "ground": "grey render on pale grey stone plinth, glazed metal door, small garden with dark pointed railing",
+      "balconies": "wide continuous balconies, partly solid concrete, partly dark metal railing",
+      "shutters": "brown roller shutters",
+      "roof": "top floors stepped back (thumbnail)",
+      "bays": "",
+      "notes": "Picture, number 85 visible. Text: flat on the eighth floor."
+    },
+    {
+      "osm": null,
+      "address": "corso Cosenza 95",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55034994/",
+        "https://www.casa.it/immobili/54896413/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "white vertical fins over loggias on the front; dark brown brick-like tiles on the side wing",
+      "colour": "white fins, cream back wall, dark brown side",
+      "ground": "set back on red-brown stone piers, rough stone walls, steps, garden with hedges, crazy paving",
+      "balconies": "loggias between fins with smoked glass or dark panels; side column of separate balconies",
+      "shutters": "",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture. About 10 balcony floors on the front, not counted with certainty. Text: 1970s, two lifts. Sister building of no. 101 in type."
+    },
+    {
+      "osm": null,
+      "address": "corso Enrico Tazzoli 14",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55308362/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "white render with framed projecting boxes",
+      "colour": "white with dark red, orange-brown and dark grey frames",
+      "ground": "dark plinth rising along the slope; garden and garages at the back",
+      "balconies": "white railings, some balconies glazed or framed in colour",
+      "shutters": "",
+      "roof": "flat with red-brown projecting edges, taller stepped end",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Recent building; garden side seen larger."
+    },
+    {
+      "osm": null,
+      "address": "via Arbe 24",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/53460599/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "render",
+      "colour": "pale grey",
+      "ground": "dark grey base, glazed door with pale metal bars",
+      "balconies": "loggia-like balconies in two bands, dark railings",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Text: 1970s block with external insulation added."
+    },
+    {
+      "osm": null,
+      "address": "via Boston 118",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/52495500/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "orange brick with yellow render behind the balconies",
+      "colour": "orange and yellow",
+      "ground": "open ground floor on dark pillars",
+      "balconies": "wide balconies with pale railings in the centre",
+      "shutters": "",
+      "roof": "pitched ends, attic rooms",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Text: late 1960s (1968), flat on the seventh and last floor."
+    },
+    {
+      "osm": null,
+      "address": "via Boston 121",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55483808/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "yellow brick-like facing; white marble-like panels between grey stone strips at the base",
+      "colour": "pale yellow",
+      "ground": "white and grey marble panels, grey stone plinth, gold-framed glass door",
+      "balconies": "one continuous balcony above the ground floor, separate balconies above",
+      "shutters": "brown and orange roller shutters",
+      "roof": "flat, set-back top floor with continuous railing",
+      "bays": "",
+      "notes": "Picture, number 121 visible. Corner building. Text: built 1962, six floors, street facade and balconies redone."
+    },
+    {
+      "osm": null,
+      "address": "via Boston 158",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54964630/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "red brick with pale horizontal floor bands",
+      "colour": "red, white bands",
+      "ground": "fence and parking in front",
+      "balconies": "glazed-in loggias in vertical stacks",
+      "shutters": "",
+      "roof": "low gable on the end wall",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. "
+    },
+    {
+      "osm": null,
+      "address": "via Boston 122",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/53473595/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "paramano (facing brick)",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "Text only: built about 2000, flat on the sixth floor with attic. No outside picture."
+    },
+    {
+      "osm": null,
+      "address": "via Boston 3",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54212517/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "red facing brick; grey stone slabs on ground floor, rising to the first floor at the corner part",
+      "colour": "red, grey stone",
+      "ground": "grey stone slabs, narrow dark metal door, no shops on this front",
+      "balconies": "small single balconies with dark railings, pale slabs",
+      "shutters": "pale roller shutters, white stone-like window frames",
+      "roof": "top floor set back behind a continuous terrace; higher corner part with projecting eave",
+      "bays": "",
+      "notes": "Picture from a notice for no. 3; number not legible. The pale travertine-like building beside it is another house. Text: near corner corso Agnelli, 1960."
+    },
+    {
+      "osm": null,
+      "address": "via Buenos Aires 92",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55029192/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "small brown brick-like tiles, darker glossy brown tiles at the base",
+      "colour": "grey-brown",
+      "ground": "dark brown glossy ribbed tiles, garden with railing",
+      "balconies": "grouped loggias and balconies, dark red-brown railings, orange awnings",
+      "shutters": "white roller shutters",
+      "roof": "flat with thin white edge",
+      "bays": "",
+      "notes": "Picture. Text: built 1967, ten floors, porter and garden."
+    },
+    {
+      "osm": null,
+      "address": "via Edoardo Rubino 77",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54371509/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick",
+      "colour": "red-brown",
+      "ground": "open, trees and parking round it",
+      "balconies": "wide balconies with pale bands across the corner",
+      "shutters": "white roller shutters",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture. Free-standing tower. Text: 1965."
+    },
+    {
+      "osm": null,
+      "address": "via Edoardo Rubino 75/B",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55185904/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick side panels",
+      "colour": "red-brown",
+      "ground": "",
+      "balconies": "full-width balconies on the centre, white edge beams, dark railings",
+      "shutters": "",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Looks like the same tower type as no. 77. Text: 1970s."
+    },
+    {
+      "osm": null,
+      "address": "via Eleonora d'Arborea 4",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55408301/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "pale green render behind balconies; pale grey-cream end wall",
+      "colour": "green, off-white",
+      "ground": "shops with pale stone piers, pharmacy",
+      "balconies": "continuous white balconies on a curved front with saw-tooth frosted glass parapets",
+      "shutters": "",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture, four balcony floors over shops in the low part; a taller block stands behind. Text: late 1960s, only four floors. Corner with traffic lights."
+    },
+    {
+      "osm": null,
+      "address": "via Eleonora d'Arborea 9",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54922453/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "orange-red brick with pale floor bands",
+      "colour": "orange-red",
+      "ground": "ribbed grey stone-like slabs, no shops on the corner",
+      "balconies": "long balconies wrapping the corner, dark red railings",
+      "shutters": "",
+      "roof": "flat with projecting eave",
+      "bays": "",
+      "notes": "Picture, five balcony floors over the ground floor at the corner. Text: 1960s."
+    },
+    {
+      "osm": null,
+      "address": "via Guido Reni 105",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/52246733/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "small beige-brown tiles",
+      "colour": "beige-brown",
+      "ground": "arcade on square pillars with shops",
+      "balconies": "dense grid of small balconies with pale railings; end bay with white solid parapets",
+      "shutters": "",
+      "roof": "attic under a pitched roof",
+      "bays": "",
+      "notes": "Picture. Text: early 1970s, between via Filadelfia and via Baltimora; attic flat on the tenth floor."
+    },
+    {
+      "osm": null,
+      "address": "via Guido Reni 133",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55491531/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick above (small part seen)",
+      "colour": "red",
+      "ground": "cream ribbed cladding, shops and roller doors, aluminium glazed entrance",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "Picture of the entrance with number 133. The wider pictures show several blocks and do not say which one is 133. Text: 1950s, internal parking."
+    },
+    {
+      "osm": null,
+      "address": "via Guido Reni 219",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54965771/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "dark brown tile-like strips alternating with pale bands; cream render on the end wall",
+      "colour": "dark brown, pale, yellow",
+      "ground": "arcade on grey stone pillars",
+      "balconies": "balconies with pale railings in front of yellow walls",
+      "shutters": "",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Text: external insulation, facade in very good condition."
+    },
+    {
+      "osm": null,
+      "address": "via Guido Reni 65",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54420279/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "ribbed off-white panels, brick-coloured wall behind the balconies",
+      "colour": "off-white",
+      "ground": "low base behind hedge and railing",
+      "balconies": "stacks of short balconies and wider ones, glass or pale panels",
+      "shutters": "beige and brown roller shutters, green awnings",
+      "roof": "flat, balcony stacks break the edge",
+      "bays": "",
+      "notes": "Picture. Corner corso Sebastopoli. Text: built 1964, ten storeys."
+    },
+    {
+      "osm": null,
+      "address": "via Guido Reni 89",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/53779087/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "large pale stone-like tiles",
+      "colour": "pale grey-beige",
+      "ground": "open ground floor on pale stone piers, hedge and white railing",
+      "balconies": "wide balconies, pale parapets, green awnings",
+      "shutters": "pale roller shutters",
+      "roof": "flat, zig-zag edge on the end wall",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Entrance with number 89 seen large. Corner via Baltimora. Text: facades and insulation redone with the 110% bonus. Google images in other notices for this house were not used for this description."
+    },
+    {
+      "osm": null,
+      "address": "via Guido Reni 96",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54794478/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 3,
+      "cladding": "smooth render",
+      "colour": "pale pink with white recesses; pale green ground floor",
+      "ground": "green render, darker green stone plinth, green double metal door, corner shop with white awnings",
+      "balconies": "balconies on both upper floors, thin dark railings, wrapping the corner",
+      "shutters": "white and green roller shutters",
+      "roof": "low pitched with projecting white eave",
+      "bays": "W B W B(corner)",
+      "notes": "Picture, street front and corner view. Text: energy works done recently. Bays are for the first floor of the long front."
+    },
+    {
+      "osm": null,
+      "address": "via Guido Reni 8",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55127661/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "pale and brick-coloured bands; dark panelled end wall",
+      "colour": "red-brown and white",
+      "ground": "",
+      "balconies": "balconies with dark railings in columns",
+      "shutters": "",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. "
+    },
+    {
+      "osm": null,
+      "address": "via Paolo Gaidano 166",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55539731/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 4,
+      "cladding": "render",
+      "colour": "pale grey",
+      "ground": "stone-like plinth, large grey metal door on the right",
+      "balconies": "two columns of small balconies with dark railings",
+      "shutters": "pale roller shutters",
+      "roof": "flat or low pitched, thin eave",
+      "bays": "",
+      "notes": "Picture seen only as a small thumbnail: check before modelling. Stands between a low old house and a workshop with a gable. Levels counted in the thumbnail."
+    },
+    {
+      "osm": null,
+      "address": "via San Marino 129",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55278962/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "red facing brick with pale floor bands",
+      "colour": "orange-red",
+      "ground": "pale band, rough grey stone piers, grey metal gates, open ground floor",
+      "balconies": "stacked balconies, orange awnings",
+      "shutters": "beige roller shutters, brown frames",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture, number 129 visible. Text: 1970s, flat on the seventh floor."
+    },
+    {
+      "osm": null,
+      "address": "via San Marino 133",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55092344/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "red facing brick; brick vertical piers between loggias",
+      "colour": "orange-red, cream strips",
+      "ground": "rough grey render, cream band, brick plinth, dark red metal gate, hedge",
+      "balconies": "continuous loggias between piers, pale glass panels",
+      "shutters": "",
+      "roof": "flat with projecting slab",
+      "bays": "",
+      "notes": "Picture, number 133 visible. Text: built 1970, ten floors, paramano."
+    },
+    {
+      "osm": null,
+      "address": "via San Marino 89",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54361875/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "smooth render",
+      "colour": "ochre yellow",
+      "ground": "render, large dark wooden double door at the left end",
+      "balconies": "four continuous balconies over the ground floor, solid pale edge with thin rail",
+      "shutters": "pale roller shutters",
+      "roof": "set-back terrace at the top",
+      "bays": "",
+      "notes": "Picture, number not legible. Text: 1954, no lift, flat on the fifth and last floor. Other notices under no. 89 show different buildings, so the number needs checking."
+    },
+    {
+      "osm": null,
+      "address": "via San Marino 94",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55441786/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "Text only: facade completely redone about five years ago."
+    }
+  ]
+}

@@ -2814,6 +2814,51 @@
         -0.4115,
         0.9114
       ]
+    },
+    "SM_Block_Santa_Rita_Store": {
+      "at": [
+        -12.97,
+        -75.67
+      ],
+      "front": [
+        0.9984,
+        0.0569
+      ],
+      "hides": "Block_Santa_Rita_Store",
+      "replaces": [
+        -35.0,
+        -77.0
+      ]
+    },
+    "SM_Block_Via_Gorizia": {
+      "at": [
+        -534.22,
+        341.9
+      ],
+      "front": [
+        0.9955,
+        0.0947
+      ],
+      "hides": "Block_Via_Gorizia",
+      "replaces": [
+        -539.15,
+        349.2
+      ]
+    },
+    "SM_Block_Orbassano_Gorizia": {
+      "at": [
+        -547.65,
+        423.54
+      ],
+      "front": [
+        0.4649,
+        -0.8854
+      ],
+      "hides": "Block_Orbassano_Gorizia",
+      "replaces": [
+        -551.37,
+        430.62
+      ]
     }
   },
   "props": {

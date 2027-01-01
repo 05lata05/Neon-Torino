@@ -1,0 +1,902 @@
+{
+  "buildings": [
+    {
+      "osm": null,
+      "address": "corso IV Novembre 114",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54509850/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "flat curtain-like panels between slim frames",
+      "colour": "white panels on one front, light blue-green panels on the other, blue strip at the corner",
+      "ground": "shops with dark fascias and awnings",
+      "balconies": "none seen on the two fronts at the corner",
+      "shutters": "",
+      "roof": "flat projecting slab over the top floor",
+      "bays": "",
+      "notes": "PICTURE. Corner with corso Sebastopoli (text says so). Tower-like corner block, about 9 levels, not counted safely. Text: building recently refurbished. Doubt: the notice does not say which building in the picture is no. 114; the blue-white corner block is its subject. Map point of the notice: 45.044145, 7.649198 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 191 (front on the inner side road)",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55269686/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "small pale tiles or mosaic on the upper floors, pale stone slabs on the ground floor",
+      "colour": "cream white",
+      "ground": "flats: windows with roller shutters, recessed entrance",
+      "balconies": "stacked single balconies, slab with white metal bar railing",
+      "shutters": "pale roller shutters",
+      "roof": "projecting eaves slab",
+      "bays": "",
+      "notes": "PICTURE. Text: six floors, set back from the corso, condominium garden. Another notice for the same number shows a different front: see next entry. Map point of the notice: 45.043692, 7.642301 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 191 (front on the street)",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54066293/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "grey brick-like tiles between the balconies, pale panels in the bays",
+      "colour": "grey and cream",
+      "ground": "grey stone and pale panels, flats and entrance",
+      "balconies": "two columns of wide balconies with grey translucent panel railings",
+      "shutters": "pale roller shutters",
+      "roof": "terrace on top with green awnings",
+      "bays": "",
+      "notes": "PICTURE. Doubt: the notice pictures a row and does not say which house is 191. Described here: the grey one in the middle. To its right a taller red-brick house with cream balcony recesses, dark bar railings and dark stone ground floor; to its left a pink-brick one. Map point of the notice: 45.043692, 7.642301 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 72 (also given as largo Orbassano 72)",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/53247477/",
+        "https://www.casa.it/immobili/53583214/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "face brick",
+      "colour": "red-brown",
+      "ground": "dark grey stone with shops and dark shutters; entrance with grey stone, brass-coloured door and red steps",
+      "balconies": "columns of balconies on the long fronts, white panels in dark metal frames",
+      "shutters": "pale roller shutters",
+      "roof": "flat, brick piers rising above the edge",
+      "bays": "",
+      "notes": "PICTURE. Free-standing acute corner seen from largo Orbassano, about 8 levels, not counted safely. The narrow end has almost no windows and a vertical strip of pierced brickwork. Text: built in the 1970s. Map point of the notice: 45.051384, 7.653475 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta (number not given in the notice)",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/52822782/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 4,
+      "cladding": "plaster; large-slab pattern on the main part and the whole ground floor",
+      "colour": "main part grey-brown, lower left part yellow-ochre above a grey-brown ground floor",
+      "ground": "flats, windows, one brown wooden door, low pale stone base",
+      "balconies": "small single balconies, white slab, metal railing",
+      "shutters": "pale roller shutters",
+      "roof": "thin projecting eaves slab",
+      "bays": "main part, upper floors: B W W B; lower left part, upper floors: W B; ground: W W door W W W W",
+      "notes": "PICTURE. Main part 4 levels, left part 3. Text: 1950s. House number to be found from the map point. Map point of the notice: 45.050418, 7.638327 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 108",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/53958022/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "small pale tiles; dusty-red panels under the windows on one front",
+      "colour": "white to light grey, dark red accents",
+      "ground": "grey split-stone cladding, shops with signs and striped awnings, metal gate entrance",
+      "balconies": "single balconies with pale bar railings and brown handrail; column of corner loggias with slim pillars",
+      "shutters": "pale roller shutters",
+      "roof": "projecting slab, set-back top with pergola",
+      "bays": "",
+      "notes": "PICTURE. Corner block, three pictures. A shop sign reads \"Punto 108\". Map point of the notice: 45.049251, 7.639521 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 109 (inner courtyard, units such as 109/34)",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54323888/",
+        "https://www.casa.it/immobili/55382227/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "plaster",
+      "colour": "cream-beige",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "PICTURE. Only the terrace of a low inner building is shown, not a street front. Text: inside the block, complex built in 2016. Map point of the notice: 45.049639, 7.635575 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 118",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/52288705/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "small pale tiles",
+      "colour": "beige",
+      "ground": "grey stone, flats, two entrances visible",
+      "balconies": "single balconies with solid brick-red parapets",
+      "shutters": "pale roller shutters",
+      "roof": "flat, thin edge",
+      "bays": "centre front, upper floors: W B W B B B W B W",
+      "notes": "PICTURE. Large block with bevelled corners; centre front facing an open space, two sloping-away wings. Parapets on the side wings are partly pale bars. Map point of the notice: 45.049577, 7.638673 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 125 bis",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54790623/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. Text: building of the 1960s, unit on the raised ground floor. The notice does carry a street picture but it is marked as a Google image, so nothing was taken from it. Map point of the notice: 45.050043, 7.636535 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 31",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54890683/",
+        "https://www.casa.it/immobili/55454092/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "plaster over new external insulation",
+      "colour": "sage green on one street front, pale grey-white on the front with loggias",
+      "ground": "pale travertine-like slabs, shops at the corner with black and orange fascias",
+      "balconies": "green front: small single balconies with white bar railings; white front: wide loggias in a white frame",
+      "shutters": "pale roller shutters",
+      "roof": "projecting flat eaves on the corner part, terrace further along",
+      "bays": "",
+      "notes": "PICTURE. Corner block by piazza Santa Rita (the bell tower is visible behind). A door on the green front carries no. 43, probably another entrance or its side-street number. Text: recent external insulation. Level count includes the ground floor; check by one. Map point of the notice: 45.046884, 7.645722 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 83",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/53807101/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "yellow brick-like tiles",
+      "colour": "ochre yellow, white strip at the left edge",
+      "ground": "pale stone slabs, large brown wooden gate, flats",
+      "balconies": "single balconies with cream slatted concrete or metal parapets",
+      "shutters": "pale roller shutters",
+      "roof": "thin projecting eaves",
+      "bays": "upper floors: B W (glazed stair strip) W B",
+      "notes": "PICTURE. Steep picture; the small windows beside the stair strip are narrow. Text: no lift. Map point of the notice: 45.048642, 7.640431 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 88",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54954726/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "smooth plaster over new insulation",
+      "colour": "light brown with white bands and white balcony recesses",
+      "ground": "grey-white stone slabs on a dark base, flats, grey metal carriage gate",
+      "balconies": "recessed single balconies with white solid parapets; central pair of wide balconies with white bar railings",
+      "shutters": "pale roller shutters",
+      "roof": "set-back top floor with pergolas, above the six levels counted",
+      "bays": "part seen, upper floors: W B W B BB B W",
+      "notes": "PICTURE. Text: early 1970s, refurbished with superbonus. To its left the white and turquoise mosaic house of no. 90. Map point of the notice: 45.048511, 7.641707 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 90",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55291900/",
+        "https://www.casa.it/immobili/54954726/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "small mosaic tiles, plaster on part of the front",
+      "colour": "white mosaic with turquoise bands and turquoise balcony recesses; cream and pinkish parts at the corner",
+      "ground": "pale travertine-like slabs, shops at the corner, flats and gate along via Barletta",
+      "balconies": "long balconies with thin metal railings, joined by thin vertical metal poles; wrap-round balconies at the corner",
+      "shutters": "pale roller shutters, green awnings",
+      "roof": "terrace on top",
+      "bays": "",
+      "notes": "PICTURE. Corner block, about 7 levels, not counted safely. Map point of the notice: 45.048579, 7.641405 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Bene Vagienna 31",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54062073/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "turquoise mosaic centre strip, orange face brick beside it behind the balconies",
+      "colour": "turquoise and orange",
+      "ground": "pale stone slabs, glazed metal door in the middle, flats",
+      "balconies": "two columns of single balconies, green bar railings slightly bulging, mosaic slab edge",
+      "shutters": "pale roller shutters",
+      "roof": "top floor set back behind a railing, pergola",
+      "bays": "upper floors: B W B; ground: W door W",
+      "notes": "PICTURE. The notice gives no number; the plate beside the door reads 31. Level count: ground, four floors, set-back top. Neighbours on both sides are green plaster houses. Map point of the notice: 45.046418, 7.644316 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Bene Vagienna 10",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54401019/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "narrow brick-like tiles",
+      "colour": "pinkish beige",
+      "ground": "shops with dark and yellow signs",
+      "balconies": "single balconies with cream concrete baluster parapets",
+      "shutters": "green roller shutters, green awnings",
+      "roof": "top floor set back, pergolas",
+      "bays": "upper floors: B W B W B",
+      "notes": "PICTURE. The yellow house to the left carries plate 12. Text: street front recently redone. Level count: ground, four floors, set-back top. Map point of the notice: 45.046633, 7.645133 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Bene Vagienna 20",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/53683971/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "small pale tiles",
+      "colour": "cream-beige",
+      "ground": "dark cladding, shops with dark roller shutters",
+      "balconies": "single balconies at the ends and a group of three in the middle, grey translucent panel railings",
+      "shutters": "brown roller shutters",
+      "roof": "set-back top floor with railing",
+      "bays": "upper floors: B W BBB W B",
+      "notes": "PICTURE. Free side wall on the left, beside a gate. Text: 1970s. Agency graphic hides the right edge. Map point of the notice: 45.047054, 7.643934 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Bene Vagienna 29",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54935483/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "plaster",
+      "colour": "turquoise green with pale horizontal bands, beige balcony recesses, white window frames",
+      "ground": "pale stone slabs, flats, dark recessed entrance",
+      "balconies": "dark bar railings; wide double balcony in the middle, singles at the side",
+      "shutters": "brown roller shutters",
+      "roof": "top floor set back, metal pergola",
+      "bays": "upper floors, left end uncertain: (B?) W BB W B; ground: W W door W W W",
+      "notes": "PICTURE. Text: six floors, fronts redone. The orange brick house to its right matches no. 31. Map point of the notice: 45.04714, 7.642813 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Caprera 17",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/52792534/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "old plaster with painted or moulded window frames and brackets under the eaves",
+      "colour": "ochre yellow",
+      "ground": "pale stone-like base, restaurant with brown frames, brown double wooden gate at the right end",
+      "balconies": "stone slabs on brackets with wrought iron railings; stone balusters on the first floor",
+      "shutters": "louvred hinged shutters, grey and brown",
+      "roof": "tiled, overhanging eaves",
+      "bays": "upper floors: B B W B",
+      "notes": "PICTURE. Doubt: the notice pictures a row of three old houses and does not mark no. 17. Described: the middle one. Right of it a darker brown one with the same type of shutters and balconies; left a lower yellow one with floral window frames. Text says 1940s, but the houses look older. Map point of the notice: 45.049326, 7.649547 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Caprera 30 / via Tripoli 27",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/53580595/",
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0476.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "new plaster over insulation; one part of the long side still brick",
+      "colour": "orange, with pale grey-beige corners, bands and ground floor",
+      "ground": "pale plaster, flats, entrance with slatted door; beside it a low wall with three round arches",
+      "balconies": "long side: small single balconies with solid or barred parapets; short side: none",
+      "shutters": "pale roller shutters",
+      "roof": "low pitched, dark overhanging eaves",
+      "bays": "short side, all upper floors: W (glazed stair strip) W",
+      "notes": "PICTURE. Corner with via Tripoli. Text of the notice: external insulation, roof and windows redone with the 110 bonus. Text of the city heritage book: five-storey rental house of the 1930s, Novecento style, marks the corner. Map point of the notice: 45.049825, 7.648872 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Caprera 47",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54352816/",
+        "https://www.casa.it/immobili/55198443/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 4,
+      "cladding": "face brick between bands of plain concrete or plaster",
+      "colour": "orange-red brick, grey-beige bands",
+      "ground": "open ground floor partly on pillars, with brick entrance hall",
+      "balconies": "long loggias with deep solid grey-beige parapets, projecting box-like ends",
+      "shutters": "pale roller shutters",
+      "roof": "flat edge; brick gables seen from behind",
+      "bays": "",
+      "notes": "PICTURE. Two parallel low blocks at right angles to the street with a garden between them; street side has a flat concrete entrance canopy, brown metal fence and bushes. Text: two blocks of four floors. Map point of the notice: 45.050385, 7.645964 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Mombarcaro 46",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55456888/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "narrow brick tiles",
+      "colour": "red, cream balcony recesses",
+      "ground": "pale stone slabs, flats, dark stone frame round a central door",
+      "balconies": "two columns of single balconies, pale bar railings",
+      "shutters": "pale roller shutters",
+      "roof": "top floor set back, green awnings",
+      "bays": "upper floors: B W B; ground: W door W",
+      "notes": "PICTURE. Steep frontal picture. Level count: ground, four floors, set-back top. Neighbours are also red brick. Map point of the notice: 45.048764, 7.642938 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Mombasiglio 22",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55479704/",
+        "https://www.casa.it/immobili/55446051/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "small brick-like tiles, grey tiles on the ground floor",
+      "colour": "bright yellow, grey ground floor",
+      "ground": "one shop, a small gate-like entrance, a roller shutter",
+      "balconies": "small single balconies with pale bulging bar railings",
+      "shutters": "green roller shutters",
+      "roof": "top floor slightly set back behind a railing",
+      "bays": "upper floors: B W B",
+      "notes": "PICTURE. Narrow house between a yellow-brick one with long white parapets (left) and a yellow plaster one (right). Doubt: number not visible, the narrow house is the one that fits the balcony pictures. Text: fifth floor is the last. Map point of the notice: 45.048409, 7.645862 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Mombasiglio 70",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55193713/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "face brick",
+      "colour": "red-orange",
+      "ground": "dark grey veined stone, shops and a cafe",
+      "balconies": "continuous rows of balconies with thin bar railings, joined by vertical metal poles",
+      "shutters": "pale roller shutters",
+      "roof": "",
+      "bays": "",
+      "notes": "PICTURE. Seen very obliquely, number not visible; described: the nearest house. Map point of the notice: 45.050049, 7.640998 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Mombasiglio 76",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55160339/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "narrow brick tiles; grey mosaic in the balcony recesses",
+      "colour": "red-orange",
+      "ground": "grey-white veined marble slabs, flats, light blue metal doors",
+      "balconies": "wide double balconies with light blue bar railings and light blue vertical poles",
+      "shutters": "pale and light blue roller shutters, striped curtains",
+      "roof": "top floor set back, green translucent canopy",
+      "bays": "part seen, upper floors: W BB W BB W",
+      "notes": "PICTURE. Text: street front repaired recently. Level count: ground, four floors, set-back top. Map point of the notice: 45.050238, 7.640635 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Monfalcone 118",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55420625/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "face brick with pale horizontal bands",
+      "colour": "red-brown",
+      "ground": "pale stone-like tiles, shops with closed grey shutters",
+      "balconies": "column of bevelled wrap-round balconies at the corner, bar railings",
+      "shutters": "pale roller shutters",
+      "roof": "thin overhanging slab",
+      "bays": "",
+      "notes": "PICTURE. Narrow free-standing corner house. Map point of the notice: 45.052042, 7.636901 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Monfalcone 126",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54967728/",
+        "https://www.casa.it/immobili/54967723/",
+        "https://www.casa.it/immobili/54967732/",
+        "https://www.casa.it/immobili/54967730/",
+        "https://www.casa.it/immobili/54967727/",
+        "https://www.casa.it/immobili/54967724/",
+        "https://www.casa.it/immobili/54967729/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "face brick and pale stone slabs (text: paramano and Botticino Fiorito)",
+      "colour": "dark brown-red brick, ivory stone",
+      "ground": "ivory stone slabs, entrance and garage openings",
+      "balconies": "many projecting balconies with metal frames and glass or mesh panels; two deep recessed loggias in the stone part",
+      "shutters": "",
+      "roof": "pitched, dark, overhanging, with a gable at the corner",
+      "bays": "",
+      "notes": "PICTURE. New building at a corner; one image is a photomontage, another a real photo of the finished building. Text: new, nine flats on four floors. One of the notices is filed under no. 16 by mistake. Map point of the notice: 45.052377, 7.636046 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Monfalcone 128",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54945579/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "face brick with pale horizontal and vertical bands, pale panels between windows",
+      "colour": "red-orange and ivory",
+      "ground": "brick, barred windows, flats; passage on the left",
+      "balconies": "recessed column of balconies with dark bar railings and green awnings",
+      "shutters": "pale roller shutters",
+      "roof": "open loggia-like top floor under a flat slab",
+      "bays": "",
+      "notes": "PICTURE. Corner house opposite no. 126. Text: 1960s, courtyard front under repair. Map point of the notice: 45.052471, 7.635614 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Monfalcone 16",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55026779/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 2,
+      "cladding": "face brick on the first floor, grooved plaster on the ground floor",
+      "colour": "pink-red brick, pale grey plaster",
+      "ground": "two barred windows, grey stone base; courtyard gate and garage to the left",
+      "balconies": "one balcony with cream stone balusters",
+      "shutters": "dark louvred hinged shutters where seen",
+      "roof": "tiled, overhanging wooden eaves, one round-arched brick dormer",
+      "bays": "first floor: W W B; ground: W W",
+      "notes": "PICTURE. Small detached-type house in the row, lived-in attic, courtyard at the left. Right neighbour: grey tiled house with cream slatted parapets. Brick arches over the two right openings of the first floor. Map point of the notice: 45.048732, 7.647362 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Montezemolo 2",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55450499/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 1,
+      "cladding": "grey stone blocks and rust-coloured pierced brick screens",
+      "colour": "grey and rust red",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "flat concrete slab",
+      "bays": "",
+      "notes": "PICTURE. The image looks like a computer rendering of a planned conversion (text: works start in January 2027). Not proof of what stands there today. Map point of the notice: 45.046093, 7.644992 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 10",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54846811/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "pale stone-like slabs on vertical strips, orange brick behind the balconies",
+      "colour": "cream-beige and orange",
+      "ground": "grey blocks with high strip windows, flats entrance",
+      "balconies": "long deep balconies, rounded at the corner, dark bar railings",
+      "shutters": "pale roller shutters",
+      "roof": "small gables above the vertical strips, pitched tiled roof",
+      "bays": "",
+      "notes": "PICTURE. Corner block, about 6 levels, not counted safely. Text: built in 2003. Map point of the notice: 45.051891, 7.647527 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 15",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54031064/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "smooth rectangular stone slabs",
+      "colour": "pale beige",
+      "ground": "dark grey stone, pharmacy at the corner and shops",
+      "balconies": "rounded balconies with pale parapets in one column near the corner",
+      "shutters": "dark and pale roller shutters",
+      "roof": "set-back roof terrace with plants, above the six levels counted",
+      "bays": "",
+      "notes": "PICTURE. Acute corner. Text: entrances from via Tripoli and via Elba. Map point of the notice: 45.05092, 7.649626 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 20-22",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54481909/",
+        "https://www.casa.it/immobili/54481906/",
+        "https://www.casa.it/immobili/54481853/",
+        "https://www.casa.it/immobili/54927401/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "plaster",
+      "colour": "salmon orange with wide sage-beige vertical strips",
+      "ground": "pale stone pillars, shops all along",
+      "balconies": "many small single balconies with solid beige parapets and short rail",
+      "shutters": "pale and green roller shutters",
+      "roof": "top floor of small windows under a thin eaves slab",
+      "bays": "",
+      "notes": "PICTURE. Long block on via Tripoli, acute corner at no. 20. The notices for 20 and 22 show the same front design; about 11 columns of openings on the long side, not counted safely. Map point of the notice: 45.05082, 7.649117 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 37",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55302956/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "face brick; pale plaster on the top floor",
+      "colour": "red, ivory top floor and base",
+      "ground": "pale travertine-like slabs, shops with grey shutters, also part of the first-floor wall",
+      "balconies": "single balconies with pale bar railings, often in pairs",
+      "shutters": "pale roller shutters",
+      "roof": "projecting flat eaves",
+      "bays": "",
+      "notes": "PICTURE. Corner with a bevelled narrow front, one window per floor there. Right neighbour: pale stone house with glass-panel balconies and a newsagent. Map point of the notice: 45.049151, 7.648491 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 50",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54232213/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "face brick on the middle floors, grey plaster on top, rusticated grey stone-like ground floor",
+      "colour": "dark red and grey",
+      "ground": "two windows and a large brown wooden double gate at the right",
+      "balconies": "bar railings on brackets; rounded small ones on the top floor",
+      "shutters": "pale roller shutters",
+      "roof": "low, dark overhanging eaves",
+      "bays": "second and third upper floors and first: B W B; top floor: B B B; ground: W W door",
+      "notes": "PICTURE. The plate beside the gate reads 50. Text: 1920, no lift. Right neighbour: cream tiles and yellow plaster with long balconies and a cafe. Map point of the notice: 45.048963, 7.647976 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 113",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55474923/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "green tiles or mosaic on the strips, pale tiles at the corner; grey-green split stone on the ground floor",
+      "colour": "green and pinkish white",
+      "ground": "split stone, shops and flats, metal and glass door",
+      "balconies": "recessed columns of loggias inside a green frame, small green-edged balconies on the other side",
+      "shutters": "pale and green roller shutters",
+      "roof": "set-back terrace floor with pergola and plants",
+      "bays": "",
+      "notes": "PICTURE. Corner with a tree-lined street. South of corso Sebastopoli. Map point of the notice: 45.041436, 7.643891 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 115",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54335518/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "face brick, blank grey plaster strip at the corner; rubble-like stone on the ground floor",
+      "colour": "dark red and grey",
+      "ground": "irregular stone cladding, flats, recessed entrance",
+      "balconies": "wide balconies with dark railings in a pale frame; single ones on the other street",
+      "shutters": "pale roller shutters",
+      "roof": "thin overhanging eaves",
+      "bays": "",
+      "notes": "PICTURE. Corner house; the green house to its left is no. 113. Map point of the notice: 45.041176, 7.64381 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 116",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55189843/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "PICTURE. Text: 1958, seven floors. The picture shows two adjoining houses and does not mark 116, so the fields are left empty. Middle house: cream, long balconies with pale bar railings between vertical brown-red pillars, pale flat ground floor. Right house: white slabs, single balconies with brown-red handrails in dark red recesses, grey-white ground floor with shops. Map point of the notice: 45.042709, 7.64428 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 149",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55521619/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "face brick, blue-grey panels above the windows",
+      "colour": "salmon pink",
+      "ground": "dark stone, pharmacy and shops, two entrances",
+      "balconies": "wide double balconies with pale bar railings and a dividing screen",
+      "shutters": "pale roller shutters",
+      "roof": "set-back top floor behind a railing",
+      "bays": "part seen, upper floors: W W BB W W BB",
+      "notes": "PICTURE. A taller part of the same design stands to the left; number not visible. Text: the top flat is on the sixth and last floor. Map point of the notice: 45.038455, 7.642303 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 163",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54912443/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 4,
+      "cladding": "plaster",
+      "colour": "yellow (courtyard side)",
+      "ground": "courtyard side: garage passage",
+      "balconies": "courtyard side: many closed in with glass",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "PICTURE. Courtyard side only; the street front is not shown. Text: no lift, street and courtyard fronts repaired in 2022. Map point of the notice: 45.037628, 7.641866 (may be approximate)."
+    },
+    {
+      "osm": null,
+      "address": "piazza Santa Rita da Cascia area, department store corner (no number)",
+      "confidence": "likely",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Torino_07-2012_-_panoramio_(4).jpg"
+      ],
+      "licence": "CC BY 3.0",
+      "levels_seen": null,
+      "cladding": "brown vertical-ribbed panels or tiles",
+      "colour": "red-brown, grey metal top band",
+      "ground": "shop windows under a dark canopy",
+      "balconies": "none",
+      "shutters": "",
+      "roof": "flat, deep grey band with vertical fins below",
+      "bays": "",
+      "notes": "PICTURE. July 2012. Shop building, not flats. Camera at 45.047352, 7.647256. Signs of 2012. Behind it, a green plaster block with white loggias that looks like via Barletta 31."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano / corso Sebastopoli, tall corner block (no number)",
+      "confidence": "likely",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Torino_07-2012_-_panoramio_(6).jpg"
+      ],
+      "licence": "CC BY 3.0",
+      "levels_seen": null,
+      "cladding": "face brick",
+      "colour": "brown-red",
+      "ground": "grey, insurance office and shops",
+      "balconies": "on every floor round the bevelled corner and along the side, pale bar railings",
+      "shutters": "pale roller shutters",
+      "roof": "low pitched with overhang, row of dormers on the side",
+      "bays": "",
+      "notes": "PICTURE. July 2012. About 10 levels, not counted safely. Camera at 45.043289, 7.640369; which corner of the crossing it is must be checked on the map."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano / corso Sebastopoli, block on brick pillars (no number)",
+      "confidence": "likely",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Torino_07-2012_-_panoramio_(7).jpg"
+      ],
+      "licence": "CC BY 3.0",
+      "levels_seen": null,
+      "cladding": "face brick with pale horizontal bands",
+      "colour": "orange-red, beige balcony recesses",
+      "ground": "open portico on tall brick pillars",
+      "balconies": "single balconies in recesses, pale bar railings",
+      "shutters": "pale roller shutters",
+      "roof": "",
+      "bays": "part seen, upper floors: B W W B B W",
+      "notes": "PICTURE. July 2012, top of the building cut off. Camera at 45.043213, 7.640154; position to be checked on the map."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 108",
+      "confidence": "sure",
+      "sources": [
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0476.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. Rental house in floral style marking a corner, first twenty years of the 1900s. Source: city heritage book on the MuseoTorino site; buildings may have changed since."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 102, 104 / via Caprera",
+      "confidence": "sure",
+      "sources": [
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0476.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. Multi-storey rental house of the 1930s, Novecento style, marks the corner. Source: city heritage book on the MuseoTorino site; buildings may have changed since."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 98",
+      "confidence": "sure",
+      "sources": [
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0477.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. House in late Liberty style, first decade of the 1900s. Source: city heritage book on the MuseoTorino site; buildings may have changed since."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 91/95, via Gessi 4, corso IV Novembre 9/15",
+      "confidence": "sure",
+      "sources": [
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0477.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. Municipal housing, four blocks, project of 1950 (Cesare Bairati and Luigi Giaj). Source: city heritage book on the MuseoTorino site; buildings may have changed since."
+    },
+    {
+      "osm": null,
+      "address": "via Vernazza 14 / via Barletta / via Cadorna (Case INCIS)",
+      "confidence": "sure",
+      "sources": [
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0478.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. State housing, project of 1951. Source: city heritage book on the MuseoTorino site; buildings may have changed since."
+    },
+    {
+      "osm": null,
+      "address": "via Barletta 3, 5 / via Fieramosca 1, 3, 5 / via Vernazza 4, 6 / corso IV Novembre 96, 100, 104",
+      "confidence": "sure",
+      "sources": [
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0479.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. State housing, project of 1929. Source: city heritage book on the MuseoTorino site; buildings may have changed since."
+    },
+    {
+      "osm": null,
+      "address": "via Tripoli 71/75 / via Baltimora / via Castagnevizza",
+      "confidence": "sure",
+      "sources": [
+        "https://www.museotorino.it/resources/pdf/books/151/files/assets/common/downloads/page0479.pdf"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "TEXT ONLY, no picture seen. Public housing, two blocks, project of 1909. Source: city heritage book on the MuseoTorino site; buildings may have changed since."
+    }
+  ]
+}

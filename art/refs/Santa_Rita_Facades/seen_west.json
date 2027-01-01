@@ -1,0 +1,746 @@
+{
+  "buildings": [
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 156",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55505555/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "smooth facing",
+      "colour": "orange-red panels, yellow frames and first floor",
+      "ground": "corner shops",
+      "balconies": "long balconies, pale metal railings, wrapping the corner",
+      "shutters": "",
+      "roof": "flat, planted terrace",
+      "bays": "",
+      "notes": "Picture seen. Corner building. Ground + first + 5 balconied floors; the text says six floors."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 204",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/52930680/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "pale facing, end wall divided in rectangles by raised bands",
+      "colour": "cream",
+      "ground": "low pale base, no shops",
+      "balconies": "recessed loggias with pale posts at the end",
+      "shutters": "pale roller shutters",
+      "roof": "projecting eaves",
+      "bays": "",
+      "notes": "Picture seen. About ten levels, half hidden by trees."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 211",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55183032/",
+        "https://www.casa.it/immobili/55409011/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "street: ochre rectangular tiles (close view); courtyard: thin klinker strips",
+      "colour": "ochre; courtyard grey-beige",
+      "ground": "",
+      "balconies": "street: continuous long balcony; courtyard: many glazed in",
+      "shutters": "roller shutters",
+      "roof": "",
+      "bays": "",
+      "notes": "Picture seen. Street front under scaffolding, never seen whole; text: front and balconies being redone."
+    },
+    {
+      "osm": null,
+      "address": "via Baltimora 33",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54927006/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "smooth panels framed by raised bands",
+      "colour": "light blue, white-grey bands",
+      "ground": "pinkish-brown stone, corner shops",
+      "balconies": "small, pale railings, in columns",
+      "shutters": "pale roller shutters, brown frames",
+      "roof": "flat, thin eaves",
+      "bays": "short side: B, W (narrow), B, W, corner bay window",
+      "notes": "Picture seen. Corner building with a polygonal glazed bay window on the corner, 5 floors high."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 191",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55269686/",
+        "https://www.casa.it/immobili/54066293/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "smooth, pale stone at ground level",
+      "colour": "cream white",
+      "ground": "pale stone slabs",
+      "balconies": "stacked, thin pale railings",
+      "shutters": "pale grey roller shutters",
+      "roof": "",
+      "bays": "",
+      "notes": "Picture seen. DOUBT: first notice shows this cream front (text: 6 floors, set back, garden); the second shows a grey tiled front beside a red brick one. Probably several buildings share the number."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 232",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55238557/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "render with thin pale bands",
+      "colour": "mid grey and white",
+      "ground": "dark, shops",
+      "balconies": "white railings",
+      "shutters": "white frames",
+      "roof": "set-back attic",
+      "bays": "",
+      "notes": "Picture seen. Oblique, behind trees, about 7-8 levels. Text: 1960s."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 224/9",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54733976/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "mosaic tiles",
+      "colour": "",
+      "ground": "",
+      "balconies": "",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "Text read only, no picture of the building. Building permitted 1962, concrete frame."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano, number not given",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54857089/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick with concrete bands",
+      "colour": "red-orange, pale bands",
+      "ground": "garden behind grey wall, yellow gate",
+      "balconies": "some pale railings, some yellow parapets",
+      "shutters": "",
+      "roof": "",
+      "bays": "",
+      "notes": "Picture seen. Partly hidden by trees."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 227",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/50496312/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "brick, thin pale string courses",
+      "colour": "dark red-brown",
+      "ground": "pale raised ground floor behind a fence",
+      "balconies": "long, dark railings, two wide groups and one at the right end",
+      "shutters": "brown-orange, yellow awnings",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen. Front seen whole; count uncertain by one."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 221",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54412816/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick, white bands, blue vertical panels",
+      "colour": "orange-red, white, blue",
+      "ground": "behind white fence and trees",
+      "balconies": "very long, white slabs, vertical white fin in the middle",
+      "shutters": "",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen. Lower floors hidden by trees."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 245",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54914406/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "thin brick-like strips",
+      "colour": "grey-beige",
+      "ground": "shops, pharmacy, granite piers",
+      "balconies": "columns, dark railings",
+      "shutters": "pale roller shutters",
+      "roof": "flat, thin eaves",
+      "bays": "",
+      "notes": "Picture seen. Corner slab, about ten levels."
+    },
+    {
+      "osm": null,
+      "address": "corso Orbassano 247",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55262123/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "grey",
+      "ground": "row of shops",
+      "balconies": "left: continuous full-width; right: narrow columns",
+      "shutters": "white",
+      "roof": "flat, thin eaves",
+      "bays": "",
+      "notes": "Picture seen. Backlit, lower half behind trees, about ten levels."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 152",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54469006/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "brick above, stone slabs on two lower levels",
+      "colour": "orange brick, grey-beige stone",
+      "ground": "stone, rounded pilasters, dark carved doors, no shops",
+      "balconies": "end loggias with rounded solid corners",
+      "shutters": "beige-brown roller shutters",
+      "roof": "low parapet",
+      "bays": "upper: B, W, W, B; ground: door, W, W, door, W",
+      "notes": "Picture seen. Two stone levels + 4."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 174",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55185409/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "fine-jointed facing",
+      "colour": "peach",
+      "ground": "shops all round the corner",
+      "balconies": "loggias between thin posts, green awnings",
+      "shutters": "brown",
+      "roof": "flat, dark eaves",
+      "bays": "",
+      "notes": "Picture seen. Corner building, about eight levels."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 176",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/53573611/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "render above; narrow brick on the lower floors and the right strip",
+      "colour": "pale grey-green, white bands; pink-beige brick",
+      "ground": "grey stone, shops, door at the right end",
+      "balconies": "small, pale railings; wider on projecting left part",
+      "shutters": "blue and pale",
+      "roof": "flat",
+      "bays": "left part: wide B; then W, W, B, W, W, B",
+      "notes": "Picture seen. Number not readable."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 164",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55102456/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "fine-jointed facing; stone slabs on two lower levels",
+      "colour": "beige; pale grey-pink stone",
+      "ground": "stone, door in the middle",
+      "balconies": "thin metal railings, long one at the first beige floor",
+      "shutters": "pale roller shutters",
+      "roof": "cornice, pale green edge",
+      "bays": "upper: B, W, B",
+      "notes": "Picture seen. Number readable. Two stone levels + 5."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 234",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54013864/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "smooth panels, darker bands under the windows",
+      "colour": "pale yellow, dark red-brown bands",
+      "ground": "dark, recessed, shops",
+      "balconies": "solid cream parapets wrapping the chamfered corner",
+      "shutters": "pale roller shutters",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen. Corner block; agrees with the text (ninth-floor flat)."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 145",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54245121/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "painted render",
+      "colour": "pale yellow",
+      "ground": "shops, brown carriage door, grey plinth",
+      "balconies": "small on brackets, iron railings; long first-floor ones with stone balustrade",
+      "shutters": "louvred shutters",
+      "roof": "projecting eaves with brackets",
+      "bays": "B, B, W, W, B, B",
+      "notes": "Picture seen. One of three pictures carries an image-editor mark; the others agree with it."
+    },
+    {
+      "osm": null,
+      "address": "corso Sebastopoli 153",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55189520/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "brick, pale window frames",
+      "colour": "brown-orange, cream",
+      "ground": "corner shops",
+      "balconies": "corso: recessed, rounded brick parapets; side: small, iron railings",
+      "shutters": "pale green-grey roller shutters",
+      "roof": "flat, cornice",
+      "bays": "",
+      "notes": "Picture seen. Corner building."
+    },
+    {
+      "osm": null,
+      "address": "corso Siracusa, number not given (notice point 45.044075, 7.63444)",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55308770/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "brick",
+      "colour": "orange-brown",
+      "ground": "grey stone piers, shops, gated passage",
+      "balconies": "long ones across nearly the whole front, tied by thin white poles",
+      "shutters": "white and brown",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen. Frontal picture. Match the number before use."
+    },
+    {
+      "osm": null,
+      "address": "corso Siracusa 111",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54812010/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "brick, thin bands",
+      "colour": "dark red",
+      "ground": "grey-green slabs, shops",
+      "balconies": "long, grey-green panels alternating with white railings, thin white poles",
+      "shutters": "white",
+      "roof": "flat, projecting eaves",
+      "bays": "",
+      "notes": "Picture seen. Levels from the text (ninth is the last floor), not counted."
+    },
+    {
+      "osm": null,
+      "address": "corso Siracusa 127",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55133250/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick facing",
+      "colour": "pinkish beige",
+      "ground": "shops between pale piers",
+      "balconies": "recessed, pale railings",
+      "shutters": "white",
+      "roof": "flat, white eaves",
+      "bays": "",
+      "notes": "Picture seen. Behind plane trees, 8-9 levels. Courtyard side cream."
+    },
+    {
+      "osm": null,
+      "address": "corso Siracusa 161",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/54400034/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "",
+      "colour": "cream yellow with brown",
+      "ground": "grey-green stone, shops",
+      "balconies": "full-width continuous, white slabs, dark railings",
+      "shutters": "brown",
+      "roof": "flat, strongly projecting white eaves",
+      "bays": "",
+      "notes": "Picture seen. Number readable. About 9-10 levels. Text: front recently renewed."
+    },
+    {
+      "osm": null,
+      "address": "corso Siracusa 59",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55334713/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "render, dark perforated screens by the loggias",
+      "colour": "ochre yellow",
+      "ground": "dark grey-green stone, passage",
+      "balconies": "recessed, wide, pale railings",
+      "shutters": "white",
+      "roof": "set-back attic",
+      "bays": "from the right end: B, W, B, rest hidden",
+      "notes": "Picture seen. Ground + 6 + attic."
+    },
+    {
+      "osm": null,
+      "address": "via Alfonso Ogliaro 3, corner via Tripoli",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55314389/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "brick, wide pale concrete bands",
+      "colour": "red-orange, grey-white",
+      "ground": "brick, narrow windows",
+      "balconies": "continuous, round the corner",
+      "shutters": "white",
+      "roof": "set-back attic",
+      "bays": "",
+      "notes": "Picture seen. DOUBT: a green building with angular balconies is also in the picture; the notice does not say which is number 3."
+    },
+    {
+      "osm": null,
+      "address": "via Alfonso Ogliaro 9",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55380617/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick, thin bands",
+      "colour": "red, darker base",
+      "ground": "dark base, no shops",
+      "balconies": "grey railings",
+      "shutters": "pale roller shutters",
+      "roof": "set-back attic",
+      "bays": "",
+      "notes": "Picture seen. Corner building by a garden, about six levels."
+    },
+    {
+      "osm": null,
+      "address": "via Baltimora 5",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55453486/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "brick-like front, plain side wall",
+      "colour": "beige, white side",
+      "ground": "dark grey-black",
+      "balconies": "very wide, greenish glass parapets",
+      "shutters": "pale",
+      "roof": "set-back attic",
+      "bays": "B, central fin, B",
+      "notes": "Picture seen. Recent (text). Pale central fin ends in a curved hood above the roof."
+    },
+    {
+      "osm": null,
+      "address": "via Baltimora 29",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54680870/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "smooth, stone slabs at ground level",
+      "colour": "grey-beige, paler vertical strips",
+      "ground": "grey stone, glass door, passage at the right end",
+      "balconies": "small, thin railings, two openings each",
+      "shutters": "pale roller shutters",
+      "roof": "terrace with railing",
+      "bays": "B, B, B",
+      "notes": "Picture seen. Ground + 5, no balcony on the first floor."
+    },
+    {
+      "osm": null,
+      "address": "via Baltimora 41",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55516249/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "thin klinker strips, pale stone base",
+      "colour": "brown-beige",
+      "ground": "pale stone, metal-grille door",
+      "balconies": "small, iron railings",
+      "shutters": "white and grey",
+      "roof": "flat",
+      "bays": "B, W (narrow), W, W (narrow), B",
+      "notes": "Picture seen. Taken as the building in the middle of an oblique picture; number not readable."
+    },
+    {
+      "osm": null,
+      "address": "via Baltimora 47",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55452070/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "brick, render corner strips",
+      "colour": "orange-red, cream",
+      "ground": "pale stone, no shops",
+      "balconies": "small, iron railings",
+      "shutters": "brown and pale",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen. Tall narrow block by an inner garden; flat on the eighth floor."
+    },
+    {
+      "osm": null,
+      "address": "via Baltimora 133-135",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55334062/",
+        "https://www.casa.it/immobili/54758758/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 6,
+      "cladding": "thin glazed strips; pale brick end wall",
+      "colour": "sage grey-green, white",
+      "ground": "grey granite, two doors, no shops",
+      "balconies": "white recessed, black railings",
+      "shutters": "brown and beige",
+      "roof": "planted terrace, black railing",
+      "bays": "B (wide), W, B, B, W, B, B, W, B (wide)",
+      "notes": "Picture seen. Frontal picture, best reference. Two notices, same front."
+    },
+    {
+      "osm": null,
+      "address": "via Castagnevizza 6",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/53871914/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "narrow brick, travertine base",
+      "colour": "pink-orange, grey-white",
+      "ground": "travertine, carriage door at the left",
+      "balconies": "wide, white vertical-slat parapets",
+      "shutters": "pale roller shutters",
+      "roof": "set-back attic",
+      "bays": "B, W, B; ground: carriage door, W, W, W, W",
+      "notes": "Picture seen. Number readable."
+    },
+    {
+      "osm": null,
+      "address": "via Castagnevizza 5",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55505284/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 5,
+      "cladding": "painted render, stone slab base",
+      "colour": "ochre yellow",
+      "ground": "pale stone, door in the middle",
+      "balconies": "solid yellow parapets",
+      "shutters": "brown louvred below, pale roller above",
+      "roof": "",
+      "bays": "B, W, B, W, B; ground: W, W, door, W, W",
+      "notes": "Picture seen. Number readable, frontal picture."
+    },
+    {
+      "osm": null,
+      "address": "via Gorizia 69",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/51843992/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "fine-jointed facing, green panels behind balconies",
+      "colour": "pinkish beige, pale green",
+      "ground": "corner shops, stone",
+      "balconies": "columns with thin posts, long ones at the corner",
+      "shutters": "pale and brown",
+      "roof": "set-back terrace",
+      "bays": "",
+      "notes": "Picture seen. Corner building at a crossroads."
+    },
+    {
+      "osm": null,
+      "address": "via Gorizia 102",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/52839453/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "white mosaic; brick and green mosaic in the recesses",
+      "colour": "white, orange, turquoise",
+      "ground": "grey veined slabs, two iron doors",
+      "balconies": "loggia grid: white solid parapet plus black railing",
+      "shutters": "grey roller shutters",
+      "roof": "flat",
+      "bays": "upper: B, B, B, B, B, W, W, corner B; ground: W, door, W, W, W, door, W",
+      "notes": "Picture seen. Number readable. 7-8 levels. Text: recently renovated."
+    },
+    {
+      "osm": null,
+      "address": "via Gorizia 197",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55260585/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 8,
+      "cladding": "brick, thin white bands; split stone base",
+      "colour": "orange, white",
+      "ground": "grey-blue split stone, tall white metal gate",
+      "balconies": "white solid parapets; railings at the left corner",
+      "shutters": "green and white",
+      "roof": "flat",
+      "bays": "corner B, blind brick with slit window, B, B, W, W, W, B",
+      "notes": "Picture seen. Frontal picture; count uncertain by one. Text: 1960s."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 122-124",
+      "confidence": "sure",
+      "sources": [
+        "https://www.casa.it/immobili/55291331/",
+        "https://www.casa.it/immobili/55389965/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "thin klinker-like strips",
+      "colour": "grey-beige, ochre panels between windows",
+      "ground": "grey stone, gilt-metal glazed door, no shops",
+      "balconies": "big ones wrapping the corner, columns of smaller ones",
+      "shutters": "white and brown",
+      "roof": "flat, pale eaves",
+      "bays": "long side from the corner: B, W, B, W, B, W, B, W, B",
+      "notes": "Picture seen. Number 124 readable; 122 shows the same slab. Text: mid 1960s."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 132",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54331787/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 9,
+      "cladding": "large smooth tiles",
+      "colour": "mauve pink, cream at the corner",
+      "ground": "grey-green stone, cafe with red awnings",
+      "balconies": "long cream ones at the corner, black railings",
+      "shutters": "beige and white",
+      "roof": "flat, pale eaves",
+      "bays": "",
+      "notes": "Picture seen. Corner building; text also says nine floors."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 149",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55453895/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": null,
+      "cladding": "small tiles or strips",
+      "colour": "grey-brown",
+      "ground": "set-back, reddish-brown",
+      "balconies": "wide, pale railings",
+      "shutters": "white",
+      "roof": "flat",
+      "bays": "",
+      "notes": "Picture seen. Against the sun, about eleven levels (tenth-floor flat)."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 167",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/55505770/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 7,
+      "cladding": "brick, thin pale bands",
+      "colour": "orange, white panels",
+      "ground": "grey stone, shops",
+      "balconies": "only at the right corner, recessed",
+      "shutters": "pale blue-white frames",
+      "roof": "set-back attic",
+      "bays": "W, W, W, W, projecting part W, W, corner B",
+      "notes": "Picture seen. Agrees with the text (seven floors)."
+    },
+    {
+      "osm": null,
+      "address": "via Filadelfia 229",
+      "confidence": "likely",
+      "sources": [
+        "https://www.casa.it/immobili/54170517/"
+      ],
+      "licence": "looked at only",
+      "levels_seen": 10,
+      "cladding": "brick",
+      "colour": "red-brown",
+      "ground": "shops, grey piers",
+      "balconies": "grey-green parapets, white rails, thin white poles",
+      "shutters": "white",
+      "roof": "flat, dark eaves",
+      "bays": "short front: corner B, W, B (wide), W, corner B",
+      "notes": "Picture seen. Frontal picture; count uncertain by one. Text: 1970s."
+    }
+  ]
+}

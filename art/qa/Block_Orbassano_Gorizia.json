@@ -1,0 +1,29 @@
+[
+  {
+    "asset": "SM_Block_Orbassano_Gorizia",
+    "triangles": 59764,
+    "size_blender_m": [
+      42.342,
+      51.855,
+      37.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Seat_Grey",
+      "M_Paint_Green",
+      "M_RoofTiles_Coppi",
+      "M_Plaster_Cream",
+      "M_Plaster_Grey",
+      "M_Metal_Grey",
+      "M_Luserna_Stone",
+      "M_Panel_Dark",
+      "M_Metal_Black"
+    ],
+    "collision_boxes": 3
+  }
+]
