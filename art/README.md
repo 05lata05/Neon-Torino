@@ -1,6 +1,7 @@
 # Art for Neon Torino
 
 Everything made in Blender lives here. Start with:
+
 1. [`../docs/TEAM.md`](../docs/TEAM.md): how the work is split between code and art (5 minutes).
 2. [`../ROADMAP-ART.md`](../ROADMAP-ART.md): what to make, in which order. Take the first free box.
 3. [`../docs/ART_PIPELINE.md`](../docs/ART_PIPELINE.md): how to make an asset, step by step, and the export settings.
