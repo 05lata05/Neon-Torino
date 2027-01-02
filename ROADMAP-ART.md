@@ -77,6 +77,7 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [x] Window with roller shutter, French window with balcony and railing (~2)
 - [x] Ground floor: shop front with sign band, entrance door (~2)
 - [x] Variations: other railings (diamond lattice, concrete parapet), shutters at other heights; the code mixes them (~1)
+- [x] Fourteen real blocks beside the landmarks, modelled one by one from photos: three first ones, five around Giardino Tina Anselmi, six on piazza Santa Rita (`art/tools/block_kit.py`, `art/refs/Santa_Rita_Facades`) (~4)
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks
