@@ -172,7 +172,7 @@ Made smaller than planned (2 January 2027): the exporter takes 4 s for the whole
 ### F5 · Load only what is near (L) (local)
 
 - [ ] **Measure first**: loading time, memory, frame rate at five fixed places, day and night, with a script; saved in `docs/PERFORMANCE.md`.
-- [x] One reader of the city data for the whole game: each file is read once and shared by all the actors, then let go after 20 s (`City/SantaRitaData`).
+- [x] One reader of the city data for the whole game: each file is read once and shared by all the actors, then let go after 20 s (`City/CityData`).
 - [ ] `UCityCells`: says which cells are near; facades, shops, props and street scene create and remove their instances by
       cell, a few milliseconds per frame, reading in the background.
 - [ ] Far cells: the HLOD layers the level already has, so the skyline stays.
@@ -190,7 +190,7 @@ frame rate near the player must stay almost the same. If they do not, **no new z
 - [x] Saved businesses by name (`santa_rita.portici_cinema`) instead of number; old saves are still read.
 - [ ] Activities, missions, neighbours and events: each moves the same way when the second zone needs its own.
 - [ ] Streets and species of `STREET_TREES` in `street_scene.py` moved to the zone's corrections.
-- [ ] A test that fails if a tool or a system contains the name of a zone or a coordinate.
+- [ ] A test that fails if a tool or a system contains the name of a zone or a coordinate. Done for zone names in the C++ (`tests/test_game_code.py`); left: coordinates, and the tools.
 
 **Proof:** a saved game of today opens with the same money, businesses and records.
 

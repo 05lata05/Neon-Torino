@@ -7,6 +7,8 @@ public class NeonTorino : ModuleRules
 	public NeonTorino(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		// every .cpp on its own: files may use the same names inside, and a change in one compiles only that one
+		bUseUnity = false;
 
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core",
