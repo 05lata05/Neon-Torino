@@ -75,7 +75,10 @@ class Tools:
             fn,dest,n=[t.get_editor_property(k) for k in('filename','destination_path','destination_name')]
             assert os.path.isfile(fn),fn
             if fn.endswith('.glb'):
-                d=open(fn,'rb').read(); L=struct.unpack('<I',d[12:16])[0]; g=json.loads(d[20:20+L])
+                with open(fn, "rb") as f: d = f.read()
+                L=struct.unpack('<I',d[12:16])[0]; g=json.loads(d[20:20+L])
+                if len(g['nodes'])==1: g['nodes'][0]['name']=os.path.splitext(os.path.basename(fn))[0]  # as Interchange does
+                t.set_editor_property('imported_object_paths',[dest+'/'+nd['name']+'.'+nd['name'] for nd in g['nodes'] if 'mesh' in nd])
                 for nd in g['nodes']:
                     if 'mesh' not in nd: continue
                     m=StaticMesh(nd['name']); pr=g['meshes'][nd['mesh']]['primitives']; m.static_materials=[Slot(g['materials'][p['material']]['name']) for p in pr]

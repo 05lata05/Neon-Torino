@@ -1,0 +1,5 @@
+{
+  "comment": "Santa Rita, the first zone (docs/EXPANSION.md). origin: map metres of the export's origin, a constant for ever. strips: true when strips.json is part of the city.",
+  "origin": [1468, 1174],
+  "strips": true
+}

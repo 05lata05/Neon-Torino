@@ -23,7 +23,7 @@ census), planes along the main roads (class P): real shares, invented places. Ho
 unreal/NeonTorino/Config/DefaultGame.ini, [/Script/NeonTorino.CarSpecs], the same as the traffic's.
 From art/placements.json: what the art track puts in the places it models (`props`), instead of the generated trees.
 Invented details: street lamps every 26 m on alternate sides where none is mapped; trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
-model's size; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
+model's size; which place is taken (82%, drawn by the name of the street), by which car and colour; the size of the places (5.3 m parallel,
 2.6 m side by side); the distance from the kerb (half on it in streets narrower than 9 m); cars in car parks in rows; crossings are zebras 3 m long as wide as the
 road of the export; two light poles per direction on wide roads; dashed lines between the lanes, 3 m every 7.5 m; railings at the crossings with lights on wide roads;
 where people stop to chat; which bars have tables outside: all those with room for them that leaves the door and the walking strip free, at most four each (Turin's
@@ -42,6 +42,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from build_map import ROAD_CLS, load_osm, to_xy  # noqa: E402
 
 SCENE = ROOT / 'data' / 'santa_rita_street_scene.json'
+STRIPS = ROOT / 'data' / 'zones' / 'santa_rita' / 'strips.json'  # what data/torino.json lacks up to the borders (tools/zone_strips.py)
 REMOVED = ROOT / 'data' / 'removed_buildings.json'
 PLACES = ROOT / 'art' / 'placements.json'
 SHOPS = ROOT / 'unreal' / 'import' / 'santa_rita_shops.json'
@@ -121,6 +122,17 @@ def extract(folder):
     graph = gameplay()['roadGraph']['nodes']
     x0, x1 = min(p[0] for p in graph), max(p[0] for p in graph)
     y0, y1 = min(p[1] for p in graph), max(p[1] for p in graph)
+    roads, lots, rows, points = survey(nodes, ways, (ox, oy), lambda p: x0 <= p[0] <= x1 and y0 <= p[1] <= y1)
+    out = dict(version=1, attribution='© OpenStreetMap contributors (ODbL)',
+               coordinates=dict(units='metres', axes=['east', 'south'], originMapMetres=[ox, oy]), roads=roads, carParks=lots, treeRows=rows, points=points)
+    text = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
+    SCENE.write_text(text.replace('{"osmId"', '\n{"osmId"') + '\n', encoding='utf-8')
+    return out
+
+
+def survey(nodes, ways, origin, inside):
+    """Roads, car parks, rows of trees and points of the map where `inside` says, in metres from the export's origin."""
+    ox, oy = origin
     pos, tags = {}, {}
     for i, n in nodes.items():
         lat, lon = n[0], n[1]
@@ -128,9 +140,6 @@ def extract(folder):
         pos[i] = (round(x - ox, 1), round(y - oy, 1))
         if len(n) > 2 and n[2]:
             tags[i] = n[2]
-
-    def inside(p):
-        return x0 <= p[0] <= x1 and y0 <= p[1] <= y1
     roads, lots, rows = [], [], []
     for wid, w in sorted(ways.items(), key=lambda kv: int(kv[0])):
         refs, t = (w[0], w[1]) if isinstance(w[1], dict) else (w[1], w[0])
@@ -185,11 +194,7 @@ def extract(folder):
         r['junctions'] = [k for k, q in enumerate(refs) if shared.get(q, 0) > 1]
         del r['ends']
     assert ids
-    out = dict(version=1, attribution='© OpenStreetMap contributors (ODbL)',
-               coordinates=dict(units='metres', axes=['east', 'south'], originMapMetres=[ox, oy]), roads=roads, carParks=lots, treeRows=rows, points=points)
-    text = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
-    SCENE.write_text(text.replace('{"osmId"', '\n{"osmId"') + '\n', encoding='utf-8')
-    return out
+    return roads, lots, rows, points
 
 
 # ---------------------------------------------------------------- the layout
@@ -198,21 +203,36 @@ class Grid:
     """Circles already taken, to keep things from overlapping."""
 
     def __init__(self, cell=8.0):
-        self.cell, self.c = cell, {}
-
-    def key(self, p):
-        return int(p[0] // self.cell), int(p[1] // self.cell)
+        self.cell, self.c, self.fine = cell, {}, {}
 
     def add(self, p, r):
-        self.c.setdefault(self.key(p), []).append((p[0], p[1], r))
+        """In its cell and in the eight around it: whoever asks looks only at their own."""
+        a, b, e = int(p[0] // self.cell), int(p[1] // self.cell), (p[0], p[1], r)
+        for i in (a - 1, a, a + 1):
+            for j in (b - 1, b, b + 1):
+                self.c.setdefault((i, j), []).append(e)
+        if self.fine:
+            self.fine.clear()
 
     def free(self, p, r):
-        a, b = self.key(p)
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                for x, y, q in self.c.get((a + i, b + j), ()):
-                    if (x - p[0]) ** 2 + (y - p[1]) ** 2 < (r + q) ** 2:
-                        return False
+        u, v = p[0], p[1]
+        for x, y, q in self.c.get((int(u // self.cell), int(v // self.cell)), ()):
+            if (x - u) ** 2 + (y - v) ** 2 < (r + q) ** 2:
+                return False
+        return True
+
+    def free_fine(self, p, r):
+        """The same as free, for r up to 1 m, on a grid that is asked much more often than it changes (and whose cells are multiples of 2 m)."""
+        u, v = p[0], p[1]
+        key = (u // 2.0, v // 2.0)
+        near = self.fine.get(key)
+        if near is None:
+            x0, y0 = key[0] * 2 + 1, key[1] * 2 + 1
+            near = self.fine[key] = [e for e in self.c.get((int(u // self.cell), int(v // self.cell)), ())
+                                     if math.hypot(e[0] - x0, e[1] - y0) < e[2] + 2.5]
+        for x, y, q in near:
+            if (x - u) ** 2 + (y - v) ** 2 < (r + q) ** 2:
+                return False
         return True
 
 
@@ -224,26 +244,106 @@ def seg_dist(p, a, b):
 
 
 class Segments:
+    FINE = 4.0  # metres, a divisor of the cell
+    REACH = 3.0  # the most that `hit` may be asked beyond the half width
+
     def __init__(self, cell=40.0):
-        self.cell, self.g = cell, {}
+        self.cell, self.g, self.fine = cell, {}, {}
 
     def add(self, a, b, w, owner):
-        c = self.cell
+        c, e = self.cell, (a, b, w, owner)
+        self.fine.clear()
         for i in range(int((min(a[0], b[0]) - 20) // c), int((max(a[0], b[0]) + 20) // c) + 1):
             for j in range(int((min(a[1], b[1]) - 20) // c), int((max(a[1], b[1]) + 20) // c) + 1):
-                self.g.setdefault((i, j), []).append((a, b, w, owner))
+                self.g.setdefault((i, j), []).append(e)
 
     def near(self, p):
         return self.g.get((int(p[0] // self.cell), int(p[1] // self.cell)), ())
 
+    def around(self, x, y):
+        """The segments that can matter in the small cell of this point, ready for `hit`: (ax, ay, dx, dy, length squared, half width, owner, segment)."""
+        key = (x // self.FINE, y // self.FINE)
+        out = self.fine.get(key)
+        if out is None:
+            c = ((key[0] + 0.5) * self.FINE, (key[1] + 0.5) * self.FINE)
+            out = self.fine[key] = []
+            for e in self.near((x, y)):
+                a, b, w, owner = e
+                far = w / 2 + self.REACH + self.FINE * 0.71
+                if ((a[0] > c[0] - far or b[0] > c[0] - far) and (a[0] < c[0] + far or b[0] < c[0] + far) and (a[1] > c[1] - far or b[1] > c[1] - far)
+                        and (a[1] < c[1] + far or b[1] < c[1] + far) and seg_dist(c, a, b) < far):
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    out.append((a[0], a[1], dx, dy, dx * dx + dy * dy, w / 2, owner, e))
+        return out
+
+    def hit(self, p, more, still=0.0, skip=-1, only=None):
+        """Is a segment nearer than half its width + more + still (never below 0)? Not those of the owner `skip`, only those that `only` accepts."""
+        x, y = p[0], p[1]
+        for ax, ay, dx, dy, l2, half, owner, e in self.fine.get((x // 4.0, y // 4.0)) or self.around(x, y):
+            u, v = x - ax, y - ay
+            if l2:
+                t = (u * dx + v * dy) / l2
+                if t >= 1:
+                    u, v = u - dx, v - dy
+                elif t > 0:
+                    u, v = u - t * dx, v - t * dy
+            reach = half + more + still
+            d2, r2 = u * u + v * v, reach * reach
+            # on the very edge, the same rounding as seg_dist
+            if d2 < r2 * 1.000000001 and (d2 < r2 * 0.999999999 or math.hypot(u, v) < reach) and owner != skip and (only is None or only(e)):
+                return True
+        return False
+
 
 def in_ring(p, r):
-    c, j = False, len(r) - 1
-    for i in range(len(r)):
-        if (r[i][1] > p[1]) != (r[j][1] > p[1]) and p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]:
+    c, (x, y), (xj, yj) = False, (p[0], p[1]), r[-1]
+    for xi, yi in r:
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
             c = not c
-        j = i
+        xj, yj = xi, yi
     return c
+
+
+class Houses:
+    """Outlines of the buildings: is a point inside one? Most small cells have one answer for all their points."""
+    FINE = 4.0
+
+    def __init__(self):
+        self.g, self.fine = {}, {}
+
+    def add(self, ring, box):
+        x0, y0, x1, y1 = box
+        for i in range(int(x0 // 40), int(x1 // 40) + 1):
+            for j in range(int(y0 // 40), int(y1 // 40) + 1):
+                self.g.setdefault((i, j), []).append((ring, box))
+
+    def look(self, p, key):
+        """True: all inside a building; else the outlines that cross the cell."""
+        far = self.FINE * 0.71
+        c, out = ((key[0] + 0.5) * self.FINE, (key[1] + 0.5) * self.FINE), []
+        for ring, (x0, y0, x1, y1) in self.g.get((int(p[0] // 40), int(p[1] // 40)), ()):
+            if x0 - 2.1 < c[0] < x1 + 2.1 and y0 - 2.1 < c[1] < y1 + 2.1:
+                w, e, n, s = c[0] - far, c[0] + far, c[1] - far, c[1] + far
+                if any((a[0] > w or b[0] > w) and (a[0] < e or b[0] < e) and (a[1] > n or b[1] > n) and (a[1] < s or b[1] < s) and seg_dist(c, a, b) < far
+                       for a, b in zip(ring, ring[1:] + ring[:1])):
+                    out.append(ring)
+                elif in_ring(c, ring):
+                    return True
+        return out
+
+    def built(self, p):
+        key = (p[0] // 4.0, p[1] // 4.0)
+        out = self.fine.get(key)
+        if out is None:
+            out = self.fine[key] = self.look(p, key)
+        if not out:
+            return False
+        if out is True:
+            return True
+        for ring in out:
+            if in_ring(p, ring):
+                return True
+        return False
 
 
 def decode(text, q):
@@ -284,9 +384,9 @@ def cross_ways(zebras, walks, nodes, streets, things, built):
         trouble = 0
         for k in range(steps + 1):
             p = (a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps)
-            if built(p) or any(seg_dist(p, u, v) < w / 2 - 0.3 for u, v, w, _o in streets.near(p)):
+            if built(p) or streets.hit(p, -0.3):
                 return False
-            trouble += not things.free(p, 0.2)
+            trouble += not things.free_fine(p, 0.2)
         return trouble <= 1
 
     def kerb(z, t):
@@ -357,10 +457,8 @@ def standing_places(walks, graph, streets, tracks, things, built, places):
 
     def room(p, r, strip=0.45):
         """A circle on a sidewalk, with nothing in it, that nobody walks through."""
-        return (things.free(p, r) and taken.free(p, r) and not any(built((p[0] + r * x, p[1] + r * y)) for x, y in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
-                and not any(seg_dist(p, a, b) < w / 2 + r + 0.15 for where in (streets, driven) for a, b, w, _o in where.near(p))
-                and not any(seg_dist(p, a, b) < r + 1.5 for a, b, _w, _o in tracks.near(p))
-                and not any(seg_dist(p, a, b) < r + strip for a, b, _w, _o in strips.near(p)))
+        return (things.free_fine(p, r) and taken.free_fine(p, r) and not strips.hit(p, r + strip) and not streets.hit(p, r, 0.15) and not driven.hit(p, r, 0.15)
+                and not tracks.hit(p, r + 1.5) and not any(built((p[0] + r * x, p[1] + r * y)) for x, y in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))))
     shops = json.loads(SHOPS.read_text(encoding='utf-8'))['shops']
     doors = []
     for s in shops:
@@ -413,7 +511,9 @@ def standing_places(walks, graph, streets, tracks, things, built, places):
                            for u in (k * 0.5 for k in range(-28, 29)) for v in (k * 0.5 for k in range(1, 40)))
             mine = 0
             for _far, e, s in spots:
-                if mine < 7 and room((e, s), 0.8, 0.3):
+                if mine == 7:
+                    break
+                if room((e, s), 0.8, 0.3):
                     taken.add((e, s), 0.95)
                     groups.append([round(e, 2), round(s, 2), round(math.degrees(math.atan2(d[1], d[0])) % 360, 1), 2, stage])
                     mine += 1
@@ -437,8 +537,18 @@ def standing_places(walks, graph, streets, tracks, things, built, places):
     return groups, tables
 
 
+def read_strips():
+    """The strips of the zone, or None while data/zones/santa_rita/zone.json says they are not built yet."""
+    if not json.loads(STRIPS.with_name('zone.json').read_text(encoding='utf-8'))['strips']:
+        return None
+    return json.loads(STRIPS.read_text(encoding='utf-8'))
+
+
 def layout(scene):
-    rnd = random.Random(1982)
+    strips = read_strips()
+    if strips:
+        more = strips['scene']
+        scene = dict(scene, **{k: scene[k] + more[k] for k in ('roads', 'treeRows', 'carParks')}, points={k: v + more['points'][k] for k, v in scene['points'].items()})
     game = gameplay()
     ox, oy = scene['coordinates']['originMapMetres']
     out = {}
@@ -453,19 +563,16 @@ def layout(scene):
         for a, b in zip(line, line[1:]):
             tracks.add(a, b, 0, None)
     town = json.loads((ROOT / 'data' / 'torino.json').read_text(encoding='utf-8'))
+    town['B'] += strips['B'] if strips else []
     gone = [b['at'] for b in json.loads(REMOVED.read_text(encoding='utf-8'))['buildings']]
-    houses = {}
+    houses = Houses()
     for b in town['B']:
         ring = [(x - ox, y - oy) for x, y in decode(b[2], town['qb'])]
-        if any(in_ring(p, ring) for p in gone):
-            continue
         xs, ys = [p[0] for p in ring], [p[1] for p in ring]
-        for i in range(int(min(xs) // 40), int(max(xs) // 40) + 1):
-            for j in range(int(min(ys) // 40), int(max(ys) // 40) + 1):
-                houses.setdefault((i, j), []).append(ring)
-
-    def built(p):
-        return any(in_ring(p, r) for r in houses.get((int(p[0] // 40), int(p[1] // 40)), ()))
+        x0, y0, x1, y1 = box = min(xs), min(ys), max(xs), max(ys)
+        if not any(x0 - 1 < p[0] < x1 + 1 and y0 - 1 < p[1] < y1 + 1 and in_ring(p, ring) for p in gone):
+            houses.add(ring, box)
+    built = houses.built
     roads = [r for r in scene['roads'] if not r['bridge']]
     for n, r in enumerate(roads):
         r['w'] = road_width(r['cls'], r['lanes'])
@@ -498,18 +605,18 @@ def layout(scene):
 
     def clear(p, n, reach):
         """Away from the tram tracks, the other roads and the houses."""
-        if any(seg_dist(p, a, b) < reach + 1.5 for a, b, _w, _o in tracks.near(p)):
-            return False
-        if any(o != n and seg_dist(p, a, b) < w / 2 + 0.4 for a, b, w, o in streets.near(p)):
-            return False
-        return not built(p)
+        return not (tracks.hit(p, reach + 1.5) or streets.hit(p, 0.4, skip=n) or built(p))
 
     # places of the art track with their own trees, benches, lamps (art/placements.json)
     named_places = json.loads(PLACES.read_text(encoding='utf-8')).get('props', {})
     places = named_places.values()
 
+    gardens = [(i['instead'], min(x for x, _y in i['instead']) - 3, max(x for x, _y in i['instead']) + 3,
+                min(y for _x, y in i['instead']) - 3, max(y for _x, y in i['instead']) + 3) for i in places if 'instead' in i]
+
     def dressed(p):
-        return any(in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0 for r in (i['instead'] for i in places if 'instead' in i))
+        return any(x0 <= p[0] <= x1 and y0 <= p[1] <= y1 and (in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0)
+                   for r, x0, x1, y0, y1 in gardens)
     for place in places:  # driveways and entrances: no parked cars in front of them
         for x, y, r in place.get('keepClear', ()):
             blocked.add((x, y), r)
@@ -522,7 +629,8 @@ def layout(scene):
 
     def known(p):
         """The species of the street this tree stands in, if a source gives it."""
-        near = [(seg_dist(p, a, b), a, b, name) for a, b, name in named]
+        near = [(seg_dist(p, a, b), a, b, name) for a, b, name in named
+                if min(a[0], b[0]) - 23 < p[0] < max(a[0], b[0]) + 23 and min(a[1], b[1]) - 23 < p[1] < max(a[1], b[1]) + 23]
         d, a, b, name = min(near, default=(99, None, None, None))
         if d > 22:
             return None
@@ -538,7 +646,8 @@ def layout(scene):
         return sides
     for number_, (genus, pts) in enumerate(scene['treeRows']):
         run = 1.0
-        own = random.Random(number_)  # one species for the whole row
+        own = random.Random(number_)  # one species for the whole row; new rows are added last
+        size = random.Random('size {}'.format(number_))
         drawn = own.choices(list(CITY_TREES), list(CITY_TREES.values()))[0]
         for a, b in zip(pts, pts[1:]):
             length = math.dist(a, b)
@@ -556,24 +665,24 @@ def layout(scene):
                         nrm = (-(v[1] - u[1]) / k, (v[0] - u[0]) / k)
                         side = 1 if (p[0] - u[0]) * nrm[0] + (p[1] - u[1]) * nrm[1] >= 0 else -1
                         p = (p[0] + nrm[0] * side * gap, p[1] + nrm[1] * side * gap)
-                if (built(p) or not trunks.free(p, 1.5) or any(seg_dist(p, u, v) < w / 2 + 0.3 for u, v, w, _o in streets.near(p))
-                        or any(seg_dist(p, u, v) < 2.2 for u, v, _w, _o in tracks.near(p)) or not blocked.free(p, 0.3)):
+                if (built(p) or not trunks.free(p, 1.5) or streets.hit(p, 0.3)
+                        or tracks.hit(p, 2.2) or not blocked.free(p, 0.3)):
                     continue
                 trunks.add(p, 1.5)
                 cars.add(p, 0.35)
                 species = genus if genus in TREES else known(p) or ('Platanus' if main else drawn)
-                tree = (own.choice(TREES[species]), p, rnd.uniform(0, 6.283), rnd.uniform(0.75, 1.15))
+                tree = (own.choice(TREES[species]), p, size.uniform(0, 6.283), size.uniform(0.75, 1.15))
                 if not dressed(p):
                     put(*tree)
             run -= length
 
     models, vans = car_shares(), []
 
-    def park(p, angle, n, length, front_free=None):
+    def park(p, angle, n, length, rnd):
         ends = [(p[0] + math.cos(angle) * k, p[1] + math.sin(angle) * k) for k in (-1.35, 0, 1.35)]
         if not all(cars.free(e, 0.86) for e in ends) or not blocked.free(p, 1.5) or not all(clear(e, n, 1.0) for e in ends):
             return False
-        if any(seg_dist(e, a, b) < 1.85 for e in ends for a, b, _w, _o in lanes_.near(e)):
+        if any(lanes_.hit(e, 1.85) for e in ends):
             return False
         for e in ends:
             cars.add(e, 0.86)
@@ -584,7 +693,7 @@ def layout(scene):
                     model = 'SM_Car_Supermini'  # too long for a place across the kerb, or for two in a row
                 else:
                     vans.append(p)
-                    paint = PAINTS[0] if len(vans) % 4 else paint
+                    paint = PAINTS[0] if rnd.random() < 0.75 else paint
             put(model + '|' + paint, (p[0] + rnd.gauss(0, 0.06), p[1] + rnd.gauss(0, 0.06)),
                 angle + rnd.gauss(0, 0.018) + (math.pi if rnd.random() < 0.12 and length < 4 else 0))
         return True
@@ -601,6 +710,7 @@ def layout(scene):
             if not parallel and where == 'lane' and w < 10:
                 off = w / 2 + 0.6  # no room on the narrow carriageway of the export
             run = step / 2
+            rnd = random.Random('{} {}'.format(r['osmId'], side))  # by name: what is added elsewhere does not change these cars
             for a, b in zip(pts, pts[1:]):
                 length = math.dist(a, b)
                 if length < 0.5:
@@ -612,13 +722,14 @@ def layout(scene):
                     p = (a[0] + d[0] * run + right[0] * s * off, a[1] + d[1] * run + right[1] * s * off)
                     turn = 0 if parallel else s * (math.pi / 4 if how == 'diagonal' else math.pi / 2)
                     face = along + turn if s > 0 or r['oneway'] or not parallel else along + math.pi
-                    if park(p, face, n, step) and paid and parallel and where == 'lane':
+                    if park(p, face, n, step, rnd) and paid and parallel and where == 'lane':
                         q = off - 1.15
                         put('SM_Road_Line_Blue', (a[0] + d[0] * run + right[0] * s * q, a[1] + d[1] * run + right[1] * s * q), along)
                     run += step
                 run -= length
     # car parks: double rows across the longest side
     for ring in scene['carParks']:
+        rnd = random.Random('park {} {}'.format(*ring[0]))
         a, b = max(zip(ring, ring[1:]), key=lambda e: math.dist(*e))
         length = math.dist(a, b)
         d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
@@ -634,7 +745,7 @@ def layout(scene):
                 face = math.atan2(m[1], m[0]) + (math.pi if row % 2 == 0 else 0)
                 tips = [(p[0] + math.cos(face) * k, p[1] + math.sin(face) * k) for k in (-2.2, 2.2)]
                 if all(in_ring(t, ring) for t in tips):
-                    park(p, face, None, 2.6)
+                    park(p, face, None, 2.6, rnd)
                 u += 2.6
             v += 5.4 if row % 2 else 11.0
             row += 1
@@ -682,7 +793,7 @@ def layout(scene):
                 for i in range(count):
                     o = (i - (count - 1) / 2) * 1.0
                     q = (p[0] + right[0] * o, p[1] + right[1] * o)
-                    if not any(seg_dist(q, a, b) < 1.0 for a, b, _w, _o in tracks.near(q)):
+                    if not tracks.hit(q, 1.0):
                         put('SM_Road_Stripe', q, along)
                 if info and r['w'] >= 9:
                     for s in (-1, 1):  # railings on both sides of the crossing, along the kerb
@@ -777,18 +888,36 @@ def layout(scene):
             continue
         d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
         w = road_width(street['class'], street['lanes'] or 0)
+        # the roads near this stretch: 16 strips of up to 15 m from the axis, 9.2 m of the widest road
+        x0, x1, y0, y1 = min(a[0], b[0]) - 25, max(a[0], b[0]) + 25, min(a[1], b[1]) - 25, max(a[1], b[1]) + 25
+        known_ = {}
+
+        def close(e, a=a, b=b, x0=x0, x1=x1, y0=y0, y1=y1, known_=known_):
+            """Asked only for the roads found on a strip, once each; not those that cross the stretch far from all the ends."""
+            if id(e) not in known_:
+                u, v = e[0], e[1]
+                known_[id(e)] = (max(u[0], v[0]) > x0 and min(u[0], v[0]) < x1 and max(u[1], v[1]) > y0 and min(u[1], v[1]) < y1
+                                 and min(seg_dist(a, u, v), seg_dist(b, u, v), seg_dist(u, a, b), seg_dist(v, a, b)) < 25)
+            return known_[id(e)]
         sides = []
         for s in (1, -1):
             best = (0.12, 0)  # at most 12% of the way in trouble
             for step in range(16):
                 o = w / 2 + 0.9 + 0.35 * step
-                at = [(a[0] + d[0] * u - d[1] * s * o, a[1] + d[1] * u + d[0] * s * o)
-                      for u in (2.0 + q * 1.5 for q in range(max(1, int((length - 4) / 1.5))))]
-                trouble = sum(1.0 for p in at if not things.free(p, 0.28)) + sum(3.0 for p in at if built(p))
-                trouble += sum(1.0 for p in at if any(seg_dist(p, u, v) < q / 2 + 0.2 for u, v, q, _o in streets.near(p)))
-                score = trouble / len(at) + 0.004 * step
-                if score < best[0]:
-                    best = (score, round(o, 2))
+                if 0.004 * step >= best[0]:
+                    break  # the farther strips cannot be better
+                count, trouble = max(1, int((length - 4) / 1.5)), 0.0
+                for q in range(count):
+                    u = 2.0 + q * 1.5
+                    p = (a[0] + d[0] * u - d[1] * s * o, a[1] + d[1] * u + d[0] * s * o)
+                    bad = (not things.free_fine(p, 0.28)) + 3.0 * built(p) + streets.hit(p, 0.2, only=close)
+                    if not bad:
+                        continue
+                    trouble += bad
+                    if trouble / count + 0.004 * step >= best[0]:
+                        break
+                else:
+                    best = (trouble / count + 0.004 * step, round(o, 2))
             sides.append(best[1])
         if any(sides):
             walks.append([i, j, *sides])
@@ -797,16 +926,20 @@ def layout(scene):
     # past the edge of the map the city has no streets nor buildings: only the trees stay, as a horizon, and what lines the drawn roads
     edge = town['clip']
     west, north, east, south = edge[0] - ox, edge[1] - oy, edge[2] - ox, edge[3] - oy
+    border = [(x - ox, y - oy) for x, y in strips['ring']] if strips else [(0, 0)]
+
+    def in_city(p):
+        return (west < p[0] < east and north < p[1] < south) or in_ring(p, border)
     drawn = Grid(16.0)
     for i, j, _k in graph['edges']:
         a, b = graph['nodes'][i], graph['nodes'][j]
         for q in range(int(math.dist(a, b) / 10) + 1):
             t = min(1.0, q * 10 / max(math.dist(a, b), 0.1))
             p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-            if not (west < p[0] < east and north < p[1] < south):
+            if not in_city(p):
                 drawn.add(p, 14.0)
     for key in [k for k in out if not k.startswith('SM_Tree')]:
-        out[key] = [row for row in out[key] if (west < row[0] < east and north < row[1] < south) or not drawn.free(row, 0.0)]
+        out[key] = [row for row in out[key] if in_city(row) or not drawn.free(row, 0.0)]
         if not out[key]:
             del out[key]
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],

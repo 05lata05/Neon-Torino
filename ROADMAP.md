@@ -188,9 +188,17 @@ Goal: a reason to drive around and a district to conquer.
 
 Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.md` checklist.**
 
+How it grows, with the boxes of the foundations and the recipe of a zone: **[`docs/EXPANSION.md`](docs/EXPANSION.md)**. A new zone starts only
+when the owner says so.
+
+- [x] Foundations of the expansion in their lean form (raw data saved, stable names, import of the changes only, one reader of the data); what is left is in the
+      boxes F0–F8 of `docs/EXPANSION.md` and waits for the second zone
+- [x] Santa Rita up to its real borders: corso Rosselli, via Nizza, via Passo Buole, corso Giambone (`tools/zone_strips.py`)
+- [x] Clothes of the season on the realistic people: coats, scarves and hats in the cold, short sleeves in the heat
+
 - [ ] Larger map in the exporter, loaded in pieces with World Partition (~1), in steps:
   - [x] Towards the east to via Tunisi, via Giordano Bruno and the railway: 480 m more, 362 buildings (`CLIP` in `tools/build_map.py`)
-  - [ ] Loaded in pieces
+  - [ ] Loaded in pieces: F3 and F5 of `docs/EXPANSION.md` (manual)
 - [ ] Borgo Filadelfia and Stadio Filadelfia (needs review) (~1–2), in steps:
   - [x] Stadio Filadelfia, outside and inside (`art/tools/build_filadelfia.py`)
   - [x] The former wholesale market and the red footbridge of 2006 (`art/tools/build_mercati_generali.py`, `art/tools/build_arco_olimpico.py`):

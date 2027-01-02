@@ -1,4 +1,4 @@
-// Exports Santa Rita from data/torino.json to a glTF file (unreal/import/santa_rita.glb) for the Unreal Engine prototype.
+// Exports Santa Rita from data/torino.json and its strips (tools/city_data.mjs) to a glTF file (unreal/import/santa_rita.glb) for the Unreal Engine prototype.
 // Usage: node tools/export_gltf.mjs [out.glb [gameplay.json [facades.json]]]. Without arguments, write all three
 // Unreal imports (the facade kit layout comes from tools/facade_kit.mjs).
 //
@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ShapeUtils, Vector2 } from 'three';
+import { addJoints, loadCity, randomOf } from './city_data.mjs';
 import { buildGameplayData } from './gameplay_data.mjs';
 import { buildFacadeLayout } from './facade_kit.mjs';
 import { buildShops, CEILING, FLOOR, FRONT, OPEN } from './shop_interiors.mjs';
@@ -29,7 +30,7 @@ const OUT = process.argv[2] || path.join(ROOT, 'unreal', 'import', 'santa_rita.g
 const DATA_OUT = process.argv[3] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_data.json'));
 const FACADES_OUT = process.argv[4] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_facades.json'));
 const SHOPS_OUT = process.argv[5] || (!process.argv[2] && path.join(ROOT, 'unreal/import/santa_rita_shops.json'));
-const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 'utf8'));
+const DATA = loadCity(ROOT);
 // Buildings that no longer stand (data/removed_buildings.json), and the landmarks of the art track: `replaces` is a point
 // inside the generated building the model takes the place of (or a list of them, when it stands for several), `opening`
 // the outline of what it digs below the street, `openFront` the two ends of a wall whose ground floor is left open: the
@@ -37,7 +38,7 @@ const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'torino.json'), 
 const REMOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'removed_buildings.json'), 'utf8')).buildings;
 const PLACED = JSON.parse(fs.readFileSync(path.join(ROOT, 'art', 'placements.json'), 'utf8'));
 const LANDMARKS = Object.values(PLACED.landmarks);
-const SHOPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/santa_rita_shop_signs.json'), 'utf8'));
+const SHOPS = DATA.signs;
 const TILE = 250; // metres: meshes are split in tiles, so Unreal can cull and stream them
 
 // ---------------------------------------------------------------- data decoding (same format as src/world/map.js)
@@ -97,28 +98,18 @@ const clean = r => {
   return o.length >= 3 ? o : null;
 };
 
-// origin: the street point closest to the browser game's start (piazza Santa Rita + 18 m east, 34 m south)
-const llToM = (lat, lon) => [(lon - DATA.origin[1]) * DATA.k[0], (DATA.origin[0] - lat) * DATA.k[1]];
-const square = llToM(45.0467, 7.6466),
-  want = [square[0] + 18, square[1] + 34];
-const roads = DATA.R.map(r => ({
+const roads = DATA.R.map((r, i) => ({
   cls: r[0],
   name: DATA.names[r[2]] ?? null,
   lanes: r[3],
   oneway: r[1],
-  pts: decPoly(r[4], 1),
+  pts: addJoints(
+    decPoly(r[4], 1),
+    DATA.joints.filter(j => j[0] === i).map(j => j.slice(1)),
+  ),
   maxSpeedKmh: r[5],
 })).filter(r => r.pts.length >= 2);
-let O = null,
-  best = 1e9;
-for (const r of roads)
-  for (const p of r.pts) {
-    const d = Math.hypot(p[0] - want[0], p[1] - want[1]);
-    if (d < best) {
-      best = d;
-      O = p;
-    }
-  }
+const O = DATA.origin0; // on the street next to piazza Santa Rita, where the browser game starts: a constant for ever
 
 // ---------------------------------------------------------------- mesh building
 const MATERIALS = {
@@ -145,11 +136,6 @@ const MATERIALS = {
   Shop_Glass: ['#9fb4b0', 0.05],
   Tree_Trunk: ['#5b4330', 0.95],
   Tree_Leaves: ['#3f6f2e', 0.95],
-};
-let seed = 12345;
-const rnd = () => {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-  return seed / 4294967296;
 };
 
 // meshes[name][material] = { pos: [], nrm: [], uv: [], idx: [] }
@@ -667,9 +653,11 @@ for (const [i, b] of DATA.B.entries()) {
     holes = b.slice(3).map(s => decPoly(s, DATA.qb));
   if (outer.length < 3) continue;
   const am = Math.abs(area(outer));
-  let levels = b[0];
-  if (!levels)
+  let levels = DATA.levels[DATA.ids.B[i]] || b[0];
+  if (!levels) {
+    const rnd = randomOf(`${DATA.ids.B[i]} levels`);
     levels = b[1] === 3 ? 1 : am < 60 ? 1 + Math.floor(rnd() * 2) : am < 220 ? 2 + Math.floor(rnd() * 4) : 5 + Math.floor(rnd() * 5);
+  }
   const gone = REMOVED.find(r => holds(outer, holes, r.at));
   if (gone) {
     found.add(gone);

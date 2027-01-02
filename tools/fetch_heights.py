@@ -5,7 +5,8 @@ Within the City of Turin the height (field ELEV, in metres) is the real eaves he
 topographic database; outside Turin it is estimated from terrain models. Licence CC BY 2.5 Italy, attribution
 "Arpa Piemonte - Geoportale" (see docs/CREDITS.md).
 
-    python3 tools/fetch_heights.py      # writes .osm-cache/arpa_buildings.json
+    python3 tools/fetch_heights.py                # writes .osm-cache/arpa_buildings.json
+    python3 tools/fetch_heights.py 456 -108 3533 3574   # another box, in map metres: west, north, east, south
 """
 import json, os, sys, time, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,8 +17,9 @@ MARGIN = 120  # metres beyond the playable area
 PAGE = 2000   # maximum allowed by the service
 
 def main():
-    lat1, lon0 = to_ll(CLIP[0] - MARGIN, CLIP[1] - MARGIN)
-    lat0, lon1 = to_ll(CLIP[2] + MARGIN, CLIP[3] + MARGIN)
+    box = [float(v) for v in sys.argv[1:5]] or CLIP
+    lat1, lon0 = to_ll(box[0] - MARGIN, box[1] - MARGIN)
+    lat0, lon1 = to_ll(box[2] + MARGIN, box[3] + MARGIN)
     feats, offset = [], 0
     while True:
         q = {'where': '1=1', 'geometry': f'{lon0},{lat0},{lon1},{lat1}', 'geometryType': 'esriGeometryEnvelope', 'inSR': 4326,

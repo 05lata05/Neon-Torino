@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import validator from 'gltf-validator';
 import { buildGameplayData } from '../tools/gameplay_data.mjs';
+import { loadCity } from '../tools/city_data.mjs';
 import { footprint, PIECE_NAMES, reachable } from '../tools/shop_interiors.mjs';
 import { bays, facadeMaterial, facadeType, floorsOf, floorV } from '../tools/facades.mjs';
 import { boundingRect, clipConvex, roofModel } from '../tools/roofs.mjs';
@@ -245,7 +246,7 @@ try {
   assert.ok(committed.remainingChunks.equals(fresh.remainingChunks), stale);
   const data = JSON.parse(readFileSync(freshData, 'utf8'));
   assert.deepEqual(data.coordinates.originMapMetres, fresh.document.extras.origin.mapMetres);
-  const map = JSON.parse(readFileSync(path.join(root, 'data/torino.json'), 'utf8'));
+  const map = loadCity(root); // the map with the strips of the zone, as the exporter sees it
   const [east, south] = data.coordinates.originMapMetres;
   const local = ([x, y]) => [x - east, y - south];
   assert.deepEqual(
@@ -290,7 +291,7 @@ try {
     const mapped = expectedFurniture(map.SF[kind]).filter(t => kind !== 'trees' || !ownTrees.some(r => inRing(t.position, r)));
     assert.deepEqual(data.streetFurniture[kind], mapped);
   }
-  const signs = JSON.parse(readFileSync(path.join(root, 'data/santa_rita_shop_signs.json'), 'utf8'));
+  const signs = map.signs;
   assert.ok(signs.length > 0, 'Missing shop and venue data');
   assert.equal(new Set(signs.map(([id]) => id)).size, signs.length);
   assert.deepEqual(

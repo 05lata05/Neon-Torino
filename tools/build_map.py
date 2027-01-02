@@ -387,7 +387,10 @@ def shop_signs(geo, clip):
     return sorted(signs, key=lambda sign: (sign[0][0], int(sign[0][1:])))
 
 
-def build(geo, clip, landmark_ids=True, heights=None):
+def build(geo, clip, landmark_ids=True, heights=None, ids=None):
+    """ids: a dict that receives the OSM id of every row of R, B and A (tools/zone_strips.py)."""
+    ids = {} if ids is None else ids
+    ids.update(R=[], B=[], A=[])
     N, W, R = geo.N, geo.W, geo.R
     road_box = (clip[0], clip[1], clip[2], clip[3])
     tram_box = (clip[0] - 450, clip[1] - 750, clip[2] + 450, clip[3] + 750)
@@ -429,6 +432,7 @@ def build(geo, clip, landmark_ids=True, heights=None):
         if speed is not None:
             road.append(speed)
         R_out.append(road)
+        ids['R'].append('w' + wid)
 
     # --- landmarks: real shapes; the replaced buildings are removed from the generic list
     L, skip_geo = {}, []          # skip_geo: (centroid, area) of the buildings modelled by hand
@@ -524,6 +528,7 @@ def build(geo, clip, landmark_ids=True, heights=None):
             hh = dedupe(h, QB)
             if len(hh) >= 3: row.append(encode(hh, QB))
         B_out.append(row)
+        ids['B'].append(oid)
         BR_out.append(roof_info(t))
         if BR_out[-1]: stats['roofs'] += 1
         BF_out.append(facade_use(t, heights.use_for(outer) if heights else None))
@@ -539,6 +544,7 @@ def build(geo, clip, landmark_ids=True, heights=None):
             hh = dedupe(h, QB)
             if len(hh) >= 3: row.append(encode(hh, QB))
         A_out.append(row)
+        ids['A'].append(oid)
 
     # --- trams: tracks, lines, stops; bus stops
     TW = []
@@ -614,16 +620,16 @@ def main():
     geo = Geo(*load_osm(files))
     clip = [int(v) for v in a.clip]
     heights = Heights(os.path.join(a.osm, 'arpa_buildings.json'))
-    if not heights: print('warning: ARPA heights missing, run tools/fetch_heights.py')
+    if not heights: sys.exit('ARPA heights missing: run tools/fetch_heights.py')
     data = build(geo, clip, not a.no_landmarks, heights)
     if a.compare:
-        compare(data, json.load(open(a.compare)))
+        compare(data, json.load(open(a.compare, encoding='utf-8')))
     map_out = a.out or os.path.join(ROOT, 'data', 'torino.json')
     signs_out = a.shop_signs_out
     if not a.out and not signs_out:
         signs_out = os.path.join(ROOT, 'data', 'santa_rita_shop_signs.json')
     os.makedirs(os.path.dirname(os.path.abspath(map_out)), exist_ok=True)
-    with open(map_out, 'w') as f:
+    with open(map_out, 'w', encoding='utf-8') as f:
         json.dump(data, f, separators=(',', ':'), ensure_ascii=False)
     print('wrote', map_out, os.path.getsize(map_out), 'bytes;', 'landmarks:', ', '.join(data['L']))
     if signs_out:

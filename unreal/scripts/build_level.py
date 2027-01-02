@@ -1,8 +1,8 @@
 """Unreal Editor script: rebuilds the Santa Rita city in the SantaRita level in one go.
 
 1. opens the level /Game/Maps/SantaRita;
-2. imports (or re-imports) unreal/import/santa_rita.glb into /Game/SantaRita, unless the meshes already come from
-   this exact file (SHA-1 in their metadata);
+2. imports unreal/import/santa_rita.glb into /Game/SantaRita, only the meshes that are new or changed (the hash of each mesh is in
+   the metadata of its asset): time and Git LFS objects follow what changed, not the size of the city;
 3. gives every city mesh collision that follows its real shape ("use complex as simple") and puts the procedural
    facade materials of facade_materials.py (windows per floor and bay) on its Facade_* slots;
 4. keeps one Static Mesh Actor per mesh at the origin in the outliner folder "SantaRita" (the glTF vertices are
@@ -13,7 +13,7 @@
 Run it in the Unreal Editor (Tools > Execute Python Script... > this file) after `npm run unreal` has regenerated
 the .glb. Needs the "Python Editor Script Plugin" and "Editor Scripting Utilities" (already enabled in
 NeonTorino.uproject). It can be run again at any time: it updates the city, it does not duplicate it, and when
-the .glb has not changed it changes no file (so Git sees nothing to commit).
+a mesh has not changed it changes no file (so Git sees nothing to commit).
 The level itself (lights, sky, fog) must already exist: the script does not create it.
 
 Tried in Unreal Engine 5.8 (headless and Tools > Execute Python Script).
@@ -39,25 +39,80 @@ DEST = '/Game/SantaRita'  # imported meshes and materials
 FOLDER = 'SantaRita'  # outliner folder of the city actors
 GAME_MODE = '/Game/VehicleTemplate/Blueprints/BP_VehicleAdvGameMode'
 PLAYER_START = unreal.Vector(0, 0, 100)  # centimetres: on the street next to piazza Santa Rita
-# metadata tag on every city mesh: SHA-1 of the .glb it was imported from. The importer rewrites all the assets even
-# when nothing changed, so the script skips the import (and the Git LFS churn) when the tag matches the file.
+# metadata tag on every city mesh: its hash (mesh_hashes). Until January 2027 it was the SHA-1 of the whole .glb: the meshes that
+# still have that one are looked up in LEGACY, {SHA-1: {mesh: hash}}, so that they are not written again for a tag.
 GLB_TAG = 'NeonTorinoGlbSha1'
+LEGACY = os.path.normpath(os.path.join(SCRIPT_DIR, '..', 'import', 'legacy_hashes.json'))
 
 
-def glb_sha1(path):
+def read_glb(path):
     with open(path, 'rb') as f:
-        return hashlib.sha1(f.read()).hexdigest()
+        data = f.read()
+    size = struct.unpack('<I', data[12:16])[0]
+    return json.loads(data[20:20 + size].decode('utf-8')), data[28 + size:]
 
 
-def glb_mesh_names(path):
-    """Names of the meshes in the .glb (written by tools/export_gltf.mjs), read from its JSON chunk."""
-    with open(path, 'rb') as f:
-        magic, _version, _length = struct.unpack('<4sII', f.read(12))
-        chunk_length, chunk_type = struct.unpack('<II', f.read(8))
-        if magic != b'glTF' or chunk_type != 0x4E4F534A:  # 'JSON'
-            raise RuntimeError('Not a binary glTF file: ' + path)
-        gltf = json.loads(f.read(chunk_length).decode('utf-8'))
-    return [n['name'] for n in gltf['nodes'] if 'mesh' in n]
+def mesh_hashes(gltf, binary):
+    """{mesh: hash of its vertices, triangles and materials}; the same rule as tools/city_diff.py."""
+    out = {}
+    for mesh in gltf['meshes']:
+        h = hashlib.sha1()
+        for part in mesh['primitives']:
+            h.update(gltf['materials'][part['material']]['name'].encode())
+            for accessor in list(part['attributes'].values()) + [part['indices']]:
+                view = gltf['bufferViews'][gltf['accessors'][accessor]['bufferView']]
+                h.update(binary[view['byteOffset']:view['byteOffset'] + view['byteLength']])
+        out[mesh['name']] = h.hexdigest()[:16]
+    return out
+
+
+def never_alone(gltf, names):
+    """These meshes, with the smallest other one if there is a single one: the importer names a lone mesh after the file."""
+    if len(names) != 1 or len(gltf['meshes']) < 2:
+        return set(names)
+    others = [m for m in gltf['meshes'] if m['name'] not in names]
+    return set(names) | {min(others, key=lambda m: sum(gltf['accessors'][p['indices']]['count'] for p in m['primitives']))['name']}
+
+
+def write_part(gltf, binary, names, path):
+    """A .glb with only these meshes. Same file name as the whole city: the importer makes the folder of the assets from it."""
+    views, accessors, meshes, chunks, at = [], [], [], [], 0
+    for mesh in gltf['meshes']:
+        if mesh['name'] not in names:
+            continue
+        parts = []
+        for part in mesh['primitives']:
+            new = {}
+            for key, old in list(part['attributes'].items()) + [('indices', part['indices'])]:
+                accessor = dict(gltf['accessors'][old])
+                view = dict(gltf['bufferViews'][accessor['bufferView']])
+                chunk = binary[view['byteOffset']:view['byteOffset'] + view['byteLength']]
+                chunk += b'\0' * (-len(chunk) % 4)
+                view['byteOffset'] = at
+                at += len(chunk)
+                chunks.append(chunk)
+                accessor['bufferView'] = len(views)
+                views.append(view)
+                new[key] = len(accessors)
+                accessors.append(accessor)
+            indices = new.pop('indices')
+            parts.append({'attributes': new, 'indices': indices, 'material': part['material']})
+        meshes.append({'name': mesh['name'], 'primitives': parts})
+    # only the materials in use, or the importer writes them all again
+    used = sorted({p['material'] for m in meshes for p in m['primitives']})
+    for m in meshes:
+        for p in m['primitives']:
+            p['material'] = used.index(p['material'])
+    nodes = {gltf['meshes'][n['mesh']]['name']: n for n in gltf['nodes'] if 'mesh' in n}
+    part = dict(gltf, meshes=meshes, accessors=accessors, bufferViews=views, buffers=[{'byteLength': at}], materials=[gltf['materials'][i] for i in used],
+                nodes=[dict(nodes[m['name']], mesh=i) for i, m in enumerate(meshes)],
+                scenes=[dict(gltf['scenes'][0], nodes=list(range(len(meshes))))])
+    text = json.dumps(part).encode('utf-8')
+    text += b' ' * (-len(text) % 4)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + at) + struct.pack('<II', len(text), 0x4E4F534A) + text)
+        f.write(struct.pack('<II', at, 0x004E4942) + b''.join(chunks))
 
 
 def matches(asset_name, mesh_name):
@@ -68,14 +123,15 @@ def matches(asset_name, mesh_name):
     return False
 
 
-def import_city():
+def import_city(path):
     task = unreal.AssetImportTask()
-    task.set_editor_property('filename', GLB)
+    task.set_editor_property('filename', path)
     task.set_editor_property('destination_path', DEST)
     task.set_editor_property('automated', True)  # no import dialog: default options
     task.set_editor_property('replace_existing', True)
     task.set_editor_property('save', True)
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    return {str(p).split('.')[-1] for p in task.get_editor_property('imported_object_paths') or []}
 
 
 def city_meshes(names):
@@ -97,13 +153,13 @@ def city_meshes(names):
     return found, missing
 
 
-def is_up_to_date(meshes, missing, sha1):
-    lib = unreal.EditorAssetLibrary
-    return bool(meshes) and not missing and all(lib.get_metadata_tag(m, GLB_TAG) == sha1 for m in meshes)
+def imported_hash(mesh, name, legacy):
+    tag = str(unreal.EditorAssetLibrary.get_metadata_tag(mesh, GLB_TAG))
+    return legacy[tag].get(name) if tag in legacy else tag
 
 
-def set_collision(meshes, sha1, facades):
-    """Collision "use complex as simple", the .glb tag and the facade materials ({slot name: material}); a mesh is
+def set_collision(meshes, tags, facades):
+    """Collision "use complex as simple", the tags {asset name: hash} and the facade materials ({slot name: material}); a mesh is
     saved only when one of them changes."""
     lib = unreal.EditorAssetLibrary
     complex_as_simple = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
@@ -115,8 +171,8 @@ def set_collision(meshes, sha1, facades):
             if wanted is not None and slot.material_interface != wanted:
                 mesh.set_material(index, wanted)
                 dirty = True
-        if lib.get_metadata_tag(mesh, GLB_TAG) != sha1:
-            lib.set_metadata_tag(mesh, GLB_TAG, sha1)
+        if mesh.get_name() in tags:
+            lib.set_metadata_tag(mesh, GLB_TAG, tags[mesh.get_name()])
             dirty = True
         body = mesh.get_editor_property('body_setup')
         if body is None:
@@ -216,19 +272,32 @@ def main():
     if not level_editor.load_level(LEVEL):
         raise RuntimeError('Could not open ' + LEVEL)
 
-    names = glb_mesh_names(GLB)
-    sha1 = glb_sha1(GLB)
+    gltf, binary = read_glb(GLB)
+    names = [n['name'] for n in gltf['nodes'] if 'mesh' in n]
+    hashes = mesh_hashes(gltf, binary)
+    with open(LEGACY, encoding='utf-8') as f:
+        legacy = json.load(f)
     meshes, missing = city_meshes(names)
-    imported = not is_up_to_date(meshes, missing, sha1)
+    there = [n for n in names if n not in set(missing)]
+    imported = set(missing) | {n for n, m in zip(there, meshes) if imported_hash(m, n, legacy) != hashes[n]}
+    tags = {}
     if imported:
-        import_city()
+        imported = never_alone(gltf, imported)
+        part = os.path.join(SCRIPT_DIR, '..', 'NeonTorino', 'Saved', 'CityImport', os.path.basename(GLB))
+        part = os.path.normpath(part)
+        write_part(gltf, binary, imported, part)
+        done = import_city(part)
         meshes, missing = city_meshes(names)
+        there = [n for n in names if n not in set(missing)]
+        tags = {m.get_name(): hashes[n] for n, m in zip(there, meshes) if n in imported and m.get_name() in done}
+        if len(tags) < len(imported):  # without the new tag they are tried again next time
+            unreal.log_warning('Santa Rita: {} of {} changed meshes not imported, see the Output Log'.format(len(imported) - len(tags), len(imported)))
     if missing:
         unreal.log_warning('Santa Rita: {} meshes of the .glb not found under {}: {}'.format(
             len(missing), DEST, ', '.join(missing[:20])))
     if not meshes:
         raise RuntimeError('No Santa Rita meshes imported under ' + DEST + ': check the Output Log')
-    collided = set_collision(meshes, sha1, facade_materials.ensure())
+    collided = set_collision(meshes, tags, facade_materials.ensure())
     load_city_actors(names)
     reused, created, removed = place_city(actors, meshes)
     set_game_mode(world_of.get_editor_world())
@@ -238,7 +307,7 @@ def main():
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     unreal.log('Santa Rita built: {} meshes of {} placed ({}; {} actors kept, {} added, {} removed), {} with '
                'collision, game mode and Player Start set'.format(
-                   len(meshes), len(names), 'imported' if imported else '.glb unchanged, import skipped',
+                   len(meshes), len(names), '{} imported'.format(len(imported)) if imported else 'nothing changed, import skipped',
                    reused, created, removed, collided))
 
 

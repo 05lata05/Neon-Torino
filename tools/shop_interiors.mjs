@@ -9,6 +9,8 @@
 // in and the police stations one is taken to. Their rooms are invented as a whole, and so is the wall their door is in.
 // Left closed on purpose: banks, post offices, doctors and the like, workshops, car dealers and undertakers.
 
+import { randomOf } from './city_data.mjs';
+
 export const FRONT = 4.5; // metres, SM_Shop_Front
 export const OPEN = 3.36; // height of the hole in the wall, up to the sign band
 export const CEILING = 3.3;
@@ -523,8 +525,6 @@ export function buildShops(layout, buildings, roads, shops, origin, toLocal, ser
   const cuts = new Map(),
     out = [],
     shells = [];
-  let seed = 77;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const { o, r } of rooms) {
     // the left end seen from the street: looking in (-n), the right hand is (n.y, -n.x)
     const right = [o.n[1], -o.n[0]],
@@ -534,7 +534,7 @@ export function buildShops(layout, buildings, roads, shops, origin, toLocal, ser
       f1 = f0 + (o.t1 - o.t0);
     const corner = same ? r.at(r.x0, 0) : r.at(r.x1, 0);
     const [plan, what, floor, wall, buys] = o.kind;
-    const room = furnish(plan, what, w, r.d, f0, f1, rnd);
+    const room = furnish(plan, what, w, r.d, f0, f1, randomOf(`${o.shop.name} ${r2(corner[0])} ${r2(corner[1])}`));
     if (!reachable(room, w, r.d, (f0 + f1) / 2)) {
       closed.small++;
       (closed.list ||= []).push([o.shop.name, plan, r2(w), r.d]);

@@ -33,9 +33,10 @@ class StreetSceneTest(unittest.TestCase):
     def test_only_trees_past_the_edge_of_the_map(self):
         """The city has no streets there; a few things line the avenues and tram lines that leave it."""
         west, north, east, south = json.loads((ROOT / 'data/torino.json').read_text(encoding='utf-8'))['clip']
+        ring = (street_scene.read_strips() or {'ring': [(0, 0)]})['ring']
         ox, oy = self.scene['coordinates']['originMapMetres']
         past = [(k, p) for k, v in self.result['instances'].items() if not k.startswith('SM_Tree')
-                for p in v if not (west <= p[0] + ox <= east and north <= p[1] + oy <= south)]
+                for p in v if not (west <= p[0] + ox <= east and north <= p[1] + oy <= south) and not street_scene.in_ring((p[0] + ox, p[1] + oy), ring)]
         self.assertLess(len(past), 5000)
 
     def test_parked_cars_leave_the_trams_free(self):

@@ -165,8 +165,7 @@ Made smaller than planned (2 January 2027): the exporter takes 4 s for the whole
 ### F4 · Fast street scene (S)
 
 - [x] The search of the walking strips: stops at the first strip that cannot be beaten, and the roads near a street are looked for once.
-- [ ] Streets in parallel processes, if a second zone makes the wait matter again.
-- [ ] `test_street_scene.py` on a few sample streets by default; the whole city before a merge and in GitHub's test.
+- [x] Roads, buildings and things looked up in small cells: 9 s for the whole city instead of 50, so no parallel processes and no shorter test.
 
 **Proof:** same output as before, byte by byte (done).
 
@@ -177,6 +176,7 @@ Made smaller than planned (2 January 2027): the exporter takes 4 s for the whole
 - [ ] `UCityCells`: says which cells are near; facades, shops, props and street scene create and remove their instances by
       cell, a few milliseconds per frame, reading in the background.
 - [ ] Far cells: the HLOD layers the level already has, so the skyline stays.
+- [x] Cars and passers-by are chosen among the streets near the player, not among all those of the map; police routes with a heap.
 - [ ] Trams, buses and traffic keep the whole network in memory but only draw near the player, as today's people do.
 - [ ] `GroundHeight(east, south)`, which returns 0 for now: new code asks it instead of assuming a flat city. It opens the way to the Po and the hill.
 
@@ -186,9 +186,9 @@ frame rate near the player must stay almost the same. If they do not, **no new z
 
 ### F6 · Places of the game in data (M)
 
-- [x] The businesses and the places without weapons are in `data/zones/santa_rita/gameplay.json`: a new zone adds its own rows, no C++.
+- [x] The businesses, the garage, the armoury, the ramps and the places without weapons are in `data/zones/santa_rita/gameplay.json`: a new zone adds its own rows, no C++.
 - [x] Saved businesses by name (`santa_rita.portici_cinema`) instead of number; old saves are still read.
-- [ ] Garage, armoury, ramps, activities, missions, neighbours and events: each moves the same way when the second zone needs its own.
+- [ ] Activities, missions, neighbours and events: each moves the same way when the second zone needs its own.
 - [ ] Streets and species of `STREET_TREES` in `street_scene.py` moved to the zone's corrections.
 - [ ] A test that fails if a tool or a system contains the name of a zone or a coordinate.
 
@@ -206,7 +206,8 @@ frame rate near the player must stay almost the same. If they do not, **no new z
 
 ### F8 · Trial of the recipe (M) (needs review)
 
-- [ ] First the missing strips of Santa Rita, up to via Nizza, corso Rosselli, via Passo Buole and corso Giambone.
+- [x] First the missing strips of Santa Rita, up to via Nizza, corso Rosselli, via Passo Buole and corso Giambone: 178 buildings, 81 shops
+      (`tools/zone_strips.py`). Streets end 30 m past the border.
 - [ ] Then the pilot, zone 1, Crocetta (1.3 km², partly built already): flat, similar in density, on the way to the centre.
 - [ ] Part B from beginning to end. Time, tokens and attempts of each step noted in its page.
 - [ ] Recipe, targets and styles corrected with what was learnt. Only then do other zones start.
