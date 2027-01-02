@@ -46,9 +46,9 @@ By status:
 
 | status | Without minor | All |
 |---|---:|---:|
-| modelled | 165 | 175 |
+| modelled | 171 | 181 |
 | seen | 122 | 122 |
-| to_see | 2509 | 2693 |
+| to_see | 2503 | 2687 |
 
 By use (OSM tag):
 
@@ -214,12 +214,12 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Strada 1 | 1 | 1 | 945 |
 | Via Nizza | 25 | 24 | 881 |
 | Via Spotorno | 40 | 40 | 874 |
-| Corso Eusebio Giambone | 22 | 22 | 868 |
+| Corso Eusebio Giambone | 22 | 20 | 868 |
 | Via Madonna delle Rose | 22 | 20 | 837 |
 | Via La Loggia | 35 | 33 | 831 |
 | Via Caprera | 38 | 31 | 829 |
 | Strada 5 | 1 | 1 | 812 |
-| Corso Corsica | 22 | 22 | 805 |
+| Corso Corsica | 22 | 19 | 805 |
 | Via Bene Vagienna | 40 | 34 | 787 |
 | Via Eleonora d'Arborea | 20 | 16 | 763 |
 | Via Arnaldo da Brescia | 20 | 19 | 736 |
@@ -252,7 +252,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Giuseppe Piazzi | 12 | 12 | 458 |
 | Via Giuseppe Vernazza | 18 | 16 | 451 |
 | Via Frinco | 19 | 19 | 445 |
-| Via Pier Domenico Olivero | 15 | 15 | 445 |
+| Via Pier Domenico Olivero | 15 | 13 | 445 |
 | Via Cesare Reduzzi | 13 | 12 | 431 |
 | Via Lamberto De Bernardi | 12 | 12 | 429 |
 | Via Giovanni Emanuel | 22 | 22 | 423 |
@@ -362,7 +362,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Piazza Dante Livio Bianco | 1 | 1 | 96 |
 | Via Lavagna | 5 | 5 | 95 |
 | Via Gerolamo Savonarola | 3 | 3 | 89 |
-| Via Guglielmo Oberdan | 4 | 4 | 86 |
+| Via Guglielmo Oberdan | 4 | 1 | 86 |
 | Corso Alcide De Gasperi | 4 | 4 | 86 |
 | Via Giulio Biglieri | 3 | 3 | 81 |
 | Via Jonio | 2 | 2 | 74 |

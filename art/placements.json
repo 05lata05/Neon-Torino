@@ -1,5 +1,5 @@
 {
-  "comment": "Where unreal/scripts/import_art.py places the landmark models: at = [east, south] in metres from the city's origin, front = direction of the model's front (Blender -Y), hides = generated volume of the export it replaces, if there is one. props = what stands in a place besides its mesh, for tools/street_scene.py: models of art/ASSETS.md at [east, south, degrees of the front(, scale)], instead = outline inside which they take the place of the trees generated along the mapped rows. keepsGround = the model stands on the generated ground floor, in this facade material, whose shops stay open.",
+  "comment": "Where unreal/scripts/import_art.py places the landmark models: at = [east, south] in metres from the city's origin, front = direction of the model's front (Blender -Y), hides = generated volume of the export it replaces, if there is one. props = what stands in a place besides its mesh, for tools/street_scene.py: models of art/ASSETS.md at [east, south, degrees of the front(, scale)], instead = outline inside which they take the place of the trees generated along the mapped rows. copies = other places [at, front] where the same model stands, for real twin buildings: then `replaces` lists a point in each of them. keepsGround = the model stands on the generated ground floor, in this facade material, whose shops stay open.",
   "landmarks": {
     "SM_Santuario_SantaRita": {
       "at": [
@@ -3477,6 +3477,95 @@
       "replaces": [
         -612.07,
         479.07
+      ]
+    },
+    "SM_Block_Giambone_46": {
+      "at": [
+        455.35,
+        1836.05
+      ],
+      "front": [
+        -0.9986,
+        -0.0523
+      ],
+      "hides": "Block_Giambone_46",
+      "replaces": [
+        [
+          446.8,
+          1836.77
+        ],
+        [
+          402.1,
+          1777.27
+        ],
+        [
+          432.5,
+          1870.27
+        ],
+        [
+          386.97,
+          1810.27
+        ],
+        [
+          463.2,
+          1802.5
+        ],
+        [
+          372.37,
+          1843.17
+        ]
+      ],
+      "copies": [
+        {
+          "at": [
+            410.65,
+            1776.58
+          ],
+          "front": [
+            -0.9986,
+            -0.0523
+          ]
+        },
+        {
+          "at": [
+            441.08,
+            1869.57
+          ],
+          "front": [
+            -0.9989,
+            -0.0476
+          ]
+        },
+        {
+          "at": [
+            395.52,
+            1809.57
+          ],
+          "front": [
+            -0.9986,
+            -0.0523
+          ]
+        },
+        {
+          "at": [
+            471.73,
+            1801.72
+          ],
+          "front": [
+            -0.9995,
+            -0.033
+          ]
+        },
+        {
+          "at": [
+            380.93,
+            1842.46
+          ],
+          "front": [
+            -0.9986,
+            -0.0523
+          ]
+        }
       ]
     }
   },

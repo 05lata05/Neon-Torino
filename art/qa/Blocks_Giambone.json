@@ -1,0 +1,26 @@
+[
+  {
+    "asset": "SM_Block_Giambone_46",
+    "triangles": 20038,
+    "size_blender_m": [
+      25.194,
+      24.943,
+      37.94
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Sand",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Cloth_Green",
+      "M_Concrete_Stadium",
+      "M_Brick_Rose",
+      "M_Metal_DarkGreen",
+      "M_Paint_White",
+      "M_Metal_Grey",
+      "M_Plaster_White",
+      "M_Roof_Flat"
+    ],
+    "collision_boxes": 14
+  }
+]

@@ -26,6 +26,10 @@ Style `gables`: bearings of the sides shared with a neighbour or ending in a pla
 Style `shutter`: material of the roller shutters.
 Style `roofline`: a simpler outline for the roof, where the real one has a notch too small for its slopes.
 Style `part`: the model is a second piece of a building that another model already replaces (no `hides` in its row).
+Style `sill`, `head`: bottom and top of the windows above the floor. `shutter` may be a list: each window takes one.
+Style `grid`: material of raised strips that frame the brick around each window (dict or name; `grid_side`, `grid_high` widths).
+Ground floor `raised`: the same bays as above, over a base with cellar slits as high as `first` minus one storey.
+`twins`: outlines of buildings with the same shape: the model stands for them too (`copies`, see twins.py).
 Style `rest`: what the sides not listed are, as a function of their length.
 """
 import math
@@ -40,6 +44,7 @@ from mathutils.geometry import tessellate_polygon  # noqa: E402
 from build_block_orbassano_gorizia import Wall, sheet  # noqa: E402
 from build_san_marino_11 import face  # noqa: E402
 from nt_art import Asset, Vector  # noqa: E402
+from twins import copy_of  # noqa: E402
 
 GLASS, SHUTTER, DARK, CONCRETE = 'M_Glass_Dark', 'M_Paint_White', 'M_Panel_Dark', 'M_Concrete_Stadium'
 STONE, WHITE, GREY = 'M_Luserna_Stone', 'M_Plaster_White', 'M_Metal_Grey'
@@ -64,11 +69,11 @@ def offset(ring, d):
 
 
 class Block:
-    def __init__(self, name, outline, front, floors, style, sides, budget=150000):
+    def __init__(self, name, outline, front, floors, style, sides, budget=150000, twins=()):
         """front: compass bearing that the model's front faces; sides: {(bearing, length): bays} or a function."""
         self.a = Asset(name, 'Landmarks', budget)
         self.name, self.floors, self.s, self.sides = name, floors, style, sides
-        self.rnd = random.Random(name)
+        self.rnd, self.twins = random.Random(name), twins
         b = math.radians(front)
         self.front = (math.sin(b), -math.cos(b))  # [east, south]
         self.along = (self.front[1], -self.front[0])
@@ -113,7 +118,7 @@ class Block:
     def side(self, w, ground, bays):
         rows = self.spread(w, bays)
         special = self.near(self.s.get('rows', {}), w, {})
-        for i in range(self.floors - 1):
+        for i in range(-1 if ground == 'raised' else 0, self.floors - 1):
             z = self.first + self.storey * i
             for kind, u0, u1, *more in self.spread(w, special[i]) if i in special else rows:
                 usual = self.s
@@ -141,18 +146,24 @@ class Block:
     def holes(self, w, u0, u1, z0, z1, holes, mat):
         w.wall(self.a, u0, u1, z0, z1, [h[:4] for h in holes], mat)
         for h in holes:
-            w.window(self.a, *h, mat=mat, shutter=self.s.get('shutter'))
+            tone = self.s.get('shutter')
+            w.window(self.a, *h, mat=mat, shutter=self.rnd.choice(tone) if isinstance(tone, (list, tuple)) else tone)
 
     def bay(self, w, kind, u0, u1, z, top, i):
         a, s, m = self.a, self.s, (u0 + u1) / 2
         brick, width = s['wall'], u1 - u0
         if kind in ('W', 'WW', 'N', 'P'):
-            half, lo, hi = (0.4, 1.0, 2.2) if kind == 'N' else (s.get('window', 1.5) / 2, 0.95, 2.35)
+            half, lo, hi = (0.4, 1.0, 2.2) if kind == 'N' else (s.get('window', 1.5) / 2, s.get('sill', 0.95), s.get('head', 2.35))
             half = min(half, width / 2 - 0.15)
             centres = {'P': (), 'WW': (u0 + width * 0.25, u0 + width * 0.75)}.get(kind, (m,))
             self.holes(w, u0, u1, z, top, [(c - half, c + half, z + lo, z + hi, self.down(), False) for c in centres], brick)
             if s.get('strip'):
                 w.at(-0.02).wall(a, u0, u1, z + lo, z + hi, [(c - half, c + half, z + lo, z + hi) for c in centres], s['strip'])
+            if s.get('grid'):
+                side, high = s.get('grid_side', 0.25), s.get('grid_high', 0.75)
+                w.box(a, (u0, u1), (z - high * 0.45, z + high * 0.55), (0, 0.05), s['grid'])
+                for c0, c1 in ((u0, u0 + side), (u1 - side, u1)):
+                    w.box(a, (c0, c1), (z + high * 0.55, top - high * 0.45), (0, 0.05), s['grid'])
             if s.get('band'):
                 w.box(a, (u0, u1), (z - 0.14, z + 0.12), (0, 0.05), s['band'])
         elif kind == 'S':
@@ -297,6 +308,11 @@ class Block:
             for u in sorted({0.3, size - 0.3, *[r[1] for r in rows[1:]]}):
                 w.box(a, (max(0.0, u - 0.25), min(size, u + 0.25)), (0, h - 0.35), (-0.5, 0.0), base)
             return
+        if kind == 'raised':
+            h -= self.storey
+            slits = [((u0 + u1) / 2 - 0.9, (u0 + u1) / 2 + 0.9, h - 0.75, h - 0.35, 0.0, False) for k, u0, u1, *_ in rows if k == 'W' and u1 - u0 > 2.4]
+            self.holes(w, 0, size, 0, h, slits, base)
+            return
         holes, u = [], 0.0
         for _k, u0, u1, *_mat in rows:
             n = max(1, round((u1 - u0) / 3.4))
@@ -403,13 +419,20 @@ class Block:
                 for tri in tessellate_polygon([[Vector((*p, 0)) for p in ring]]):
                     self.a.collide_hull([(*ring[k], h) for k in tri for h in (z, self.top + 0.3)])
 
+    def inside(self, outline):
+        """A point well inside an outline."""
+        tri = max(tessellate_polygon([[Vector((*p, 0)) for p in outline]]), key=lambda t: abs(area([outline[k] for k in t])))
+        return [round(sum(outline[k][c] for k in tri) / 3, 2) for c in (0, 1)]
+
     def row(self, outline):
         """The row of art/placements.json."""
-        tri = max(tessellate_polygon([[Vector((*p, 0)) for p in outline]]), key=lambda t: abs(area([outline[k] for k in t])))
-        inside = [round(sum(outline[k][c] for k in tri) / 3, 2) for c in (0, 1)]
+        inside = self.inside(outline)
         row = dict(at=list(self.at), front=[round(v, 4) for v in self.front], hides=self.name[3:], replaces=inside)
         if self.s.get('part'):
             return {k: row[k] for k in ('at', 'front')}
+        if self.twins:
+            row['copies'] = [dict(zip(('at', 'front'), copy_of(outline, self.at, self.front, t))) for t in self.twins]
+            row['replaces'] = [inside, *[self.inside(t) for t in self.twins]]
         return dict(row, keepsGround=self.s['kept']) if self.s.get('kept') else row
 
 

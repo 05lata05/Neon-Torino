@@ -81,6 +81,7 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [x] The four buildings around via San Marino 11, the same way (`art/tools/build_blocks_san_marino_11.py`) (~1)
 - [x] The ten buildings of corso Agnelli opposite the stadium, the same way (`art/tools/build_blocks_stadio.py`) (~2)
 - [x] The fifteen blocks of flats in the first row around Parco Rignon, the same way (`art/tools/build_blocks_rignon.py`) (~2)
+- [x] Catalogue of facade parts (`art/tools/facade_parts.py`), twin buildings (`art/tools/twins.py`) and the first of them: the six towers of corso Giambone 46 (~1)
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks
