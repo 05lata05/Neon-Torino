@@ -228,7 +228,10 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
   - [ ] 6. Small life and sounds: pigeons that fly off as one walks by, dogs in the park, bells, voices from the bars, television from the windows (~0.3)
   - [ ] 7. Windows lit by who is at home, household by household (per-instance data in `City/FacadeKit`, `weather_materials.py`) (~0.5)
 - [ ] People who look real (author's wish, 2 January 2027): bodies, faces and clothes of better models with a skeleton and recorded movements,
-      in place of the jointed meshes of `City/WalkingBody`; licence checked first, frame rate measured with the whole street full (~2)
+      in place of the jointed meshes of `City/WalkingBody`; licence checked first, frame rate measured with the whole street full (~2), in steps:
+  - [x] Trial: a man, a woman and a boy from Microsoft Rocketbox (MIT) on the movements of the game (`City/PersonMesh`, `nt.RealPeople`)
+  - [ ] Some twenty adults and the other children, so that nobody has a twin in the same street; colours of the clothes; straps of the backpack
+  - [ ] The player, the old people and the school smocks (not in Rocketbox)
 - [ ] Wanted by the author (27 December 2026), before the boxes below: grow the map towards the centre, roughly along trams 4 and 10; on
       one side as far as the Po, on the other as far as Comala and piazza Bernini. First step: the new borders of the map, loaded in pieces (~3)
 - [ ] Porta Nuova and the centre up to piazza Castello and the Mole (needs review) (~3)

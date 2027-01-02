@@ -4,6 +4,7 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInterface.h"
+#include "PersonMesh.h"
 
 namespace
 {
@@ -93,7 +94,47 @@ bool FWalkingBody::Dress(int32 Look, int32 Clothes)
 		Limbs[i]->SetRelativeLocation(FVector(0.f, (bLeg ? J.HipSide : Side) * (bLeft ? -Size : Size), (bLeg ? J.HipUp : J.ShoulderUp) * Size + (bLeg ? Ground : 0.f)));
 		Lower[i]->SetRelativeLocation(FVector(0.f, 0.f, (bLeg ? -J.Thigh : -J.UpperArm) * Size));
 	}
+	MakeReal(Trunk->GetOwner(), Trunk->GetAttachParent(), Look);
 	Swing(0.f, 0.f);
+	return true;
+}
+
+bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look)
+{
+	const FRealPerson* Model = UPersonMeshComponent::ModelOf(Look);
+	USkeletalMesh* Mesh = Model ? UPersonMeshComponent::Load(*Model) : nullptr;
+	if (!Mesh)
+	{
+		if (Real)
+		{
+			Real->Follow({}, nullptr);
+		}
+		return false;
+	}
+	// the joints of the model: the heights are those of every body, the shoulders its own
+	const FJoints& J = JointsOf(bChild);
+	Size = Model->Height / 175.f;
+	Side = Model->Side / Size;
+	TArray<UStaticMeshComponent*> Parts = {Trunk};
+	Parts.Append(Limbs);
+	Parts.Append(Lower);
+	for (int32 i = 0; i < 4; ++i)
+	{
+		const bool bLeg = i < 2, bLeft = i % 2 == 1;
+		Limbs[i]->SetRelativeLocation(FVector(bLeg ? 0.f : Model->Fore, (bLeg ? J.HipSide : Side) * (bLeft ? -Size : Size), (bLeg ? J.HipUp : J.ShoulderUp) * Size + (bLeg ? Ground : 0.f)));
+		Lower[i]->SetRelativeLocation(FVector(0.f, 0.f, (bLeg ? -J.Thigh : -J.UpperArm) * Size));
+	}
+	for (UStaticMeshComponent* Part : Parts)
+	{
+		Part->SetStaticMesh(nullptr);
+	}
+	if (!Real)
+	{
+		Real = NewObject<UPersonMeshComponent>(Owner);
+		Real->SetupAttachment(Parent);
+		Real->RegisterComponent();
+	}
+	Real->Follow(Parts, Mesh);
 	return true;
 }
 
@@ -136,6 +177,7 @@ bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, flo
 		Limbs.Add(bLeg ? Part(Upper[0], Parent, At + FVector(0.f, 0.f, Feet), !bLeft, Clothes) : Part(Upper[1], Trunk, At, !bLeft, Top));
 		Lower.Add(Part(Under[bLeg ? 0 : 1], Limbs.Last(), FVector(0.f, 0.f, (bLeg ? -J.Thigh : -J.UpperArm) * Size), false, bLeg ? Clothes : Top));
 	}
+	MakeReal(Owner, Parent, Look);
 	Swing(0.f, 0.f);
 	return true;
 }

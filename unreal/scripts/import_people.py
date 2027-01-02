@@ -1,0 +1,139 @@
+"""Imports the realistic people (art/real_people, made by art/tools/build_real_people.py) as skeletal meshes: /Game/Art/RealPeople.
+
+    UnrealEditor-Cmd.exe NeonTorino.uproject -run=pythonscript -script=<this file>
+
+One opaque and one cut-out master material (hair, lashes, glasses), three textures for body and head, three levels of detail.
+"""
+import glob
+import hashlib
+import os
+
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCE = os.path.normpath(os.path.join(HERE, '..', '..', 'art', 'real_people'))
+DEST = '/Game/Art/RealPeople'
+TAG = 'NeonTorinoPeopleSha1'  # metadata on the meshes: SHA-1 of everything they are made of, this script included
+lib = unreal.EditorAssetLibrary
+mel = unreal.MaterialEditingLibrary
+tools = unreal.AssetToolsHelpers.get_asset_tools()
+
+
+def bring(path, folder, options=None):
+    task = unreal.AssetImportTask()
+    name = os.path.splitext(os.path.basename(path))[0]
+    for k, v in dict(filename=path, destination_path=folder, destination_name=name, automated=True, replace_existing=True, save=False, options=options).items():
+        task.set_editor_property(k, v)
+    tools.import_asset_tasks([task])
+    return lib.load_asset(folder + '/' + name)
+
+
+def texture(path):
+    t = bring(path, DEST + '/Textures')
+    kind = path.rsplit('_', 1)[1]
+    normal, colour = 'Normal' in kind, 'Color' in kind
+    t.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP if normal else unreal.TextureCompressionSettings.TC_DEFAULT)
+    t.set_editor_property('srgb', colour)
+    t.set_editor_property('flip_green_channel', False)
+    lib.save_loaded_asset(t, False)
+    return t
+
+
+def master(name, some, masked):
+    """some: one texture per parameter, the defaults."""
+    path = DEST + '/' + name
+    m = lib.load_asset(path) if lib.does_asset_exist(path) else tools.create_asset(name, DEST, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(m)
+    P = unreal.MaterialProperty
+
+    def sample(parameter, y, kind):
+        e = mel.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, -700, y)
+        e.set_editor_property('parameter_name', parameter)
+        e.set_editor_property('texture', some[parameter])
+        e.set_editor_property('sampler_type', kind)
+        return e
+    K = unreal.MaterialSamplerType
+    colour = sample('Color', 0, K.SAMPLERTYPE_COLOR)
+    mel.connect_material_property(colour, 'RGB', P.MP_BASE_COLOR)
+    if masked:
+        m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+        m.set_editor_property('two_sided', True)
+        mel.connect_material_property(colour, 'A', P.MP_OPACITY_MASK)
+        rough = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 300)
+        rough.set_editor_property('r', 0.6)
+        mel.connect_material_property(rough, '', P.MP_ROUGHNESS)
+    else:
+        mel.connect_material_property(sample('Normal', 300, K.SAMPLERTYPE_NORMAL), 'RGB', P.MP_NORMAL)
+        # the originals have a specular map: the lighter, the smoother
+        rough = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -300, 600)
+        rough.set_editor_property('const_a', 0.85)
+        rough.set_editor_property('const_b', 0.35)
+        mel.connect_material_expressions(sample('Specular', 600, K.SAMPLERTYPE_LINEAR_COLOR), 'R', rough, 'Alpha')
+        mel.connect_material_property(rough, '', P.MP_ROUGHNESS)
+    mel.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+    mel.recompile_material(m)
+    lib.save_loaded_asset(m, False)
+    return m
+
+
+def options():
+    ui = unreal.FbxImportUI()
+    for k, v in dict(import_mesh=True, import_as_skeletal=True, import_animations=False, import_materials=False, import_textures=False,
+                     create_physics_asset=False, mesh_type_to_import=unreal.FBXImportType.FBXIT_SKELETAL_MESH).items():
+        ui.set_editor_property(k, v)
+    data = ui.get_editor_property('skeletal_mesh_import_data')
+    for k, v in dict(import_uniform_scale=1.0, convert_scene=True, force_front_x_axis=False, convert_scene_unit=False,
+                     normal_import_method=unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS).items():
+        data.set_editor_property(k, v)
+    return ui
+
+
+def main():
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    unreal.SystemLibrary.execute_console_command(world, 'Interchange.FeatureFlags.Import.FBX 0')
+    people = [os.path.basename(f)[8:-4] for f in sorted(glob.glob(os.path.join(SOURCE, 'SK_Real_*.fbx')))]
+    h = hashlib.sha1()
+    for f in sorted(glob.glob(os.path.join(SOURCE, '*_Real_*'))) + [os.path.abspath(__file__)]:
+        with open(f, 'rb') as source:
+            h.update(source.read())
+    done = [DEST + '/SK_Real_' + who for who in people]
+    if all(lib.does_asset_exist(p) and lib.get_metadata_tag(lib.load_asset(p), TAG) == h.hexdigest() for p in done):
+        unreal.log('People: nothing changed')
+        return
+    maps = {}
+    for f in glob.glob(os.path.join(SOURCE, 'T_Real_*.png')):
+        _t, _r, who, rest = os.path.splitext(os.path.basename(f))[0].split('_')
+        maps[who, rest] = texture(f)
+    one = people[0]
+    solid = master('M_RealPerson', {k: maps[one, 'Body' + k] for k in ('Color', 'Normal', 'Specular')}, False)
+    cut = master('M_RealPersonCut', {'Color': next(t for (_who, rest), t in maps.items() if rest == 'OpacityColor')}, True)
+    meshes = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem)
+    for who in people:
+        mesh = bring(os.path.join(SOURCE, 'SK_Real_{}.fbx'.format(who)), DEST, options())
+        slots = mesh.get_editor_property('materials')
+        for i, slot in enumerate(slots):
+            part = str(slot.get_editor_property('material_slot_name')).rsplit('_', 1)[1]
+            name = 'MI_Real_{}_{}'.format(who, part)
+            path = DEST + '/' + name
+            mi = lib.load_asset(path) if lib.does_asset_exist(path) else tools.create_asset(name, DEST, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+            mel.set_material_instance_parent(mi, cut if part == 'Opacity' else solid)
+            for k in ('Color',) if part == 'Opacity' else ('Color', 'Normal', 'Specular'):
+                mel.set_material_instance_texture_parameter_value(mi, k, maps[who, part + k])
+            mel.update_material_instance(mi)
+            lib.save_loaded_asset(mi, False)
+            slot.set_editor_property('material_interface', mi)
+            slots[i] = slot
+        mesh.set_editor_property('materials', slots)
+        try:
+            meshes.regenerate_lod(mesh, 3, True, False)
+        except Exception as error:
+            unreal.log_warning('People: no levels of detail for {}: {}'.format(who, error))
+        lib.set_metadata_tag(mesh, TAG, h.hexdigest())
+        lib.save_loaded_asset(mesh, False)
+        box = mesh.get_bounds()
+        unreal.log('People: {} {} LODs {} centre {} half {}'.format(who, [str(s.get_editor_property('material_slot_name')) for s in slots], meshes.get_lod_count(mesh), box.origin, box.box_extent))
+    for p in lib.list_assets(DEST):
+        lib.save_asset(p)
+
+
+main()

@@ -21,6 +21,8 @@ class Obj:
         return MagicMock()
 class Slot:
     def __init__(s,n): s.material_slot_name=n; s.material_interface=None
+    def get_editor_property(s,k): return getattr(s,k)
+    def set_editor_property(s,k,v): setattr(s,k,v)
 class V:
     def __init__(s,x=0,y=0,z=0): s.x,s.y,s.z=x,y,z
     def __sub__(s,o): return V(s.x-o.x,s.y-o.y,s.z-o.z)
@@ -62,6 +64,7 @@ class EAL:
     get_metadata_tag=staticmethod(lambda a,t:a._tags.get(t,''))
     set_metadata_tag=staticmethod(lambda a,t,v:a._tags.__setitem__(t,v))
     save_loaded_asset=staticmethod(lambda a,b:True)
+    save_asset=staticmethod(lambda p:True)
     list_assets=staticmethod(lambda d,recursive=True,include_folder=False:[p+'.'+p.split('/')[-1] for p in A if p.startswith(d+'/')])
     does_directory_exist=staticmethod(lambda d:any(p.startswith(d+'/') for p in A))
     load_blueprint_class=staticmethod(lambda p:object)
@@ -78,6 +81,8 @@ class Tools:
                     m=StaticMesh(nd['name']); pr=g['meshes'][nd['mesh']]['primitives']; m.static_materials=[Slot(g['materials'][p['material']]['name']) for p in pr]
                     mn=[min(g['accessors'][p['attributes']['POSITION']]['min'][i] for p in pr)*100 for i in(0,2,1)]; mx=[max(g['accessors'][p['attributes']['POSITION']]['max'][i] for p in pr)*100 for i in(0,2,1)]
                     m._min,m._max=mn,mx; m._props['body_setup']=Obj(); A[dest+'/'+nd['name']]=m
+            elif n.startswith('SK_Real_'):  # unreal/scripts/import_people.py
+                m=Obj(n); m._props['materials']=[Slot('M_'+n[3:]+'_'+x) for x in ('Body','Head')]; A[dest+'/'+n]=m
             elif fn.endswith('.fbx'):
                 m=StaticMesh(n); q=QA[n]; m.static_materials=[Slot(x) for x in q['materials']]; w,dp,h=q['size_blender_m']; m._min=(-dp*50,-w*50,0); m._max=(dp*50,w*50,h*100); A[dest+'/'+n]=m
                 assert t.get_editor_property('options')
@@ -100,6 +105,7 @@ class MEL:
     create_material_expression=staticmethod(lambda m,c,x=0,y=0:Obj(str(c)))
     connect_material_expressions=staticmethod(lambda a,o,b,i:CONN.append((a._n,i)) or True)
     connect_material_property=staticmethod(lambda a,o,p:True)
+    set_material_usage=staticmethod(lambda m,u:True)
     recompile_material=update_material_instance=delete_all_material_expressions=staticmethod(lambda m:None)
 class Sub:
     get_all_level_actors=staticmethod(lambda:[a for a in ACT if not a._props.get('unloaded')])
@@ -124,7 +130,7 @@ class WP:
 def log(l): return lambda m: LOG.append((l, m))
 u.__dict__.update(EditorAssetLibrary=EAL,MaterialEditingLibrary=MEL,StaticMesh=StaticMesh,Material=Material,MaterialInstanceConstant=MIC,StaticMeshActor=SMA,Vector=V,Rotator=Rot,LinearColor=LinearColor,PlayerStart=PS,WorldPartitionBlueprintLibrary=WP,log=log('log'),log_warning=log('WARN'),log_error=log('ERROR'),get_editor_subsystem=lambda c:Sub(),AssetToolsHelpers=types.SimpleNamespace(get_asset_tools=lambda:Tools()),AssetImportTask=Obj)
 class FUI(Obj):
-    def __init__(s): super().__init__(); s._props['static_mesh_import_data']=Obj()
+    def __init__(s): super().__init__(); s._props.update(static_mesh_import_data=Obj(),skeletal_mesh_import_data=Obj())
 u.FbxImportUI=FUI
 class CI(Obj): pass
 u.CustomInput=u.CustomOutput=CI

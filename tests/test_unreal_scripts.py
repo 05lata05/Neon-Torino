@@ -1,4 +1,4 @@
-"""Runs unreal/scripts/update_all.py (build_level.py, then import_art.py) twice against tests/fake_unreal.py."""
+"""Runs unreal/scripts/update_all.py (build_level.py, import_art.py, import_people.py) twice against tests/fake_unreal.py."""
 import json
 import re
 import runpy
@@ -49,6 +49,7 @@ class UpdateAllTest(unittest.TestCase):
         summary = [m for _l, m in fake.LOG if m.startswith('Art imported')]
         self.assertIn('(0 re-imported)', summary[0])
         self.assertIn('0 textures re-imported', summary[0])
+        self.assertIn('People: nothing changed', [m for _l, m in fake.LOG])
 
 
 if __name__ == '__main__':

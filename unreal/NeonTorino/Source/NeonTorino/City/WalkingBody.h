@@ -7,6 +7,7 @@
 #include "WalkingBody.generated.h"
 
 class AActor;
+class UPersonMeshComponent;
 class USceneComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -29,6 +30,10 @@ struct FWalkingBody
 
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Lower; // hanging from them: shins with the shoes, forearms with the hands
+
+	// the realistic look, when this person has one (City/PersonMesh): then the parts have no meshes and only carry the pose
+	UPROPERTY()
+	TObjectPtr<UPersonMeshComponent> Real = nullptr;
 
 	// hangs the meshes on Parent; Feet: height of the ground from Parent's origin (cm, negative for a capsule).
 	// Clothes: 0 as modelled, else another colour of coat and trousers (school smocks keep theirs). Look: an adult, modulo
@@ -61,4 +66,5 @@ private:
 	float Size = 1.f, Ground = 0.f, Side = 18.f;
 	bool bChild = false;
 	void HipsAt(float Up, float Lean);
+	bool MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look);
 };
