@@ -3090,6 +3090,169 @@
         9.9,
         1029.93
       ]
+    },
+    "SM_Block_Agnelli_2": {
+      "at": [
+        154.6,
+        327.95
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_2",
+      "replaces": [
+        157.2,
+        335.57
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Agnelli_4": {
+      "at": [
+        148.0,
+        349.25
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_4",
+      "replaces": [
+        148.83,
+        352.47
+      ]
+    },
+    "SM_Block_Agnelli_6": {
+      "at": [
+        140.0,
+        365.1
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_6",
+      "replaces": [
+        139.6,
+        361.2
+      ]
+    },
+    "SM_Block_Agnelli_8": {
+      "at": [
+        131.7,
+        381.7
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_8",
+      "replaces": [
+        132.47,
+        385.03
+      ]
+    },
+    "SM_Block_Agnelli_10": {
+      "at": [
+        124.5,
+        396.3
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_10",
+      "replaces": [
+        125.3,
+        399.63
+      ]
+    },
+    "SM_Block_Agnelli_12": {
+      "at": [
+        118.1,
+        409.4
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_12",
+      "replaces": [
+        119.2,
+        412.37
+      ]
+    },
+    "SM_Block_Agnelli_14": {
+      "at": [
+        109.7,
+        423.85
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_14",
+      "replaces": [
+        111.37,
+        425.97
+      ]
+    },
+    "SM_Block_Agnelli_18": {
+      "at": [
+        89.0,
+        457.15
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_18",
+      "replaces": [
+        88.53,
+        463.23
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Agnelli_20": {
+      "at": [
+        66.25,
+        502.95
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_20",
+      "replaces": [
+        69.23,
+        491.77
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Agnelli_32": {
+      "at": [
+        41.4,
+        552.35
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_32",
+      "replaces": [
+        42.57,
+        545.2
+      ]
+    },
+    "SM_Block_Filadelfia_106": {
+      "at": [
+        18.85,
+        557.8
+      ],
+      "front": [
+        -0.4384,
+        0.8988
+      ]
     }
   },
   "props": {
