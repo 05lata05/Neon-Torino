@@ -93,6 +93,29 @@ class StreetSceneTest(unittest.TestCase):
         self.assertGreater(total, 10000)
         self.assertEqual(blocked, [])
 
+    def test_people_cross_at_the_zebras(self):
+        """Every way across a street goes from a sidewalk over zebras to another one, each straight piece short enough."""
+        zebras, walks = self.result['zebras'], self.result['walks']
+        self.assertGreater(len(self.result['crossings']), 900)
+        graph = json.loads(street_scene.GAMEPLAY.read_text(encoding='utf-8'))['roadGraph']
+
+        def on_walk(walk, side, along):
+            i, j, *offsets = walks[walk]
+            a, b, o = graph['nodes'][i], graph['nodes'][j], offsets[0 if side > 0 else 1]
+            length = math.dist(a, b)
+            self.assertGreater(o, 0)
+            self.assertLessEqual(along, length + 0.1)
+            d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+            return a[0] + d[0] * along - d[1] * o * side, a[1] + d[1] * along + d[0] * o * side
+        for a, side, along, b, other, there, path in self.result['crossings']:
+            at = on_walk(a, side, along)
+            for z, out in path:
+                x, y, angle, width, _lit = zebras[z]
+                right = (-math.sin(math.radians(angle)) * out * (width / 2 + 0.7), math.cos(math.radians(angle)) * out * (width / 2 + 0.7))
+                self.assertLess(math.dist(at, (x - right[0], y - right[1])), 16.5)
+                at = (x + right[0], y + right[1])
+            self.assertLess(math.dist(at, on_walk(b, other, there)), 14.5)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -58,6 +58,45 @@ namespace
 	}
 }
 
+bool FWalkingBody::Dress(int32 Look, int32 Clothes)
+{
+	if (Limbs.Num() < 4 || Lower.Num() < 4)
+	{
+		return false;
+	}
+	const int32 Who = IsChild(Look) ? Look : Look % NumLooks;
+	const int32 Top = Who == Smocks[0] || Who == Smocks[1] ? 0 : Clothes;
+	const FString Name = PersonNames[Who];
+	UStaticMesh* Body = LoadPart(Name);
+	UStaticMesh* Upper[2] = {LoadPart(Name + TEXT("_Leg")), LoadPart(Name + TEXT("_Arm"))};
+	UStaticMesh* Under[2] = {LoadPart(Name + TEXT("_Shin")), LoadPart(Name + TEXT("_Forearm"))};
+	if (!Body || !Upper[0] || !Upper[1] || !Under[0] || !Under[1])
+	{
+		return false;
+	}
+	bChild = IsChild(Look);
+	const FJoints& J = JointsOf(bChild);
+	Size = PersonHeights[Who] / 175.f;
+	Side = ShoulderSides[Who];
+	auto Wear = [](UStaticMeshComponent* C, UStaticMesh* Mesh, int32 Colour)
+	{
+		C->EmptyOverrideMaterials();
+		C->SetStaticMesh(Mesh);
+		Dye(*C, Colour);
+	};
+	Wear(Trunk, Body, Top);
+	for (int32 i = 0; i < 4; ++i)
+	{
+		const bool bLeg = i < 2, bLeft = i % 2 == 1;
+		Wear(Limbs[i], Upper[bLeg ? 0 : 1], bLeg ? Clothes : Top);
+		Wear(Lower[i], Under[bLeg ? 0 : 1], bLeg ? Clothes : Top);
+		Limbs[i]->SetRelativeLocation(FVector(0.f, (bLeg ? J.HipSide : Side) * (bLeft ? -Size : Size), (bLeg ? J.HipUp : J.ShoulderUp) * Size + (bLeg ? Ground : 0.f)));
+		Lower[i]->SetRelativeLocation(FVector(0.f, 0.f, (bLeg ? -J.Thigh : -J.UpperArm) * Size));
+	}
+	Swing(0.f, 0.f);
+	return true;
+}
+
 bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes)
 {
 	bChild = IsChild(Look);

@@ -238,6 +238,22 @@ FVector ATramNetwork::FindOpenDoor(const FVector& Near) const
 	return Best;
 }
 
+bool ATramNetwork::OpenDoor(const FVector& Near, FVector& At, FVector& In) const
+{
+	double Least = 1e12;
+	for (const AGttTram* Tram : Trams)
+	{
+		FVector Door, Way;
+		if (Tram && Tram->OpenDoor(Near, Door, Way) && FVector::DistSquared2D(Door, Near) < Least)
+		{
+			Least = FVector::DistSquared2D(Door, Near);
+			At = Door;
+			In = Way;
+		}
+	}
+	return Least < 1e12;
+}
+
 bool ATramNetwork::Board(AOnFootPlayer* Person)
 {
 	return Trams.ContainsByPredicate([Person](AGttTram* Tram) { return Tram && Tram->Board(Person); });

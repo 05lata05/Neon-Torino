@@ -215,6 +215,11 @@ Goal: the map grows along the boulevards. **Every zone passes the `docs/REALISM.
   - [x] Everybody has their place in school and in the offices (`City/RoomPeople`): pupils, teachers, readers, clerks, at their hours and days
   - [x] Everybody keeps their place in the day at home too (needs review): balconies and front doors (`City/HomePeople`)
   - [x] Children of their own models in nurseries, primary and middle schools (needs review)
+  - [x] Passers-by who use the city (needs review): they cross at the real zebras, with the lights or when the cars stop, go into the shops and come out
+        with their shopping, wait for trams and buses, get on and off (`City/CityPeople`, `crossings` of `tools/street_scene.py`)
+  - [ ] People who stand together: two who chat, the old on the benches, tables outside the bars, pupils at the school gates (~0.5)
+  - [ ] Less orderly traffic: vans unloading in double file, cars that park and leave, horns, an ambulance, the waste lorry at dawn (~1)
+  - [ ] Small life: pigeons that fly off, voices from the bars, television from the windows (~0.3)
   - [ ] Windows lit by the habits of each household (per-instance data in `City/FacadeKit`, `weather_materials.py`)
 - [ ] Wanted by the author (27 December 2026), before the boxes below: grow the map towards the centre, roughly along trams 4 and 10; on
       one side as far as the Po, on the other as far as Comala and piazza Bernini. First step: the new borders of the map, loaded in pieces (~3)

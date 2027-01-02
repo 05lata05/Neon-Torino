@@ -56,6 +56,8 @@ public:
 
 	// the player in and out of the open doors (Transit/TramNetwork); only once the models with their inside are imported
 	FVector FindOpenDoor(const FVector& Near) const; // where one stands to get on; zero: the doors are shut
+	bool OpenDoor(const FVector& Near, FVector& At, FVector& In) const; // for the passers-by: not when they are about to close
+	bool Comes(const FVector2D& Zebra, float Half) const; // it is on it, or will be in a few seconds
 	bool Board(AOnFootPlayer* Person);
 	bool Alight(AOnFootPlayer* Person);
 	FString GetWords(const AOnFootPlayer& Person, bool bItalian) const;

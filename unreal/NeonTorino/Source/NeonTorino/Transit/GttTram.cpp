@@ -576,6 +576,40 @@ FVector AGttTram::FindOpenDoor(const FVector& Near) const
 	return Best;
 }
 
+bool AGttTram::OpenDoor(const FVector& Near, FVector& At, FVector& In) const
+{
+	const FVector Door = Dwell > DoorTime + 1.f ? FindOpenDoor(Near) : FVector::ZeroVector;
+	if (Door.IsZero())
+	{
+		return false;
+	}
+	At = Door;
+	double Least = 1e12;
+	for (const UStaticMeshComponent* Module : Models)
+	{
+		if (const double Away = FVector::DistSquared2D(Module->GetComponentLocation(), Door); Away < Least)
+		{
+			Least = Away;
+			In = -Module->GetRightVector();
+		}
+	}
+	return true;
+}
+
+bool AGttTram::Comes(const FVector2D& Zebra, float Half) const
+{
+	for (const UStaticMeshComponent* Module : Modules)
+	{
+		if (FVector2D::Distance(FVector2D(Module->GetComponentLocation()), Zebra) < 560.0)
+		{
+			return true; // over it
+		}
+	}
+	const FVector2D Dir = FVector2D(Modules[0]->GetForwardVector()).GetSafeNormal(), To = Zebra - FVector2D(Modules[0]->GetComponentLocation());
+	const double Ahead = FVector2D::DotProduct(To, Dir) - ModuleLength(0) / 2;
+	return Speed > 40.f && Ahead > 0.0 && Ahead < 400.0 + Speed * 3.0 && FMath::Abs(To.X * Dir.Y - To.Y * Dir.X) < Half + 200.0;
+}
+
 void AGttTram::Stand(AOnFootPlayer& Person, int32 Module, float X)
 {
 	// through the bellows one comes into the next module

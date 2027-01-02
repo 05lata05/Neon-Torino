@@ -8,6 +8,7 @@
 // next edge before the junction (no U-turns unless the road ends), bends through the junction on a curve and slows
 // down for it. It keeps its distance from the cars ahead, stops for the player, people and trams (a sweep in front of
 // it), waits at the red lights and lets one car at a time through the other junctions.
+// At a zebra it gives way to who is crossing or about to (City/CityPeople), and at a red light it stops before the zebra.
 // Hit by the player it becomes a physics body, as in the game this one is inspired by.
 //
 // Police: crashing into cars, hitting people and stealing cars from the traffic make the player wanted (1 to 5 stars). Up
@@ -159,6 +160,13 @@ public:
 	// what the last arrest cost, shown by the HUD for a few seconds; 0: nothing to show
 	int32 GetFine() const { return FineTime > 0.f ? Fine : 0; }
 
+	// people who cross (City/CityPeople), by the number of the zebra in the street scene. MayCross: who stands at the kerb asks, and
+	// the cars that can still brake stop; true once nothing comes for the Seconds they need, with the light in their favour
+	bool MayCross(int32 Zebra, float Seconds);
+	void Claim(int32 Zebra); // somebody is on it
+	// the nearest open door of a bus at a stop: in front of it, and the way in
+	bool OpenDoor(const FVector& Near, FVector& At, FVector& In) const;
+
 	// the player steals the nearest slow car within Reach (cm): it leaves the traffic, the caller puts a vehicle in its place
 	bool TakeCar(const FVector& At, float Reach, FTransform& OutPlace, int32& OutModel, UMaterialInterface*& OutPaint);
 
@@ -191,7 +199,18 @@ private:
 		bool bBus = false;        // wide enough for a bus, and part of a way that does not end
 		bool bBusy = false;       // where buses mostly go: at least 9 m wide, or with a bus stop
 		TArray<float> Stops;      // bus stops on its right: cm from A
+		TArray<TPair<float, int32>> Zebras; // cm from A, in order
 	};
+
+	struct FZebra
+	{
+		FVector2D P, Dir;         // its middle, the direction of the road
+		float Half = 0.f;         // half the width of the road, cm
+		int32 Node = INDEX_NONE;  // the junction whose lights it obeys
+		float ClaimedAt = -10.f;  // world time
+	};
+	TArray<FZebra> Zebras;
+	void ReadZebras(const FSantaRitaData& Data, const FSantaRitaData& Scatter);
 
 	struct FNode
 	{
@@ -290,6 +309,7 @@ private:
 	float NearestPolice = 0.f; // cm
 	int32 PoliceWanted() const; // cars for the present level
 	bool RedLight(const FNode& Node, const FVector2D& Dir) const;
+	float RedFor(const FNode& Node, const FVector2D& Dir) const; // seconds of red left, 0: green
 	// start and end of the lane of an edge, junctions cut off
 	void LaneOf(int32 Edge, float Lane, FVector2D& OutStart, FVector2D& OutEnd) const;
 	float SweepAhead(const FTrafficCar& Car) const;

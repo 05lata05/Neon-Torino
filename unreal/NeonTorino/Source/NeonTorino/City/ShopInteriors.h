@@ -9,7 +9,8 @@
 // follow the custom of Turin: lunch break, closed on Sunday, on Monday morning what is not food, supermarkets all day long, bars from
 // early morning with a day of rest, small shops on holiday around Ferragosto.
 //
-// Customers look at a few shelves, queue at the till, pay and go out; after a while somebody else comes in. The player waits for their turn
+// Customers look at a few shelves, queue at the till, pay and go out; after a while somebody else comes in: the passers-by of City/CityPeople
+// who go into the shop nearest to the player become its customers, and the ones who go out are passers-by again. The player waits for their turn
 // behind those who were there before.
 //
 // In a shop with shelves F also takes what one is looking at: it goes in the basket and is paid at the till. These shops have real names, so
@@ -49,6 +50,14 @@ struct FShopper
 	enum class EDoes : uint8 { Looks, Queues, Leaves, Away } Does = EDoes::Looks;
 	int32 Left = 2;	  // shelves still to see before the till
 	int32 Place = -1; // in the queue they walk or stand at
+	int32 Dress = 0, Clothes = 0; // who they are (City/WalkingBody)
+};
+
+// a customer on the way out, for City/CityPeople
+struct FShopLeaver
+{
+	int32 Shop = -1, Look = 0, Clothes = 0;
+	FVector At = FVector::ZeroVector;
 };
 
 struct FShopRoom
@@ -88,6 +97,12 @@ public:
 	// for the HUD, in the language of the player; empty: nothing
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
 	FString GetWords(bool bItalian) const;
+
+	// a passer-by goes in. Taken: they are a customer now; Unseen: nobody looks inside that shop; Full: no room for them
+	enum class EWelcome : uint8 { Taken, Unseen, Full };
+	EWelcome Welcome(int32 Shop, int32 Look, int32 Clothes);
+	bool TakeLeaver(FShopLeaver& Out); // false: nobody has just gone out
+	bool IsBrowsed(int32 Shop) const { return Rooms.IsValidIndex(Shop) && !Rooms[Shop].bService; } // one goes in to buy
 
 	// for the tests
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Shops")
@@ -167,6 +182,7 @@ private:
 	TArray<FWalkingBody> Browsing;
 
 	TArray<FShopper> Shoppers;
+	TArray<FShopLeaver> Leavers;
 	int32 Busy = INDEX_NONE, Inside = 0; // that shop, how many are in it
 	FIntPoint Cells = FIntPoint(0, 0);
 	TArray<uint8> Open;		 // of the floor of that shop, cell by cell: one can stand there and get there from the door

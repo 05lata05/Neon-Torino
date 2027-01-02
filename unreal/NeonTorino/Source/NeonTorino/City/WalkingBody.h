@@ -35,6 +35,9 @@ struct FWalkingBody
 	// NumLooks, or FirstChild … FirstChild + NumChildren - 1. False when the art is not imported yet
 	bool Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes = 0);
 
+	// another person in the same place; false as above, and nothing changes
+	bool Dress(int32 Look, int32 Clothes);
+
 	// Walked: distance (cm); Amount: 0 standing … 1 walking … 1.6 running
 	void Swing(float Walked, float Amount);
 	// one limb held still, turned from where it hangs (pitch 90: straight ahead), its elbow or knee bent; after Swing

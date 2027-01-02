@@ -376,12 +376,14 @@ void AShopInteriors::BeginPlay()
 		Guests.AddDefaulted_GetRef().Build(this, Chairs[i], i * 5 + 2, 0.f, i * 3 + 1);
 		Chairs[i]->SetVisibility(false, true);
 	}
+	Shoppers.SetNum(NumShoppers);
 	for (int32 i = 0; i < NumShoppers; ++i)
 	{
-		Browsing.AddDefaulted_GetRef().Build(this, Feet[i], (i * 3 + 2) % FWalkingBody::NumLooks, 0.f, i * 5 + 3);
+		Shoppers[i].Dress = (i * 3 + 2) % FWalkingBody::NumLooks;
+		Shoppers[i].Clothes = (i * 5 + 3) % 8;
+		Browsing.AddDefaulted_GetRef().Build(this, Feet[i], Shoppers[i].Dress, 0.f, Shoppers[i].Clothes);
 		Feet[i]->SetVisibility(false, true);
 	}
-	Shoppers.SetNum(NumShoppers);
 	UE_LOG(LogShops, Log, TEXT("Shops: %d one can enter, %d pieces of furniture (%d models missing)"), Rooms.Num(), Pieces, Missing);
 }
 
@@ -912,6 +914,41 @@ void AShopInteriors::Browse(const FVector& Eye)
 	}
 }
 
+AShopInteriors::EWelcome AShopInteriors::Welcome(int32 Shop, int32 Look, int32 Clothes)
+{
+	if (Shop != Busy || !Open.IsValidIndex(Entrance))
+	{
+		return EWelcome::Unseen;
+	}
+	for (int32 i = 0; i < Inside; ++i)
+	{
+		FShopper& One = Shoppers[i];
+		if (One.Does == FShopper::EDoes::Away && Browsing[i].Dress(Look, Clothes))
+		{
+			One.Dress = Look;
+			One.Clothes = Clothes;
+			One.At = FVector2D((Entrance % Cells.X + 0.5) * Cell, (Entrance / Cells.X + 0.5) * Cell);
+			One.Does = FShopper::EDoes::Looks;
+			One.Left = FMath::RandRange(1, 4);
+			Feet[i]->SetWorldRotation(FRotator(0.f, float(Rooms[Busy].In.Rotation().Yaw), 0.f));
+			Feet[i]->SetVisibility(true, true);
+			Send(One);
+			return EWelcome::Taken;
+		}
+	}
+	return EWelcome::Full;
+}
+
+bool AShopInteriors::TakeLeaver(FShopLeaver& Out)
+{
+	if (Leavers.IsEmpty())
+	{
+		return false;
+	}
+	Out = Leavers.Pop();
+	return true;
+}
+
 void AShopInteriors::Walk(float DeltaSeconds)
 {
 	if (!Rooms.IsValidIndex(Busy))
@@ -926,7 +963,12 @@ void AShopInteriors::Walk(float DeltaSeconds)
 		if (One.Does == FShopper::EDoes::Leaves && One.Way.IsEmpty())
 		{
 			One.Does = FShopper::EDoes::Away;
-			One.Wait = FMath::FRandRange(4.f, 12.f);
+			One.Wait = FMath::FRandRange(20.f, 45.f); // the place is free for a passer-by
+			FShopLeaver& Leaver = Leavers.AddDefaulted_GetRef();
+			Leaver.Shop = Busy;
+			Leaver.Look = One.Dress;
+			Leaver.Clothes = One.Clothes;
+			Leaver.At = Room.Corner + Room.Right * One.At.X + Room.In * One.At.Y;
 			Feet[i]->SetVisibility(false, true);
 		}
 		if (One.Does == FShopper::EDoes::Away)

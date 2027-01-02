@@ -9,7 +9,8 @@ data/santa_rita_street_scene.json is the extract of the map: roads with their pa
 fountains, bollards, containers, in metres [east, south] from the export's origin. The scatter file says which model of
 art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale(, height))], ...]}, degrees = direction of the model's
 front, from east towards south; height = metres above (below) the street. `lights` (a sixth number, 1: only when the player is near) are lamps that really light the covered
-places: [east, south, height, candelas, reach in metres]. Unreal draws it with City/StreetScene. `walks` are the sides of the streets where people walk: [node, node,
+places: [east, south, height, candelas, reach in metres]. Unreal draws it with City/StreetScene. `zebras`: [east, south, angle of the road, its width, 1 with lights]; `crossings`, the ways over them: [walk, side (1: on the right of its
+direction), metres along it, the same three where one arrives, [[zebra, side where one leaves it], ...]]. `walks` are the sides of the streets where people walk: [node, node,
 distance from the axis (metres) on the right, on the left (0: no room)], nodes of santa_rita_data.json's road graph.
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
@@ -261,6 +262,77 @@ def decode(text, q):
     return pts
 
 
+def cross_ways(zebras, walks, nodes, streets, things, built):
+    """Ways across the streets: from a sidewalk, over one zebra or several with islands between them, to another sidewalk."""
+    strips = Segments()
+    for n, (i, j, *offsets) in enumerate(walks):
+        a, b = nodes[i], nodes[j]
+        length = math.dist(a, b)
+        d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        for side, o in zip((1, -1), offsets):
+            if o:
+                q = (-d[1] * side * o, d[0] * side * o)
+                strips.add((a[0] + q[0], a[1] + q[1]), (b[0] + q[0], b[1] + q[1]), 0, (n, side))
+
+    def free(a, b):
+        steps = max(1, int(math.dist(a, b) / 0.5))
+        trouble = 0
+        for k in range(steps + 1):
+            p = (a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps)
+            if built(p) or any(seg_dist(p, u, v) < w / 2 - 0.3 for u, v, w, _o in streets.near(p)):
+                return False
+            trouble += not things.free(p, 0.2)
+        return trouble <= 1
+
+    def kerb(z, t):
+        p, d, w, _lit = zebras[z]
+        return (p[0] - d[1] * t * (w / 2 + 0.7), p[1] + d[0] * t * (w / 2 + 0.7))
+
+    links, ends = {}, {}
+    for z in range(len(zebras)):
+        for t in (1, -1):
+            k = kerb(z, t)
+            ends.setdefault((int(k[0] // 16), int(k[1] // 16)), []).append((z, t))
+            best = (14.0, None)
+            for a, b, _w, owner in set(strips.near(k)):
+                length = math.dist(a, b)
+                d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+                u = max(0.0, min(length, (k[0] - a[0]) * d[0] + (k[1] - a[1]) * d[1]))
+                at = (a[0] + d[0] * u, a[1] + d[1] * u)
+                if math.dist(at, k) < best[0] and free(at, k):
+                    best = (math.dist(at, k), (*owner, round(u, 1)))
+            links[z, t] = best[1]
+    ways, done = [], set()
+    for z in range(len(zebras)):
+        for t in (1, -1):
+            if not links[z, t]:
+                continue
+            path, at = [[z, -t]], (z, -t)  # entered from the side t, left on the other
+            while not links[at] and len(path) < 5:
+                k, out = kerb(*at), (-zebras[at[0]][1][1] * at[1], zebras[at[0]][1][0] * at[1])
+                best = (16.0, None)
+                cell = int(k[0] // 16), int(k[1] // 16)
+                for other, side in [e for i in (-1, 0, 1) for j in (-1, 0, 1) for e in ends.get((cell[0] + i, cell[1] + j), ())]:
+                    way = (zebras[other][1][1] * side, -zebras[other][1][0] * side)
+                    to = kerb(other, side)
+                    if (other not in [p[0] for p in path] and way[0] * out[0] + way[1] * out[1] > 0.7
+                            and math.dist(to, k) < best[0] and free(k, to)):
+                        best = (math.dist(to, k), (other, -side))
+                if not best[1]:
+                    break
+                at = best[1]
+                path.append(list(at))
+            key = frozenset(p[0] for p in path)
+            if links[at] and key not in done and links[at][:2] != links[z, t][:2]:
+                done.add(key)
+                ways.append([*links[z, t], *links[at], path])
+    used = sorted({p[0] for way in ways for p in way[6]})
+    index = {z: n for n, z in enumerate(used)}
+    rows = [[round(zebras[z][0][0], 2), round(zebras[z][0][1], 2), round(math.degrees(math.atan2(zebras[z][1][1], zebras[z][1][0])) % 360, 1),
+             round(zebras[z][2], 2), 1 if zebras[z][3] else 0] for z in used]
+    return rows, [[*way[:6], [[index[z], t] for z, t in way[6]]] for way in ways]
+
+
 def layout(scene):
     rnd = random.Random(1982)
     game = gameplay()
@@ -484,7 +556,7 @@ def layout(scene):
                 run += 7.5
             run -= length
     # crossings and traffic lights
-    seen, lights = Grid(), Grid()
+    seen, lights, zebras = Grid(), Grid(), []
 
     def frame(r, k):
         pts = r['pts']
@@ -500,6 +572,7 @@ def layout(scene):
                 if not seen.free(p, 1.2):
                     continue
                 seen.add(p, 1.2)
+                zebras.append((p, d, r['w'], info))
                 count = int((r['w'] - 0.5) // 1.0)
                 for i in range(count):
                     o = (i - (count - 1) / 2) * 1.0
@@ -614,6 +687,7 @@ def layout(scene):
             sides.append(best[1])
         if any(sides):
             walks.append([i, j, *sides])
+    zebras, crossings = cross_ways(zebras, walks, graph['nodes'], streets, things, built)
     # past the edge of the map the city has no streets nor buildings: only the trees stay, as a horizon, and what lines the drawn roads
     edge = town['clip']
     west, north, east, south = edge[0] - ox, edge[1] - oy, edge[2] - ox, edge[3] - oy
@@ -631,7 +705,7 @@ def layout(scene):
             del out[key]
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],
                   angle='degrees from east towards south: direction of the front of the model',
-                  walks=walks, lights=[row for place in places for row in place.get('lights', ())],
+                  walks=walks, zebras=zebras, crossings=crossings, lights=[row for place in places for row in place.get('lights', ())],
                   stands=[row for place in places for row in place.get('stands', ())],
                   instances={k: sorted(v) for k, v in sorted(out.items())})
     SCATTER.write_text(json.dumps(result, separators=(',', ':'), ensure_ascii=False).replace('"SM_', '\n"SM_') + '\n', encoding='utf-8')

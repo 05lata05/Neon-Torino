@@ -74,6 +74,8 @@ public:
 	// for the tests: in front of the nearest open door; zero: none
 	UFUNCTION(BlueprintCallable, Category = "Neon Torino|Trams")
 	FVector FindOpenDoor(const FVector& Near) const;
+	// the same for the passers-by, with the way in
+	bool OpenDoor(const FVector& Near, FVector& At, FVector& In) const;
 
 	// data metres [east, south] → Unreal world (cm)
 	FVector ToWorld(double East, double South, double Up = 0.0) const { return Data.ToWorld(East, South, Up); }
