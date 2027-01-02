@@ -131,16 +131,17 @@ def stand_in(block):
     bpy.context.scene.collection.objects.link(obj)
 
 
-def main():
+def build_all(blocks, views, qa):
+    """Models, .blend files, measures and pictures of a group of blocks, or only drafts of them (see the top)."""
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     draft = Path(args[args.index('draft') + 1]) if 'draft' in args else None
     done, rows = [], {}
-    for n in [n for n in BLOCKS if n in args] or list(BLOCKS):
+    for n in [n for n in blocks if n in args] or list(blocks):
         nt.reset()
-        block = Block(**BLOCKS[n])
+        block = Block(**blocks[n])
         a = block.build()
         print(n, sum(len(f.verts) - 2 for f in a.bm.faces), 'tris, top at', round(block.top, 1), 'm,', len(a.ucx), 'UCX')
-        rows[a.name] = block.row(BLOCKS[n]['outline'])
+        rows[a.name] = block.row(blocks[n]['outline'])
         if not draft:
             a.export()
             done.append(a)
@@ -151,16 +152,16 @@ def main():
         nt.studio((0, 0, 14), (0, -60, 20), 32, sun=(48, 0, 35))
         if block.s.get('kept'):
             stand_in(block)
-        for view, bearing, distance, height in VIEWS[n]:
+        for view, bearing, distance, height in views[n]:
             b = math.radians(bearing)
             x, y = block.local((block.at[0] + math.sin(b) * distance, block.at[1] - math.cos(b) * distance))
             nt.camera((0, 0, block.top * 0.5), (x, y, height), 37)
             size = (900, 600) if draft else (1280, 853)
             nt.render((draft or nt.ART / 'renders') / '{}_{}.jpg'.format(file, view), size, 10 if draft else 24)
-    if not draft and len(done) == len(BLOCKS):
-        nt.write_qa('Blocks_Piazza_Santa_Rita', done)
+    if not draft and len(done) == len(blocks):
+        nt.write_qa(qa, done)
     print('placement', json.dumps(rows))
 
 
 if __name__ == '__main__':
-    main()
+    build_all(BLOCKS, VIEWS, 'Blocks_Piazza_Santa_Rita')

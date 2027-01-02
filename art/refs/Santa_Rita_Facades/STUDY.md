@@ -46,9 +46,9 @@ By status:
 
 | status | Without minor | All |
 |---|---:|---:|
-| modelled | 136 | 146 |
-| seen | 125 | 125 |
-| to_see | 2535 | 2719 |
+| modelled | 171 | 181 |
+| seen | 122 | 122 |
+| to_see | 2503 | 2687 |
 
 By use (OSM tag):
 
@@ -179,29 +179,29 @@ Buildings with a front on each street and total length of those fronts, both sid
 
 | Street | Buildings | Still to see | Front length (m) |
 |---|---:|---:|---:|
-| Via Filadelfia | 74 | 53 | 3203 |
+| Via Filadelfia | 74 | 45 | 3203 |
 | Via Tripoli | 130 | 109 | 3063 |
-| Corso Unione Sovietica | 82 | 65 | 2970 |
+| Corso Unione Sovietica | 82 | 64 | 2970 |
 | Corso Orbassano | 101 | 78 | 2856 |
-| Corso Sebastopoli | 94 | 72 | 2658 |
+| Corso Sebastopoli | 94 | 71 | 2658 |
 | Corso Carlo e Nello Rosselli | 49 | 49 | 2518 |
 | Via Gorizia | 72 | 62 | 2241 |
-| Corso Giovanni Agnelli | 78 | 65 | 2159 |
+| Corso Giovanni Agnelli | 78 | 56 | 2159 |
 | Via Giordano Bruno | 44 | 39 | 2147 |
 | Via Giacomo Dina | 47 | 47 | 2061 |
 | Via Tunisi | 63 | 55 | 2033 |
-| Via San Marino | 72 | 61 | 1972 |
+| Via San Marino | 72 | 57 | 1972 |
 | Via Barletta | 89 | 75 | 1896 |
-| Via Baltimora | 73 | 61 | 1840 |
+| Via Baltimora | 73 | 59 | 1840 |
 | Corso Galileo Ferraris | 46 | 39 | 1725 |
 | Via Tirreno | 45 | 41 | 1543 |
 | Via Mombarcaro | 69 | 66 | 1488 |
-| Via Buenos Aires | 66 | 60 | 1457 |
+| Via Buenos Aires | 66 | 59 | 1457 |
 | Via Carlo Del Prete | 37 | 35 | 1423 |
 | Via Mombasiglio | 69 | 66 | 1358 |
 | Via Monfalcone | 59 | 57 | 1325 |
-| Via Boston | 42 | 35 | 1269 |
-| Corso Siracusa | 39 | 33 | 1179 |
+| Via Boston | 42 | 31 | 1269 |
+| Corso Siracusa | 39 | 31 | 1179 |
 | Corso Cosenza | 28 | 18 | 1178 |
 | Via Giovanni Spano | 49 | 43 | 1105 |
 | Via Gradisca | 73 | 68 | 1097 |
@@ -214,12 +214,12 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Strada 1 | 1 | 1 | 945 |
 | Via Nizza | 25 | 24 | 881 |
 | Via Spotorno | 40 | 40 | 874 |
-| Corso Eusebio Giambone | 22 | 22 | 868 |
+| Corso Eusebio Giambone | 22 | 20 | 868 |
 | Via Madonna delle Rose | 22 | 20 | 837 |
 | Via La Loggia | 35 | 33 | 831 |
 | Via Caprera | 38 | 31 | 829 |
 | Strada 5 | 1 | 1 | 812 |
-| Corso Corsica | 22 | 22 | 805 |
+| Corso Corsica | 22 | 19 | 805 |
 | Via Bene Vagienna | 40 | 34 | 787 |
 | Via Eleonora d'Arborea | 20 | 16 | 763 |
 | Via Arnaldo da Brescia | 20 | 19 | 736 |
@@ -252,7 +252,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Giuseppe Piazzi | 12 | 12 | 458 |
 | Via Giuseppe Vernazza | 18 | 16 | 451 |
 | Via Frinco | 19 | 19 | 445 |
-| Via Pier Domenico Olivero | 15 | 15 | 445 |
+| Via Pier Domenico Olivero | 15 | 13 | 445 |
 | Via Cesare Reduzzi | 13 | 12 | 431 |
 | Via Lamberto De Bernardi | 12 | 12 | 429 |
 | Via Giovanni Emanuel | 22 | 22 | 423 |
@@ -306,7 +306,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Carlo Castelnuovo delle Lanze | 17 | 16 | 238 |
 | Via Ferdinando Magellano | 11 | 11 | 237 |
 | Piazzale San Gabriele di Gorizia | 9 | 7 | 234 |
-| Via Piscina | 10 | 9 | 224 |
+| Via Piscina | 10 | 3 | 224 |
 | Via Pordenone | 12 | 12 | 223 |
 | Corso Adriatico | 5 | 5 | 216 |
 | Via Francesco Valentino | 11 | 11 | 214 |
@@ -362,7 +362,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Piazza Dante Livio Bianco | 1 | 1 | 96 |
 | Via Lavagna | 5 | 5 | 95 |
 | Via Gerolamo Savonarola | 3 | 3 | 89 |
-| Via Guglielmo Oberdan | 4 | 4 | 86 |
+| Via Guglielmo Oberdan | 4 | 1 | 86 |
 | Corso Alcide De Gasperi | 4 | 4 | 86 |
 | Via Giulio Biglieri | 3 | 3 | 81 |
 | Via Jonio | 2 | 2 | 74 |

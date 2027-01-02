@@ -1,7 +1,7 @@
 """Blocks of flats from a list of bays: what the scripts of single blocks have in common, driven by data.
 
 A block is its OpenStreetMap outline, a number of floors and, for each side, the bays from left to right as seen from
-outside: [(kind, width), ...] or [(kind, width, wall material), ...]. The widths are measured by eye, so they are scaled to fit the real length of the side.
+outside: [(kind, width), ...], with a wall material and a dict of style keys for that bay alone if needed. The widths are measured by eye, so they are scaled to fit the real length of the side.
 
 Kinds of bay:
     W, WW, N     one window, two windows, one narrow window in the brick
@@ -14,10 +14,22 @@ Kinds of bay:
     T            glazed strip of the stairs, with a pale grid
     G            gallery: a balcony in front of the plain wall that goes on around the corner of the block
     V            ribbon window as wide as the bay, above a parapet
+    H            large opening of the stairs, closed by upright slats (style `slats`)
 
 Style `kept`: the model has no ground floor and stands on the generated one, which keeps its shops (`keepsGround` in
 art/placements.json); `first` must then be 4 m, the ground floor of the exporter.
 Style `attic`: a set-back top floor behind a terrace, under the hipped roof: dict(inset, high, wall, outline if simpler).
+Style `rows`: {bearing: {floor above the ground floor, from 0: bays}}, where a floor differs from the others of its side.
+Style `strip`: material of the wall between the windows of a bay W.
+Style `gables`: bearings of the sides shared with a neighbour or ending in a plain gable: there the roof has no slope and no eaves;
+(bearing, length) where another side looks the same way.
+Style `shutter`: material of the roller shutters.
+Style `roofline`: a simpler outline for the roof, where the real one has a notch too small for its slopes.
+Style `part`: the model is a second piece of a building that another model already replaces (no `hides` in its row).
+Style `sill`, `head`: bottom and top of the windows above the floor. `shutter` may be a list: each window takes one.
+Style `grid`: material of raised strips that frame the brick around each window (dict or name; `grid_side`, `grid_high` widths).
+Ground floor `raised`: the same bays as above, over a base with cellar slits as high as `first` minus one storey.
+`twins`: outlines of buildings with the same shape: the model stands for them too (`copies`, see twins.py).
 Style `rest`: what the sides not listed are, as a function of their length.
 """
 import math
@@ -32,6 +44,7 @@ from mathutils.geometry import tessellate_polygon  # noqa: E402
 from build_block_orbassano_gorizia import Wall, sheet  # noqa: E402
 from build_san_marino_11 import face  # noqa: E402
 from nt_art import Asset, Vector  # noqa: E402
+from twins import copy_of  # noqa: E402
 
 GLASS, SHUTTER, DARK, CONCRETE = 'M_Glass_Dark', 'M_Paint_White', 'M_Panel_Dark', 'M_Concrete_Stadium'
 STONE, WHITE, GREY = 'M_Luserna_Stone', 'M_Plaster_White', 'M_Metal_Grey'
@@ -39,8 +52,14 @@ SEEN_DOWN = (1, 1, 1, 0.75, 0.5, 0.35, 0.2, 0.0, 0.0)
 
 
 def offset(ring, d):
-    """A counter-clockwise ring moved outwards by d (inwards when negative), corners kept sharp."""
+    """A counter-clockwise ring moved outwards by d (inwards when negative), corners kept sharp; d may be one value per side."""
     out = []
+    if isinstance(d, list):
+        for i, p in enumerate(ring):
+            (x0, y0), (x1, y1) = [((q[1] - o[1]) / math.dist(o, q), (o[0] - q[0]) / math.dist(o, q)) for o, q in ((ring[i - 1], p), (p, ring[(i + 1) % len(ring)]))]
+            d0, d1, det = d[i - 1], d[i], x0 * y1 - y0 * x1
+            out.append((p[0] + (d0 * y1 - d1 * y0) / det, p[1] + (x0 * d1 - x1 * d0) / det))
+        return out
     for i, p in enumerate(ring):
         a, b = ring[i - 1], ring[(i + 1) % len(ring)]
         n = [((q[1] - o[1]) / math.dist(o, q), (o[0] - q[0]) / math.dist(o, q)) for o, q in ((a, p), (p, b))]
@@ -50,11 +69,11 @@ def offset(ring, d):
 
 
 class Block:
-    def __init__(self, name, outline, front, floors, style, sides, budget=150000):
+    def __init__(self, name, outline, front, floors, style, sides, budget=150000, twins=()):
         """front: compass bearing that the model's front faces; sides: {(bearing, length): bays} or a function."""
         self.a = Asset(name, 'Landmarks', budget)
         self.name, self.floors, self.s, self.sides = name, floors, style, sides
-        self.rnd = random.Random(name)
+        self.rnd, self.twins = random.Random(name), twins
         b = math.radians(front)
         self.front = (math.sin(b), -math.cos(b))  # [east, south]
         self.along = (self.front[1], -self.front[0])
@@ -97,20 +116,29 @@ class Block:
 
     # ---- one side ----
     def side(self, w, ground, bays):
-        k, u = w.size / sum(b[1] for b in bays), 0.0
-        rows = []
-        for kind, width, *mat in bays:
-            rows.append((kind, u, u + width * k, *mat))
-            u += width * k
-        for i in range(self.floors - 1):
+        rows = self.spread(w, bays)
+        special = self.near(self.s.get('rows', {}), w, {})
+        for i in range(-1 if ground == 'raised' else 0, self.floors - 1):
             z = self.first + self.storey * i
-            for kind, u0, u1, *mat in rows:
-                usual = self.s['wall']
-                self.s['wall'] = mat[0] if mat else usual
+            for kind, u0, u1, *more in self.spread(w, special[i]) if i in special else rows:
+                usual = self.s
+                self.s = dict(usual, **({'wall': more[0]} if more and more[0] else {}), **(more[1] if len(more) > 1 else {}))
                 self.bay(w, kind, u0, u1, z, z + self.storey, i)
-                self.s['wall'] = usual
+                self.s = usual
         if not self.s.get('kept'):
             self.ground(w, ground, rows)
+
+    def near(self, table, w, default):
+        """The entry of a table by bearing that fits this side, 3 degrees either way."""
+        return next((v for k, v in table.items() if abs((k - self.bearing(w) + 180) % 360 - 180) < 3), default)
+
+    def spread(self, w, bays):
+        """The bays as (kind, from, to, ...) along the wall, stretched to fill it."""
+        k, u, rows = w.size / sum(b[1] for b in bays), 0.0, []
+        for kind, width, *more in bays:
+            rows.append((kind, u, u + width * k, *more))
+            u += width * k
+        return rows
 
     def down(self):
         return self.rnd.choice(SEEN_DOWN)
@@ -118,16 +146,24 @@ class Block:
     def holes(self, w, u0, u1, z0, z1, holes, mat):
         w.wall(self.a, u0, u1, z0, z1, [h[:4] for h in holes], mat)
         for h in holes:
-            w.window(self.a, *h, mat=mat)
+            tone = self.s.get('shutter')
+            w.window(self.a, *h, mat=mat, shutter=self.rnd.choice(tone) if isinstance(tone, (list, tuple)) else tone)
 
     def bay(self, w, kind, u0, u1, z, top, i):
         a, s, m = self.a, self.s, (u0 + u1) / 2
         brick, width = s['wall'], u1 - u0
         if kind in ('W', 'WW', 'N', 'P'):
-            half, lo, hi = (0.4, 1.0, 2.2) if kind == 'N' else (s.get('window', 1.5) / 2, 0.95, 2.35)
+            half, lo, hi = (0.4, 1.0, 2.2) if kind == 'N' else (s.get('window', 1.5) / 2, s.get('sill', 0.95), s.get('head', 2.35))
             half = min(half, width / 2 - 0.15)
             centres = {'P': (), 'WW': (u0 + width * 0.25, u0 + width * 0.75)}.get(kind, (m,))
             self.holes(w, u0, u1, z, top, [(c - half, c + half, z + lo, z + hi, self.down(), False) for c in centres], brick)
+            if s.get('strip'):
+                w.at(-0.02).wall(a, u0, u1, z + lo, z + hi, [(c - half, c + half, z + lo, z + hi) for c in centres], s['strip'])
+            if s.get('grid'):
+                side, high = s.get('grid_side', 0.25), s.get('grid_high', 0.75)
+                w.box(a, (u0, u1), (z - high * 0.45, z + high * 0.55), (0, 0.05), s['grid'])
+                for c0, c1 in ((u0, u0 + side), (u1 - side, u1)):
+                    w.box(a, (c0, c1), (z + high * 0.55, top - high * 0.45), (0, 0.05), s['grid'])
             if s.get('band'):
                 w.box(a, (u0, u1), (z - 0.14, z + 0.12), (0, 0.05), s['band'])
         elif kind == 'S':
@@ -154,6 +190,12 @@ class Block:
             for lo in (z - 0.08, z + self.storey * 0.48):
                 w.box(a, (u0, u1), (lo, lo + 0.14), (-d, -0.12), WHITE)
             w.box(a, (m - 0.06, m + 0.06), (z, top), (-d, -0.14), WHITE)
+        elif kind == 'H':
+            half = min(1.05, width / 2 - 0.15)
+            self.holes(w, u0, u1, z, top, [(m - half, m + half, z + 0.35, z + 2.35, 0.0, False)], brick)
+            for j in range(5):
+                c = m + half * (j - 2) * 0.42
+                w.box(a, (c - 0.07, c + 0.07), (z + 0.35, z + 2.35), (-0.1, -0.04), s.get('slats', 'M_Wood_Bench'))
         elif kind == 'V':
             n = max(1, round(width / 1.3))
             self.holes(w, u0, u1, z, top, [(u0 + 0.06, u1 - 0.06, z + 1.0, z + 2.45, 0.0, False)], brick)
@@ -266,6 +308,11 @@ class Block:
             for u in sorted({0.3, size - 0.3, *[r[1] for r in rows[1:]]}):
                 w.box(a, (max(0.0, u - 0.25), min(size, u + 0.25)), (0, h - 0.35), (-0.5, 0.0), base)
             return
+        if kind == 'raised':
+            h -= self.storey
+            slits = [((u0 + u1) / 2 - 0.9, (u0 + u1) / 2 + 0.9, h - 0.75, h - 0.35, 0.0, False) for k, u0, u1, *_ in rows if k == 'W' and u1 - u0 > 2.4]
+            self.holes(w, 0, size, 0, h, slits, base)
+            return
         holes, u = [], 0.0
         for _k, u0, u1, *_mat in rows:
             n = max(1, round((u1 - u0) / 3.4))
@@ -277,8 +324,8 @@ class Block:
                     half = min(0.6, step / 2 - 0.3)
                     holes.append((c - half, c + half, 1.3, 2.5, self.down(), False))
                 elif kind == 'garages' and step > 2.6:
-                    holes.append((c - 1.2, c + 1.2, 0.03, 2.4, 1, False))
-        doors = [(size * f - 0.8, size * f + 0.8) for f in s.get('doors', {}).get(round(self.bearing(w)), ())]
+                    holes.append((c - 1.2, c + 1.2, 0.03, 2.4, self.rnd.choice(s['gates']) if 'gates' in s else 1, False))
+        doors = [(size * f - 0.8, size * f + 0.8) for f in self.near(s.get('doors', {}), w, ())]
         holes = [o for o in holes if not any(o[0] < d1 + 0.2 and o[1] > d0 - 0.2 for d0, d1 in doors)]
         holes += [(d0, d1, 0.03, 2.5, 0.0, True) for d0, d1 in doors]
         self.holes(w, 0, size, 0, h, holes, base)
@@ -291,8 +338,15 @@ class Block:
             flat(a, ring, self.first, CONCRETE, False)
         if s.get('attic'):
             z, ring = self.attic(s['attic'])
-        over = s.get('over', 1.0)
-        eaves = offset(ring, over)
+        if s.get('roofline'):
+            ring = [self.local(p) for p in s['roofline']]
+            ring = ring[::-1] if area(ring) < 0 else ring
+        over, ends = s.get('over', 1.0), []
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            w = Wall(p, q)
+            w.n = (w.t[1], -w.t[0])
+            ends.append(any(self.near({g[0]: True}, w, False) and abs(g[1] - w.size) < 0.3 if isinstance(g, tuple) else self.near({g: True}, w, False) for g in s.get('gables', ())))
+        eaves = offset(ring, [0.0 if e else over for e in ends] if any(ends) else over)
         for p, q in zip(eaves, eaves[1:] + eaves[:1]):
             a.quad([(*p, z), (*q, z), (*q, z + 0.3), (*p, z + 0.3)], s.get('eaves', CONCRETE))
         flat(a, eaves, z, CONCRETE, False)
@@ -303,20 +357,20 @@ class Block:
                 v = Wall(p, q)
                 v.n = (v.t[1], -v.t[0])
                 v.box(a, (0, v.size), (z + 0.3, z + 0.3 + high), (-0.15, 0.0), CONCRETE)
-                n = int(v.size / 0.9)  # the row of round holes, as dark octagons
+                n = int(v.size / 0.9) if s.get('portholes', True) else 0  # the row of round holes, as dark octagons
                 for j in range(n):
                     c = (j + 0.5) * v.size / n
                     v.poly(a, [(c + 0.16 * math.cos(t * math.pi / 4), z + 0.78 + 0.16 * math.sin(t * math.pi / 4), 0.012) for t in range(8)], DARK)
         else:
             inset, rise = s['inset'], s['rise']
-            ridge = offset(ring, -inset)
+            ridge = offset(ring, [0.0 if e else -inset for e in ends] if any(ends) else -inset)
             for i, p in enumerate(eaves):
                 j = (i + 1) % len(eaves)
                 q, r, t = eaves[j], ridge[j], ridge[i]
                 size = math.dist(p, q)
                 x = [((v[0] - p[0]) * (q[0] - p[0]) + (v[1] - p[1]) * (q[1] - p[1])) / size for v in (p, q, r, t)]
                 long = math.hypot(inset + over, rise)
-                a.quad([(*p, z + 0.3), (*q, z + 0.3), (*r, z + 0.3 + rise), (*t, z + 0.3 + rise)], s['roof'],
+                a.quad([(*p, z + 0.3), (*q, z + 0.3), (*r, z + 0.3 + rise), (*t, z + 0.3 + rise)], s.get('end', s['wall']) if ends[i] else s['roof'],
                        uvs=[(x[0], 0), (x[1], 0), (x[2], long), (x[3], long)])
             flat(a, ridge, z + 0.3 + rise, s['roof'], True)
         for bearing, fraction, width, depth, back, high, mat in s.get('boxes', ()):  # tops of the stairs and lifts
@@ -365,11 +419,20 @@ class Block:
                 for tri in tessellate_polygon([[Vector((*p, 0)) for p in ring]]):
                     self.a.collide_hull([(*ring[k], h) for k in tri for h in (z, self.top + 0.3)])
 
+    def inside(self, outline):
+        """A point well inside an outline."""
+        tri = max(tessellate_polygon([[Vector((*p, 0)) for p in outline]]), key=lambda t: abs(area([outline[k] for k in t])))
+        return [round(sum(outline[k][c] for k in tri) / 3, 2) for c in (0, 1)]
+
     def row(self, outline):
         """The row of art/placements.json."""
-        tri = max(tessellate_polygon([[Vector((*p, 0)) for p in outline]]), key=lambda t: abs(area([outline[k] for k in t])))
-        inside = [round(sum(outline[k][c] for k in tri) / 3, 2) for c in (0, 1)]
+        inside = self.inside(outline)
         row = dict(at=list(self.at), front=[round(v, 4) for v in self.front], hides=self.name[3:], replaces=inside)
+        if self.s.get('part'):
+            return {k: row[k] for k in ('at', 'front')}
+        if self.twins:
+            row['copies'] = [dict(zip(('at', 'front'), copy_of(outline, self.at, self.front, t))) for t in self.twins]
+            row['replaces'] = [inside, *[self.inside(t) for t in self.twins]]
         return dict(row, keepsGround=self.s['kept']) if self.s.get('kept') else row
 
 

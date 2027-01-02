@@ -34,6 +34,7 @@ import importlib
 import json
 import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -513,6 +514,12 @@ def dress_city(instances, sets):
 SEEN_FROM_AFAR = ('SM_Arco_Olimpico', 'SM_Lingotto')  # always loaded: they stand out over the roofs
 
 
+def is_volume(label, group):
+    """True for the meshes of a group of the export: its name and the numbers of the city tile ("Filadelfia_9_8", not
+    "Block_Filadelfia_181_3_5")."""
+    return re.fullmatch(re.escape(group) + r'(_-?\d+)+', label) is not None
+
+
 def place_landmarks():
     """Puts the landmark models in the open level (created once, then only corrected) and hides the volumes of the
     export they replace. The city lies with X = east, Y = south, in centimetres (glTF import)."""
@@ -533,17 +540,21 @@ def place_landmarks():
         unreal.log_warning('Art: the Santa Rita level is not open, landmarks not placed')
         return
     changed = False
-    for name, info in landmarks.items():
+    # `copies`: the same model again, where the real buildings are twins
+    places = [(name, name, info) for name, info in landmarks.items()]
+    places += [('{}_Copy{}'.format(name, i), name, dict(info, **copy))
+               for name, info in landmarks.items() for i, copy in enumerate(info.get('copies', ()), 2)]
+    for label, name, info in places:
         found = '{}/Landmarks/{}'.format(DEST, name)
         if not lib.does_asset_exist(found):
             continue
         (east, south), (fe, fs) = info['at'], info['front']
         where = unreal.Vector(east * 100.0, south * 100.0, 0.0)
         turn = unreal.Rotator(roll=0.0, pitch=0.0, yaw=math.degrees(math.atan2(fs, fe)))
-        actor = next((a for a in actors if a.get_actor_label() == name), None)
+        actor = next((a for a in actors if a.get_actor_label() == label), None)
         if actor is None:
             actor = subsystem.spawn_actor_from_class(unreal.StaticMeshActor, where, turn)
-            actor.set_actor_label(name)
+            actor.set_actor_label(label)
             actor.set_folder_path(LANDMARK_FOLDER)
             changed = True
         mesh = lib.load_asset(found)
@@ -562,7 +573,7 @@ def place_landmarks():
         if not info.get('hides'):
             continue  # it stands on open ground: no generated volume to replace
         volumes = [a for a in actors if str(a.get_folder_path()) == CITY_FOLDER
-                   and (info['hides'] + '_') in a.get_actor_label()]
+                   and is_volume(str(a.get_actor_label()), info['hides'])]
         if not volumes:
             unreal.log_warning('Art: generated volume "{}" not found: run build_level.py again'.format(info['hides']))
         # one model may stand for several buildings: each volume must be near one of them
@@ -580,7 +591,7 @@ def place_landmarks():
                 changed = True
     if changed:
         unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
-    unreal.log('Art: {} landmarks checked in the level'.format(len(landmarks)))
+    unreal.log('Art: {} landmarks checked in the level'.format(len(places)))
 
 
 def measured_sizes():

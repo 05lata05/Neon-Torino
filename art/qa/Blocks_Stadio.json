@@ -1,0 +1,254 @@
+[
+  {
+    "asset": "SM_Block_Agnelli_2",
+    "triangles": 19878,
+    "size_blender_m": [
+      27.42,
+      26.473,
+      22.2
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Travertine",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Paint_Maroon",
+      "M_Plaster_Grey",
+      "M_Plaster_Sand",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 6
+  },
+  {
+    "asset": "SM_Block_Agnelli_4",
+    "triangles": 5250,
+    "size_blender_m": [
+      15.455,
+      14.929,
+      19.4
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Brick_Rose",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_Concrete_Fair",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Agnelli_6",
+    "triangles": 12094,
+    "size_blender_m": [
+      20.735,
+      15.631,
+      23.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Metal_Grey",
+      "M_Brick_Rose",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Agnelli_8",
+    "triangles": 11070,
+    "size_blender_m": [
+      16.578,
+      15.361,
+      26.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Rose",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Metal_Grey",
+      "M_Paint_White",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi",
+      "M_Concrete_Fair"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Agnelli_10",
+    "triangles": 9614,
+    "size_blender_m": [
+      16.395,
+      15.126,
+      26.5
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Plaster_Sand",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Agnelli_12",
+    "triangles": 7942,
+    "size_blender_m": [
+      13.313,
+      15.302,
+      26.2
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_Grey",
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Brick_Brown",
+      "M_Plaster_Cream",
+      "M_Plaster_Sand",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Agnelli_14",
+    "triangles": 10228,
+    "size_blender_m": [
+      19.998,
+      18.226,
+      27.05
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Concrete_Fair",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Plaster_Grey",
+      "M_Plaster_Sand",
+      "M_Plaster_Cream",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 4
+  },
+  {
+    "asset": "SM_Block_Agnelli_18",
+    "triangles": 20188,
+    "size_blender_m": [
+      35.17,
+      15.878,
+      30.2
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_Cream",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Cloth_Beige",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Agnelli_20",
+    "triangles": 49504,
+    "size_blender_m": [
+      68.393,
+      16.094,
+      30.2
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Brick_Brown",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Plaster_Cream",
+      "M_Cloth_Beige",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Agnelli_32",
+    "triangles": 33116,
+    "size_blender_m": [
+      43.805,
+      16.131,
+      34.0
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_Sand",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Metal_DarkGreen",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Plaster_Ochre",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Filadelfia_106",
+    "triangles": 13260,
+    "size_blender_m": [
+      22.516,
+      14.979,
+      30.6
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_Ochre",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Metal_DarkGreen",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Plaster_Grey",
+      "M_Plaster_Sand",
+      "M_Roof_Flat",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  }
+]

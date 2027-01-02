@@ -1,4 +1,6 @@
 """Runs unreal/scripts/update_all.py (build_level.py, then import_art.py) twice against tests/fake_unreal.py."""
+import json
+import re
 import runpy
 import sys
 import unittest
@@ -16,13 +18,18 @@ class UpdateAllTest(unittest.TestCase):
         errors = [m for level, m in fake.LOG if level == 'ERROR']
         self.assertEqual(errors, [])
         pointers = any('Git LFS pointer' in m for _l, m in fake.LOG)  # CI may check out without the large files
+        landmarks = json.loads((ROOT / 'art' / 'placements.json').read_text(encoding='utf-8'))['landmarks']
+        labels = {n for n in landmarks} | {f'{n}_Copy{i + 2}' for n, l in landmarks.items() for i in range(len(l.get('copies', ())))}
+        hides = {l['hides'] for l in landmarks.values() if l.get('hides')}
         problems = [m for level, m in fake.LOG if level == 'WARN' and 'Git LFS pointer' not in m]
         if not pointers:
             self.assertEqual(problems, [])
             placed = {a.label for a in fake.ACT if getattr(a, 'folder', '') == 'Landmarks'}
-            self.assertEqual(len(placed), 157)
-            hidden = [a.label for a in fake.ACT if a._props.get('hidden')]
-            self.assertEqual(len(hidden), 96, hidden)
+            self.assertEqual(placed, labels)
+            hidden = {a.label for a in fake.ACT if a._props.get('hidden')}
+            volumes = {a.label for a in fake.ACT if getattr(a, 'folder', '') == 'SantaRita' and any(re.fullmatch(h + r'(_-?\d+)+', a.label) for h in hides)}
+            self.assertEqual(hidden, volumes)
+            self.assertGreaterEqual(len(hidden), len(hides))
             bodies = [m for path, m in fake.A.items() if '/SM_Car_' in path and path.endswith('_Body')]
             self.assertEqual({m.get_editor_property('allow_cpu_access') for m in bodies}, {True})  # Player/CarDents reads them
         assets, actors = len(fake.A), len(fake.ACT)

@@ -1,5 +1,5 @@
 {
-  "comment": "Where unreal/scripts/import_art.py places the landmark models: at = [east, south] in metres from the city's origin, front = direction of the model's front (Blender -Y), hides = generated volume of the export it replaces, if there is one. props = what stands in a place besides its mesh, for tools/street_scene.py: models of art/ASSETS.md at [east, south, degrees of the front(, scale)], instead = outline inside which they take the place of the trees generated along the mapped rows. keepsGround = the model stands on the generated ground floor, in this facade material, whose shops stay open.",
+  "comment": "Where unreal/scripts/import_art.py places the landmark models: at = [east, south] in metres from the city's origin, front = direction of the model's front (Blender -Y), hides = generated volume of the export it replaces, if there is one. props = what stands in a place besides its mesh, for tools/street_scene.py: models of art/ASSETS.md at [east, south, degrees of the front(, scale)], instead = outline inside which they take the place of the trees generated along the mapped rows. copies = other places [at, front] where the same model stands, for real twin buildings: then `replaces` lists a point in each of them. keepsGround = the model stands on the generated ground floor, in this facade material, whose shops stay open.",
   "landmarks": {
     "SM_Santuario_SantaRita": {
       "at": [
@@ -3029,6 +3029,544 @@
         43.13
       ],
       "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_San_Marino_21": {
+      "at": [
+        40.7,
+        1132.65
+      ],
+      "front": [
+        0.6293,
+        -0.7771
+      ],
+      "hides": "Block_San_Marino_21",
+      "replaces": [
+        34.23,
+        1124.27
+      ]
+    },
+    "SM_Block_San_Marino_5": {
+      "at": [
+        134.1,
+        1206.7
+      ],
+      "front": [
+        0.6157,
+        -0.788
+      ],
+      "hides": "Block_San_Marino_5",
+      "replaces": [
+        131.07,
+        1202.33
+      ]
+    },
+    "SM_Block_Unione_Sovietica_244": {
+      "at": [
+        130.9,
+        1259.65
+      ],
+      "front": [
+        0.788,
+        0.6157
+      ],
+      "hides": "Block_Unione_Sovietica_244",
+      "replaces": [
+        139.6,
+        1246.07
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_San_Marino_30": {
+      "at": [
+        31.0,
+        1046.0
+      ],
+      "front": [
+        -0.6018,
+        0.7986
+      ],
+      "hides": "Block_San_Marino_30",
+      "replaces": [
+        9.9,
+        1029.93
+      ]
+    },
+    "SM_Block_Agnelli_2": {
+      "at": [
+        154.6,
+        327.95
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_2",
+      "replaces": [
+        157.2,
+        335.57
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Agnelli_4": {
+      "at": [
+        148.0,
+        349.25
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_4",
+      "replaces": [
+        148.83,
+        352.47
+      ]
+    },
+    "SM_Block_Agnelli_6": {
+      "at": [
+        140.0,
+        365.1
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_6",
+      "replaces": [
+        139.6,
+        361.2
+      ]
+    },
+    "SM_Block_Agnelli_8": {
+      "at": [
+        131.7,
+        381.7
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_8",
+      "replaces": [
+        132.47,
+        385.03
+      ]
+    },
+    "SM_Block_Agnelli_10": {
+      "at": [
+        124.5,
+        396.3
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_10",
+      "replaces": [
+        125.3,
+        399.63
+      ]
+    },
+    "SM_Block_Agnelli_12": {
+      "at": [
+        118.1,
+        409.4
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_12",
+      "replaces": [
+        119.2,
+        412.37
+      ]
+    },
+    "SM_Block_Agnelli_14": {
+      "at": [
+        109.7,
+        423.85
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_14",
+      "replaces": [
+        111.37,
+        425.97
+      ]
+    },
+    "SM_Block_Agnelli_18": {
+      "at": [
+        89.0,
+        457.15
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_18",
+      "replaces": [
+        88.53,
+        463.23
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Agnelli_20": {
+      "at": [
+        66.25,
+        502.95
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_20",
+      "replaces": [
+        69.23,
+        491.77
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Agnelli_32": {
+      "at": [
+        41.4,
+        552.35
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_Agnelli_32",
+      "replaces": [
+        42.57,
+        545.2
+      ]
+    },
+    "SM_Block_Filadelfia_106": {
+      "at": [
+        18.85,
+        557.8
+      ],
+      "front": [
+        -0.4384,
+        0.8988
+      ]
+    },
+    "SM_Block_Filadelfia_215": {
+      "at": [
+        -834.15,
+        186.65
+      ],
+      "front": [
+        -0.4384,
+        0.8988
+      ],
+      "hides": "Block_Filadelfia_215",
+      "replaces": [
+        -842.9,
+        184.0
+      ]
+    },
+    "SM_Block_Filadelfia_207": {
+      "at": [
+        -767.85,
+        220.15
+      ],
+      "front": [
+        -0.4384,
+        0.8988
+      ],
+      "hides": "Block_Filadelfia_207",
+      "replaces": [
+        -776.6,
+        217.5
+      ]
+    },
+    "SM_Block_Filadelfia_205": {
+      "at": [
+        -697.15,
+        248.95
+      ],
+      "front": [
+        -0.8988,
+        -0.4384
+      ],
+      "hides": "Block_Filadelfia_205",
+      "replaces": [
+        -694.77,
+        244.43
+      ]
+    },
+    "SM_Block_Filadelfia_187": {
+      "at": [
+        -651.35,
+        281.6
+      ],
+      "front": [
+        -0.4067,
+        0.9135
+      ],
+      "hides": "Block_Filadelfia_187",
+      "replaces": [
+        -646.37,
+        297.3
+      ]
+    },
+    "SM_Block_Filadelfia_181": {
+      "at": [
+        -606.6,
+        304.65
+      ],
+      "front": [
+        -0.4067,
+        0.9135
+      ],
+      "hides": "Block_Filadelfia_181",
+      "replaces": [
+        -601.0,
+        320.5
+      ]
+    },
+    "SM_Block_Siracusa_123_South": {
+      "at": [
+        -934.05,
+        302.25
+      ],
+      "front": [
+        -0.0175,
+        0.9998
+      ],
+      "hides": "Block_Siracusa_123_South",
+      "replaces": [
+        -929.1,
+        304.67
+      ]
+    },
+    "SM_Block_Siracusa_123": {
+      "at": [
+        -931.3,
+        258.7
+      ],
+      "front": [
+        -0.0349,
+        0.9994
+      ],
+      "hides": "Block_Siracusa_123",
+      "replaces": [
+        -936.7,
+        255.23
+      ]
+    },
+    "SM_Block_Piscina_39": {
+      "at": [
+        -935.2,
+        352.4
+      ],
+      "front": [
+        -0.0349,
+        0.9994
+      ],
+      "hides": "Block_Piscina_39",
+      "replaces": [
+        -929.93,
+        355.43
+      ]
+    },
+    "SM_Block_Siracusa_115": {
+      "at": [
+        -934.65,
+        205.75
+      ],
+      "front": [
+        -0.1908,
+        0.9816
+      ],
+      "hides": "Block_Siracusa_115",
+      "replaces": [
+        -924.47,
+        212.13
+      ]
+    },
+    "SM_Block_Boston_108": {
+      "at": [
+        -887.85,
+        394.8
+      ],
+      "front": [
+        0.6018,
+        -0.7986
+      ],
+      "hides": "Block_Boston_108",
+      "replaces": [
+        -892.2,
+        407.03
+      ]
+    },
+    "SM_Block_Boston_102": {
+      "at": [
+        -852.05,
+        416.55
+      ],
+      "front": [
+        0.5736,
+        -0.8192
+      ],
+      "hides": "Block_Boston_102",
+      "replaces": [
+        -856.3,
+        427.23
+      ]
+    },
+    "SM_Block_Boston_96": {
+      "at": [
+        -815.7,
+        437.55
+      ],
+      "front": [
+        0.5736,
+        -0.8192
+      ],
+      "hides": "Block_Boston_96",
+      "replaces": [
+        -819.73,
+        448.0
+      ]
+    },
+    "SM_Block_Boston_92": {
+      "at": [
+        -780.2,
+        458.85
+      ],
+      "front": [
+        0.5592,
+        -0.829
+      ],
+      "hides": "Block_Boston_92",
+      "replaces": [
+        -783.77,
+        467.4
+      ]
+    },
+    "SM_Block_Orbassano_227": {
+      "at": [
+        -662.75,
+        509.0
+      ],
+      "front": [
+        -0.5878,
+        -0.809
+      ],
+      "hides": "Block_Orbassano_227",
+      "replaces": [
+        -653.0,
+        497.5
+      ]
+    },
+    "SM_Block_Orbassano_219": {
+      "at": [
+        -608.1,
+        472.95
+      ],
+      "front": [
+        -0.5878,
+        -0.809
+      ],
+      "hides": "Block_Orbassano_219",
+      "replaces": [
+        -612.07,
+        479.07
+      ]
+    },
+    "SM_Block_Giambone_46": {
+      "at": [
+        455.35,
+        1836.05
+      ],
+      "front": [
+        -0.9986,
+        -0.0523
+      ],
+      "hides": "Block_Giambone_46",
+      "replaces": [
+        [
+          446.8,
+          1836.77
+        ],
+        [
+          402.1,
+          1777.27
+        ],
+        [
+          432.5,
+          1870.27
+        ],
+        [
+          386.97,
+          1810.27
+        ],
+        [
+          463.2,
+          1802.5
+        ],
+        [
+          372.37,
+          1843.17
+        ]
+      ],
+      "copies": [
+        {
+          "at": [
+            410.65,
+            1776.58
+          ],
+          "front": [
+            -0.9986,
+            -0.0523
+          ]
+        },
+        {
+          "at": [
+            441.08,
+            1869.57
+          ],
+          "front": [
+            -0.9989,
+            -0.0476
+          ]
+        },
+        {
+          "at": [
+            395.52,
+            1809.57
+          ],
+          "front": [
+            -0.9986,
+            -0.0523
+          ]
+        },
+        {
+          "at": [
+            471.73,
+            1801.72
+          ],
+          "front": [
+            -0.9995,
+            -0.033
+          ]
+        },
+        {
+          "at": [
+            380.93,
+            1842.46
+          ],
+          "front": [
+            -0.9986,
+            -0.0523
+          ]
+        }
+      ]
     }
   },
   "props": {
