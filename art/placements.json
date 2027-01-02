@@ -1,5 +1,5 @@
 {
-  "comment": "Where unreal/scripts/import_art.py places the landmark models: at = [east, south] in metres from the city's origin, front = direction of the model's front (Blender -Y), hides = generated volume of the export it replaces, if there is one. props = what stands in a place besides its mesh, for tools/street_scene.py: models of art/ASSETS.md at [east, south, degrees of the front(, scale)], instead = outline inside which they take the place of the trees generated along the mapped rows.",
+  "comment": "Where unreal/scripts/import_art.py places the landmark models: at = [east, south] in metres from the city's origin, front = direction of the model's front (Blender -Y), hides = generated volume of the export it replaces, if there is one. props = what stands in a place besides its mesh, for tools/street_scene.py: models of art/ASSETS.md at [east, south, degrees of the front(, scale)], instead = outline inside which they take the place of the trees generated along the mapped rows. keepsGround = the model stands on the generated ground floor, in this facade material, whose shops stay open.",
   "landmarks": {
     "SM_Santuario_SantaRita": {
       "at": [
@@ -2814,6 +2814,221 @@
         -0.4115,
         0.9114
       ]
+    },
+    "SM_Block_Santa_Rita_Store": {
+      "at": [
+        -12.97,
+        -75.67
+      ],
+      "front": [
+        0.9984,
+        0.0569
+      ],
+      "hides": "Block_Santa_Rita_Store",
+      "replaces": [
+        -35.0,
+        -77.0
+      ]
+    },
+    "SM_Block_Via_Gorizia": {
+      "at": [
+        -534.22,
+        341.9
+      ],
+      "front": [
+        0.9955,
+        0.0947
+      ],
+      "hides": "Block_Via_Gorizia",
+      "replaces": [
+        -539.15,
+        349.2
+      ]
+    },
+    "SM_Block_Orbassano_Gorizia": {
+      "at": [
+        -547.65,
+        423.54
+      ],
+      "front": [
+        0.4649,
+        -0.8854
+      ],
+      "hides": "Block_Orbassano_Gorizia",
+      "replaces": [
+        -551.37,
+        430.62
+      ]
+    },
+    "SM_Block_San_Marino_119": {
+      "at": [
+        -757.6,
+        711.7
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_San_Marino_119",
+      "replaces": [
+        -759.2,
+        720.67
+      ]
+    },
+    "SM_Block_San_Marino_129": {
+      "at": [
+        -801.3,
+        690.2
+      ],
+      "front": [
+        0.8988,
+        0.4384
+      ],
+      "hides": "Block_San_Marino_129",
+      "replaces": [
+        -799.83,
+        681.2
+      ]
+    },
+    "SM_Block_Buenos_Aires_112": {
+      "at": [
+        -850.4,
+        796.45
+      ],
+      "front": [
+        -0.4695,
+        0.8829
+      ],
+      "hides": "Block_Buenos_Aires_112",
+      "replaces": [
+        -857.7,
+        790.3
+      ]
+    },
+    "SM_Block_Buenos_Aires_106": {
+      "at": [
+        -739.35,
+        812.1
+      ],
+      "front": [
+        -0.891,
+        -0.454
+      ],
+      "hides": "Block_Buenos_Aires_106",
+      "replaces": [
+        -735.1,
+        797.47
+      ]
+    },
+    "SM_Block_Pitagora": {
+      "at": [
+        -884.45,
+        703.15
+      ],
+      "front": [
+        -0.9998,
+        -0.0175
+      ],
+      "hides": "Block_Pitagora",
+      "replaces": [
+        -896.1,
+        664.23
+      ]
+    },
+    "SM_Block_Santa_Rita_6": {
+      "at": [
+        -90.5,
+        7.85
+      ],
+      "front": [
+        0.9976,
+        -0.0698
+      ],
+      "hides": "Block_Santa_Rita_6",
+      "replaces": [
+        -82.47,
+        3.1
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Santa_Rita_7": {
+      "at": [
+        -92.45,
+        -21.9
+      ],
+      "front": [
+        0.9962,
+        -0.0872
+      ],
+      "hides": "Block_Santa_Rita_7",
+      "replaces": [
+        -82.33,
+        -19.43
+      ],
+      "keepsGround": "Facade_Block_Cream"
+    },
+    "SM_Block_Santa_Rita_8": {
+      "at": [
+        -66.2,
+        -59.75
+      ],
+      "front": [
+        0.3584,
+        0.9336
+      ],
+      "hides": "Block_Santa_Rita_8",
+      "replaces": [
+        -68.83,
+        -58.77
+      ]
+    },
+    "SM_Block_Tripoli_72": {
+      "at": [
+        1.4,
+        -98.1
+      ],
+      "front": [
+        0.9135,
+        0.4067
+      ],
+      "hides": "Block_Tripoli_72",
+      "replaces": [
+        3.97,
+        -97.33
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Tripoli_68": {
+      "at": [
+        14.6,
+        -125.9
+      ],
+      "front": [
+        0.9135,
+        0.4067
+      ],
+      "hides": "Block_Tripoli_68",
+      "replaces": [
+        14.83,
+        -133.3
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_Orbassano_126": {
+      "at": [
+        -119.75,
+        38.6
+      ],
+      "front": [
+        0.6428,
+        0.766
+      ],
+      "hides": "Block_Orbassano_126",
+      "replaces": [
+        -121.53,
+        43.13
+      ],
+      "keepsGround": "Facade_Block_Grey"
     }
   },
   "props": {

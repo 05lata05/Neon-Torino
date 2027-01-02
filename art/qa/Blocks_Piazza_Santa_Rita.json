@@ -1,0 +1,137 @@
+[
+  {
+    "asset": "SM_Block_Santa_Rita_6",
+    "triangles": 20256,
+    "size_blender_m": [
+      30.045,
+      30.121,
+      26.0
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_Sand",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Plaster_Blue",
+      "M_Plaster_Cream",
+      "M_Plaster_Grey",
+      "M_Roof_Flat",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 6
+  },
+  {
+    "asset": "SM_Block_Santa_Rita_7",
+    "triangles": 20688,
+    "size_blender_m": [
+      32.827,
+      30.115,
+      23.8
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_Sage",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Plaster_Sand",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 6
+  },
+  {
+    "asset": "SM_Block_Santa_Rita_8",
+    "triangles": 1918,
+    "size_blender_m": [
+      31.217,
+      19.457,
+      11.6
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Panel_Dark",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_Paint_Silver"
+    ],
+    "collision_boxes": 4
+  },
+  {
+    "asset": "SM_Block_Tripoli_72",
+    "triangles": 14035,
+    "size_blender_m": [
+      16.712,
+      18.558,
+      26.3
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_Sand",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Plaster_Grey",
+      "M_Plaster_White",
+      "M_Roof_Flat",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 5
+  },
+  {
+    "asset": "SM_Block_Tripoli_68",
+    "triangles": 20463,
+    "size_blender_m": [
+      25.843,
+      17.543,
+      26.3
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Plaster_Sand",
+      "M_Plaster_Grey",
+      "M_Roof_Flat",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 7
+  },
+  {
+    "asset": "SM_Block_Orbassano_126",
+    "triangles": 15050,
+    "size_blender_m": [
+      26.157,
+      16.979,
+      22.7
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_Sand",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Metal_DarkGreen",
+      "M_Plaster_Grey",
+      "M_Brick_Brown",
+      "M_Roof_Flat",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 4
+  }
+]

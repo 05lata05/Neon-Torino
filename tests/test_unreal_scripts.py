@@ -20,9 +20,9 @@ class UpdateAllTest(unittest.TestCase):
         if not pointers:
             self.assertEqual(problems, [])
             placed = {a.label for a in fake.ACT if getattr(a, 'folder', '') == 'Landmarks'}
-            self.assertEqual(len(placed), 143)
+            self.assertEqual(len(placed), 157)
             hidden = [a.label for a in fake.ACT if a._props.get('hidden')]
-            self.assertEqual(len(hidden), 82, hidden)
+            self.assertEqual(len(hidden), 96, hidden)
             bodies = [m for path, m in fake.A.items() if '/SM_Car_' in path and path.endswith('_Body')]
             self.assertEqual({m.get_editor_property('allow_cpu_access') for m in bodies}, {True})  # Player/CarDents reads them
         assets, actors = len(fake.A), len(fake.ACT)

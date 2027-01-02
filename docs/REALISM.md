@@ -15,7 +15,9 @@ whole checklist below.
 | Difficult monuments (Mole, Superga…) | hand-made model on the OSM footprint; external models only with a verified free licence | credit the author in `docs/CREDITS.md` |
 | Colours, signs, details of a street | **Mapillary** photos as visual reference | reference only: the photos never go into the game |
 
-Do not use: Google Earth / Photorealistic 3D Tiles (terms of use), copies of paid maps, models without a clear licence.
+Do not import or copy: geometry, textures or pictures of Google Earth, Street View or Photorealistic 3D Tiles (terms of use),
+copies of paid maps, models without a clear licence. Google Earth and Street View may be looked at as visual reference (decision of
+the project owner, January 2027; their terms also limit deriving models from them, to weigh before publishing the game).
 
 ## Zone checklist
 

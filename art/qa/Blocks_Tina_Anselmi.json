@@ -1,0 +1,116 @@
+[
+  {
+    "asset": "SM_Block_San_Marino_119",
+    "triangles": 38954,
+    "size_blender_m": [
+      54.832,
+      17.159,
+      36.34
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Rose",
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Paint_White",
+      "M_Paint_Silver",
+      "M_Plaster_Grey"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Block_San_Marino_129",
+    "triangles": 55882,
+    "size_blender_m": [
+      55.037,
+      18.061,
+      36.5
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Paint_Silver",
+      "M_Cloth_Red",
+      "M_Luserna_Stone",
+      "M_RoofTiles_Coppi",
+      "M_Panel_Dark"
+    ],
+    "collision_boxes": 2
+  },
+  {
+    "asset": "SM_Block_Buenos_Aires_112",
+    "triangles": 74586,
+    "size_blender_m": [
+      112.828,
+      21.951,
+      34.1
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Cloth_Wine",
+      "M_Luserna_Stone",
+      "M_RoofTiles_Coppi",
+      "M_Plaster_Grey"
+    ],
+    "collision_boxes": 5
+  },
+  {
+    "asset": "SM_Block_Buenos_Aires_106",
+    "triangles": 56774,
+    "size_blender_m": [
+      92.392,
+      20.014,
+      33.33
+    ],
+    "bottom_m": -0.03,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Paint_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Pitagora",
+    "triangles": 111270,
+    "size_blender_m": [
+      127.426,
+      112.114,
+      31.8
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Turin",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Concrete_Fair",
+      "M_Wood_Bench",
+      "M_Metal_Grey",
+      "M_Glass_Dark",
+      "M_Paint_Blue",
+      "M_Roof_Flat",
+      "M_Panel_Dark"
+    ],
+    "collision_boxes": 18
+  }
+]
