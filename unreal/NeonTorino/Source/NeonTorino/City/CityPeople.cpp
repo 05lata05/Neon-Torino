@@ -467,7 +467,8 @@ void ACityPeople::Equip(FCityPerson& Person, int32 Errand)
 		Give(0, TEXT("Briefcase"), Person.Body.Lower[FWalkingBody::LeftArm], Hand);
 		break;
 	case EErrand::School:
-		Give(0, TEXT("Backpack"), Person.Body.Trunk, FVector(0.f, 0.f, Person.Body.Shoulder(true).Z - Floor));
+		Give(0, TEXT("Backpack"), Person.Body.Trunk, FVector::ZeroVector);
+		Person.Things[0]->SetRelativeTransform(Person.Body.BagFit());
 		break;
 	case EErrand::Shop:
 		Give(0, TEXT("Shopping"), Person.Body.Lower[FWalkingBody::LeftArm], Hand);

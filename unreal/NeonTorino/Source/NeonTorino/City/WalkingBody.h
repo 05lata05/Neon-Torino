@@ -59,6 +59,9 @@ struct FWalkingBody
 	float ShoulderOverSeat() const;
 	FVector Shoulder(bool bLeft) const; // from the origin of the parent, standing
 
+	// where a backpack (SM_Life_Backpack), Scale times as big, hangs on Trunk: its straps on the chest of whoever wears it
+	FTransform BagFit(float Scale = 1.f) const;
+
 	static bool IsChild(int32 Look) { return Look >= FirstChild && Look < FirstChild + NumChildren; }
 	static bool IsOld(int32 Look) { return !IsChild(Look) && (Look % NumLooks == 3 || Look % NumLooks == 6); }
 
@@ -66,5 +69,6 @@ private:
 	float Size = 1.f, Ground = 0.f, Side = 18.f;
 	bool bChild = false;
 	void HipsAt(float Up, float Lean);
-	bool MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look);
+	bool MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look, int32 Clothes);
+	float ChestBack = 0.f, ChestFront = 0.f; // of the chest of the realistic look
 };

@@ -634,7 +634,7 @@ void AHomePeople::Place(int32 Who, const FTask& Task, float S)
 		const bool bWorks = !CityCalendar::IsFeast(Day) && Day.Weekday < 5;
 		if (bWorks && Sort == HomeLife::EHousehold::Student)
 		{
-			Give(Who, 3, HomeLife::Model(TEXT("/Game/Art/Life/SM_Life_Backpack.SM_Life_Backpack")), nullptr, Body.Trunk, FVector(0.f, 0.f, Body.Shoulder(true).Z), FRotator::ZeroRotator, FVector::OneVector);
+			Give(Who, 3, HomeLife::Model(TEXT("/Game/Art/Life/SM_Life_Backpack.SM_Life_Backpack")), nullptr, Body.Trunk, Body.BagFit().GetLocation(), FRotator::ZeroRotator, Body.BagFit().GetScale3D());
 		}
 		else if (bWorks && Sort == HomeLife::EHousehold::Old ? Task.Kind == Returns : bWorks && Task.Kind == Returns && Dice < 0.3f)
 		{

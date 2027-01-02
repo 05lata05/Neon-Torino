@@ -432,8 +432,7 @@ void ACityGroups::Place(int32 Index, int32 Site, int32 Seat, int32 Mask)
 	{
 	case Backpack:
 		Thing->AttachToComponent(Body.Trunk, FAttachmentTransformRules::KeepRelativeTransform);
-		Thing->SetRelativeLocationAndRotation(FVector(0.f, 0.f, Body.Shoulder(true).Z + 85.f), FRotator::ZeroRotator);
-		Thing->SetRelativeScale3D(FVector(Body.GetSize()));
+		Thing->SetRelativeTransform(Body.BagFit(Body.GetSize()));
 		break;
 	case Shopping:
 		Thing->AttachToComponent(Body.Lower[FWalkingBody::LeftArm], FAttachmentTransformRules::KeepRelativeTransform);

@@ -40,6 +40,7 @@ namespace
 	constexpr int32 NumYoung = 74, MostYoung = 68;	// the first bodies can be pupils; how many pupils at once
 	const int32 YoungLooks[] = {1, 2, 4, 5, 7}, OtherLooks[] = {0, 3, 6};
 	const int32 SmallLooks[] = {8, 9, 10, 11, 9, 10}; // of FWalkingBody; 9 and 10 wear no smock: the ones for the middle school
+	int32 ClothesOf(int32 Who) { return Who / 5 * 5 + Who % 5 * 2 + 1; } // of the grown bodies; City/PersonMesh gives the beard to every fourth of them
 	constexpr int32 Bearded = 0;				// of FWalkingBody's looks
 	constexpr int32 JokeRoom = 3021;				// building 3, Casalegno: a class on the first floor
 	constexpr float Awake = 1300.f;					// cm: nearer than this they move
@@ -147,7 +148,7 @@ void ARoomPeople::BeginPlay()
 	{
 		const int32 Small = i - NumShown;
 		const int32 Face = Small >= 0 ? SmallLooks[Small % 6] : i < NumYoung ? YoungLooks[i % 5] : OtherLooks[(i - NumYoung) % 3];
-		People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, Small >= 0 ? Small / 6 + Small % 6 * 2 + 1 : i / 5 * 5 + i % 5 * 2 + 1); // each face in other clothes
+		People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, Small >= 0 ? Small / 6 + Small % 6 * 2 + 1 : ClothesOf(i)); // each face in other clothes
 		Places[i]->SetVisibility(false, true);
 	}
 	TArray<UStaticMeshComponent*> Parts;
@@ -416,7 +417,7 @@ void ARoomPeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 		{
 			const int32 Who = From + (First + k) % Num;
 			if (Sitting[Who] == INDEX_NONE && (From == 0 || Seat.Stage != Middle || SmallLooks[(Who - From) % 6] == 9 || SmallLooks[(Who - From) % 6] == 10) &&
-				(One.Value != Joke || (Who >= NumYoung && OtherLooks[(Who - NumYoung) % 3] == Bearded)) && (From > 0 || Who < NumYoung || One.Value == Joke || !IsYoung(Seat)))
+				(One.Value != Joke || (Who >= NumYoung && OtherLooks[(Who - NumYoung) % 3] == Bearded && ClothesOf(Who) % 4 == 0)) && (From > 0 || Who < NumYoung || One.Value == Joke || !IsYoung(Seat)))
 			{
 				Place(Who, One.Value);
 				break;

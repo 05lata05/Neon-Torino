@@ -1,17 +1,184 @@
 {
  "Man": {
-  "height": 178.0,
-  "side": 20.72,
-  "fore": -2.5
+  "height": 177.0,
+  "side": 20.6,
+  "fore": -2.49,
+  "back": -11.4,
+  "front": 13.0
  },
  "Woman": {
-  "height": 168.0,
-  "side": 16.58,
-  "fore": -5.83
+  "height": 167.0,
+  "side": 16.48,
+  "fore": -5.8,
+  "back": -13.7,
+  "front": 9.2
  },
  "Boy": {
   "height": 128.0,
   "side": 14.85,
-  "fore": -1.79
+  "fore": -1.79,
+  "back": -8.1,
+  "front": 8.8
+ },
+ "BoyB": {
+  "height": 128.0,
+  "side": 14.92,
+  "fore": -1.8,
+  "back": -7.9,
+  "front": 8.4
+ },
+ "Girl": {
+  "height": 128.0,
+  "side": 11.7,
+  "fore": -4.5,
+  "back": -9.8,
+  "front": 5.1
+ },
+ "GirlB": {
+  "height": 128.0,
+  "side": 11.66,
+  "fore": -4.49,
+  "back": -12.5,
+  "front": 6.1
+ },
+ "WomanB01": {
+  "height": 167.0,
+  "side": 16.52,
+  "fore": -5.81,
+  "back": -14.8,
+  "front": 10.6
+ },
+ "WomanB02": {
+  "height": 166.0,
+  "side": 16.53,
+  "fore": -5.81,
+  "back": -14.2,
+  "front": 9.3
+ },
+ "WomanA01": {
+  "height": 167.0,
+  "side": 16.49,
+  "fore": -5.8,
+  "back": -13.2,
+  "front": 9.1
+ },
+ "WomanA04": {
+  "height": 170.0,
+  "side": 16.57,
+  "fore": -5.83,
+  "back": -14.8,
+  "front": 7.8
+ },
+ "WomanA05": {
+  "height": 167.0,
+  "side": 16.56,
+  "fore": -5.82,
+  "back": -14.6,
+  "front": 9.2
+ },
+ "WomanA07": {
+  "height": 165.0,
+  "side": 16.49,
+  "fore": -5.8,
+  "back": -13.9,
+  "front": 9.3
+ },
+ "WomanA08": {
+  "height": 167.0,
+  "side": 16.57,
+  "fore": -5.83,
+  "back": -12.5,
+  "front": 9.9
+ },
+ "WomanA09": {
+  "height": 167.0,
+  "side": 16.56,
+  "fore": -5.82,
+  "back": -13.1,
+  "front": 9.6
+ },
+ "WomanA13": {
+  "height": 168.0,
+  "side": 16.51,
+  "fore": -5.8,
+  "back": -13.3,
+  "front": 9.5
+ },
+ "ManA02": {
+  "height": 179.0,
+  "side": 20.66,
+  "fore": -2.49,
+  "back": -12.0,
+  "front": 13.3
+ },
+ "ManA04": {
+  "height": 183.0,
+  "side": 20.6,
+  "fore": -2.49,
+  "back": -13.3,
+  "front": 13.0
+ },
+ "ManA05": {
+  "height": 178.0,
+  "side": 20.66,
+  "fore": -2.49,
+  "back": -14.0,
+  "front": 15.3
+ },
+ "ManA06": {
+  "height": 179.0,
+  "side": 20.56,
+  "fore": -2.48,
+  "back": -11.7,
+  "front": 12.2
+ },
+ "ManA07": {
+  "height": 178.0,
+  "side": 20.57,
+  "fore": -2.48,
+  "back": -12.1,
+  "front": 12.4
+ },
+ "ManA08": {
+  "height": 179.0,
+  "side": 20.63,
+  "fore": -2.49,
+  "back": -12.4,
+  "front": 12.0
+ },
+ "ManA10": {
+  "height": 179.0,
+  "side": 20.56,
+  "fore": -2.48,
+  "back": -13.1,
+  "front": 11.3
+ },
+ "ManA12": {
+  "height": 177.0,
+  "side": 20.61,
+  "fore": -2.49,
+  "back": -13.4,
+  "front": 12.8
+ },
+ "ManA13": {
+  "height": 177.0,
+  "side": 20.62,
+  "fore": -2.49,
+  "back": -12.9,
+  "front": 13.9
+ },
+ "ManA14": {
+  "height": 176.0,
+  "side": 20.61,
+  "fore": -2.49,
+  "back": -11.1,
+  "front": 12.8
+ },
+ "ManA20": {
+  "height": 177.0,
+  "side": 20.63,
+  "fore": -2.49,
+  "back": -12.6,
+  "front": 12.4
  }
 }

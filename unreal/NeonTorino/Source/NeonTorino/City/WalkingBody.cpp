@@ -94,17 +94,18 @@ bool FWalkingBody::Dress(int32 Look, int32 Clothes)
 		Limbs[i]->SetRelativeLocation(FVector(0.f, (bLeg ? J.HipSide : Side) * (bLeft ? -Size : Size), (bLeg ? J.HipUp : J.ShoulderUp) * Size + (bLeg ? Ground : 0.f)));
 		Lower[i]->SetRelativeLocation(FVector(0.f, 0.f, (bLeg ? -J.Thigh : -J.UpperArm) * Size));
 	}
-	MakeReal(Trunk->GetOwner(), Trunk->GetAttachParent(), Look);
+	MakeReal(Trunk->GetOwner(), Trunk->GetAttachParent(), Look, Clothes);
 	Swing(0.f, 0.f);
 	return true;
 }
 
-bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look)
+bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look, int32 Clothes)
 {
-	const FRealPerson* Model = UPersonMeshComponent::ModelOf(Look);
+	const FRealPerson* Model = UPersonMeshComponent::ModelOf(Look, Clothes);
 	USkeletalMesh* Mesh = Model ? UPersonMeshComponent::Load(*Model) : nullptr;
 	if (!Mesh)
 	{
+		ChestBack = ChestFront = 0.f;
 		if (Real)
 		{
 			Real->Follow({}, nullptr);
@@ -115,6 +116,8 @@ bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look)
 	const FJoints& J = JointsOf(bChild);
 	Size = Model->Height / 175.f;
 	Side = Model->Side / Size;
+	ChestBack = Model->Back;
+	ChestFront = Model->Front;
 	TArray<UStaticMeshComponent*> Parts = {Trunk};
 	Parts.Append(Limbs);
 	Parts.Append(Lower);
@@ -135,6 +138,7 @@ bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look)
 		Real->RegisterComponent();
 	}
 	Real->Follow(Parts, Mesh);
+	Real->Dye(bChild ? float(Clothes % 8) / 8.f : 0.f);
 	return true;
 }
 
@@ -177,7 +181,7 @@ bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, flo
 		Limbs.Add(bLeg ? Part(Upper[0], Parent, At + FVector(0.f, 0.f, Feet), !bLeft, Clothes) : Part(Upper[1], Trunk, At, !bLeft, Top));
 		Lower.Add(Part(Under[bLeg ? 0 : 1], Limbs.Last(), FVector(0.f, 0.f, (bLeg ? -J.Thigh : -J.UpperArm) * Size), false, bLeg ? Clothes : Top));
 	}
-	MakeReal(Owner, Parent, Look);
+	MakeReal(Owner, Parent, Look, Clothes);
 	Swing(0.f, 0.f);
 	return true;
 }
@@ -231,6 +235,19 @@ void FWalkingBody::Hold(int32 Limb, const FRotator& Turn, float Bend)
 }
 
 FVector FWalkingBody::Shoulder(bool bLeft) const { return FVector(0.f, bLeft ? -Side * Size : Side * Size, Ground + JointsOf(bChild).ShoulderUp * Size); }
+
+FTransform FWalkingBody::BagFit(float Scale) const
+{
+	FTransform Fit(FQuat::Identity, FVector(0.f, 0.f, JointsOf(bChild).ShoulderUp * Size), FVector(Scale));
+	if (ChestFront > ChestBack)
+	{
+		// the model of the bag goes round a chest from -10 to 11.2 cm
+		const float Wide = (ChestFront - ChestBack + 1.f) / 21.2f;
+		Fit.SetScale3D(FVector(Wide, Scale, Scale));
+		Fit.SetLocation(FVector(ChestFront + 0.5f - 11.2f * Wide, 0.f, Fit.GetLocation().Z));
+	}
+	return Fit;
+}
 
 float FWalkingBody::ShoulderOverSeat() const
 {

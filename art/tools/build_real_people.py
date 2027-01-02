@@ -7,7 +7,8 @@ put in the rest pose of the people of the game (arms and legs hanging straight, 
 that the game moves: Trunk, and Thigh, Shin, Arm, Forearm of each side; head, hands, feet and face follow the nearest of them.
 The poses are still written in City/WalkingBody: nothing of Rocketbox's own animations is used here.
 
-Changed from the originals: pose, bones, a few centimetres in the length of the limbs, textures halved to 1024 px.
+Changed from the originals: pose, bones, a few centimetres in the length of the limbs, textures halved to 1024 px (the specular ones to 512).
+Prints the rows of the table of City/PersonMesh.cpp.
 """
 import json
 import re
@@ -26,7 +27,12 @@ TURN = Matrix(((0, -100, 0, 0), (100, 0, 0, 0), (0, 0, 100, 0), (0, 0, 0, 1)))
 # cm in City/WalkingBody.cpp, for someone 1.75 m tall: half distance of the hips, hips, shoulders, thigh, upper arm
 ADULT = dict(hip=(0.095, 0.90), shoulder=1.40, thigh=0.43, arm=0.29)
 CHILD = dict(hip=(0.08, 0.84), shoulder=1.34, thigh=0.40, arm=0.265)
-PEOPLE = {'Male_Adult_03': ('Man', 1.78), 'Female_Adult_14': ('Woman', 1.68), 'Male_Child_01': ('Boy', 1.28)}
+# the folders of Rocketbox that are used, and the names here; adults are a little shorter, children are as tall as SM_Person_I … L
+PEOPLE = {'Male_Adult_03': 'Man', 'Female_Adult_14': 'Woman', 'Male_Child_01': 'Boy', 'Male_Child_02': 'BoyB', 'Female_Child_01': 'Girl',
+          'Female_Child_02': 'GirlB', 'Business_Female_01': 'WomanB01', 'Business_Female_02': 'WomanB02'}
+PEOPLE.update({'Female_Adult_' + n: 'WomanA' + n for n in ('01', '04', '05', '07', '08', '09', '13')})
+PEOPLE.update({'Male_Adult_' + n: 'ManA' + n for n in ('02', '04', '05', '06', '07', '08', '10', '12', '13', '14', '20')})
+CHILD_HEIGHT = 1.28
 
 
 def segment(a, b, p, q, before=None):
@@ -46,7 +52,7 @@ def short(bone):
     return re.sub(r'^Bip\d+ ', '', bone)
 
 
-def convert(source, name, height, out):
+def convert(source, name, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=str(next(source.glob('Export/*.fbx'))))
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
@@ -58,9 +64,10 @@ def convert(source, name, height, out):
     body.data.vertices.foreach_get('co', co)
     co = np.c_[co.reshape(-1, 3), np.ones(len(body.data.vertices))] @ world.T
     low, tall = co[:, 2].min(), co[:, 2].max() - co[:, 2].min()
+    height = CHILD_HEIGHT if '_Child_' in source.name else round(tall * (0.96 if 'Female' in source.name else 0.98), 2)  # they all measure 1.74 or 1.81, shoes included
     k = height / tall
     size = height / 1.75
-    fit = CHILD if height < 1.5 else ADULT
+    fit = CHILD if '_Child_' in source.name else ADULT
     grow = Matrix.Scale(k, 4) @ Matrix.Translation((0, 0, -low))
     at = {n: grow @ p for n, p in at.items()}
     co = co @ np.array(grow).T
@@ -150,19 +157,24 @@ def convert(source, name, height, out):
     bpy.ops.export_scene.fbx(filepath=str(out / 'SK_Real_{}.fbx'.format(name)), **dict(FBX_SETTINGS, object_types={'MESH', 'ARMATURE'}))
     for f in source.glob('Textures/*.tga'):
         kind = f.stem.split('_', 1)[1]
-        if 'wrinkle' in kind:
+        if not re.fullmatch(r'(body|head)_(color|normal|specular)|(glasses_)?opacity_color', kind):
             continue
         im = bpy.data.images.load(str(f))
         if im.size[0] > 1024:
-            im.scale(im.size[0] // 2, im.size[1] // 2)
+            small = 4 if 'specular' in kind else 2
+            im.scale(im.size[0] // small, im.size[1] // small)
         im.file_format = 'PNG'
         im.save(filepath=str(out / 'T_Real_{}_{}.png'.format(name, kind.title().replace('_', ''))))
-    print('REAL', name, len(mesh.polygons), 'polygons, shoulders', round(side * 100, 1), 'cm apart from the middle,', round(-fore * 100, 1), 'cm forward')
-    return dict(height=height * 100, side=round(side * 100, 2), fore=round(-fore * 100, 2))
+    # where the straps and the back of a backpack touch: 15 cm under the shoulders, 9 cm from the middle (at 1.75 m); arms left out
+    level = (np.abs(new[:, 2] - (fit['shoulder'] - 0.15) * size) < 0.05) & (np.abs(np.abs(new[:, 0]) - 0.09 * size) < 0.03) & (weight[:, 0] > 0.5)
+    chest = -new[level, 1] * 100
+    row = dict(height=round(height * 100, 1), side=round(side * 100, 2), fore=round(-fore * 100, 2), back=round(float(chest.min()), 1), front=round(float(chest.max()), 1))
+    print('REAL {{TEXT("SK_Real_{}"), {height}f, {side}f, {fore}f, {back}f, {front}f}}, // {}, {} triangles'.format(name, source.name, len(mesh.polygons), **row))
+    return row
 
 
 if __name__ == '__main__':
     src, dst = (Path(a) for a in sys.argv[sys.argv.index('--') + 1:])
     dst.mkdir(parents=True, exist_ok=True)
-    table = {n: convert(next(src.glob('Assets/Avatars/*/' + folder)), n, h, dst) for folder, (n, h) in PEOPLE.items() if list(src.glob('Assets/Avatars/*/' + folder + '/Export/*.fbx'))}
+    table = {n: convert(next(src.glob('Assets/Avatars/*/' + folder)), n, dst) for folder, n in PEOPLE.items() if list(src.glob('Assets/Avatars/*/' + folder + '/Export/*.fbx'))}
     (dst / 'people.json').write_text(json.dumps(table, indent=1))

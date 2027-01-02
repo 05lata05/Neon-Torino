@@ -19,6 +19,15 @@ mel = unreal.MaterialEditingLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 
 
+# turns bright colours round the wheel (clothes of the children: custom primitive data 0, City/PersonMesh), leaves skin, hair and pale jeans
+HUE = '''float hi = max(C.r, max(C.g, C.b)), lo = min(C.r, min(C.g, C.b)), d = max(hi - lo, 1e-5);
+float h = hi == C.r ? (C.g - C.b) / d : hi == C.g ? 2 + (C.b - C.r) / d : 4 + (C.r - C.g) / d;
+h = frac(h / 6 + 1);
+float m = smoothstep(0.5, 0.65, d / max(hi, 1e-5)) * smoothstep(0.14, 0.2, h) * (1 - smoothstep(0.93, 0.97, h));
+float3 t = saturate(abs(frac(h + Turn + float3(0, 0.6667, 0.3333)) * 6 - 3) - 1);
+return lerp(C, lo + d * t, Turn > 0.01 ? m : 0);'''
+
+
 def bring(path, folder, options=None):
     task = unreal.AssetImportTask()
     name = os.path.splitext(os.path.basename(path))[0]
@@ -54,8 +63,8 @@ def master(name, some, masked):
         return e
     K = unreal.MaterialSamplerType
     colour = sample('Color', 0, K.SAMPLERTYPE_COLOR)
-    mel.connect_material_property(colour, 'RGB', P.MP_BASE_COLOR)
     if masked:
+        mel.connect_material_property(colour, 'RGB', P.MP_BASE_COLOR)
         m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
         m.set_editor_property('two_sided', True)
         mel.connect_material_property(colour, 'A', P.MP_OPACITY_MASK)
@@ -63,6 +72,22 @@ def master(name, some, masked):
         rough.set_editor_property('r', 0.6)
         mel.connect_material_property(rough, '', P.MP_ROUGHNESS)
     else:
+        turn = mel.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -700, -200)
+        turn.set_editor_property('parameter_name', 'Turn')
+        turn.set_editor_property('use_custom_primitive_data', True)
+        turn.set_editor_property('primitive_data_index', 0)
+        hue = mel.create_material_expression(m, unreal.MaterialExpressionCustom, -350, -100)
+        hue.set_editor_property('code', HUE)
+        hue.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+        pins = []
+        for pin in ('C', 'Turn'):
+            one = unreal.CustomInput()
+            one.set_editor_property('input_name', pin)
+            pins.append(one)
+        hue.set_editor_property('inputs', pins)
+        mel.connect_material_expressions(colour, 'RGB', hue, 'C')
+        mel.connect_material_expressions(turn, '', hue, 'Turn')
+        mel.connect_material_property(hue, '', P.MP_BASE_COLOR)
         mel.connect_material_property(sample('Normal', 300, K.SAMPLERTYPE_NORMAL), 'RGB', P.MP_NORMAL)
         # the originals have a specular map: the lighter, the smoother
         rough = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -300, 600)
@@ -116,9 +141,10 @@ def main():
             name = 'MI_Real_{}_{}'.format(who, part)
             path = DEST + '/' + name
             mi = lib.load_asset(path) if lib.does_asset_exist(path) else tools.create_asset(name, DEST, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-            mel.set_material_instance_parent(mi, cut if part == 'Opacity' else solid)
-            for k in ('Color',) if part == 'Opacity' else ('Color', 'Normal', 'Specular'):
-                mel.set_material_instance_texture_parameter_value(mi, k, maps[who, part + k])
+            see_through = part in ('Opacity', 'Glasses')
+            mel.set_material_instance_parent(mi, cut if see_through else solid)
+            for k in ('Color',) if see_through else ('Color', 'Normal', 'Specular'):
+                mel.set_material_instance_texture_parameter_value(mi, k, maps[who, ('GlassesOpacity' if part == 'Glasses' else part) + k])
             mel.update_material_instance(mi)
             lib.save_loaded_asset(mi, False)
             slot.set_editor_property('material_interface', mi)
