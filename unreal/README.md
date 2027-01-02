@@ -13,7 +13,8 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
   file gives its pivot's position in the city, in the same local metres as `import/santa_rita_data.json`.
 - `scripts/build_level.py`: editor script that rebuilds the city in the SantaRita level in one go (steps 4–6 below):
   imports the .glb, sets collision, places one actor per mesh, sets the game mode and the Player Start, saves.
-  Tried in Unreal Engine 5.8. When the .glb has not changed it changes no file, so Git sees nothing to commit.
+  Tried in Unreal Engine 5.8. Only the meshes that are new or changed are imported (a hash for each), so Git sees only
+  their files. `python tools/city_diff.py` says which blocks changed since the last commit before opening Unreal.
 - `scripts/setup_collision.py`: editor script that gives the imported meshes their collision.
 - `scripts/facade_materials.py`: procedural facade materials (`/Game/NeonTorino/Facades`): the master `M_Facade`
   draws a window per bay and per floor from the facade UVs (frame, sill, roller shutter, floor line; shop windows or
@@ -28,7 +29,7 @@ The game, made with Unreal Engine 5.8 for PC (Windows). Game logic in C++, the c
   by `tools/street_scene.py` from OpenStreetMap (run it again after `npm run unreal` changes the roads).
 - `scripts/update_all.py` (double-click `import_art.bat` in the main folder): `build_level.py`, then `import_art.py`.
   Not tried in the editor yet.
-- `scripts/import_people.py`: the realistic people (`art/real_people/`) as skeletal meshes, `/Game/Art/RealPeople`; run by `update_all.py`. Without
+- `scripts/import_people.py`: the realistic people (`art/real_people/`) as skeletal meshes, `/Game/Art/RealPeople`, in the clothes of every season; run by `update_all.py`. Without
   them the people keep their jointed meshes.
 - `scripts/import_art.py`: editor script that imports the art track's Blender exports (`art/exports/<Category>/SM_*.fbx`
   and `art/textures/<Set>/T_<Set>_<Map>.png`) into `/Game/Art/` with fixed settings: scale 1, files already in Unreal's axes,
@@ -129,7 +130,7 @@ settings in the Details panel):
 | `City/Neighbours`          | the sixteen people one meets again: names, trades, blocks, hours, what they say and give                                                                                                                                                | the table at the top of the .cpp                                                  |
 | `City/CityCalendar`        | the year: weather, holidays, school, matches, market, snow, leaves, how many people go out and why; pure functions of the date                                                                                                          |                                                                                   |
 | `City/CityEvents`          | market, football and runners in the park, supporters, Christmas lights                                                                                                                                                                  |                                                                                   |
-| `City/PersonMesh`          | realistic look of a person: a skinned mesh whose bones follow the nine parts of `City/WalkingBody`, so all its poses stay; which model for which look and clothes is at the top of the `.cpp`; `nt.RealPeople 0` for the jointed bodies |
+| `City/PersonMesh`          | realistic look of a person: a skinned mesh whose bones follow the nine parts of `City/WalkingBody`, so all its poses stay; which model for which look and clothes is at the top of the `.cpp`; clothes follow the season (meshes ending in L, S, W from `art/tools/build_people_outfits.py`); `nt.RealPeople 0` for the jointed bodies, `nt.Season 0/1/2` for summer, mid-season, winter clothes (`-1`: the date) |
 | `City/CityGroups`          | people who stay in a place: chats on the sidewalk, benches, tables outside the bars, parents and pupils at the school gates, by day, hour and weather; they jump aside from vehicles                                                    | `NumPeople` (.h)                                                                  |
 | `City/HomePeople`          | people on the balconies, and those who leave by the front door and come home, by day, hour, weather and household                                                                                                                       | `NumPeople`, `MostWalking` (.h)                                                   |
 | `City/RoomPeople`          | pupils, teachers, readers and clerks on the chairs of schools and offices, by day and hour                                                                                                                                              |                                                                                   |

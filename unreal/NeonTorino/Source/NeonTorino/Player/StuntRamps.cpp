@@ -1,6 +1,8 @@
 #include "StuntRamps.h"
 
+#include "City/SantaRitaData.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Dom/JsonValue.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -15,16 +17,6 @@ namespace
 	constexpr float Long = 620.f, Wide = 380.f, Slope = 13.f; // cm, degrees
 	constexpr float Enough = 8.f;							  // metres of a good jump
 	constexpr int32 FirstPrize = 250;
-
-	struct FRamp
-	{
-		double East, South; // foot of the board, metres
-		float Yaw;			// the way up, degrees from east towards south
-	};
-	const FRamp Ramps[] = {
-		{-588, -718, 45.f}, {-624, 968, 210.f}, {1212, -370, 45.f}, {-36, -472, 285.f},
-		{1014, 266, 315.f}, {-876, 1214, 195.f}, {696, 1130, 15.f}, {996, 926, 120.f},
-	};
 }
 
 AStuntRamps::AStuntRamps()
@@ -48,6 +40,16 @@ AStuntRamps::AStuntRamps()
 void AStuntRamps::BeginPlay()
 {
 	Super::BeginPlay();
+	FSantaRitaData Data;
+	Data.Load(GetWorld());
+	for (const TSharedPtr<FJsonValue>& Row : Data.Array(TEXT("places"), TEXT("ramps")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Three = Row->AsArray();
+		if (Three.Num() == 3)
+		{
+			Ramps.Emplace(FRotator(0.0, Three[2]->AsNumber(), 0.0), FVector(Three[0]->AsNumber() * 100.0, Three[1]->AsNumber() * 100.0, 5.0));
+		}
+	}
 	const TPair<UInstancedStaticMeshComponent*, const TCHAR*> Paints[] = {{Boards, TEXT("MI_Plywood_Orange")}, {Frames, TEXT("MI_Paint_Black")}, {Reds, TEXT("MI_Paint_Red")}, {Whites, TEXT("MI_Paint_White")}};
 	for (const TPair<UInstancedStaticMeshComponent*, const TCHAR*>& Paint : Paints)
 	{
@@ -95,7 +97,7 @@ void AStuntRamps::BeginPlay()
 
 int32 AStuntRamps::GetNum() const
 {
-	return UE_ARRAY_COUNT(Ramps);
+	return Ramps.Num();
 }
 
 int32 AStuntRamps::GetDone() const
@@ -110,8 +112,7 @@ int32 AStuntRamps::GetDone() const
 
 FTransform AStuntRamps::GetRamp(int32 Index) const
 {
-	const FRamp& Ramp = Ramps[FMath::Clamp(Index, 0, GetNum() - 1)];
-	return FTransform(FRotator(0.f, Ramp.Yaw, 0.f), FVector(Ramp.East * 100.0, Ramp.South * 100.0, 5.0));
+	return Ramps.IsValidIndex(Index) ? Ramps[Index] : FTransform::Identity;
 }
 
 int32 AStuntRamps::Flown(const FVector& From, float Metres)

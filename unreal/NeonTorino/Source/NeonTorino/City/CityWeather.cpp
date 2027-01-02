@@ -17,6 +17,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "NeonTorinoPawn.h"
+#include "PersonMesh.h"
 #include "Transit/CityTraffic.h"
 #include "UObject/UObjectIterator.h"
 
@@ -198,6 +199,7 @@ void ACityWeather::SetRain(bool bOn, bool bNow)
 void ACityWeather::SetDay(int32 Index)
 {
 	Today = CityCalendar::Get(Index);
+	UPersonMeshComponent::SetDay(Today);
 	SunStep = -1.f;
 	Snow = CityCalendar::Lying(Today.Index);
 	if (Values)

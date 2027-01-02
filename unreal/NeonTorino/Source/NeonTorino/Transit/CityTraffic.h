@@ -216,6 +216,7 @@ private:
 	{
 		FVector2D P;
 		TArray<int32> Out;        // edges leaving it
+		TArray<int32> In;         // edges reaching it
 		int32 Degree = 0;         // different neighbours
 		bool bLights = false;
 		int32 Group = INDEX_NONE; // first node of the same large junction: its lights change together
@@ -258,6 +259,13 @@ private:
 	TArray<float> Way; // cm by road from every junction to the player
 	TArray<FEdge> Edges;
 	TArray<FNode> Nodes;
+	// the edges where a car can appear, by the square of CellSize their middle is in: to look only near the player, however large the map
+	static constexpr double CellSize = 10000.0; // cm
+	TMap<FIntPoint, TArray<int32>> Cells;
+	double LongestHalf = 0.0; // cm, of those edges
+	void FileEdges();
+	void EdgesNear(const FVector2D& Place, double Reach, TArray<int32>& Out) const; // those that come within Reach cm
+	void FindWays(int32 Goal); // fills Way
 	TArray<FBusLine> BusLines;
 
 	// a traffic light of the street scene, whose green or red lamp follows the phase of its junction

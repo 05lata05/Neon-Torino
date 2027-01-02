@@ -12,6 +12,14 @@ class USceneComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 
+// where somebody is, for the clothes of the season (City/PersonMesh): in the street, in a heated room, or always in the same ones
+enum class EWearer : uint8
+{
+	Street,
+	Indoors,
+	Always
+};
+
 USTRUCT()
 struct FWalkingBody
 {
@@ -38,10 +46,13 @@ struct FWalkingBody
 	// hangs the meshes on Parent; Feet: height of the ground from Parent's origin (cm, negative for a capsule).
 	// Clothes: 0 as modelled, else another colour of coat and trousers (school smocks keep theirs). Look: an adult, modulo
 	// NumLooks, or FirstChild … FirstChild + NumChildren - 1. False when the art is not imported yet
-	bool Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes = 0);
+	bool Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes = 0, EWearer InWearer = EWearer::Street);
 
 	// another person in the same place; false as above, and nothing changes
 	bool Dress(int32 Look, int32 Clothes);
+	// indoors or out from now on; before giving things to carry. Look, Clothes: as in Build. Whoever reappears in another season may
+	// have another face, so only for somebody out of sight
+	void Wear(EWearer InWearer, int32 Look, int32 Clothes);
 
 	// Walked: distance (cm); Amount: 0 standing … 1 walking … 1.6 running
 	void Swing(float Walked, float Amount);
@@ -70,5 +81,5 @@ private:
 	bool bChild = false;
 	void HipsAt(float Up, float Lean);
 	bool MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look, int32 Clothes);
-	float ChestBack = 0.f, ChestFront = 0.f; // of the chest of the realistic look
+	EWearer Wearer = EWearer::Street;
 };

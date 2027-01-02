@@ -78,7 +78,7 @@ private:
 	UPROPERTY()
 	TArray<FGarageCar> Cars;
 
-	FVector2D Place = FVector2D::ZeroVector;
+	FVector2D Place = FVector2D(1e9, 1e9); // far from everything until the data gives one
 	float Yaw = 0.f;
 	bool bHere = false;
 

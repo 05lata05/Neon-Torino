@@ -320,7 +320,6 @@ void ACityProps::PlaceTrees()
 	UInstancedStaticMeshComponent* CrownsA = MakeInstances(Sphere, FLinearColor(0.10f, 0.28f, 0.06f));
 	UInstancedStaticMeshComponent* CrownsB = MakeInstances(Sphere, FLinearColor(0.16f, 0.33f, 0.08f));
 	TMap<UStaticMesh*, UInstancedStaticMeshComponent*> ArtTrees; // one component per model, made when first used
-	FRandomStream Random(1774);
 	int32 Count = 0, Art = 0;
 	for (const TSharedPtr<FJsonValue>& T : Data.Array(TEXT("streetFurniture"), TEXT("trees")))
 	{
@@ -335,6 +334,8 @@ void ACityProps::PlaceTrees()
 		Tree->TryGetStringField(TEXT("osmNodeId"), Id);
 		FVector P = ClearOfTracks(Data.ToWorld(E, S), 200.f);
 		P.Z = GroundZ(P);
+		const FRandomStream Random(int32(FCrc::StrCrc32(*Id))); // by its own name: what is added elsewhere does not change it
+		Random.FRand();
 		const float H = Random.FRandRange(700.f, 1200.f); // cm
 		const float Yaw = Random.FRandRange(0.f, 360.f);
 

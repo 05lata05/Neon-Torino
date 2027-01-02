@@ -384,7 +384,7 @@ void AStreetHud::DrawHUD()
 		if (Properties && Properties->GetAll().IsValidIndex(Properties->GetHere()))
 		{
 			const FBusiness& One = Properties->GetAll()[Properties->GetHere()];
-			const TCHAR* const Name = bItalian ? One.Italian : One.English;
+			const TCHAR* const Name = bItalian ? *One.Italian : *One.English;
 			const FLinearColor Blue(0.45f, 0.7f, 1.f), Gold(1.f, 0.75f, 0.25f);
 			if (One.bMine)
 			{

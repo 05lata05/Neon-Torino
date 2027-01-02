@@ -14,6 +14,7 @@
 
 class ADeliverySystem;
 class UInstancedStaticMeshComponent;
+class UStaticMesh;
 
 UCLASS()
 class UNeonTorinoProperties : public USaveGame
@@ -22,16 +23,19 @@ class UNeonTorinoProperties : public USaveGame
 
 public:
 	UPROPERTY()
-	TArray<int32> Owned; // which ones
+	TMap<FString, float> Tills; // the ones bought, by their id in gameplay.json of the zone: euros waiting in each
+
+	// how it was until January 2027, by number: only read
+	UPROPERTY()
+	TArray<int32> Owned;
 
 	UPROPERTY()
-	TArray<float> Till; // euros waiting in each
+	TArray<float> Till;
 };
 
 struct FBusiness
 {
-	const TCHAR* Italian = nullptr;
-	const TCHAR* English = nullptr;
+	FString Id, Italian, English;
 	FVector2D P = FVector2D::ZeroVector;
 	FString Street;
 	int32 Price = 0;
@@ -86,6 +90,9 @@ private:
 
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Rings;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Cube;
 
 	UPROPERTY()
 	TObjectPtr<ADeliverySystem> Purse;

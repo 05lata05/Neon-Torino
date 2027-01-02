@@ -101,14 +101,12 @@ bool FWalkingBody::Dress(int32 Look, int32 Clothes)
 
 bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look, int32 Clothes)
 {
-	const FRealPerson* Model = UPersonMeshComponent::ModelOf(Look, Clothes);
-	USkeletalMesh* Mesh = Model ? UPersonMeshComponent::Load(*Model) : nullptr;
-	if (!Mesh)
+	const FRealPerson* Model = UPersonMeshComponent::ModelOf(Look, Clothes, Wearer);
+	if (!Model || !UPersonMeshComponent::Load(*Model, UPersonMeshComponent::SeasonOf(Wearer)))
 	{
-		ChestBack = ChestFront = 0.f;
 		if (Real)
 		{
-			Real->Follow({}, nullptr);
+			Real->Wear({}, nullptr, Wearer);
 		}
 		return false;
 	}
@@ -116,8 +114,6 @@ bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look, 
 	const FJoints& J = JointsOf(bChild);
 	Size = Model->Height / 175.f;
 	Side = Model->Side / Size;
-	ChestBack = Model->Back;
-	ChestFront = Model->Front;
 	TArray<UStaticMeshComponent*> Parts = {Trunk};
 	Parts.Append(Limbs);
 	Parts.Append(Lower);
@@ -137,13 +133,31 @@ bool FWalkingBody::MakeReal(AActor* Owner, USceneComponent* Parent, int32 Look, 
 		Real->SetupAttachment(Parent);
 		Real->RegisterComponent();
 	}
-	Real->Follow(Parts, Mesh);
-	Real->Dye(bChild ? float(Clothes % 8) / 8.f : 0.f);
+	Real->Wear(Parts, Model, Wearer);
+	Real->Dye(Clothes, bChild);
 	return true;
 }
 
-bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes)
+void FWalkingBody::Wear(EWearer InWearer, int32 Look, int32 Clothes)
 {
+	Wearer = InWearer;
+	if (!Real || !Real->GetFace())
+	{
+		return;
+	}
+	if (Real->GetFace() != UPersonMeshComponent::ModelOf(Look, Clothes, Wearer))
+	{
+		Dress(Look, Clothes);
+	}
+	else
+	{
+		Real->Change(Wearer);
+	}
+}
+
+bool FWalkingBody::Build(AActor* Owner, USceneComponent* Parent, int32 Look, float Feet, int32 Clothes, EWearer InWearer)
+{
+	Wearer = InWearer;
 	bChild = IsChild(Look);
 	const FJoints& J = JointsOf(bChild);
 	const int32 Who = bChild ? Look : Look % NumLooks;
@@ -239,8 +253,9 @@ FVector FWalkingBody::Shoulder(bool bLeft) const { return FVector(0.f, bLeft ? -
 FTransform FWalkingBody::BagFit(float Scale) const
 {
 	FTransform Fit(FQuat::Identity, FVector(0.f, 0.f, JointsOf(bChild).ShoulderUp * Size), FVector(Scale));
-	if (ChestFront > ChestBack)
+	if (const FRealPerson* Model = Real ? Real->GetFace() : nullptr)
 	{
+		const float ChestBack = Real->IsInCoat() ? Model->ColdBack : Model->Back, ChestFront = Real->IsInCoat() ? Model->ColdFront : Model->Front;
 		// the model of the bag goes round a chest from -10 to 11.2 cm
 		const float Wide = (ChestFront - ChestBack + 1.f) / 21.2f;
 		Fit.SetScale3D(FVector(Wide, Scale, Scale));

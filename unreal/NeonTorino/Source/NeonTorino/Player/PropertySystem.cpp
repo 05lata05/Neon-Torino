@@ -2,6 +2,7 @@
 
 #include "City/SantaRitaData.h"
 #include "DeliverySystem.h"
+#include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -18,24 +19,6 @@ namespace
 {
 	const TCHAR* const PropertySlot = TEXT("NeonTorinoProperties");
 	constexpr float SaySeconds = 4.f;
-
-	struct FKind
-	{
-		const TCHAR* Italian;
-		const TCHAR* English;
-		double East, South; // roughly here: the nearest stretch of street is used
-		int32 Price;
-	};
-	const FKind Kinds[] = {
-		{TEXT("Chiosco del Toret"), TEXT("Toret kiosk"), -90, 130, 400},
-		{TEXT("Lavaggio Nebbia"), TEXT("Nebbia car wash"), -480, 420, 900},
-		{TEXT("Gelateria Gianduia Blu"), TEXT("Blue Gianduia ice cream"), 240, 180, 1500},
-		{TEXT("Officina Bulloni"), TEXT("Bulloni workshop"), -260, -330, 2500},
-		{TEXT("Radio Neon 011"), TEXT("Radio Neon 011"), -700, 760, 4000},
-		{TEXT("Palestra Ferro Vecchio"), TEXT("Old Iron gym"), 420, 960, 6000},
-		{TEXT("Cinema Portici"), TEXT("Portici cinema"), 330, -260, 9000},
-		{TEXT("Taxi Mole Notte"), TEXT("Mole Night taxis"), -820, -120, 14000},
-	};
 }
 
 APropertySystem::APropertySystem()
@@ -44,17 +27,7 @@ APropertySystem::APropertySystem()
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent = Root;
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	for (int32 i = 0; i < UE_ARRAY_COUNT(Kinds); ++i)
-	{
-		UInstancedStaticMeshComponent* Ring = CreateDefaultSubobject<UInstancedStaticMeshComponent>(*FString::Printf(TEXT("Ring%d"), i));
-		Ring->SetupAttachment(Root);
-		Ring->SetMobility(EComponentMobility::Movable);
-		Ring->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Ring->SetCastShadow(false);
-		Ring->SetStaticMesh(CubeFinder.Object);
-		Ring->SetVisibility(false);
-		Rings.Add(Ring);
-	}
+	Cube = CubeFinder.Object;
 }
 
 void APropertySystem::BeginPlay()
@@ -67,24 +40,45 @@ void APropertySystem::BeginPlay()
 		return;
 	}
 	const UNeonTorinoProperties* Saved = Cast<UNeonTorinoProperties>(UGameplayStatics::LoadGameFromSlot(PropertySlot, 0));
-	for (int32 i = 0; i < UE_ARRAY_COUNT(Kinds); ++i)
+	for (const TSharedPtr<FJsonValue>& V : Data.Array(TEXT("places"), TEXT("businesses")))
 	{
-		const FKind& Kind = Kinds[i];
+		const TSharedPtr<FJsonObject> Row = V->AsObject();
+		double East, South;
 		FBusiness One;
-		One.Italian = Kind.Italian;
-		One.English = Kind.English;
-		One.Price = Kind.Price;
+		if (!Row.IsValid() || !Row->TryGetStringField(TEXT("id"), One.Id) || !FSantaRitaData::ReadPoint(Row->TryGetField(TEXT("at")), East, South))
+		{
+			continue;
+		}
+		const int32 i = All.Num();
+		Row->TryGetStringField(TEXT("it"), One.Italian);
+		Row->TryGetStringField(TEXT("en"), One.English);
+		Row->TryGetNumberField(TEXT("price"), One.Price);
 		float Yaw = 0.f;
-		Data.StreetNear(Kind.East, Kind.South, 35.0, One.P, Yaw, One.Street);
-		One.bMine = Saved && Saved->Owned.Contains(i);
-		One.Till = Saved && Saved->Till.IsValidIndex(i) ? Saved->Till[i] : 0.f;
+		Data.StreetNear(East, South, 35.0, One.P, Yaw, One.Street);
+		if (Saved && Saved->Tills.IsEmpty()) // saved before January 2027, by number
+		{
+			One.bMine = Saved->Owned.Contains(i);
+			One.Till = Saved->Till.IsValidIndex(i) ? Saved->Till[i] : 0.f;
+		}
+		else if (const float* Euros = Saved ? Saved->Tills.Find(One.Id) : nullptr)
+		{
+			One.bMine = true;
+			One.Till = *Euros;
+		}
 		All.Add(One);
-		Rings[i]->SetWorldLocation(FVector(One.P.X, One.P.Y, 12.f));
+		UInstancedStaticMeshComponent* Ring = NewObject<UInstancedStaticMeshComponent>(this);
+		Ring->SetupAttachment(Root);
+		Ring->SetMobility(EComponentMobility::Movable);
+		Ring->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Ring->SetCastShadow(false);
+		Ring->SetStaticMesh(Cube);
+		Ring->RegisterComponent();
+		Rings.Add(Ring);
+		Ring->SetWorldLocation(FVector(One.P.X, One.P.Y, 12.f));
 		LightRing::Build(*Rings[i], Radius * 0.7f);
-		Rings[i]->SetVisibility(true);
 		Rings[i]->SetMaterial(0, LightRing::Light(this, FLinearColor::Blue, 0.f));
 		Paint(i);
-		UE_LOG(LogProperties, Log, TEXT("%s in %s: %d euros%s"), One.English, *One.Street, One.Price, One.bMine ? TEXT(", mine") : TEXT(""));
+		UE_LOG(LogProperties, Log, TEXT("%s in %s: %d euros%s"), *One.English, *One.Street, One.Price, One.bMine ? TEXT(", mine") : TEXT(""));
 	}
 }
 
@@ -110,12 +104,11 @@ void APropertySystem::Save() const
 	}
 	if (UNeonTorinoProperties* Saved = Cast<UNeonTorinoProperties>(UGameplayStatics::CreateSaveGameObject(UNeonTorinoProperties::StaticClass())))
 	{
-		for (int32 i = 0; i < All.Num(); ++i)
+		for (const FBusiness& One : All)
 		{
-			Saved->Till.Add(All[i].Till);
-			if (All[i].bMine)
+			if (One.bMine)
 			{
-				Saved->Owned.Add(i);
+				Saved->Tills.Add(One.Id, One.Till);
 			}
 		}
 		UGameplayStatics::SaveGameToSlot(Saved, PropertySlot, 0);
@@ -150,7 +143,7 @@ void APropertySystem::Buy()
 		All[Here].bMine = true;
 		Paint(Here);
 		Save();
-		UE_LOG(LogProperties, Log, TEXT("Bought %s"), All[Here].English);
+		UE_LOG(LogProperties, Log, TEXT("Bought %s"), *All[Here].English);
 	}
 }
 

@@ -170,6 +170,11 @@ private:
 
 	TArray<FPath> Paths;
 	TArray<TArray<int32>> Leaving; // paths by the node they start from
+	// the paths by the square of CellSize their middle is in: to look only near the player, however large the map
+	static constexpr double CellSize = 10000.0; // cm
+	TMap<FIntPoint, TArray<int32>> Cells;
+	double LongestHalf = 0.0; // cm, of the paths
+	void PathsNear(const FVector2D& Place, double Reach, TArray<int32>& Out) const; // those that come within Reach cm
 	FRandomStream Random;
 	static constexpr float GroundZ = 5.f; // height of the sidewalks in tools/export_gltf.mjs (cm)
 

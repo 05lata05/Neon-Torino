@@ -103,7 +103,7 @@ void ACityActivities::BeginPlay()
 		LightRing::Build(*Rings[i], 60.f);
 		Rings[i]->SetMaterial(0, LightRing::Light(this, FLinearColor(0.1f, 1.f, 0.75f), 0.f));
 	}
-	KeeperBody.Build(this, Keeper, 1, 0.f);
+	KeeperBody.Build(this, Keeper, 1, 0.f, 0, EWearer::Indoors); // who plays football leaves the coat
 	Keeper->SetVisibility(false, true);
 	Flame->SetWorldLocation(To(Places[int32(EActivity::Candle)]));
 }

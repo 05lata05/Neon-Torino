@@ -148,7 +148,7 @@ void ARoomPeople::BeginPlay()
 	{
 		const int32 Small = i - NumShown;
 		const int32 Face = Small >= 0 ? SmallLooks[Small % 6] : i < NumYoung ? YoungLooks[i % 5] : OtherLooks[(i - NumYoung) % 3];
-		People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, Small >= 0 ? Small / 6 + Small % 6 * 2 + 1 : ClothesOf(i)); // each face in other clothes
+		People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, Small >= 0 ? Small / 6 + Small % 6 * 2 + 1 : ClothesOf(i), EWearer::Indoors); // each face in other clothes
 		Places[i]->SetVisibility(false, true);
 	}
 	TArray<UStaticMeshComponent*> Parts;

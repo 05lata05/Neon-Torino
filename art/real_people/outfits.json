@@ -1,0 +1,150 @@
+{
+ "BoyBL": {
+  "back": -7.9,
+  "front": 8.4
+ },
+ "BoyBW": {
+  "back": -9.9,
+  "front": 13.3
+ },
+ "BoyS": {
+  "back": -8.1,
+  "front": 8.8
+ },
+ "BoyW": {
+  "back": -10.1,
+  "front": 10.9
+ },
+ "GirlBW": {
+  "back": -12.0,
+  "front": 7.5
+ },
+ "GirlS": {
+  "back": -9.8,
+  "front": 5.1
+ },
+ "GirlW": {
+  "back": -12.1,
+  "front": 9.5
+ },
+ "ManA02S": {
+  "back": -12.0,
+  "front": 13.3
+ },
+ "ManA02W": {
+  "back": -14.7,
+  "front": 15.9
+ },
+ "ManA04W": {
+  "back": -13.3,
+  "front": 17.4
+ },
+ "ManA05S": {
+  "back": -14.0,
+  "front": 15.3
+ },
+ "ManA05W": {
+  "back": -14.0,
+  "front": 18.4
+ },
+ "ManA06S": {
+  "back": -11.7,
+  "front": 12.2
+ },
+ "ManA06W": {
+  "back": -14.6,
+  "front": 15.2
+ },
+ "ManA07W": {
+  "back": -14.3,
+  "front": 14.8
+ },
+ "ManA08W": {
+  "back": -15.1,
+  "front": 17.3
+ },
+ "ManA10W": {
+  "back": -15.4,
+  "front": 14.3
+ },
+ "ManA12W": {
+  "back": -16.4,
+  "front": 18.4
+ },
+ "ManA13W": {
+  "back": -14.6,
+  "front": 15.2
+ },
+ "ManA14S": {
+  "back": -11.1,
+  "front": 12.8
+ },
+ "ManA14W": {
+  "back": -12.5,
+  "front": 16.4
+ },
+ "ManA20W": {
+  "back": -15.2,
+  "front": 15.4
+ },
+ "ManW": {
+  "back": -13.5,
+  "front": 17.8
+ },
+ "WomanA01L": {
+  "back": -13.2,
+  "front": 9.1
+ },
+ "WomanA01W": {
+  "back": -15.6,
+  "front": 13.1
+ },
+ "WomanA04W": {
+  "back": -14.8,
+  "front": 11.1
+ },
+ "WomanA05W": {
+  "back": -15.8,
+  "front": 10.7
+ },
+ "WomanA07W": {
+  "back": -15.0,
+  "front": 10.6
+ },
+ "WomanA08L": {
+  "back": -12.5,
+  "front": 9.9
+ },
+ "WomanA08W": {
+  "back": -14.9,
+  "front": 12.1
+ },
+ "WomanA09W": {
+  "back": -14.7,
+  "front": 12.4
+ },
+ "WomanA13L": {
+  "back": -13.3,
+  "front": 9.5
+ },
+ "WomanA13W": {
+  "back": -15.5,
+  "front": 13.7
+ },
+ "WomanB01W": {
+  "back": -15.9,
+  "front": 13.6
+ },
+ "WomanB02S": {
+  "back": -14.2,
+  "front": 9.3
+ },
+ "WomanB02W": {
+  "back": -15.3,
+  "front": 13.3
+ },
+ "WomanW": {
+  "back": -15.1,
+  "front": 13.2
+ }
+}

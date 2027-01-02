@@ -205,6 +205,7 @@ bool ACityTraffic::ReadRoads()
 		Edge.Limit = Streets[Street].Limit > 0 ? FMath::Min(CruiseSpeed, Streets[Street].Limit * 0.9f) : CruiseSpeed;
 		Edge.Trim = FMath::Min(Edge.Length * 0.35f, 700.f);
 		Nodes[Edge.From].Out.Add(Edges.Num());
+		Nodes[Edge.To].In.Add(Edges.Num());
 		Edges.Add(Edge);
 	}
 	if (Edges.IsEmpty())
@@ -228,6 +229,7 @@ bool ACityTraffic::ReadRoads()
 		}
 	}
 
+	FileEdges();
 	ReadStops(Data);
 	ReadBusLines(Data);
 
@@ -293,6 +295,113 @@ bool ACityTraffic::ReadRoads()
 	}
 	ReadZebras(Data, Scatter);
 	return true;
+}
+
+void ACityTraffic::FileEdges()
+{
+	// a few junctions joined only to each other (pieces of road cut off at the border of the map) get no cars: one would go up and down there
+	constexpr int32 FewJunctions = 10;
+	TArray<bool> Seen;
+	Seen.Init(false, Nodes.Num());
+	TArray<int32> Piece;
+	int32 Skipped = 0;
+	for (int32 First = 0; First < Nodes.Num(); ++First)
+	{
+		if (Seen[First])
+		{
+			continue;
+		}
+		Piece.Reset();
+		Piece.Add(First);
+		Seen[First] = true;
+		for (int32 k = 0; k < Piece.Num(); ++k) // it grows on the way
+		{
+			const FNode& Node = Nodes[Piece[k]];
+			for (const TArray<int32>* Joined : {&Node.Out, &Node.In})
+			{
+				for (const int32 e : *Joined)
+				{
+					const int32 Other = Joined == &Node.Out ? Edges[e].To : Edges[e].From;
+					if (!Seen[Other])
+					{
+						Seen[Other] = true;
+						Piece.Add(Other);
+					}
+				}
+			}
+		}
+		for (const int32 n : Piece)
+		{
+			for (const int32 e : Nodes[n].Out)
+			{
+				if (Piece.Num() < FewJunctions)
+				{
+					++Skipped;
+					continue;
+				}
+				const FVector2D Middle = (Edges[e].A + Edges[e].B) / 2;
+				Cells.FindOrAdd(FIntPoint(FMath::FloorToInt32(Middle.X / CellSize), FMath::FloorToInt32(Middle.Y / CellSize))).Add(e);
+				LongestHalf = FMath::Max(LongestHalf, Edges[e].Length / 2.0);
+			}
+		}
+	}
+	UE_LOG(LogCityTraffic, Log, TEXT("Traffic: %d edges cut off from the others, without cars"), Skipped);
+}
+
+void ACityTraffic::EdgesNear(const FVector2D& Place, double Reach, TArray<int32>& Out) const
+{
+	Out.Reset();
+	const double Wide = Reach + LongestHalf; // they are filed by their middle
+	const FIntPoint Low(FMath::FloorToInt32((Place.X - Wide) / CellSize), FMath::FloorToInt32((Place.Y - Wide) / CellSize));
+	const FIntPoint High(FMath::FloorToInt32((Place.X + Wide) / CellSize), FMath::FloorToInt32((Place.Y + Wide) / CellSize));
+	for (int32 X = Low.X; X <= High.X; ++X)
+	{
+		for (int32 Y = Low.Y; Y <= High.Y; ++Y)
+		{
+			const TArray<int32>* Cell = Cells.Find(FIntPoint(X, Y));
+			if (!Cell)
+			{
+				continue;
+			}
+			for (const int32 i : *Cell)
+			{
+				const FEdge& Edge = Edges[i];
+				if (FVector2D::DistSquared(FMath::ClosestPointOnSegment2D(Place, Edge.A, Edge.B), Place) < Reach * Reach)
+				{
+					Out.Add(i);
+				}
+			}
+		}
+	}
+}
+
+void ACityTraffic::FindWays(int32 Goal)
+{
+	// Dijkstra from the goal, along the edges the wrong way round
+	Way.Init(1e8f, Nodes.Num());
+	using FReached = TPair<float, int32>; // cm, junction
+	const auto Nearer = [](const FReached& A, const FReached& B) { return A.Key < B.Key; };
+	TArray<FReached> Heap;
+	Way[Goal] = 0.f;
+	Heap.HeapPush(FReached(0.f, Goal), Nearer);
+	while (!Heap.IsEmpty())
+	{
+		FReached Reached;
+		Heap.HeapPop(Reached, Nearer);
+		if (Reached.Key > Way[Reached.Value])
+		{
+			continue; // a shorter way was found since
+		}
+		for (const int32 e : Nodes[Reached.Value].In)
+		{
+			const float Length = Reached.Key + Edges[e].Length;
+			if (Length < Way[Edges[e].From])
+			{
+				Way[Edges[e].From] = Length;
+				Heap.HeapPush(FReached(Length, Edges[e].From), Nearer);
+			}
+		}
+	}
 }
 
 void ACityTraffic::ReadZebras(const FSantaRitaData& Data, const FSantaRitaData& Scatter)
@@ -1064,12 +1173,11 @@ void ACityTraffic::UpdatePolice(float Dt, const APawn* Pawn)
 	const FVector At = Pawn->GetActorLocation();
 	const FVector2D Player(At.X, At.Y);
 
-	// twice a second: the way to the player from every junction (Bellman-Ford over 1300 edges: a few passes are enough)
+	// twice a second: the way to the player from every junction
 	NextWays -= Dt;
 	if (NextWays <= 0.f)
 	{
 		NextWays = 0.5f;
-		Way.Init(1e8f, Nodes.Num());
 		int32 Nearest = 0;
 		for (int32 i = 1; i < Nodes.Num(); ++i)
 		{
@@ -1078,20 +1186,7 @@ void ACityTraffic::UpdatePolice(float Dt, const APawn* Pawn)
 				Nearest = i;
 			}
 		}
-		Way[Nearest] = 0.f;
-		bool bChanged = true;
-		for (int32 Pass = 0; Pass < 60 && bChanged; ++Pass)
-		{
-			bChanged = false;
-			for (const FEdge& Edge : Edges)
-			{
-				if (Way[Edge.To] + Edge.Length < Way[Edge.From] - 1.f)
-				{
-					Way[Edge.From] = Way[Edge.To] + Edge.Length;
-					bChanged = true;
-				}
-			}
-		}
+		FindWays(Nearest);
 	}
 
 	double Closest = 1e9;
@@ -1274,7 +1369,12 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 			}
 		}
 	}
-	for (int32 Try = 0; Try < (!bOnLine ? 60 : Running.IsEmpty() ? 0 : 120); ++Try)
+	TArray<int32> Around; // for the others, the edges near the player
+	if (!bOnLine)
+	{
+		EdgesNear(Player, DespawnDistance, Around); // a little more than the cars need: their lane is beside the axis
+	}
+	for (int32 Try = 0; Try < (!bOnLine ? (Around.IsEmpty() ? 0 : 60) : Running.IsEmpty() ? 0 : 120); ++Try)
 	{
 		int32 E = INDEX_NONE, NewLine = INDEX_NONE, NewStep = 0;
 		if (bOnLine)
@@ -1291,7 +1391,7 @@ bool ACityTraffic::Spawn(int32 Index, bool bAnywhere)
 		}
 		else
 		{
-			E = Random.RandRange(0, Edges.Num() - 1);
+			E = Around[Random.RandRange(0, Around.Num() - 1)];
 		}
 		if (Edges[E].Length < 1500.f || (Car.bBus && !bOnLine && !(Edges[E].bBus && Edges[E].bBusy)))
 		{

@@ -8,7 +8,7 @@ that the game moves: Trunk, and Thigh, Shin, Arm, Forearm of each side; head, ha
 The poses are still written in City/WalkingBody: nothing of Rocketbox's own animations is used here.
 
 Changed from the originals: pose, bones, a few centimetres in the length of the limbs, textures halved to 1024 px (the specular ones to 512).
-Prints the rows of the table of City/PersonMesh.cpp.
+Prints the rows of the table of City/PersonMesh.cpp. Then art/tools/build_people_outfits.py dresses them for winter and summer.
 """
 import json
 import re
@@ -50,6 +50,34 @@ def segment(a, b, p, q, before=None):
 def short(bone):
     """'Bip01 L Thigh' (Bip02 in some children) -> 'L Thigh'."""
     return re.sub(r'^Bip\d+ ', '', bone)
+
+
+def export(body, name, weight, joints, out):
+    """Hangs the mesh (metres, Blender axes) on its nine bones and writes SK_Real_<name>.fbx; weight: of every vertex, for each bone."""
+    mesh = body.data
+    body.vertex_groups.clear()
+    for n, w in weight.items():
+        g = body.vertex_groups.new(name=n)
+        for i in np.nonzero(w > 0.004)[0]:
+            g.add([int(i)], float(w[i]), 'REPLACE')
+    rig = bpy.data.objects.new('Root', bpy.data.armatures.new('Root'))
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    for n in weight:
+        b = rig.data.edit_bones.new(n)
+        b.head, b.tail = joints[n], joints[n] + Vector((0, 0, 0.1))
+        if n != 'Trunk':
+            b.parent = rig.data.edit_bones['Trunk']
+    bpy.ops.object.mode_set(mode='OBJECT')
+    body.parent = rig
+    body.modifiers.new('Rig', 'ARMATURE').object = rig
+    body.name = mesh.name = 'SK_Real_' + name
+    # as in art/tools/export_selected.py: centimetres, the front towards the X of Unreal
+    mesh.transform(TURN)
+    rig.data.transform(TURN)
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.export_scene.fbx(filepath=str(out / 'SK_Real_{}.fbx'.format(name)), **dict(FBX_SETTINGS, object_types={'MESH', 'ARMATURE'}))
 
 
 def convert(source, name, out):
@@ -126,35 +154,11 @@ def convert(source, name, out):
         bpy.ops.mesh.customdata_custom_splitnormals_clear()
     mesh.polygons.foreach_set('use_smooth', [True] * len(mesh.polygons))
     bpy.data.objects.remove(arm)
-    body.vertex_groups.clear()
     bones = [n for n in parts if not n.endswith('_Foot')]
-    for n in bones:
-        w = weight[:, parts.index(n)].copy()
-        if n.endswith('_Shin'):
-            w += weight[:, parts.index(n[0] + '_Foot')]
-        g = body.vertex_groups.new(name=n)
-        for i in np.nonzero(w > 0.004)[0]:
-            g.add([int(i)], float(w[i]), 'REPLACE')
-    rig = bpy.data.objects.new('Root', bpy.data.armatures.new('Root'))
-    bpy.context.scene.collection.objects.link(rig)
-    bpy.context.view_layer.objects.active = rig
-    bpy.ops.object.mode_set(mode='EDIT')
-    for n in bones:
-        b = rig.data.edit_bones.new(n)
-        b.head, b.tail = joints[n], joints[n] + Vector((0, 0, 0.1))
-        if n != 'Trunk':
-            b.parent = rig.data.edit_bones['Trunk']
-    bpy.ops.object.mode_set(mode='OBJECT')
-    body.parent = rig
-    body.modifiers.new('Rig', 'ARMATURE').object = rig
-    body.name = mesh.name = 'SK_Real_' + name
+    joined = {n: weight[:, parts.index(n)] + (weight[:, parts.index(n[0] + '_Foot')] if n.endswith('_Shin') else 0) for n in bones}
     for m in mesh.materials:
         m.name = 'M_Real_{}_{}'.format(name, m.name.split('_')[-1].title())
-    # as in art/tools/export_selected.py: centimetres, the front towards the X of Unreal
-    mesh.transform(TURN)
-    rig.data.transform(TURN)
-    bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.export_scene.fbx(filepath=str(out / 'SK_Real_{}.fbx'.format(name)), **dict(FBX_SETTINGS, object_types={'MESH', 'ARMATURE'}))
+    export(body, name, joined, joints, out)
     for f in source.glob('Textures/*.tga'):
         kind = f.stem.split('_', 1)[1]
         if not re.fullmatch(r'(body|head)_(color|normal|specular)|(glasses_)?opacity_color', kind):

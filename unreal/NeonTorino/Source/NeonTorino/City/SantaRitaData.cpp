@@ -1,5 +1,6 @@
 #include "SantaRitaData.h"
 
+#include "Containers/Ticker.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -14,6 +15,10 @@ DEFINE_LOG_CATEGORY_STATIC(LogSantaRitaData, Log, All);
 
 namespace
 {
+	// every actor of the city reads the same few files when the level starts: each is parsed once, and let go a little later
+	TMap<FString, TSharedPtr<FJsonObject>> Parsed;
+	FTSTicker::FDelegateHandle Forget;
+
 	constexpr double GroundMarginM = 80.0; // tools/export_gltf.mjs: the ground covers every road + 80 m
 	const TArray<TSharedPtr<FJsonValue>> EmptyArray;
 }
@@ -25,6 +30,13 @@ bool FSantaRitaData::Load(UWorld* World, const FString& RelativeFile, int32 Forc
 	{
 		// in the packaged game (package.bat) the files travel inside the project's content
 		Path = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("ImportData"), FPaths::GetCleanFilename(RelativeFile));
+	}
+	check(IsInGameThread());
+	if (const TSharedPtr<FJsonObject>* Known = Parsed.Find(Path))
+	{
+		Root = *Known;
+		FindAxes(World, ForcedAxis);
+		return true;
 	}
 	FString Text;
 	if (!FFileHelper::LoadFileToString(Text, *Path))
@@ -38,6 +50,21 @@ bool FSantaRitaData::Load(UWorld* World, const FString& RelativeFile, int32 Forc
 		UE_LOG(LogSantaRitaData, Warning, TEXT("Cannot read %s"), *Path);
 		return false;
 	}
+	Parsed.Add(Path, Root);
+	if (!Forget.IsValid())
+	{
+		Forget = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([](float) {
+			Parsed.Empty();
+			Forget.Reset();
+			return false;
+		}), 20.f);
+	}
+	FindAxes(World, ForcedAxis);
+	return true;
+}
+
+void FSantaRitaData::FindAxes(UWorld* World, int32 ForcedAxis)
+{
 	if (ForcedAxis >= 0)
 	{
 		AxisMode = FMath::Clamp(ForcedAxis, 0, 7);
@@ -46,7 +73,6 @@ bool FSantaRitaData::Load(UWorld* World, const FString& RelativeFile, int32 Forc
 	{
 		ChooseAxisMode(World);
 	}
-	return true;
 }
 
 FVector FSantaRitaData::ToWorld(double East, double South, double Up) const

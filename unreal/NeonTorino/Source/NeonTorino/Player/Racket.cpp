@@ -101,7 +101,7 @@ bool ARacket::Come(int32 Business)
 	Near = 0.f;
 	bNear = bAngry = false;
 	Ended = EEnd::None;
-	UE_LOG(LogRacket, Log, TEXT("Racket at %s"), Properties->GetAll()[Business].English);
+	UE_LOG(LogRacket, Log, TEXT("Racket at %s"), *Properties->GetAll()[Business].English);
 	return true;
 }
 
@@ -352,7 +352,7 @@ FString ARacket::GetWords(bool bItalian) const
 	if (IsOn())
 	{
 		const FBusiness& One = Properties->GetAll()[Target];
-		const TCHAR* Name = bItalian ? One.Italian : One.English;
+		const TCHAR* Name = bItalian ? *One.Italian : *One.English;
 		if (bAngry)
 		{
 			return bItalian ? TEXT("Difenditi!") : TEXT("Defend yourself!");

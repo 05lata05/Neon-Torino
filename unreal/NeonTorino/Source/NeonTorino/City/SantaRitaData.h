@@ -35,5 +35,6 @@ struct FSantaRitaData
 	bool StreetNear(double East, double South, double MinLength, FVector2D& OutPlace, float& OutYaw, FString& OutName) const;
 
 private:
+	void FindAxes(UWorld* World, int32 ForcedAxis);
 	void ChooseAxisMode(UWorld* World);
 };

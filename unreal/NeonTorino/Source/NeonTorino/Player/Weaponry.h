@@ -141,9 +141,10 @@ private:
 	float SinceAttack = 100.f, SayNo = 0.f, FlashLeft = 0.f, NextPoliceShot = 1.f; // seconds
 	int32 NextHole = 0, NextTracer = 0;
 	TArray<float> TracerLeft;
-	FVector2D Place = FVector2D::ZeroVector;
+	FVector2D Place = FVector2D(1e9, 1e9); // far from everything until the data gives one
 
 	AOnFootPlayer* GetMan() const;
+	TArray<FVector> Quiet; // where weapons stay in the pocket (gameplay.json of the zone)
 	bool IsAllowed(const AOnFootPlayer& Who) const;
 	void Dress(AOnFootPlayer& Who);
 	void Pose(AOnFootPlayer& Who);

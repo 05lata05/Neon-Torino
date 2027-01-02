@@ -176,10 +176,43 @@ bool ACityPeople::ReadStreets()
 			}
 		}
 	}
+	for (int32 i = 0; i < Paths.Num(); ++i)
+	{
+		const FVector2D Middle = Paths[i].A + Paths[i].Dir * (Paths[i].Length / 2.0);
+		Cells.FindOrAdd(FIntPoint(FMath::FloorToInt32(Middle.X / CellSize), FMath::FloorToInt32(Middle.Y / CellSize))).Add(i);
+		LongestHalf = FMath::Max(LongestHalf, Paths[i].Length / 2.0);
+	}
 	Chances.SetNum(Paths.Num());
 	ReadCrossings(Data, Scatter, Walks);
 	ReadStops(Data);
 	return !Paths.IsEmpty();
+}
+
+void ACityPeople::PathsNear(const FVector2D& Place, double Reach, TArray<int32>& Out) const
+{
+	Out.Reset();
+	const double Wide = Reach + LongestHalf; // they are filed by their middle
+	const FIntPoint Low(FMath::FloorToInt32((Place.X - Wide) / CellSize), FMath::FloorToInt32((Place.Y - Wide) / CellSize));
+	const FIntPoint High(FMath::FloorToInt32((Place.X + Wide) / CellSize), FMath::FloorToInt32((Place.Y + Wide) / CellSize));
+	for (int32 X = Low.X; X <= High.X; ++X)
+	{
+		for (int32 Y = Low.Y; Y <= High.Y; ++Y)
+		{
+			const TArray<int32>* Cell = Cells.Find(FIntPoint(X, Y));
+			if (!Cell)
+			{
+				continue;
+			}
+			for (const int32 i : *Cell)
+			{
+				const FPath& Path = Paths[i];
+				if (FVector2D::DistSquared(FMath::ClosestPointOnSegment2D(Place, Path.A, Path.A + Path.Dir * Path.Length), Place) < Reach * Reach)
+				{
+					Out.Add(i);
+				}
+			}
+		}
+	}
 }
 
 bool ACityPeople::MakePerson(FCityPerson& Person)
@@ -284,9 +317,11 @@ bool ACityPeople::Spawn(int32 Index, bool bAnywhere)
 			}
 		}
 	}
-	for (int32 Try = 0; Try < 200; ++Try)
+	TArray<int32> Around;
+	PathsNear(Player, DespawnDistance * 0.9, Around);
+	for (int32 Try = 0; Try < (Around.IsEmpty() ? 0 : 200); ++Try)
 	{
-		const int32 i = Random.RandRange(0, Paths.Num() - 1);
+		const int32 i = Around[Random.RandRange(0, Around.Num() - 1)];
 		const FPath& Path = Paths[i];
 		const float S = Random.FRandRange(0.15f, 0.85f) * Path.Length;
 		const FVector2D P = Path.A + Path.Dir * S;
@@ -406,7 +441,8 @@ FVector ACityPeople::FindNeighbour(int32 Index, FString& Name, int32& Days, FVec
 
 void ACityPeople::Equip(FCityPerson& Person, int32 Errand)
 {
-	// a new errand each time they come into the scene, from the hour and the weather
+	// a new errand each time they come into the scene, from the hour and the weather; clothes of the season
+	Person.Body.Wear(EWearer::Street, Person.Look, Person.Clothes);
 	const float Rain = Weather ? Weather->GetRainAmount() : 0.f, Hour = Weather ? Weather->GetHour() : 12.f;
 	const FCityDay Day = Weather ? Weather->GetDay() : CityCalendar::Get(CityCalendar::FirstDay);
 	Person.Errand = Errand != INDEX_NONE ? EErrand(Errand) : CityCalendar::Errand(Day, Hour, Rain, Random.FRand());

@@ -20,7 +20,7 @@ class UNeonTorinoRamps : public USaveGame
 
 public:
 	UPROPERTY()
-	TArray<bool> Done; // by number of ramp
+	TArray<bool> Done; // by number of ramp: new ones go at the end of the list
 };
 
 UCLASS()
@@ -53,5 +53,6 @@ private:
 	TObjectPtr<UInstancedStaticMeshComponent> Reds;
 	UPROPERTY(VisibleAnywhere, Category = "Neon Torino|Ramps")
 	TObjectPtr<UInstancedStaticMeshComponent> Whites;
+	TArray<FTransform> Ramps; // gameplay.json of the zone
 	TArray<bool> Done;
 };

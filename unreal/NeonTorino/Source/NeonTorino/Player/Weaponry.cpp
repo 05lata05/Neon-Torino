@@ -28,8 +28,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogWeaponry, Log, All);
 namespace
 {
 	const TCHAR* const WeaponSlot = TEXT("NeonTorinoWeapons");
-	constexpr double ShopEast = -330, ShopSouth = 260; // metres: the nearest stretch of street is used
-	constexpr float ShopRadius = 260.f;                // cm
+	constexpr float ShopRadius = 260.f; // cm
 
 	struct FKind
 	{
@@ -57,12 +56,6 @@ namespace
 	constexpr float ShotHeard = 4500.f, BlowSeen = 1000.f; // cm: who is nearer runs away
 	const FVector Hand(1.f, 0.f, -FWalkingBody::HandAt);   // cm from the elbow, arm hanging
 	constexpr float StrikeAt = 0.13f;                      // seconds from the start of a blow until it lands
-
-	// where weapons stay in the pocket: the real places of art/placements.json. Metres east, metres south, radius
-	const double Quiet[][3] = {{-2, 41, 45}, {250, 532, 150}, {422, 554, 80}, {40, 800, 110}, {-52, 969, 45}, {-765, 331, 130}, {97, 1171, 60}, {-818, 754, 70},
-		{-543, 765, 14}, {315, 1000, 120}, {461, 760, 50}, {-760, 95, 50}, {256, 768, 60}, {312, 1174, 30}, {471, 686, 45}, {-812, -205, 45}, {-880, 20, 60},
-		{918, 937, 110}, {560, 110, 220},
-		{848, 1491, 70}, {785, 1647, 70}, {815, 1568, 60}, {922, 1610, 60}, {1572, 1328, 70}, {1532, 1430, 70}, {1492, 1533, 70}, {1452, 1635, 70}, {1411, 1738, 70}, {1371, 1840, 70}};
 
 	// the turn of the shoulder and the bend of the elbow that bring the hand to a point: cm in front of the shoulder and
 	// below it, the whole raised by some degrees and turned to the side
@@ -153,7 +146,17 @@ void AWeaponry::BeginPlay()
 	FSantaRitaData Data;
 	FString Street;
 	float Yaw = 0.f;
-	if (Data.Load(GetWorld()) && Data.StreetNear(ShopEast, ShopSouth, 35.0, Place, Yaw, Street))
+	const bool bData = Data.Load(GetWorld());
+	for (const TSharedPtr<FJsonValue>& Row : Data.Array(TEXT("places"), TEXT("quiet")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Three = Row->AsArray();
+		if (Three.Num() == 3)
+		{
+			Quiet.Emplace(Three[0]->AsNumber(), Three[1]->AsNumber(), Three[2]->AsNumber());
+		}
+	}
+	const TArray<TSharedPtr<FJsonValue>>& At = Data.Array(TEXT("places"), TEXT("armoury"));
+	if (bData && At.Num() == 2 && Data.StreetNear(At[0]->AsNumber(), At[1]->AsNumber(), 35.0, Place, Yaw, Street))
 	{
 		if (People)
 		{
@@ -300,9 +303,9 @@ void AWeaponry::Keys(APlayerController* Who)
 bool AWeaponry::IsAllowed(const AOnFootPlayer& Who) const
 {
 	const FVector At = Who.GetActorLocation();
-	for (const double(&One)[3] : Quiet)
+	for (const FVector& One : Quiet) // metres east, metres south, radius
 	{
-		if (FVector2D::Distance(FVector2D(At) / 100.0, FVector2D(One[0], One[1])) < One[2])
+		if (FVector2D::Distance(FVector2D(At) / 100.0, FVector2D(One.X, One.Y)) < One.Z)
 		{
 			return false;
 		}

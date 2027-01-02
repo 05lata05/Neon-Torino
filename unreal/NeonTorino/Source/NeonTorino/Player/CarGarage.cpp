@@ -4,6 +4,7 @@
 #include "CarSkin.h"
 #include "CarSpecs.h"
 #include "City/SantaRitaData.h"
+#include "Dom/JsonValue.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -18,7 +19,6 @@ DEFINE_LOG_CATEGORY_STATIC(LogGarage, Log, All);
 namespace
 {
 	const TCHAR* const GarageSlot = TEXT("NeonTorinoGarage");
-	constexpr double GarageEast = 110, GarageSouth = -90; // metres: the nearest stretch of street is used
 }
 
 ACarGarage::ACarGarage()
@@ -39,7 +39,9 @@ void ACarGarage::BeginPlay()
 	Super::BeginPlay();
 	FSantaRitaData Data;
 	FString Street;
-	if (!Data.Load(GetWorld()) || !Data.StreetNear(GarageEast, GarageSouth, 35.0, Place, Yaw, Street))
+	const bool bData = Data.Load(GetWorld());
+	const TArray<TSharedPtr<FJsonValue>>& At = Data.Array(TEXT("places"), TEXT("garage")); // gameplay.json of the zone
+	if (!bData || At.Num() != 2 || !Data.StreetNear(At[0]->AsNumber(), At[1]->AsNumber(), 35.0, Place, Yaw, Street))
 	{
 		SetActorTickEnabled(false);
 		return;

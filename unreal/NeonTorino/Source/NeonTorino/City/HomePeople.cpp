@@ -138,7 +138,7 @@ void AHomePeople::BeginPlay()
 	for (int32 i = 0; i < NumPeople; ++i)
 	{
 		const int32 Face = i % HomeLife::NumFaces, Again = i / HomeLife::NumFaces;
-		if (!People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, (Face * 2 + Again * 3 + 1) % 8))
+		if (!People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, (Face * 2 + Again * 3 + 1) % 8, EWearer::Indoors))
 		{
 			UE_LOG(LogHomePeople, Log, TEXT("Homes: the models are not imported yet, nobody at home"));
 			People.Reset();
@@ -557,6 +557,10 @@ void AHomePeople::Place(int32 Who, const FTask& Task, float S)
 	FGuest& Guest = Guests[Who];
 	FWalkingBody& Body = People[Who];
 	Guest.Task = Task;
+	{
+		const int32 Face = Who % HomeLife::NumFaces, Again = Who / HomeLife::NumFaces;
+		Body.Wear(Task.Kind == Balcony ? EWearer::Indoors : EWearer::Street, Face, (Face * 2 + Again * 3 + 1) % 8); // as in BeginPlay
+	}
 	Route(Task, Guest.Points);
 	Places[Who]->SetVisibility(true, true);
 	const FVector Hand(0.f, 0.f, -FWalkingBody::HandAt);

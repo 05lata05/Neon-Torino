@@ -52,7 +52,7 @@ AOnFootPlayer::AOnFootPlayer()
 void AOnFootPlayer::BeginPlay()
 {
 	Super::BeginPlay();
-	Body.Build(this, Pose, 2, -HalfHeight);
+	Body.Build(this, Pose, 2, -HalfHeight, 0, EWearer::Always);
 }
 
 float AOnFootPlayer::GetHealth() const
