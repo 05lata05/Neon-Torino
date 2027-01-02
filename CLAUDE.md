@@ -17,6 +17,7 @@
   without trying them in Unreal must say so in the pull request.
 - Before delivering: `npm test` (browser game and exporter); for Unreal changes, play the level in the editor.
 - Realism: every new or changed zone must follow `docs/REALISM.md` (sources, checklist, rules on real shops).
+- Expanding the map: follow `docs/EXPANSION.md` (foundations first, then the zone recipe); it starts only on the owner's explicit go.
 - Invented details (not in the data) must be declared in the comment at the top of the file that adds them.
 - What to do: the first free box in `ROADMAP.md`; tick it when done.
 - Two tracks (`docs/TEAM.md`): code (`ROADMAP.md`) and art in Blender (`ROADMAP-ART.md`, `art/`). Code that shows a

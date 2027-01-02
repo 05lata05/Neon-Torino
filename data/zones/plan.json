@@ -1,0 +1,191 @@
+{
+  "comment": "Zones of the expansion (docs/EXPANSION.md). borders = the streets round a zone, in order, each one a name of `lines`: tools/zone_map.py turns them into outlines on the real street axes (borders.json). A line is a row of streets (or a river) that follow each other, with their OpenStreetMap names. The order is the order of work: each zone touches the map made before it. wave 0 = what exists, 1 = towards the centre and the Po, 2 = round the centre, 3 = the rest.",
+  "lines": {
+    "trapani": ["Corso Trapani", "Corso Siracusa", "Piazza Pitagora"],
+    "rosselli": ["Corso Carlo e Nello Rosselli", "Corso Dante Alighieri", "Ponte Principessa Isabella di Savoia"],
+    "nizza": ["Via Nizza", "Piazza Giosuè Carducci"],
+    "giambone": ["Corso Eusebio Giambone", "Sottopassaggio del Lingotto", "Corso Caduti sul Lavoro"],
+    "pio_vii": ["Via Pio VII", "Via Carlo Bossoli"],
+    "passo_buole": ["Via Passo Buole"],
+    "unione_sovietica": ["Corso Unione Sovietica"],
+    "tazzoli": ["Corso Enrico Tazzoli"],
+    "spina": ["Corso Mediterraneo", "Corso Castelfidardo", "Corso Inghilterra", "Corso Principe Oddone"],
+    "peschiera": ["Corso Peschiera", "Corso Luigi Einaudi", "Corso Germano Sommeiller"],
+    "racconigi": ["Corso Racconigi", "Corso Svizzera"],
+    "vittorio": ["Corso Vittorio Emanuele II", "Largo Vittorio Emanuele II", "Ponte Umberto I"],
+    "abruzzi": ["Corso Duca degli Abruzzi", "Corso Vinzaglio"],
+    "venti_settembre": ["Via Venti Settembre", "Piazza San Giovanni"],
+    "garibaldi": ["Via Giuseppe Garibaldi", "Via Garibaldi", "Piazza Statuto"],
+    "albertina": ["Via Accademia Albertina", "Via Gioachino Rossini", "Piazza Carlo Emanuele II", "Via Madama Cristina"],
+    "regina": ["Corso Regina Margherita", "Ponte Regina Margherita"],
+    "azeglio": ["Corso Massimo D'Azeglio"],
+    "moncalieri": ["Corso Moncalieri", "Corso Casale", "Piazza Gran Madre di Dio"],
+    "san_maurizio": ["Corso San Maurizio"],
+    "gabetti": ["Corso Giuseppe Gabetti"],
+    "sella": ["Corso Quintino Sella", "Piazzale Villa della Regina"],
+    "lanza": ["Corso Giovanni Lanza"],
+    "lungo_dora": ["Lungo Dora Agrigento", "Lungo Dora Savona", "Lungo Dora Siena", "Lungo Dora Firenze"],
+    "regio_parco": ["Corso Regio Parco"],
+    "tortona": ["Corso Tortona"],
+    "cibrario": ["Via Luigi Cibrario"],
+    "francia": ["Corso Francia"],
+    "monte_cucco": ["Corso Monte Cucco", "Corso Monte Grappa"],
+    "lancia": ["Via Vincenzo Lancia"],
+    "lessona": ["Via Michele Lessona"],
+    "tirreno": ["Via Tirreno", "Corso Tirreno"],
+    "guido_reni": ["Via Guido Reni"],
+    "orbassano": ["Corso Orbassano"],
+    "po": ["Po"],
+    "traiano": ["Corso Traiano", "Corso Piero Maroncelli"],
+    "agnelli": ["Corso Giovanni Agnelli"],
+    "vigliani": ["Via Onorato Vigliani"]
+  },
+  "zones": [
+    {
+      "id": "santa_rita",
+      "name": "Santa Rita – Lingotto",
+      "wave": 0,
+      "borders": ["trapani", "rosselli", "nizza", "giambone", "pio_vii", "passo_buole", "unione_sovietica", "tazzoli"],
+      "at": "Stadio, piazza d'Armi, Filadelfia, Lingotto"
+    },
+    {
+      "id": "crocetta",
+      "name": "Crocetta",
+      "wave": 1,
+      "borders": ["spina", "peschiera", "nizza", "rosselli"],
+      "at": "corso Duca degli Abruzzi, corso Re Umberto, corso Turati"
+    },
+    {
+      "id": "politecnico",
+      "name": "Politecnico – OGR",
+      "wave": 1,
+      "borders": ["racconigi", "vittorio", "abruzzi", "peschiera"],
+      "at": "Politecnico, OGR, Comala"
+    },
+    {
+      "id": "porta_nuova",
+      "name": "San Secondo – Porta Nuova",
+      "wave": 1,
+      "borders": ["abruzzi", "vittorio", "nizza", "peschiera"],
+      "at": "Porta Nuova, GAM, via Sacchi"
+    },
+    {
+      "id": "porta_susa",
+      "name": "Porta Susa – Cittadella",
+      "wave": 1,
+      "borders": ["spina", "garibaldi", "venti_settembre", "vittorio"],
+      "at": "Porta Susa, Cittadella, piazza Solferino"
+    },
+    {
+      "id": "centro",
+      "name": "Via Roma – Castello",
+      "wave": 1,
+      "borders": ["venti_settembre", "regina", "san_maurizio", "albertina", "vittorio"],
+      "at": "piazza San Carlo, piazza Castello, Palazzo Reale"
+    },
+    {
+      "id": "san_salvario",
+      "name": "San Salvario",
+      "wave": 1,
+      "borders": ["nizza", "vittorio", "azeglio", "rosselli"],
+      "at": "via Madama Cristina, largo Saluzzo"
+    },
+    {
+      "id": "valentino",
+      "name": "Valentino",
+      "wave": 1,
+      "borders": ["azeglio", "vittorio", "moncalieri", "rosselli"],
+      "at": "Castello del Valentino, Borgo Medievale",
+      "hills": true
+    },
+    {
+      "id": "vittorio",
+      "name": "Borgo Nuovo – Vittorio – Mole",
+      "wave": 1,
+      "borders": ["albertina", "san_maurizio", "moncalieri", "vittorio"],
+      "at": "Mole Antonelliana, piazza Vittorio, Murazzi",
+      "hills": true
+    },
+    {
+      "id": "borgo_po",
+      "name": "Gran Madre – Borgo Po",
+      "wave": 1,
+      "borders": ["moncalieri", "gabetti", "sella", "lanza"],
+      "at": "Gran Madre, Monte dei Cappuccini",
+      "hills": true
+    },
+    {
+      "id": "porta_palazzo",
+      "name": "Quadrilatero – Porta Palazzo",
+      "wave": 2,
+      "borders": ["garibaldi", "spina", "lungo_dora", "regio_parco", "regina", "venti_settembre"],
+      "at": "Porta Palazzo, Quadrilatero Romano, Borgo Dora"
+    },
+    {
+      "id": "vanchiglia",
+      "name": "Vanchiglia",
+      "wave": 2,
+      "borders": ["san_maurizio", "moncalieri", "regina", "tortona", "lungo_dora", "regio_parco"],
+      "at": "piazza Santa Giulia, Campus Einaudi",
+      "hills": true
+    },
+    {
+      "id": "cit_turin",
+      "name": "Cit Turin – Bernini – Statuto",
+      "wave": 2,
+      "borders": ["racconigi", "cibrario", "spina", "vittorio"],
+      "at": "piazza Bernini, piazza Statuto"
+    },
+    {
+      "id": "san_paolo",
+      "name": "San Paolo",
+      "wave": 2,
+      "borders": ["trapani", "peschiera", "spina", "rosselli"],
+      "at": "piazza Sabotino, piazza Robilant"
+    },
+    {
+      "id": "molinette",
+      "name": "Molinette – Millefonti",
+      "wave": 2,
+      "borders": ["nizza", "rosselli", "po", "giambone"],
+      "at": "Molinette, lungo Po",
+      "hills": true
+    },
+    {
+      "id": "cenisia",
+      "name": "Cenisia – Pozzo Strada",
+      "wave": 3,
+      "borders": ["monte_cucco", "francia", "racconigi", "peschiera", "trapani", "lancia"],
+      "at": "piazza Rivoli, corso Peschiera"
+    },
+    {
+      "id": "campidoglio",
+      "name": "Campidoglio – Parella",
+      "wave": 3,
+      "borders": ["monte_cucco", "lessona", "racconigi", "francia"],
+      "at": "Borgo Campidoglio, corso Lecce"
+    },
+    {
+      "id": "mirafiori_nord",
+      "name": "Mirafiori Nord",
+      "wave": 3,
+      "borders": ["trapani", "tirreno", "guido_reni", "orbassano", "tazzoli"],
+      "at": "via Guido Reni, piazza Omero"
+    },
+    {
+      "id": "italia_61",
+      "name": "Nizza – Italia '61",
+      "wave": 3,
+      "borders": ["pio_vii", "giambone", "po", "traiano"],
+      "at": "Italia '61, Grattacielo della Regione",
+      "hills": true
+    },
+    {
+      "id": "mirafiori_sud",
+      "name": "Mirafiori Sud",
+      "wave": 3,
+      "borders": ["agnelli", "tazzoli", "unione_sovietica", "passo_buole", "pio_vii", "vigliani"],
+      "at": "corso Traiano"
+    }
+  ]
+}
