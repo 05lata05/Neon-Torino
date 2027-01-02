@@ -1,6 +1,7 @@
 #include "StreetHud.h"
 
 #include "City/CityPeople.h"
+#include "City/CityGroups.h"
 #include "City/RoomPeople.h"
 #include "City/CityAudio.h"
 #include "City/CityWeather.h"
@@ -442,6 +443,13 @@ void AStreetHud::DrawHUD()
 			if (const FString Words = Trams->GetWords(bItalian); !Words.IsEmpty())
 			{
 				Say(Words, FLinearColor(1.f, 0.8f, 0.25f));
+			}
+		}
+		if (TActorIterator<ACityGroups> Group(GetWorld()); Group)
+		{
+			if (const FString Words = Group->GetWords(bItalian); !Words.IsEmpty())
+			{
+				Say(Words, FLinearColor(1.f, 0.95f, 0.75f));
 			}
 		}
 		if (TActorIterator<ARoomPeople> Seated(GetWorld()); Seated)

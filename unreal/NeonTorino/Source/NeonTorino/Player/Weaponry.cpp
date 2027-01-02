@@ -4,6 +4,7 @@
 
 #include "City/CityAudio.h"
 #include "City/CityPeople.h"
+#include "City/CityGroups.h"
 #include "City/RoomPeople.h"
 #include "City/SantaRitaData.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -330,7 +331,8 @@ bool AWeaponry::Attack()
 		return false;
 	}
 	const TActorIterator<ARoomPeople> Rooms(GetWorld());
-	if (!IsAllowed(*Who) || (Rooms && Rooms->IsInside())) // schools and offices
+	const TActorIterator<ACityGroups> Groups(GetWorld());
+	if (!IsAllowed(*Who) || (Rooms && Rooms->IsInside()) || (Groups && Groups->IsNearPupils())) // schools and offices
 	{
 		SayNo = 2.5f;
 		return false;
@@ -465,6 +467,10 @@ void AWeaponry::Shoot(AOnFootPlayer& Who)
 	if (People)
 	{
 		People->Scare(Who.GetActorLocation(), ShotHeard);
+	}
+	for (TActorIterator<ACityGroups> It(GetWorld()); It; ++It)
+	{
+		It->Scare(Who.GetActorLocation(), ShotHeard);
 	}
 	Heat(1);
 }

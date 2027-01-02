@@ -3,6 +3,7 @@
 
 #include "NeonTorinoPlayerController.h"
 #include "City/CityPeople.h"
+#include "City/CityGroups.h"
 #include "City/RoomPeople.h"
 #include "NeonTorinoPawn.h"
 #include "Player/CarHandling.h"
@@ -173,7 +174,9 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 		TActorIterator<ACityPeople> Someone(GetWorld());
 		if (!Someone || !Someone->Talk())
 		{
-			if (TActorIterator<ARoomPeople> Seated(GetWorld()); Seated)
+			TActorIterator<ACityGroups> Group(GetWorld());
+			TActorIterator<ARoomPeople> Seated(GetWorld());
+			if ((!Group || !Group->Talk()) && Seated)
 			{
 				Seated->Talk();
 			}

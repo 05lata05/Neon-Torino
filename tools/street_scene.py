@@ -11,7 +11,9 @@ art/ASSETS.md goes where: {"Asset|Paint": [[east, south, degrees(, scale(, heigh
 front, from east towards south; height = metres above (below) the street. `lights` (a sixth number, 1: only when the player is near) are lamps that really light the covered
 places: [east, south, height, candelas, reach in metres]. Unreal draws it with City/StreetScene. `zebras`: [east, south, angle of the road, its width, 1 with lights]; `crossings`, the ways over them: [walk, side (1: on the right of its
 direction), metres along it, the same three where one arrives, [[zebra, side where one leaves it], ...]]. `walks` are the sides of the streets where people walk: [node, node,
-distance from the axis (metres) on the right, on the left (0: no room)], nodes of santa_rita_data.json's road graph.
+distance from the axis (metres) on the right, on the left (0: no room)], nodes of santa_rita_data.json's road graph. `groups`, where people stand together: [east, south, angle, kind (0: anywhere on a sidewalk, 1: by a bar, 2: at the
+gate of a school), stage of the school as in art/tools/rooms.py (-1: none)]; `tables` of the bars on the sidewalk: [east, south, angle from one chair to the other, shop of santa_rita_shops.json, 1: far
+enough from the wall for a parasol].
 
 From the data: where and on which side of each road one can park, parallel, diagonal or perpendicular, paid parking
 (blue lines), rows of trees and their genus when mapped, position of crossings, traffic lights and their direction, "toret" fountains, bollards, containers.
@@ -23,7 +25,9 @@ From art/placements.json: what the art track puts in the places it models (`prop
 Invented details: street lamps every 26 m on alternate sides where none is mapped; trees every 8 m along the mapped rows, moved off the carriageway of the export, 0.75-1.15 of the
 model's size; which place is taken (seeded, 82%), by which car and colour; the size of the places (5.3 m parallel,
 2.6 m side by side); the distance from the kerb (half on it in streets narrower than 9 m); cars in car parks in rows; crossings are zebras 3 m long as wide as the
-road of the export; two light poles per direction on wide roads; dashed lines between the lanes, 3 m every 7.5 m; railings at the crossings with lights on wide roads.
+road of the export; two light poles per direction on wide roads; dashed lines between the lanes, 3 m every 7.5 m; railings at the crossings with lights on wide roads;
+where people stop to chat; which bars have tables outside: all those with room for them that leaves the door and the walking strip free, at most four each (Turin's
+real permits are not in the data).
 """
 import json
 import math
@@ -40,6 +44,7 @@ from build_map import ROAD_CLS, load_osm, to_xy  # noqa: E402
 SCENE = ROOT / 'data' / 'santa_rita_street_scene.json'
 REMOVED = ROOT / 'data' / 'removed_buildings.json'
 PLACES = ROOT / 'art' / 'placements.json'
+SHOPS = ROOT / 'unreal' / 'import' / 'santa_rita_shops.json'
 SCATTER = ROOT / 'unreal' / 'import' / 'santa_rita_scatter.json'
 CONFIG = ROOT / 'unreal' / 'NeonTorino' / 'Config' / 'DefaultGame.ini'
 GAMEPLAY = ROOT / 'unreal' / 'import' / 'santa_rita_data.json'
@@ -333,6 +338,105 @@ def cross_ways(zebras, walks, nodes, streets, things, built):
     return rows, [[*way[:6], [[index[z], t] for z, t in way[6]]] for way in ways]
 
 
+TABLE = (0.83, 0.42)  # half of a table with its two chairs: along the line of the chairs, across
+
+
+def standing_places(walks, graph, streets, tracks, things, built, places):
+    """Where people stand together and where the bars put their tables: off the strip where the others walk (docstring above)."""
+    strips, driven = Segments(), Segments()
+    for i, j, k in graph['edges']:  # where the traffic drives: not always as wide as the road that is drawn
+        driven.add(graph['nodes'][i], graph['nodes'][j], road_width(graph['streets'][k]['class'], graph['streets'][k]['lanes'] or 0), None)
+    for i, j, *offsets in walks:
+        a, b = graph['nodes'][i], graph['nodes'][j]
+        length = math.dist(a, b)
+        d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        for s, o in zip((1, -1), offsets):
+            if o:
+                strips.add((a[0] - d[1] * s * o, a[1] + d[0] * s * o), (b[0] - d[1] * s * o, b[1] + d[0] * s * o), 0, None)
+    taken = Grid()
+
+    def room(p, r, strip=0.45):
+        """A circle on a sidewalk, with nothing in it, that nobody walks through."""
+        return (things.free(p, r) and taken.free(p, r) and not any(built((p[0] + r * x, p[1] + r * y)) for x, y in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+                and not any(seg_dist(p, a, b) < w / 2 + r + 0.15 for where in (streets, driven) for a, b, w, _o in where.near(p))
+                and not any(seg_dist(p, a, b) < r + 1.5 for a, b, _w, _o in tracks.near(p))
+                and not any(seg_dist(p, a, b) < r + strip for a, b, _w, _o in strips.near(p)))
+    shops = json.loads(SHOPS.read_text(encoding='utf-8'))['shops']
+    doors = []
+    for s in shops:
+        x = sum(s['front']) / 2
+        doors.append(tuple(s['corner'][k] + s['right'][k] * x for k in (0, 1)))
+    for s, door in zip(shops, doors):  # one goes in and out
+        for k in (0.5, 1.5, 2.5):
+            taken.add((door[0] + s['out'][0] * k, door[1] + s['out'][1] * k), 0.75)
+    tables, groups = [], []
+    for n, (s, door) in enumerate(zip(shops, doors)):
+        if s['sells'] not in ('coffee', 'icecream', 'meal', 'cake'):
+            continue
+        right, out, width = s['right'], s['out'], s['size'][0]
+        mine, angle = [], round(math.degrees(math.atan2(right[1], right[0])) % 360, 1)
+        for deep in (0.62, 1.75):
+            x = TABLE[0]
+            while x <= width - TABLE[0] and len(mine) < 4:
+                p = [s['corner'][k] + right[k] * x + out[k] * deep for k in (0, 1)]
+                if all(room((p[0] + right[0] * t, p[1] + right[1] * t), TABLE[1], 0.35) for t in (-0.45, 0, 0.45)):
+                    mine.append(p)
+                    x += 2 * TABLE[0] + 0.25
+                else:
+                    x += 0.1
+        for p in mine:
+            for t in (-0.45, 0, 0.45):
+                taken.add((p[0] + right[0] * t, p[1] + right[1] * t), TABLE[1])
+            tables.append([round(p[0], 2), round(p[1], 2), angle, n, int(seg_dist(p, s['corner'], [s['corner'][k] + right[k] * width for k in (0, 1)]) > 1.2)])
+        # those who chat, or smoke, in front of it
+        spot = next((p for deep in (1.0, 1.5, 2.0, 2.6, 3.2, 4.0) for x in (0.8, width - 0.8, -0.9, width + 0.9)
+                     for p in [[s['corner'][k] + right[k] * x + out[k] * deep for k in (0, 1)]] if room(p, 0.8)), None)
+        if spot:
+            taken.add(spot, 0.8)
+            groups.append([round(spot[0], 2), round(spot[1], 2), angle, 1, -1])
+    # the gates of the schools are where their models want no parked cars
+    for name, place in places.items():
+        rooms = [row[5] // 10 for key, rows in place['instances'].items() if key.startswith('SM_Room_Chair') for row in rows if len(row) > 6]
+        if not name.startswith('SM_School_') or not rooms:
+            continue
+        stage = max(set(rooms), key=rooms.count)
+        for x, y, _r in place['keepClear']:
+            ways = [(seg_dist((x, y), a, b) - w / 2, a, b) for a, b, w, _o in streets.near((x, y))]
+            if not ways or min(ways)[0] > 20:
+                continue
+            _far, a, b = min(ways)
+            length = math.dist(a, b)
+            d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+            side = 1 if (a[0] - x) * -d[1] + (a[1] - y) * d[0] > 0 else -1
+            out = (-d[1] * side, d[0] * side)  # towards the street
+            spots = sorted((math.hypot(u, v), x + d[0] * u + out[0] * v, y + d[1] * u + out[1] * v)
+                           for u in (k * 0.5 for k in range(-28, 29)) for v in (k * 0.5 for k in range(1, 40)))
+            mine = 0
+            for _far, e, s in spots:
+                if mine < 7 and room((e, s), 0.8, 0.3):
+                    taken.add((e, s), 0.95)
+                    groups.append([round(e, 2), round(s, 2), round(math.degrees(math.atan2(d[1], d[0])) % 360, 1), 2, stage])
+                    mine += 1
+    # anywhere else, a place every forty metres or so
+    chats = Grid(24.0)
+    for g in groups:
+        chats.add(g[:2], 20.0)
+    for i, j, *offsets in walks:
+        a, b = graph['nodes'][i], graph['nodes'][j]
+        length = math.dist(a, b)
+        d = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        for s, o in zip((1, -1), offsets):
+            for u in range(8, int(length) - 7, 4):
+                for more in (1.3, -1.3, 1.8, 2.6) if o else ():
+                    p = (a[0] + d[0] * u - d[1] * s * (o + more), a[1] + d[1] * u + d[0] * s * (o + more))
+                    if chats.free(p, 20.0) and room(p, 0.8):
+                        chats.add(p, 20.0)
+                        taken.add(p, 0.8)
+                        groups.append([round(p[0], 2), round(p[1], 2), round(math.degrees(math.atan2(d[1], d[0])) % 360, 1), 0, -1])
+                        break
+    return groups, tables
+
+
 def layout(scene):
     rnd = random.Random(1982)
     game = gameplay()
@@ -401,7 +505,8 @@ def layout(scene):
         return not built(p)
 
     # places of the art track with their own trees, benches, lamps (art/placements.json)
-    places = json.loads(PLACES.read_text(encoding='utf-8')).get('props', {}).values()
+    named_places = json.loads(PLACES.read_text(encoding='utf-8')).get('props', {})
+    places = named_places.values()
 
     def dressed(p):
         return any(in_ring(p, r) or min(seg_dist(p, a, b) for a, b in zip(r, r[1:] + r[:1])) < 3.0 for r in (i['instead'] for i in places if 'instead' in i))
@@ -688,6 +793,7 @@ def layout(scene):
         if any(sides):
             walks.append([i, j, *sides])
     zebras, crossings = cross_ways(zebras, walks, graph['nodes'], streets, things, built)
+    groups, tables = standing_places(walks, graph, streets, tracks, things, built, named_places)
     # past the edge of the map the city has no streets nor buildings: only the trees stay, as a horizon, and what lines the drawn roads
     edge = town['clip']
     west, north, east, south = edge[0] - ox, edge[1] - oy, edge[2] - ox, edge[3] - oy
@@ -705,7 +811,7 @@ def layout(scene):
             del out[key]
     result = dict(version=1, attribution=scene['attribution'], coordinates=scene['coordinates'],
                   angle='degrees from east towards south: direction of the front of the model',
-                  walks=walks, zebras=zebras, crossings=crossings, lights=[row for place in places for row in place.get('lights', ())],
+                  walks=walks, zebras=zebras, crossings=crossings, groups=groups, tables=tables, lights=[row for place in places for row in place.get('lights', ())],
                   stands=[row for place in places for row in place.get('stands', ())],
                   instances={k: sorted(v) for k, v in sorted(out.items())})
     SCATTER.write_text(json.dumps(result, separators=(',', ':'), ensure_ascii=False).replace('"SM_', '\n"SM_') + '\n', encoding='utf-8')

@@ -117,5 +117,42 @@ class StreetSceneTest(unittest.TestCase):
             self.assertLess(math.dist(at, on_walk(b, other, there)), 14.5)
 
 
+    def test_people_stand_out_of_the_way(self):
+        """Who stands still and the tables of the bars are on the sidewalk, off the strip where the others walk, and no door is closed by a table."""
+        groups, tables = self.result['groups'], self.result['tables']
+        self.assertGreater(len(tables), 250)
+        self.assertEqual({g[3] for g in groups}, {0, 1, 2})
+        self.assertEqual({g[4] for g in groups if g[3] == 2}, {0, 1, 2, 3})  # every kind of school has a gate
+        game = json.loads(street_scene.GAMEPLAY.read_text(encoding='utf-8'))
+        graph, roads, strips, tracks = game['roadGraph'], street_scene.Segments(), street_scene.Segments(), street_scene.Segments()
+        for i, j, k in graph['edges']:
+            street = graph['streets'][k]
+            roads.add(graph['nodes'][i], graph['nodes'][j], street_scene.road_width(street['class'], street['lanes'] or 0), None)
+        for i, j, *offsets in self.result['walks']:
+            a, b = graph['nodes'][i], graph['nodes'][j]
+            length = math.dist(a, b)
+            x, y = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
+            for s, o in zip((1, -1), offsets):
+                if o:
+                    strips.add((a[0] + x * s * o, a[1] + y * s * o), (b[0] + x * s * o, b[1] + y * s * o), 0, None)
+        for line in game['tramTracks']:
+            for a, b in zip(line, line[1:]):
+                tracks.add(a, b, 0, None)
+
+        def gap(where, p):
+            return min((street_scene.seg_dist(p, a, b) - w / 2 for a, b, w, _o in where.near(p)), default=99)
+        for p in [g[:2] for g in groups] + [t[:2] for t in tables]:
+            self.assertGreater(gap(roads, p), 0.45)
+            self.assertGreater(gap(strips, p), 0.7)
+            self.assertGreater(gap(tracks, p), 1.8)
+        shops = json.loads(street_scene.SHOPS.read_text(encoding='utf-8'))['shops']
+        for east, south, _angle, n, _far in tables:
+            shop = shops[n]
+            self.assertIn(shop['sells'], ('coffee', 'meal', 'cake', 'icecream'))
+            x = sum(shop['front']) / 2
+            door = [shop['corner'][k] + shop['right'][k] * x + shop['out'][k] * 0.5 for k in (0, 1)]
+            self.assertGreater(math.dist((east, south), door), 1.1)
+
+
 if __name__ == '__main__':
     unittest.main()
