@@ -3253,6 +3253,231 @@
         -0.4384,
         0.8988
       ]
+    },
+    "SM_Block_Filadelfia_215": {
+      "at": [
+        -834.15,
+        186.65
+      ],
+      "front": [
+        -0.4384,
+        0.8988
+      ],
+      "hides": "Block_Filadelfia_215",
+      "replaces": [
+        -842.9,
+        184.0
+      ]
+    },
+    "SM_Block_Filadelfia_207": {
+      "at": [
+        -767.85,
+        220.15
+      ],
+      "front": [
+        -0.4384,
+        0.8988
+      ],
+      "hides": "Block_Filadelfia_207",
+      "replaces": [
+        -776.6,
+        217.5
+      ]
+    },
+    "SM_Block_Filadelfia_205": {
+      "at": [
+        -697.15,
+        248.95
+      ],
+      "front": [
+        -0.8988,
+        -0.4384
+      ],
+      "hides": "Block_Filadelfia_205",
+      "replaces": [
+        -694.77,
+        244.43
+      ]
+    },
+    "SM_Block_Filadelfia_187": {
+      "at": [
+        -651.35,
+        281.6
+      ],
+      "front": [
+        -0.4067,
+        0.9135
+      ],
+      "hides": "Block_Filadelfia_187",
+      "replaces": [
+        -646.37,
+        297.3
+      ]
+    },
+    "SM_Block_Filadelfia_181": {
+      "at": [
+        -606.6,
+        304.65
+      ],
+      "front": [
+        -0.4067,
+        0.9135
+      ],
+      "hides": "Block_Filadelfia_181",
+      "replaces": [
+        -601.0,
+        320.5
+      ]
+    },
+    "SM_Block_Siracusa_123_South": {
+      "at": [
+        -934.05,
+        302.25
+      ],
+      "front": [
+        -0.0175,
+        0.9998
+      ],
+      "hides": "Block_Siracusa_123_South",
+      "replaces": [
+        -929.1,
+        304.67
+      ]
+    },
+    "SM_Block_Siracusa_123": {
+      "at": [
+        -931.3,
+        258.7
+      ],
+      "front": [
+        -0.0349,
+        0.9994
+      ],
+      "hides": "Block_Siracusa_123",
+      "replaces": [
+        -936.7,
+        255.23
+      ]
+    },
+    "SM_Block_Piscina_39": {
+      "at": [
+        -935.2,
+        352.4
+      ],
+      "front": [
+        -0.0349,
+        0.9994
+      ],
+      "hides": "Block_Piscina_39",
+      "replaces": [
+        -929.93,
+        355.43
+      ]
+    },
+    "SM_Block_Siracusa_115": {
+      "at": [
+        -934.65,
+        205.75
+      ],
+      "front": [
+        -0.1908,
+        0.9816
+      ],
+      "hides": "Block_Siracusa_115",
+      "replaces": [
+        -924.47,
+        212.13
+      ]
+    },
+    "SM_Block_Boston_108": {
+      "at": [
+        -887.85,
+        394.8
+      ],
+      "front": [
+        0.6018,
+        -0.7986
+      ],
+      "hides": "Block_Boston_108",
+      "replaces": [
+        -892.2,
+        407.03
+      ]
+    },
+    "SM_Block_Boston_102": {
+      "at": [
+        -852.05,
+        416.55
+      ],
+      "front": [
+        0.5736,
+        -0.8192
+      ],
+      "hides": "Block_Boston_102",
+      "replaces": [
+        -856.3,
+        427.23
+      ]
+    },
+    "SM_Block_Boston_96": {
+      "at": [
+        -815.7,
+        437.55
+      ],
+      "front": [
+        0.5736,
+        -0.8192
+      ],
+      "hides": "Block_Boston_96",
+      "replaces": [
+        -819.73,
+        448.0
+      ]
+    },
+    "SM_Block_Boston_92": {
+      "at": [
+        -780.2,
+        458.85
+      ],
+      "front": [
+        0.5592,
+        -0.829
+      ],
+      "hides": "Block_Boston_92",
+      "replaces": [
+        -783.77,
+        467.4
+      ]
+    },
+    "SM_Block_Orbassano_227": {
+      "at": [
+        -662.75,
+        509.0
+      ],
+      "front": [
+        -0.5878,
+        -0.809
+      ],
+      "hides": "Block_Orbassano_227",
+      "replaces": [
+        -653.0,
+        497.5
+      ]
+    },
+    "SM_Block_Orbassano_219": {
+      "at": [
+        -608.1,
+        472.95
+      ],
+      "front": [
+        -0.5878,
+        -0.809
+      ],
+      "hides": "Block_Orbassano_219",
+      "replaces": [
+        -612.07,
+        479.07
+      ]
     }
   },
   "props": {

@@ -80,6 +80,7 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [x] Fourteen real blocks beside the landmarks, modelled one by one from photos: three first ones, five around Giardino Tina Anselmi, six on piazza Santa Rita (`art/tools/block_kit.py`, `art/refs/Santa_Rita_Facades`) (~4)
 - [x] The four buildings around via San Marino 11, the same way (`art/tools/build_blocks_san_marino_11.py`) (~1)
 - [x] The ten buildings of corso Agnelli opposite the stadium, the same way (`art/tools/build_blocks_stadio.py`) (~2)
+- [x] The fifteen blocks of flats in the first row around Parco Rignon, the same way (`art/tools/build_blocks_rignon.py`) (~2)
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks

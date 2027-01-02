@@ -341,7 +341,7 @@ class Block:
                 v = Wall(p, q)
                 v.n = (v.t[1], -v.t[0])
                 v.box(a, (0, v.size), (z + 0.3, z + 0.3 + high), (-0.15, 0.0), CONCRETE)
-                n = int(v.size / 0.9)  # the row of round holes, as dark octagons
+                n = int(v.size / 0.9) if s.get('portholes', True) else 0  # the row of round holes, as dark octagons
                 for j in range(n):
                     c = (j + 0.5) * v.size / n
                     v.poly(a, [(c + 0.16 * math.cos(t * math.pi / 4), z + 0.78 + 0.16 * math.sin(t * math.pi / 4), 0.012) for t in range(8)], DARK)

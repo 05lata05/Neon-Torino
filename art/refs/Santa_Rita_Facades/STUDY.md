@@ -46,9 +46,9 @@ By status:
 
 | status | Without minor | All |
 |---|---:|---:|
-| modelled | 150 | 160 |
-| seen | 124 | 124 |
-| to_see | 2522 | 2706 |
+| modelled | 165 | 175 |
+| seen | 122 | 122 |
+| to_see | 2509 | 2693 |
 
 By use (OSM tag):
 
@@ -179,7 +179,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 
 | Street | Buildings | Still to see | Front length (m) |
 |---|---:|---:|---:|
-| Via Filadelfia | 74 | 53 | 3203 |
+| Via Filadelfia | 74 | 45 | 3203 |
 | Via Tripoli | 130 | 109 | 3063 |
 | Corso Unione Sovietica | 82 | 64 | 2970 |
 | Corso Orbassano | 101 | 78 | 2856 |
@@ -200,8 +200,8 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Carlo Del Prete | 37 | 35 | 1423 |
 | Via Mombasiglio | 69 | 66 | 1358 |
 | Via Monfalcone | 59 | 57 | 1325 |
-| Via Boston | 42 | 35 | 1269 |
-| Corso Siracusa | 39 | 33 | 1179 |
+| Via Boston | 42 | 31 | 1269 |
+| Corso Siracusa | 39 | 31 | 1179 |
 | Corso Cosenza | 28 | 18 | 1178 |
 | Via Giovanni Spano | 49 | 43 | 1105 |
 | Via Gradisca | 73 | 68 | 1097 |
@@ -306,7 +306,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Carlo Castelnuovo delle Lanze | 17 | 16 | 238 |
 | Via Ferdinando Magellano | 11 | 11 | 237 |
 | Piazzale San Gabriele di Gorizia | 9 | 7 | 234 |
-| Via Piscina | 10 | 9 | 224 |
+| Via Piscina | 10 | 3 | 224 |
 | Via Pordenone | 12 | 12 | 223 |
 | Corso Adriatico | 5 | 5 | 216 |
 | Via Francesco Valentino | 11 | 11 | 214 |
