@@ -384,7 +384,24 @@ try {
   for (const [name, l] of Object.entries(landmarks)) {
     // one point, or one for each generated building the model stands for
     for (const at of l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []) {
-      assert.ok(!covered(n => n.startsWith('Buildings_'), at), name + ': stands inside a generated building');
+      assert.equal(
+        covered(n => n.startsWith('Buildings_'), at),
+        !!l.keepsGround,
+        name + (l.keepsGround ? ': its ground floor is missing' : ': stands inside a generated building'),
+      );
+      if (l.keepsGround) {
+        const kit = layout.buildings.filter(b =>
+          inRing(
+            at,
+            b.walls.map(w => w.from),
+          ),
+        );
+        assert.deepEqual(
+          kit.map(b => [b.levels, b.height, b.material]),
+          [[1, 4, l.keepsGround]],
+          name + ': only the ground floor in the kit',
+        );
+      }
       assert.ok(
         covered(n => n.startsWith(l.hides + '_'), at),
         name + ': no generated volume to hide',

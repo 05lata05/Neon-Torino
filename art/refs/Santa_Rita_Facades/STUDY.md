@@ -46,9 +46,9 @@ By status:
 
 | status | Without minor | All |
 |---|---:|---:|
-| modelled | 125 | 135 |
-| seen | 128 | 128 |
-| to_see | 2543 | 2727 |
+| modelled | 136 | 146 |
+| seen | 125 | 125 |
+| to_see | 2535 | 2719 |
 
 By use (OSM tag):
 
@@ -180,29 +180,29 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Street | Buildings | Still to see | Front length (m) |
 |---|---:|---:|---:|
 | Via Filadelfia | 74 | 53 | 3203 |
-| Via Tripoli | 130 | 111 | 3063 |
+| Via Tripoli | 130 | 109 | 3063 |
 | Corso Unione Sovietica | 82 | 65 | 2970 |
-| Corso Orbassano | 101 | 80 | 2856 |
+| Corso Orbassano | 101 | 78 | 2856 |
 | Corso Sebastopoli | 94 | 72 | 2658 |
 | Corso Carlo e Nello Rosselli | 49 | 49 | 2518 |
-| Via Gorizia | 72 | 63 | 2241 |
+| Via Gorizia | 72 | 62 | 2241 |
 | Corso Giovanni Agnelli | 78 | 65 | 2159 |
 | Via Giordano Bruno | 44 | 39 | 2147 |
 | Via Giacomo Dina | 47 | 47 | 2061 |
 | Via Tunisi | 63 | 55 | 2033 |
-| Via San Marino | 72 | 63 | 1972 |
-| Via Barletta | 89 | 76 | 1896 |
+| Via San Marino | 72 | 61 | 1972 |
+| Via Barletta | 89 | 75 | 1896 |
 | Via Baltimora | 73 | 61 | 1840 |
 | Corso Galileo Ferraris | 46 | 39 | 1725 |
 | Via Tirreno | 45 | 41 | 1543 |
-| Via Mombarcaro | 69 | 67 | 1488 |
-| Via Buenos Aires | 66 | 62 | 1457 |
+| Via Mombarcaro | 69 | 66 | 1488 |
+| Via Buenos Aires | 66 | 60 | 1457 |
 | Via Carlo Del Prete | 37 | 35 | 1423 |
-| Via Mombasiglio | 69 | 67 | 1358 |
+| Via Mombasiglio | 69 | 66 | 1358 |
 | Via Monfalcone | 59 | 57 | 1325 |
 | Via Boston | 42 | 35 | 1269 |
 | Corso Siracusa | 39 | 33 | 1179 |
-| Corso Cosenza | 28 | 19 | 1178 |
+| Corso Cosenza | 28 | 18 | 1178 |
 | Via Giovanni Spano | 49 | 43 | 1105 |
 | Via Gradisca | 73 | 68 | 1097 |
 | Via Pasquale Paoli | 34 | 32 | 1086 |
@@ -220,7 +220,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Caprera | 38 | 31 | 829 |
 | Strada 5 | 1 | 1 | 812 |
 | Corso Corsica | 22 | 22 | 805 |
-| Via Bene Vagienna | 40 | 36 | 787 |
+| Via Bene Vagienna | 40 | 34 | 787 |
 | Via Eleonora d'Arborea | 20 | 16 | 763 |
 | Via Arnaldo da Brescia | 20 | 19 | 736 |
 | Via Rovereto | 29 | 26 | 735 |
@@ -347,7 +347,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Bellom Pescarolo | 6 | 6 | 146 |
 | Via Millefonti | 8 | 8 | 140 |
 | Via Berruti e Ferrero | 2 | 2 | 137 |
-| Piazza Santa Rita da Cascia | 7 | 5 | 136 |
+| Piazza Santa Rita da Cascia | 7 | 2 | 136 |
 | Via Leonardo da Vinci | 5 | 5 | 135 |
 | Via Thonon | 4 | 4 | 135 |
 | Via Giuseppe Vicarelli | 6 | 6 | 128 |

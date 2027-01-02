@@ -210,9 +210,9 @@ function extrude(group, wallMat, roofMat, outer, holes, h, y0 = 0, roof = null, 
   holes = holes.map(clean).filter(Boolean);
   const [cx, cz] = centroid(outer);
   const P = prim(group, cx, cz, wallMat);
-  const V = dy => (floors ? floorV(dy, floors) : y0 + dy);
+  const V = dy => (floors ? floorV(y0 + dy, floors) : y0 + dy);
   // V is linear on each floor band: with a taller ground floor the wall is split at its top
-  const bands = floors && floors.g !== floors.f && h > floors.g + 1e-6 ? [0, floors.g, h] : [0, h];
+  const bands = floors && !y0 && floors.g !== floors.f && h > floors.g + 1e-6 ? [0, floors.g, h] : [0, h];
   for (const ring of [outer, ...holes]) {
     let u = 0;
     for (let i = 0; i < ring.length; i++) {
@@ -647,7 +647,7 @@ const facadeStats = {};
 const santuario = findSantuario(DATA).index;
 const holds = (ring, holes, [e, s]) => inPoly([e + O[0], s + O[1]], ring, holes);
 const replaced = LANDMARKS.flatMap(l =>
-  (l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []).map(at => ({ at, hides: l.hides })),
+  (l.replaces ? (Array.isArray(l.replaces[0]) ? l.replaces : [l.replaces]) : []).map(at => ({ at, hides: l.hides, keeps: l.keepsGround })),
 );
 const openFronts = LANDMARKS.filter(l => l.openFront).map(l => ({
   at: l.openFront,
@@ -691,6 +691,11 @@ for (const [i, b] of DATA.B.entries()) {
   const model3d = replaced.find(l => holds(outer, holes, l.at));
   if (model3d) found.add(model3d);
   const group = i === santuario ? 'Santuario' : model3d ? model3d.hides : 'Buildings';
+  // `keepsGround` (a facade material): the model stands on the generated ground floor, whose shops stay open
+  const kept = model3d?.keeps,
+    floors = floorsOf(levels, kind, h);
+  if (kept && (type !== 'block' || floors.g !== 4 || model))
+    throw new Error(`${model3d.hides}: keepsGround needs a flat-roofed block of 3 levels or more`);
   const isOpen = (p, q) => {
     const front = openFrontOf(p, q);
     if (front) found.add(front);
@@ -698,9 +703,11 @@ for (const [i, b] of DATA.B.entries()) {
   };
   walls.push(() => {
     const cuts = shopRooms.cuts.get(i) || [];
-    extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floorsOf(levels, kind, h), isOpen, (p, q) =>
-      cutsOn(cuts, p, q),
-    );
+    const cutsOf = (p, q) => cutsOn(cuts, p, q);
+    if (kept) {
+      extrude('Buildings', kept, 'Roof', outer, holes, floors.g, 0, null, floors, isOpen, cutsOf);
+      extrude(group, wall, 'Roof', outer, holes, h - floors.g, floors.g, null, floors);
+    } else extrude(group, wall, model ? 'Roof_Tiles' : 'Roof', outer, holes, h, 0, model, floors, isOpen, cutsOf);
     if (ring && !model && h >= 6 && type !== 'industrial') cornice(group, ring, h);
   });
   if (ring)
@@ -708,12 +715,12 @@ for (const [i, b] of DATA.B.entries()) {
       index: i,
       outer: ring,
       holes: holes.map(clean).filter(Boolean),
-      levels,
-      height: h,
-      material: wall,
-      block: type === 'block' && kind === 0 && !model3d,
-      floors: floorsOf(levels, kind, h),
-      landmark: !!model3d || i === santuario,
+      levels: kept ? 1 : levels,
+      height: kept ? floors.g : h,
+      material: kept || wall,
+      block: type === 'block' && kind === 0 && (!model3d || !!kept),
+      floors,
+      landmark: (!!model3d && !kept) || i === santuario,
     });
   nb++;
 }
