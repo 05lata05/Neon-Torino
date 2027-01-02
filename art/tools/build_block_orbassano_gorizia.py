@@ -150,7 +150,7 @@ class Wall:
         self.jamb(a, u1, z0, z1, -s, 0, -1, mat)
         self.level(a, [(u0, 0), (u1, 0), (u1, -s), (u0, -s)], z1, mat, False)
 
-    def window(self, a, u0, u1, z0, z1, down, door=False, mat=BRICK):
+    def window(self, a, u0, u1, z0, z1, down, door=False, mat=BRICK, shutter=None):
         """Hole 16 cm deep. down: part covered by the roller shutter, or 'out' when it is pushed out at the bottom."""
         s = 0.16
         self.hole(a, u0, u1, z0, z1, s, mat)
@@ -163,7 +163,7 @@ class Wall:
             for b in bars:
                 self.rect(a, *b, WOOD, -s + 0.03)
         if part > 0.02:
-            self.rect(a, u0, u1, z1 - (z1 - z0) * part, z1, SHUTTER, -s + 0.07)
+            self.rect(a, u0, u1, z1 - (z1 - z0) * part, z1, shutter or SHUTTER, -s + 0.07)
         if down == 'out':
             pts = [self.p(u, z, d) for u, z, d in ((u0 + 0.02, z1, -0.04), (u1 - 0.02, z1, -0.04), (u1 - 0.02, z0 + 0.1, 0.5), (u0 + 0.02, z0 + 0.1, 0.5))]
             sheet(a, pts, SHUTTER)

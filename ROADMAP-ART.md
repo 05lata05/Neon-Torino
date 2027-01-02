@@ -78,6 +78,7 @@ Goal: the 1950s–70s blocks of Santa Rita: balconies, roller shutters, shop fro
 - [x] Ground floor: shop front with sign band, entrance door (~2)
 - [x] Variations: other railings (diamond lattice, concrete parapet), shutters at other heights; the code mixes them (~1)
 - [x] Fourteen real blocks beside the landmarks, modelled one by one from photos: three first ones, five around Giardino Tina Anselmi, six on piazza Santa Rita (`art/tools/block_kit.py`, `art/refs/Santa_Rita_Facades`) (~4)
+- [x] The four buildings around via San Marino 11, the same way (`art/tools/build_blocks_san_marino_11.py`) (~1)
 - [ ] ⇄ Code assembles the kit on the real footprints and floors; shop signs go on the sign band (needs review)
 
 ## A5 · Landmarks

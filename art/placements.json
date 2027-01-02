@@ -3029,6 +3029,67 @@
         43.13
       ],
       "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_San_Marino_21": {
+      "at": [
+        40.7,
+        1132.65
+      ],
+      "front": [
+        0.6293,
+        -0.7771
+      ],
+      "hides": "Block_San_Marino_21",
+      "replaces": [
+        34.23,
+        1124.27
+      ]
+    },
+    "SM_Block_San_Marino_5": {
+      "at": [
+        134.1,
+        1206.7
+      ],
+      "front": [
+        0.6157,
+        -0.788
+      ],
+      "hides": "Block_San_Marino_5",
+      "replaces": [
+        131.07,
+        1202.33
+      ]
+    },
+    "SM_Block_Unione_Sovietica_244": {
+      "at": [
+        130.9,
+        1259.65
+      ],
+      "front": [
+        0.788,
+        0.6157
+      ],
+      "hides": "Block_Unione_Sovietica_244",
+      "replaces": [
+        139.6,
+        1246.07
+      ],
+      "keepsGround": "Facade_Block_Grey"
+    },
+    "SM_Block_San_Marino_30": {
+      "at": [
+        31.0,
+        1046.0
+      ],
+      "front": [
+        -0.6018,
+        0.7986
+      ],
+      "hides": "Block_San_Marino_30",
+      "replaces": [
+        9.9,
+        1029.93
+      ]
     }
   },
   "props": {

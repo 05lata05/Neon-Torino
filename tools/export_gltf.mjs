@@ -694,8 +694,7 @@ for (const [i, b] of DATA.B.entries()) {
   // `keepsGround` (a facade material): the model stands on the generated ground floor, whose shops stay open
   const kept = model3d?.keeps,
     floors = floorsOf(levels, kind, h);
-  if (kept && (type !== 'block' || floors.g !== 4 || model))
-    throw new Error(`${model3d.hides}: keepsGround needs a flat-roofed block of 3 levels or more`);
+  if (kept && (type !== 'block' || floors.g !== 4)) throw new Error(`${model3d.hides}: keepsGround needs a block of 3 levels or more`);
   const isOpen = (p, q) => {
     const front = openFrontOf(p, q);
     if (front) found.add(front);

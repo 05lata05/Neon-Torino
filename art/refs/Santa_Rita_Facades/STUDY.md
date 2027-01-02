@@ -46,9 +46,9 @@ By status:
 
 | status | Without minor | All |
 |---|---:|---:|
-| modelled | 136 | 146 |
+| modelled | 140 | 150 |
 | seen | 125 | 125 |
-| to_see | 2535 | 2719 |
+| to_see | 2531 | 2715 |
 
 By use (OSM tag):
 
@@ -181,7 +181,7 @@ Buildings with a front on each street and total length of those fronts, both sid
 |---|---:|---:|---:|
 | Via Filadelfia | 74 | 53 | 3203 |
 | Via Tripoli | 130 | 109 | 3063 |
-| Corso Unione Sovietica | 82 | 65 | 2970 |
+| Corso Unione Sovietica | 82 | 64 | 2970 |
 | Corso Orbassano | 101 | 78 | 2856 |
 | Corso Sebastopoli | 94 | 72 | 2658 |
 | Corso Carlo e Nello Rosselli | 49 | 49 | 2518 |
@@ -190,13 +190,13 @@ Buildings with a front on each street and total length of those fronts, both sid
 | Via Giordano Bruno | 44 | 39 | 2147 |
 | Via Giacomo Dina | 47 | 47 | 2061 |
 | Via Tunisi | 63 | 55 | 2033 |
-| Via San Marino | 72 | 61 | 1972 |
+| Via San Marino | 72 | 57 | 1972 |
 | Via Barletta | 89 | 75 | 1896 |
 | Via Baltimora | 73 | 61 | 1840 |
 | Corso Galileo Ferraris | 46 | 39 | 1725 |
 | Via Tirreno | 45 | 41 | 1543 |
 | Via Mombarcaro | 69 | 66 | 1488 |
-| Via Buenos Aires | 66 | 60 | 1457 |
+| Via Buenos Aires | 66 | 59 | 1457 |
 | Via Carlo Del Prete | 37 | 35 | 1423 |
 | Via Mombasiglio | 69 | 66 | 1358 |
 | Via Monfalcone | 59 | 57 | 1325 |

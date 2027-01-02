@@ -1,0 +1,101 @@
+[
+  {
+    "asset": "SM_Block_San_Marino_21",
+    "triangles": 15816,
+    "size_blender_m": [
+      63.823,
+      16.113,
+      24.73
+    ],
+    "bottom_m": -0.03,
+    "materials": [
+      "M_Plaster_Grey",
+      "M_Plaster_White",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Plaster_Cream",
+      "M_Concrete_Fair",
+      "M_Metal_Grey",
+      "M_Cloth_Beige",
+      "M_Paint_Maroon",
+      "M_Leather_Brown",
+      "M_RoofTiles_Coppi",
+      "M_Panel_Dark"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_San_Marino_5",
+    "triangles": 20900,
+    "size_blender_m": [
+      33.467,
+      12.09,
+      26.7
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Plaster_White",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Paint_White",
+      "M_Plaster_Sand",
+      "M_Plaster_Grey",
+      "M_Brick_Turin",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 1
+  },
+  {
+    "asset": "SM_Block_Unione_Sovietica_244",
+    "triangles": 63192,
+    "size_blender_m": [
+      108.813,
+      21.663,
+      30.3
+    ],
+    "bottom_m": 3.8,
+    "materials": [
+      "M_Plaster_Cream",
+      "M_Paint_White",
+      "M_Concrete_Stadium",
+      "M_Plaster_White",
+      "M_Paint_Sky",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Cloth_Beige",
+      "M_Brick_Turin",
+      "M_Concrete_Fair",
+      "M_Paint_Maroon",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 4
+  },
+  {
+    "asset": "SM_Block_San_Marino_30",
+    "triangles": 20484,
+    "size_blender_m": [
+      66.942,
+      35.959,
+      24.7
+    ],
+    "bottom_m": 0.0,
+    "materials": [
+      "M_Brick_Rose",
+      "M_Glass_Dark",
+      "M_Wood_Bench",
+      "M_Concrete_Stadium",
+      "M_Paint_White",
+      "M_Plaster_White",
+      "M_Plaster_Cream",
+      "M_Metal_Grey",
+      "M_Plaster_Grey",
+      "M_RoofTiles_Coppi"
+    ],
+    "collision_boxes": 10
+  }
+]
