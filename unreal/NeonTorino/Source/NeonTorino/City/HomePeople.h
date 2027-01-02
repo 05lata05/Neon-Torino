@@ -13,7 +13,7 @@
 // windows and doors do not open, one walks through them. About one door in five has no free way to the sidewalk: nobody uses it.
 #pragma once
 
-#include "City/WalkingBody.h"
+#include "City/LentPeople.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "HomePeople.generated.h"
@@ -23,10 +23,10 @@ class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
 struct FCityDay;
-struct FSantaRitaData;
+struct FCityData;
 
 UCLASS()
-class AHomePeople : public AActor
+class AHomePeople : public ALentPeople
 {
 	GENERATED_BODY()
 
@@ -103,27 +103,18 @@ private:
 	TMap<FIntPoint, TArray<int32>> ColumnCells, DoorCells;
 
 	UPROPERTY()
-	TObjectPtr<USceneComponent> Root;
-	UPROPERTY()
 	TArray<TObjectPtr<USceneComponent>> Places;
 	UPROPERTY()
-	TArray<FWalkingBody> People;
-	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Things; // NumThings for each of them
-	UPROPERTY()
-	TObjectPtr<ACityWeather> Weather;
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Cube;
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Cylinder;
 
 	TArray<FGuest> Guests; // one for each of People
-	float NextLook = 0.f, Clock = 0.f, SeenHour = -1.f;
-	int32 SeenDay = -1;
-	FVector SeenEye = FVector::ZeroVector;
 
 	void ReadHomes();
-	void FindWays(const FSantaRitaData& Data, const FSantaRitaData& Scatter, const TArray<FVector2D>& At, const TArray<FVector2D>& Out);
+	void FindWays(const FCityData& Data, const FCityData& Scatter, const TArray<FVector2D>& At, const TArray<FVector2D>& Out);
 
 	// the day of a household: false when nobody goes out
 	bool Plan(int32 Home, const FCityDay& Day, float& Leave, float& Back) const;

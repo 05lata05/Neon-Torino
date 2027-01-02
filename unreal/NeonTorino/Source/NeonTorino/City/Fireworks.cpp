@@ -5,7 +5,7 @@
 #include "CityWeather.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -76,10 +76,7 @@ void AFireworks::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!Weather)
 	{
-		if (TActorIterator<ACityWeather> It(GetWorld()); It)
-		{
-			Weather = *It;
-		}
+		Weather = FindSystem<ACityWeather>(GetWorld());
 		return;
 	}
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
@@ -128,7 +125,7 @@ void AFireworks::Tick(float DeltaSeconds)
 		if (Burst > 0.0 && k > LastBang)
 		{
 			LastBang = k;
-			if (TActorIterator<ACityAudio> Sound(GetWorld()); Sound)
+			if (ACityAudio* const Sound = FindSystem<ACityAudio>(GetWorld()))
 			{
 				Sound->Shot(float(FMath::Clamp(3500.0 / FVector::Dist(Top, Pawn->GetActorLocation()), 0.05, 0.4)));
 			}

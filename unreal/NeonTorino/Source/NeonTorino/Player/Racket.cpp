@@ -1,12 +1,13 @@
 #include "Racket.h"
 
+#include "City/Texts.h"
 #include "City/CityAudio.h"
 #include "City/CityPeople.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "DeliverySystem.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "OnFootPlayer.h"
 #include "PropertySystem.h"
@@ -81,7 +82,7 @@ bool ARacket::Come(int32 Business)
 	}
 	const FVector2D Ring = Properties->GetAll()[Business].P;
 	Place = Ring;
-	for (TActorIterator<ACityPeople> It(GetWorld()); It; ++It)
+	if (ACityPeople* const It = FindSystem<ACityPeople>(GetWorld()))
 	{
 		It->NearestSidewalk(Ring, 3000.f, Place);
 	}
@@ -110,7 +111,7 @@ void ARacket::End(EEnd How)
 	Ended = How;
 	SayTime = 7.f;
 	Prize = 0;
-	const TActorIterator<ADeliverySystem> Purse(GetWorld());
+	ADeliverySystem* const Purse = FindSystem<ADeliverySystem>(GetWorld());
 	if (How == EEnd::Won)
 	{
 		Prize = 100 + Tribute();
@@ -142,7 +143,7 @@ void ARacket::End(EEnd How)
 
 bool ARacket::Pay()
 {
-	const TActorIterator<ADeliverySystem> Purse(GetWorld());
+	ADeliverySystem* const Purse = FindSystem<ADeliverySystem>(GetWorld());
 	if (!IsOn() || !bNear || bAngry || !Purse || Purse->GetMoney() < Tribute())
 	{
 		return false;
@@ -213,10 +214,7 @@ void ARacket::Tick(float DeltaSeconds)
 	SayTime = FMath::Max(0.f, SayTime - DeltaSeconds);
 	if (!Properties)
 	{
-		if (TActorIterator<APropertySystem> It(GetWorld()); It)
-		{
-			Properties = *It;
-		}
+		Properties = FindSystem<APropertySystem>(GetWorld());
 		return;
 	}
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
@@ -328,7 +326,7 @@ void ARacket::Tick(float DeltaSeconds)
 			{
 				One.SincePunch = 0.f;
 				Person->Harm(PunchHarm, FVector(Face.GetSafeNormal() * 120.0, 0.0));
-				for (TActorIterator<ACityAudio> It(GetWorld()); It; ++It)
+				if (ACityAudio* const It = FindSystem<ACityAudio>(GetWorld()))
 				{
 					It->Thump(0.2f);
 				}
@@ -355,7 +353,7 @@ FString ARacket::GetWords(bool bItalian) const
 		const TCHAR* Name = bItalian ? *One.Italian : *One.English;
 		if (bAngry)
 		{
-			return bItalian ? TEXT("Difenditi!") : TEXT("Defend yourself!");
+			return Texts::DefendYourself(bItalian);
 		}
 		if (bNear)
 		{

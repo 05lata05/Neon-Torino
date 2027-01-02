@@ -64,7 +64,7 @@ void ATramNetwork::BuildRails()
 	int32 Count = 0;
 	for (const TSharedPtr<FJsonValue>& T : Data.Array(TEXT("tramTracks")))
 	{
-		const TArray<FVector2D> P = FSantaRitaData::ReadPolyline(T);
+		const TArray<FVector2D> P = FCityData::ReadPolyline(T);
 		for (int32 i = 0; i + 1 < P.Num(); ++i)
 		{
 			const FVector A = ToWorld(P[i].X, P[i].Y);
@@ -134,7 +134,7 @@ void ATramNetwork::BuildRoutes()
 	for (const TSharedPtr<FJsonValue>& S : Data.Array(TEXT("tramStops")))
 	{
 		double E, N;
-		if (FSantaRitaData::ReadPosition(S->AsObject(), E, N))
+		if (FCityData::ReadPosition(S->AsObject(), E, N))
 		{
 			StopPoints.Add(ToWorld(E, N, RailHeight / 100.0));
 			S->AsObject()->TryGetStringField(TEXT("name"), Names.AddDefaulted_GetRef());
@@ -155,7 +155,7 @@ void ATramNetwork::BuildRoutes()
 			Route.Line = (*Obj)->TryGetNumberField(TEXT("line"), Num) ? FString::FromInt(int32(Num)) : TEXT("?");
 		}
 		const TSharedPtr<FJsonValue> PointsValue = (*Obj)->TryGetField(TEXT("points"));
-		const TArray<FVector2D> P = FSantaRitaData::ReadPolyline(PointsValue);
+		const TArray<FVector2D> P = FCityData::ReadPolyline(PointsValue);
 		if (P.Num() < 2)
 		{
 			continue;

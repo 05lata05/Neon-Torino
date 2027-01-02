@@ -1,8 +1,9 @@
 #include "RoofTrack.h"
 
+#include "City/Texts.h"
 #include "DeliverySystem.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "NeonTorinoPawn.h"
@@ -155,7 +156,7 @@ void ARoofTrack::Finish()
 	{
 		Prize += Prizes[Medals];
 	}
-	if (TActorIterator<ADeliverySystem> Purse(GetWorld()); Purse && Prize > 0)
+	if (ADeliverySystem* const Purse = FindSystem<ADeliverySystem>(GetWorld()); Purse && Prize > 0)
 	{
 		Purse->Earn(Prize);
 	}
@@ -172,16 +173,16 @@ FString ARoofTrack::GetWords(bool bItalian) const
 {
 	if (SayTime > 0.f)
 	{
-		FString Words = FString::Printf(TEXT("%s %s"), bItalian ? TEXT("Giro del Lingotto:") : TEXT("Lap of the Lingotto:"), *Time(Last));
+		FString Words = FString::Printf(TEXT("%s %s"), Texts::LapOfTheLingotto(bItalian), *Time(Last));
 		if (Last <= Best)
 		{
-			Words += bItalian ? TEXT("  record!") : TEXT("  best time!");
+			Words += Texts::BestTime(bItalian);
 		}
 		return Prize > 0 ? Words + FString::Printf(TEXT("  +\u20AC %d"), Prize) : Words;
 	}
 	if (Clock >= 0.f)
 	{
-		return FString::Printf(TEXT("%s  %s"), bItalian ? TEXT("Pista sul tetto") : TEXT("Roof track"), *Time(Clock));
+		return FString::Printf(TEXT("%s  %s"), Texts::RoofTrack(bItalian), *Time(Clock));
 	}
 	if (!bOn)
 	{
@@ -189,7 +190,7 @@ FString ARoofTrack::GetWords(bool bItalian) const
 	}
 	if (Medals < 3)
 	{
-		return FString::Printf(TEXT("%s %s  \u20AC %d"), bItalian ? TEXT("Passa sulla linea bianca: un giro in") : TEXT("Cross the white line: a lap in"), *Time(Times[Medals]), Prizes[Medals]);
+		return FString::Printf(TEXT("%s %s  \u20AC %d"), Texts::CrossTheWhiteLine(bItalian), *Time(Times[Medals]), Prizes[Medals]);
 	}
-	return FString::Printf(TEXT("%s %s"), bItalian ? TEXT("Record del tetto:") : TEXT("Best lap of the roof:"), *Time(Best));
+	return FString::Printf(TEXT("%s %s"), Texts::BestLapOfTheRoof(bItalian), *Time(Best));
 }

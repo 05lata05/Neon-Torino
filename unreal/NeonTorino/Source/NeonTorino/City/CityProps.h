@@ -28,7 +28,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "UObject/SoftObjectPath.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "CityProps.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -66,7 +66,7 @@ public:
 	ACityProps();
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props")
-	FString DataFile = TEXT("../import/santa_rita_data.json");
+	FString DataFile = CityFiles::Gameplay;
 
 	// -1: automatic (see SantaRitaData.h); 0..7: forced
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Props")
@@ -120,7 +120,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Sphere;
 
-	FSantaRitaData Data;
+	FCityData Data;
 	TArray<FVector2D> RoadA, RoadB; // street segments (Unreal XY, cm) to face things towards the street
 	TArray<float> RoadHalfWidth;    // half the carriageway width of each segment (cm), as drawn by the exporter
 	TArray<FVector2D> TrackA, TrackB; // tram track segments (Unreal XY, cm): props are kept clear of them

@@ -2,6 +2,7 @@
 
 
 #include "NeonTorinoPlayerController.h"
+#include "City/CityData.h"
 #include "City/CityPeople.h"
 #include "City/CityGroups.h"
 #include "City/RoomPeople.h"
@@ -18,6 +19,7 @@
 #include "City/CityAudio.h"
 #include "City/CityWeather.h"
 #include "City/StreetScene.h"
+#include "City/CitySystems.h"
 #include "EngineUtils.h"
 #include "InputCoreTypes.h"
 #include "Player/CarGarage.h"
@@ -40,7 +42,7 @@ void ANeonTorinoPlayerController::BeginPlay()
 	// ensure we're attached to the vehicle pawn so that World Partition streaming works correctly
 	bAttachToPawn = true;
 
-	if (IsLocalPlayerController() && GetWorld()->GetMapName().Contains(TEXT("SantaRita")))
+	if (IsLocalPlayerController() && FCityData::IsCity(GetWorld()))
 	{
 		ClientSetHUD(AStreetHud::StaticClass()); // map, street name, what E does
 		bShouldPerformFullTickWhenPaused = true; // the menu reads the keys while the game stands still
@@ -136,7 +138,7 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	{
 		return;
 	}
-	if (TActorIterator<AWeaponry> Weapons(GetWorld()); Weapons)
+	if (AWeaponry* const Weapons = FindSystem<AWeaponry>(GetWorld()))
 	{
 		Weapons->Keys(this);
 	}
@@ -150,20 +152,20 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	}
 	if (WasInputKeyJustPressed(EKeys::B) && !PutCarAway())
 	{
-		if (TActorIterator<ARacket> Racket(GetWorld()); Racket && Racket->Pay())
+		if (ARacket* const Racket = FindSystem<ARacket>(GetWorld()); Racket && Racket->Pay())
 		{
 		}
-		else if (TActorIterator<APropertySystem> Properties(GetWorld()); Properties)
+		else if (APropertySystem* const Properties = FindSystem<APropertySystem>(GetWorld()))
 		{
 			Properties->Buy();
 		}
 	}
 	if (WasInputKeyJustPressed(EKeys::F))
 	{
-		TActorIterator<ACityActivities> Activities(GetWorld());
+		ACityActivities* const Activities = FindSystem<ACityActivities>(GetWorld());
 		if (!Activities || !Activities->Press())
 		{
-			if (TActorIterator<AShopInteriors> Shops(GetWorld()); Shops)
+			if (AShopInteriors* const Shops = FindSystem<AShopInteriors>(GetWorld()))
 			{
 				Shops->Press();
 			}
@@ -171,11 +173,11 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	}
 	if (WasInputKeyJustPressed(EKeys::G))
 	{
-		TActorIterator<ACityPeople> Someone(GetWorld());
+		ACityPeople* const Someone = FindSystem<ACityPeople>(GetWorld());
 		if (!Someone || !Someone->Talk())
 		{
-			TActorIterator<ACityGroups> Group(GetWorld());
-			TActorIterator<ARoomPeople> Seated(GetWorld());
+			ACityGroups* const Group = FindSystem<ACityGroups>(GetWorld());
+			ARoomPeople* const Seated = FindSystem<ARoomPeople>(GetWorld());
 			if ((!Group || !Group->Talk()) && Seated)
 			{
 				Seated->Talk();
@@ -184,7 +186,7 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	}
 	if (WasInputKeyJustPressed(EKeys::N))
 	{
-		if (TActorIterator<ACityWeather> Days(GetWorld()); Days)
+		if (ACityWeather* const Days = FindSystem<ACityWeather>(GetWorld()))
 		{
 			Days->SetDay(Days->GetDayIndex() + (IsInputKeyDown(EKeys::LeftShift) ? 30 : 1)); // tomorrow, or a month on
 		}
@@ -193,7 +195,7 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 	{
 		UseVehicle();
 	}
-	if (TActorIterator<ACityAudio> Audio(GetWorld()); Audio)
+	if (ACityAudio* const Audio = FindSystem<ACityAudio>(GetWorld()))
 	{
 		if (WasInputKeyJustPressed(EKeys::R) && GetPawn() && GetPawn() == VehiclePawn)
 		{
@@ -204,7 +206,7 @@ void ANeonTorinoPlayerController::Tick(float Delta)
 			Audio->ToggleSound();
 		}
 	}
-	if (TActorIterator<ACityWeather> Weather(GetWorld()); Weather)
+	if (ACityWeather* const Weather = FindSystem<ACityWeather>(GetWorld()))
 	{
 		if (WasInputKeyJustPressed(EKeys::T))
 		{
@@ -264,7 +266,7 @@ ANeonTorinoPawn* ANeonTorinoPlayerController::SpawnCityCar(const FTransform& Pla
 
 bool ANeonTorinoPlayerController::PutCarAway()
 {
-	const TActorIterator<ACarGarage> Garage(GetWorld());
+	ACarGarage* const Garage = FindSystem<ACarGarage>(GetWorld());
 	ANeonTorinoPawn* Vehicle = Cast<ANeonTorinoPawn>(GetPawn());
 	if (!Garage || !Garage->IsHere() || !Vehicle)
 	{
@@ -285,7 +287,7 @@ bool ANeonTorinoPlayerController::PutCarAway()
 
 void ANeonTorinoPlayerController::TakeCarOut(int32 Index)
 {
-	const TActorIterator<ACarGarage> Garage(GetWorld());
+	ACarGarage* const Garage = FindSystem<ACarGarage>(GetWorld());
 	APawn* Person = GetPawn();
 	if (!Garage || !Garage->IsHere() || !Garage->GetCars().IsValidIndex(Index) || !Person || Cast<ANeonTorinoPawn>(Person))
 	{
@@ -378,12 +380,12 @@ void ANeonTorinoPlayerController::UseVehicle()
 	// a bus or a tram: in and out of its open doors
 	if (AOnFootPlayer* Person = Cast<AOnFootPlayer>(Current))
 	{
-		TActorIterator<ACityTraffic> Buses(GetWorld());
+		ACityTraffic* const Buses = FindSystem<ACityTraffic>(GetWorld());
 		if (Buses && (Person->IsRiding() ? Buses->Alight(Person) : Buses->Board(Person)))
 		{
 			return;
 		}
-		TActorIterator<ATramNetwork> Trams(GetWorld());
+		ATramNetwork* const Trams = FindSystem<ATramNetwork>(GetWorld());
 		if (Trams && (Person->IsRiding() ? Trams->Alight(Person) : Trams->Board(Person)))
 		{
 			return;
@@ -413,8 +415,8 @@ void ANeonTorinoPlayerController::UseVehicle()
 		FTransform Place;
 		UMaterialInterface* Paint = nullptr;
 		int32 Model = INDEX_NONE;
-		TActorIterator<ACityTraffic> Traffic(GetWorld());
-		TActorIterator<AStreetScene> Scene(GetWorld());
+		ACityTraffic* const Traffic = FindSystem<ACityTraffic>(GetWorld());
+		AStreetScene* const Scene = FindSystem<AStreetScene>(GetWorld());
 		FString Name;
 		if (Traffic && Traffic->TakeCar(At, Reach, Place, Model, Paint))
 		{

@@ -2,12 +2,12 @@
 
 #include "CarHandling.h"
 #include "City/CityPeople.h"
-#include "City/SantaRitaData.h"
+#include "City/CityData.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -75,7 +75,7 @@ void ADeliverySystem::BeginPlay()
 	Offers[int32(EJob::Heist)].Pause = 20.f;
 
 	// the middle of every named stretch of street at least 40 m long
-	FSantaRitaData Data;
+	FCityData Data;
 	if (!Data.Load(GetWorld()) || !Roads.Load(GetWorld()))
 	{
 		SetActorTickEnabled(false);
@@ -85,7 +85,7 @@ void ADeliverySystem::BeginPlay()
 	for (const TSharedPtr<FJsonValue>& N : Data.Array(TEXT("roadGraph"), TEXT("nodes")))
 	{
 		double E = 0, S = 0;
-		FSantaRitaData::ReadPoint(N, E, S);
+		FCityData::ReadPoint(N, E, S);
 		const FVector W = Data.ToWorld(E, S);
 		Nodes.Add(FVector2D(W.X, W.Y));
 	}
@@ -139,7 +139,7 @@ void ADeliverySystem::ShowBeam(EJob Kind, const FVector2D& P, bool bShow)
 void ADeliverySystem::ShowPassenger(const FVector2D& P)
 {
 	FVector2D At = P;
-	TActorIterator<ACityPeople> People(GetWorld());
+	ACityPeople* const People = FindSystem<ACityPeople>(GetWorld());
 	if (!People || !People->NearestSidewalk(P, 2500.f, At))
 	{
 		return;
@@ -411,7 +411,7 @@ void ADeliverySystem::MindTheCar(float Dt, const FVector2D& P, const ANeonTorino
 	FVector From;
 	if (const float Metres = Handling ? Handling->TakeJump(From) : 0.f; Metres > 0.f)
 	{
-		TActorIterator<AStuntRamps> Ramps(GetWorld());
+		AStuntRamps* const Ramps = FindSystem<AStuntRamps>(GetWorld());
 		Extra = FMath::Min(120, FMath::RoundToInt(Metres * 3.f)) + (Ramps ? Ramps->Flown(From, Metres) : 0);
 		Money += Extra;
 		ExtraTime = 4.f;
@@ -558,7 +558,7 @@ void ADeliverySystem::Tick(float DeltaSeconds)
 		Reward = RacePrize * (Medal == 3 ? 4 : Medal);
 	}
 	const bool bThere = FVector2D::Distance(P, Marker) < MarkerRadius * (Job == EJob::Race ? 1.6f : 1.f);
-	const TActorIterator<ACityTraffic> Police(GetWorld());
+	ACityTraffic* const Police = FindSystem<ACityTraffic>(GetWorld());
 	bFollowed = Job == EJob::Heist && Gate == 3 && bThere && Police && Police->GetWanted() > 0;
 	if (bThere && !bFollowed && (Job == EJob::Parcel || (Car && (Job == EJob::Race || bStill))))
 	{

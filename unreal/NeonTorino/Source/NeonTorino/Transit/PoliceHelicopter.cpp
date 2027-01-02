@@ -1,5 +1,6 @@
 #include "PoliceHelicopter.h"
 
+#include "City/Texts.h"
 #include "City/CityWeather.h"
 #include "CityTraffic.h"
 #include "Components/PointLightComponent.h"
@@ -7,7 +8,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
@@ -106,17 +107,11 @@ void APoliceHelicopter::Tick(float DeltaSeconds)
 	Time += Dt;
 	if (!Traffic)
 	{
-		if (TActorIterator<ACityTraffic> It(GetWorld()); It)
-		{
-			Traffic = *It;
-		}
+		Traffic = FindSystem<ACityTraffic>(GetWorld());
 	}
 	if (!Weather)
 	{
-		if (TActorIterator<ACityWeather> It(GetWorld()); It)
-		{
-			Weather = *It;
-		}
+		Weather = FindSystem<ACityWeather>(GetWorld());
 	}
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
@@ -220,6 +215,6 @@ FString APoliceHelicopter::GetWords(bool bItalian) const
 	{
 		return FString();
 	}
-	return bSees ? (bItalian ? TEXT("L'elicottero ti vede: cerca un tetto") : TEXT("The helicopter sees you: find a roof"))
-				 : (bItalian ? TEXT("L'elicottero ti sta cercando") : TEXT("The helicopter is looking for you"));
+	return bSees ? Texts::HelicopterSeesYou(bItalian)
+				 : Texts::HelicopterLooks(bItalian);
 }

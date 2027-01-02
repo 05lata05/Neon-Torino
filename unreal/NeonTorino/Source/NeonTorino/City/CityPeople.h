@@ -27,7 +27,7 @@
 #include "GameFramework/Actor.h"
 #include "CityCalendar.h"
 #include "PeopleTalk.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "WalkingBody.h"
 #include "CityPeople.generated.h"
 
@@ -100,10 +100,10 @@ public:
 	ACityPeople();
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|People")
-	FString DataFile = TEXT("../import/santa_rita_data.json");
+	FString DataFile = CityFiles::Gameplay;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|People")
-	FString ScatterFile = TEXT("../import/santa_rita_scatter.json");
+	FString ScatterFile = CityFiles::Scatter;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|People", meta = (ClampMin = "0", ClampMax = "300"))
 	int32 NumPeople = 80;
@@ -221,8 +221,8 @@ private:
 	float NextStops = 0.f;
 	int32 Tally[6] = {};
 
-	void ReadCrossings(const struct FSantaRitaData& Data, const struct FSantaRitaData& Scatter, const TArray<FIntPoint>& Walks);
-	void ReadStops(const struct FSantaRitaData& Data);
+	void ReadCrossings(const struct FCityData& Data, const struct FCityData& Scatter, const TArray<FIntPoint>& Walks);
+	void ReadStops(const struct FCityData& Data);
 	void FindShops();
 	void AddChance(int32 Path, FPersonStep::EKind Kind, int32 Which, float S, bool bBack = false); // on both directions of the strip
 	int32 NearestPath(const FVector2D& P, double Reach, float& S) const;

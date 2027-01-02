@@ -10,7 +10,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMaterialLibrary.h"
@@ -376,7 +376,7 @@ void ACityWeather::PlaceCarLights(const FVector& Eye)
 			}
 		}
 		TArray<FTransform> Cars;
-		if (TActorIterator<ACityTraffic> It(GetWorld()); It)
+		if (ACityTraffic* const It = FindSystem<ACityTraffic>(GetWorld()))
 		{
 			It->GetDrivingCars(Cars);
 		}

@@ -6,11 +6,11 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "UObject/ConstructorHelpers.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHomePeople, Log, All);
@@ -110,16 +110,7 @@ namespace HomeLife
 
 AHomePeople::AHomePeople()
 {
-	PrimaryActorTick.bCanEverTick = true;
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	RootComponent = Root;
-	for (int32 i = 0; i < NumPeople; ++i)
-	{
-		USceneComponent* C = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Place%d"), i));
-		C->SetupAttachment(Root);
-		C->SetMobility(EComponentMobility::Movable);
-		Places.Add(C);
-	}
+	MakePlaces(NumPeople, Places);
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderFinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	Cube = CubeFinder.Object;
@@ -156,20 +147,15 @@ void AHomePeople::BeginPlay()
 		}
 		Places[i]->SetVisibility(false, true);
 	}
-	TArray<UStaticMeshComponent*> Parts;
-	GetComponents(Parts);
-	for (UStaticMeshComponent* Part : Parts)
-	{
-		Part->SetCastShadow(false); // who walks in the street gets one in Place
-	}
+	CastNoShadows(); // who walks in the street gets one in Place
 	Guests.SetNum(NumPeople);
 }
 
 void AHomePeople::ReadHomes()
 {
-	FSantaRitaData Gameplay, Layout, Scatter;
-	if (!Gameplay.Load(GetWorld()) || !Layout.Load(GetWorld(), TEXT("../import/santa_rita_facades.json"), Gameplay.AxisMode) ||
-		!Scatter.Load(GetWorld(), TEXT("../import/santa_rita_scatter.json"), Gameplay.AxisMode))
+	FCityData Gameplay, Layout, Scatter;
+	if (!Gameplay.Load(GetWorld()) || !Layout.Load(GetWorld(), CityFiles::Facades, Gameplay.AxisMode) ||
+		!Scatter.Load(GetWorld(), CityFiles::Scatter, Gameplay.AxisMode))
 	{
 		return;
 	}
@@ -196,8 +182,8 @@ void AHomePeople::ReadHomes()
 			const TSharedPtr<FJsonObject> Wall = WallValue->AsObject();
 			double FE, FS, TE, TS, NE, NS, Scale = 1;
 			FString GroundRow, UpperRow;
-			if (!Wall.IsValid() || !FSantaRitaData::ReadPoint(Wall->TryGetField(TEXT("from")), FE, FS) ||
-				!FSantaRitaData::ReadPoint(Wall->TryGetField(TEXT("to")), TE, TS) || !FSantaRitaData::ReadPoint(Wall->TryGetField(TEXT("normal")), NE, NS) ||
+			if (!Wall.IsValid() || !FCityData::ReadPoint(Wall->TryGetField(TEXT("from")), FE, FS) ||
+				!FCityData::ReadPoint(Wall->TryGetField(TEXT("to")), TE, TS) || !FCityData::ReadPoint(Wall->TryGetField(TEXT("normal")), NE, NS) ||
 				!Wall->TryGetStringField(TEXT("ground"), GroundRow) || !Wall->TryGetStringField(TEXT("upper"), UpperRow))
 			{
 				continue;
@@ -247,7 +233,7 @@ void AHomePeople::ReadHomes()
 	UE_LOG(LogHomePeople, Log, TEXT("Homes: %d households, %d columns of balconies, %d of %d entrances with a way to the sidewalk"), Total, Columns.Num(), Doors.Num(), AllDoors);
 }
 
-void AHomePeople::FindWays(const FSantaRitaData& Data, const FSantaRitaData& Scatter, const TArray<FVector2D>& At, const TArray<FVector2D>& Out)
+void AHomePeople::FindWays(const FCityData& Data, const FCityData& Scatter, const TArray<FVector2D>& At, const TArray<FVector2D>& Out)
 {
 	// all in metres, [east, south]
 	struct FStrip
@@ -259,7 +245,7 @@ void AHomePeople::FindWays(const FSantaRitaData& Data, const FSantaRitaData& Sca
 	for (const TSharedPtr<FJsonValue>& N : Data.Array(TEXT("roadGraph"), TEXT("nodes")))
 	{
 		double E = 0, S = 0;
-		FSantaRitaData::ReadPoint(N, E, S);
+		FCityData::ReadPoint(N, E, S);
 		Nodes.Emplace(E, S);
 	}
 	TArray<FStrip> Strips;
@@ -502,19 +488,7 @@ void AHomePeople::Route(const FTask& Task, FVector (&Points)[4]) const
 
 bool AHomePeople::CanSee(const FVector& Eye, const FVector& Ahead, const FVector& Feet) const
 {
-	const FVector Head = Feet + FVector(0.0, 0.0, 135.0), Way = Head - Eye;
-	const double Far = Way.Size();
-	if (Far > HomeLife::Watched || (Far > 150.0 && FVector::DotProduct(Way / Far, Ahead) < 0.5))
-	{
-		return false;
-	}
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(HomePeople), false, this);
-	if (const APlayerController* Controller = GetWorld()->GetFirstPlayerController())
-	{
-		Params.AddIgnoredActor(Controller->GetPawn());
-	}
-	FHitResult Hit;
-	return !GetWorld()->LineTraceSingleByObjectType(Hit, Eye, Head, FCollisionObjectQueryParams(ECC_WorldStatic), Params) || Hit.bStartPenetrating;
+	return CanSeeHead(Eye, Ahead, Feet + FVector(0.0, 0.0, 135.0), HomeLife::Watched);
 }
 
 void AHomePeople::Give(int32 Who, int32 Slot, UStaticMesh* Mesh, const TCHAR* Material, USceneComponent* To, const FVector& At, const FRotator& Turn, const FVector& Scale)
@@ -843,10 +817,7 @@ void AHomePeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 	const FCityDay& Day = Weather->GetDay();
 	const float Hour = Weather->GetHour(), Share = Mood();
 	// after a jump in time or place everything may change at once
-	const bool bAll = Day.Index != SeenDay || FMath::Abs(Hour - SeenHour) > 0.2f || FVector::Dist(Eye, SeenEye) > 1500.0;
-	SeenDay = Day.Index;
-	SeenHour = Hour;
-	SeenEye = Eye;
+	const bool bAll = HasJumped(Eye, 1500.0);
 
 	// who is out near the player: first the ones in the street
 	TArray<FTask> Walking, Wanted;
@@ -994,26 +965,17 @@ void AHomePeople::Tick(float DeltaSeconds)
 	{
 		return;
 	}
-	if (!Weather)
-	{
-		TActorIterator<ACityWeather> It(GetWorld());
-		Weather = It ? *It : nullptr;
-	}
-	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
-	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
-	if (!Weather || !Pawn)
+	const APawn* const Pawn = FindPlayer();
+	if (!Pawn)
 	{
 		return;
 	}
 	const FVector Me = Pawn->GetActorLocation();
-	FVector Eye;
-	FRotator Turn;
-	Controller->GetPlayerViewPoint(Eye, Turn);
-	const FVector Ahead = Turn.Vector();
+	FVector Eye, Ahead;
+	GetView(Eye, Ahead);
 	Clock += DeltaSeconds;
-	if (Clock >= NextLook)
+	if (IsTimeToLook(0.3f))
 	{
-		NextLook = Clock + 0.3f;
 		Look(Me, Eye, Ahead);
 	}
 	for (int32 i = 0; i < NumPeople; ++i)

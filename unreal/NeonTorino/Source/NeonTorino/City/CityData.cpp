@@ -1,4 +1,4 @@
-#include "SantaRitaData.h"
+#include "CityData.h"
 
 #include "Containers/Ticker.h"
 #include "Dom/JsonObject.h"
@@ -11,7 +11,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogSantaRitaData, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogCityData, Log, All);
 
 namespace
 {
@@ -23,7 +23,12 @@ namespace
 	const TArray<TSharedPtr<FJsonValue>> EmptyArray;
 }
 
-bool FSantaRitaData::Load(UWorld* World, const FString& RelativeFile, int32 ForcedAxis)
+bool FCityData::IsCity(const UWorld* World)
+{
+	return World && World->GetMapName().Contains(TEXT("SantaRita"));
+}
+
+bool FCityData::Load(UWorld* World, const FString& RelativeFile, int32 ForcedAxis)
 {
 	FString Path = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), RelativeFile));
 	if (!FPaths::FileExists(Path))
@@ -41,13 +46,13 @@ bool FSantaRitaData::Load(UWorld* World, const FString& RelativeFile, int32 Forc
 	FString Text;
 	if (!FFileHelper::LoadFileToString(Text, *Path))
 	{
-		UE_LOG(LogSantaRitaData, Warning, TEXT("Santa Rita data not found: %s (run npm run unreal)"), *Path);
+		UE_LOG(LogCityData, Warning, TEXT("City data not found: %s (run npm run unreal)"), *Path);
 		return false;
 	}
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		UE_LOG(LogSantaRitaData, Warning, TEXT("Cannot read %s"), *Path);
+		UE_LOG(LogCityData, Warning, TEXT("Cannot read %s"), *Path);
 		return false;
 	}
 	Parsed.Add(Path, Root);
@@ -63,7 +68,7 @@ bool FSantaRitaData::Load(UWorld* World, const FString& RelativeFile, int32 Forc
 	return true;
 }
 
-void FSantaRitaData::FindAxes(UWorld* World, int32 ForcedAxis)
+void FCityData::FindAxes(UWorld* World, int32 ForcedAxis)
 {
 	if (ForcedAxis >= 0)
 	{
@@ -75,7 +80,7 @@ void FSantaRitaData::FindAxes(UWorld* World, int32 ForcedAxis)
 	}
 }
 
-FVector FSantaRitaData::ToWorld(double East, double South, double Up) const
+FVector FCityData::ToWorld(double East, double South, double Up) const
 {
 	const bool bSwap = (AxisMode & 4) != 0;
 	const double SignX = (AxisMode & 1) ? -1.0 : 1.0;
@@ -85,7 +90,7 @@ FVector FSantaRitaData::ToWorld(double East, double South, double Up) const
 	return FVector(SignX * A * 100.0, SignY * B * 100.0, Up * 100.0);
 }
 
-bool FSantaRitaData::ReadPoint(const TSharedPtr<FJsonValue>& Value, double& OutA, double& OutB)
+bool FCityData::ReadPoint(const TSharedPtr<FJsonValue>& Value, double& OutA, double& OutB)
 {
 	if (!Value.IsValid() || Value->Type != EJson::Array)
 	{
@@ -101,12 +106,12 @@ bool FSantaRitaData::ReadPoint(const TSharedPtr<FJsonValue>& Value, double& OutA
 	return true;
 }
 
-bool FSantaRitaData::ReadPosition(const TSharedPtr<FJsonObject>& Object, double& OutEast, double& OutSouth)
+bool FCityData::ReadPosition(const TSharedPtr<FJsonObject>& Object, double& OutEast, double& OutSouth)
 {
 	return Object.IsValid() && ReadPoint(Object->TryGetField(TEXT("position")), OutEast, OutSouth);
 }
 
-TArray<FVector2D> FSantaRitaData::ReadPolyline(const TSharedPtr<FJsonValue>& Value)
+TArray<FVector2D> FCityData::ReadPolyline(const TSharedPtr<FJsonValue>& Value)
 {
 	TArray<FVector2D> Out;
 	if (Value.IsValid() && Value->Type == EJson::Array)
@@ -123,7 +128,7 @@ TArray<FVector2D> FSantaRitaData::ReadPolyline(const TSharedPtr<FJsonValue>& Val
 	return Out;
 }
 
-const TArray<TSharedPtr<FJsonValue>>& FSantaRitaData::Array(const TCHAR* Field, const TCHAR* Child) const
+const TArray<TSharedPtr<FJsonValue>>& FCityData::Array(const TCHAR* Field, const TCHAR* Child) const
 {
 	if (!Root.IsValid())
 	{
@@ -142,7 +147,7 @@ const TArray<TSharedPtr<FJsonValue>>& FSantaRitaData::Array(const TCHAR* Field, 
 	return Root->TryGetArrayField(Field, Out) ? *Out : EmptyArray;
 }
 
-bool FSantaRitaData::StreetNear(double East, double South, double MinLength, FVector2D& OutPlace, float& OutYaw, FString& OutName) const
+bool FCityData::StreetNear(double East, double South, double MinLength, FVector2D& OutPlace, float& OutYaw, FString& OutName) const
 {
 	const TArray<TSharedPtr<FJsonValue>>& Nodes = Array(TEXT("roadGraph"), TEXT("nodes"));
 	const TArray<TSharedPtr<FJsonValue>>& Streets = Array(TEXT("roadGraph"), TEXT("streets"));
@@ -175,7 +180,7 @@ bool FSantaRitaData::StreetNear(double East, double South, double MinLength, FVe
 	return Least < TNumericLimits<double>::Max();
 }
 
-void FSantaRitaData::ChooseAxisMode(UWorld* World)
+void FCityData::ChooseAxisMode(UWorld* World)
 {
 	AxisMode = 0;
 	double E0 = TNumericLimits<double>::Max(), E1 = TNumericLimits<double>::Lowest();
@@ -205,7 +210,7 @@ void FSantaRitaData::ChooseAxisMode(UWorld* World)
 	}
 	if (!Ground.IsValid || E0 > E1)
 	{
-		UE_LOG(LogSantaRitaData, Warning, TEXT("No imported Ground mesh found: axis mode 0 (props may be off the streets)"));
+		UE_LOG(LogCityData, Warning, TEXT("No imported Ground mesh found: axis mode 0 (props may be off the streets)"));
 		return;
 	}
 	E0 -= GroundMarginM;
@@ -229,5 +234,5 @@ void FSantaRitaData::ChooseAxisMode(UWorld* World)
 		}
 	}
 	AxisMode = BestMode;
-	UE_LOG(LogSantaRitaData, Log, TEXT("Santa Rita data: axis mode %d, ground match within %.1f m"), AxisMode, BestError / 400.0);
+	UE_LOG(LogCityData, Log, TEXT("City data: axis mode %d, ground match within %.1f m"), AxisMode, BestError / 400.0);
 }

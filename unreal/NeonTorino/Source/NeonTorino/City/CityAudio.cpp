@@ -2,11 +2,12 @@
 
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "CityWeather.h"
+#include "City/CitySystems.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "NeonTorinoPawn.h"
 #include "Player/OnFootPlayer.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "Transit/CityTraffic.h"
 #include "Transit/PoliceHelicopter.h"
 #include "Transit/GttTram.h"
@@ -40,7 +41,7 @@ ACityAudio::ACityAudio()
 void ACityAudio::BeginPlay()
 {
 	Super::BeginPlay();
-	FSantaRitaData Data;
+	FCityData Data;
 	if (Data.Load(GetWorld()))
 	{
 		Church = Data.ToWorld(0.0, 0.0); // the map's origin is the Santuario
@@ -93,13 +94,11 @@ void ACityAudio::Tick(float Dt)
 	}
 	if (!Weather)
 	{
-		TActorIterator<ACityWeather> It(GetWorld());
-		Weather = It ? *It : nullptr;
+		Weather = FindSystem<ACityWeather>(GetWorld());
 	}
 	if (!Traffic)
 	{
-		TActorIterator<ACityTraffic> It(GetWorld());
-		Traffic = It ? *It : nullptr;
+		Traffic = FindSystem<ACityTraffic>(GetWorld());
 	}
 	FCitySoundState& In = Synth->Sound.In;
 	const FVector At = Pawn->GetActorLocation(), Velocity = Pawn->GetVelocity();
@@ -200,7 +199,7 @@ void ACityAudio::Tick(float Dt)
 	}
 	In.Siren = Siren;
 	float Blades = 0.f;
-	for (TActorIterator<APoliceHelicopter> It(GetWorld()); It; ++It)
+	if (APoliceHelicopter* const It = FindSystem<APoliceHelicopter>(GetWorld()))
 	{
 		Blades = It->IsThere() ? FMath::Square(1.f - FMath::Clamp(float(FVector::Dist(It->GetActorLocation(), Eye)) / 40000.f, 0.f, 1.f)) : 0.f;
 	}

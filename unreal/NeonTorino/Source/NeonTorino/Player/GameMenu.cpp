@@ -7,7 +7,7 @@
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
@@ -27,8 +27,8 @@ namespace
 
 	ACityAudio* AudioOf(const UWorld* World)
 	{
-		TActorIterator<ACityAudio> It(World);
-		return It ? *It : nullptr;
+		ACityAudio* const It = FindSystem<ACityAudio>(World);
+		return It;
 	}
 }
 

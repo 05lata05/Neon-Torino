@@ -4,7 +4,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/OverlapResult.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -157,18 +157,18 @@ void AOnFootPlayer::WakeUp()
 	GetCharacterMovement()->StopMovementImmediately();
 	FVector Bed, Way;
 	FString Hospital;
-	if (const TActorIterator<AShopInteriors> Shops(GetWorld()); Shops)
+	if (AShopInteriors* const Shops = FindSystem<AShopInteriors>(GetWorld()))
 	{
 		Hospital = Shops->FindService(TEXT("care"), GetActorLocation(), Bed, Way);
 	}
 	SetActorLocation((Hospital.IsEmpty() ? Foot : Bed) + FVector(0.f, 0.f, HalfHeight + 10.f), false, nullptr, ETeleportType::TeleportPhysics);
 	Near.Reset();
 	Heal(100.f);
-	for (TActorIterator<ACityTraffic> It(GetWorld()); It; ++It)
+	if (ACityTraffic* const It = FindSystem<ACityTraffic>(GetWorld()))
 	{
 		It->Forget(); // the police do not follow someone to the hospital
 	}
-	for (TActorIterator<ADeliverySystem> It(GetWorld()); It; ++It)
+	if (ADeliverySystem* const It = FindSystem<ADeliverySystem>(GetWorld()))
 	{
 		It->Arrested(Bill); // paid, and a heist is over
 	}

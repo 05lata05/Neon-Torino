@@ -9,7 +9,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -48,17 +48,12 @@ AFacadeKit::AFacadeKit()
 TSet<FString> AFacadeKit::ShopsOnShopFronts(UWorld* World)
 {
 	TSet<FString> Out;
-	const AFacadeKit* Kit = nullptr;
-	for (TActorIterator<AFacadeKit> It(World); It; ++It)
-	{
-		Kit = *It;
-		break;
-	}
+	const AFacadeKit* const Kit = FindSystem<AFacadeKit>(World);
 	if (!Kit || !Kit->bShopSigns)
 	{
 		return Out;
 	}
-	FSantaRitaData File;
+	FCityData File;
 	if (!File.Load(World, Kit->LayoutFile, 0)) // positions are not needed: any axis mode
 	{
 		return Out;
@@ -86,7 +81,7 @@ TSet<FString> AFacadeKit::ShopsOnShopFronts(UWorld* World)
 			}
 		}
 	}
-	FSantaRitaData Fronts;
+	FCityData Fronts;
 	if (Fronts.Load(World, Kit->ShopFile, 0))
 	{
 		for (const TSharedPtr<FJsonValue>& S : Fronts.Array(TEXT("shops")))
@@ -104,7 +99,7 @@ TSet<FString> AFacadeKit::ShopsOnShopFronts(UWorld* World)
 
 int32 AFacadeKit::PlaceOwnFronts()
 {
-	FSantaRitaData Fronts;
+	FCityData Fronts;
 	int32 Count = 0;
 	if (!Fronts.Load(GetWorld(), ShopFile, Layout.AxisMode))
 	{
@@ -116,9 +111,9 @@ int32 AFacadeKit::PlaceOwnFronts()
 		double E, S, RE, RS, OE, OS, F0, F1;
 		bool bOwn = false;
 		FString Name, Category;
-		if (!Shop.IsValid() || !Shop->TryGetBoolField(TEXT("ownFront"), bOwn) || !bOwn || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("corner")), E, S) ||
-			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("right")), RE, RS) || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("out")), OE, OS) ||
-			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("front")), F0, F1))
+		if (!Shop.IsValid() || !Shop->TryGetBoolField(TEXT("ownFront"), bOwn) || !bOwn || !FCityData::ReadPoint(Shop->TryGetField(TEXT("corner")), E, S) ||
+			!FCityData::ReadPoint(Shop->TryGetField(TEXT("right")), RE, RS) || !FCityData::ReadPoint(Shop->TryGetField(TEXT("out")), OE, OS) ||
+			!FCityData::ReadPoint(Shop->TryGetField(TEXT("front")), F0, F1))
 		{
 			continue;
 		}
@@ -142,7 +137,7 @@ void AFacadeKit::BeginPlay()
 {
 	Super::BeginPlay();
 	// the axis mapping is found from the gameplay data (its road graph against the imported ground), then reused
-	FSantaRitaData Data;
+	FCityData Data;
 	if (!Data.Load(GetWorld(), DataFile, AxisMode) || !Layout.Load(GetWorld(), LayoutFile, Data.AxisMode))
 	{
 		return;
@@ -444,9 +439,9 @@ void AFacadeKit::PlaceBuildings()
 			const TSharedPtr<FJsonObject> Wall = WV->AsObject();
 			double FE, FS, TE, TS, NE, NS, Scale = 1;
 			FString GroundPieces, UpperPieces;
-			if (!Wall.IsValid() || !FSantaRitaData::ReadPoint(Wall->TryGetField(TEXT("from")), FE, FS) ||
-				!FSantaRitaData::ReadPoint(Wall->TryGetField(TEXT("to")), TE, TS) ||
-				!FSantaRitaData::ReadPoint(Wall->TryGetField(TEXT("normal")), NE, NS) ||
+			if (!Wall.IsValid() || !FCityData::ReadPoint(Wall->TryGetField(TEXT("from")), FE, FS) ||
+				!FCityData::ReadPoint(Wall->TryGetField(TEXT("to")), TE, TS) ||
+				!FCityData::ReadPoint(Wall->TryGetField(TEXT("normal")), NE, NS) ||
 				!Wall->TryGetStringField(TEXT("ground"), GroundPieces) || !Wall->TryGetStringField(TEXT("upper"), UpperPieces))
 			{
 				++Bad;

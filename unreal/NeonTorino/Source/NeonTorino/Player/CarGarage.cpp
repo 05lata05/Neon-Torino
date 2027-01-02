@@ -1,9 +1,10 @@
 #include "CarGarage.h"
 
+#include "City/Texts.h"
 #include "CarHandling.h"
 #include "CarSkin.h"
 #include "CarSpecs.h"
-#include "City/SantaRitaData.h"
+#include "City/CityData.h"
 #include "Dom/JsonValue.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -37,7 +38,7 @@ ACarGarage::ACarGarage()
 void ACarGarage::BeginPlay()
 {
 	Super::BeginPlay();
-	FSantaRitaData Data;
+	FCityData Data;
 	FString Street;
 	const bool bData = Data.Load(GetWorld());
 	const TArray<TSharedPtr<FJsonValue>>& At = Data.Array(TEXT("places"), TEXT("garage")); // gameplay.json of the zone
@@ -59,7 +60,7 @@ void ACarGarage::BeginPlay()
 
 FString ACarGarage::NameOf(const FGarageCar& Car, bool bItalian)
 {
-	const FString Name = Car.Model >= 0 && Car.Model < CarModels::Num ? (bItalian ? UCarSpecs::Of(Car.Model).It : UCarSpecs::Of(Car.Model).En) : FString(bItalian ? TEXT("Sportiva") : TEXT("Sports car"));
+	const FString Name = Car.Model >= 0 && Car.Model < CarModels::Num ? (bItalian ? UCarSpecs::Of(Car.Model).It : UCarSpecs::Of(Car.Model).En) : FString(Texts::SportsCar(bItalian));
 	return Car.Health < 99.5f ? FString::Printf(TEXT("%s (%d%%)"), *Name, FMath::RoundToInt(Car.Health)) : Name;
 }
 

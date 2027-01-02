@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "NeonTorinoPawn.h"
+#include "City/CityData.h"
 #include "NeonTorinoWheelFront.h"
 #include "NeonTorinoWheelRear.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -98,7 +99,7 @@ void ANeonTorinoPawn::BeginPlay()
 	Super::BeginPlay();
 
 	// how the city's cars drive
-	if (GetWorld()->GetMapName().Contains(TEXT("SantaRita")))
+	if (FCityData::IsCity(GetWorld()))
 	{
 		Handling = NewObject<UCarHandling>(this);
 		Handling->RegisterComponent();

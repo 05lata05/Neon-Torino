@@ -1,5 +1,6 @@
 #include "GttTram.h"
 
+#include "City/Texts.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "City/CityWeather.h"
@@ -8,7 +9,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "Player/DeliverySystem.h"
 #include "Player/OnFootPlayer.h"
@@ -525,7 +526,7 @@ void AGttTram::Inhabit()
 			Lamps.Add(Lamp);
 		}
 	}
-	const TActorIterator<ACityWeather> Weather(GetWorld());
+	ACityWeather* const Weather = FindSystem<ACityWeather>(GetWorld());
 	const float Dark = Weather ? Weather->GetNight() : 0.f;
 	for (UPointLightComponent* Lamp : Lamps)
 	{
@@ -651,7 +652,7 @@ bool AGttTram::Board(AOnFootPlayer* Person)
 		{
 			Rider = Person;
 			Stand(*Person, Module, X);
-			if (const TActorIterator<ADeliverySystem> Purse(GetWorld()); Purse)
+			if (ADeliverySystem* const Purse = FindSystem<ADeliverySystem>(GetWorld()))
 			{
 				Purse->Pay(Ticket);
 			}
@@ -695,21 +696,21 @@ FString AGttTram::GetWords(const AOnFootPlayer& Person, bool bItalian) const
 		FString Words = TEXT("Tram ") + Line;
 		if (Stop.IsEmpty())
 		{
-			Words += bItalian ? TEXT("  |  Capolinea") : TEXT("  |  End of the line");
+			Words += Texts::AtEndOfTheLine(bItalian);
 		}
 		else
 		{
-			Words += bHere ? (bItalian ? TEXT("  |  Fermata: ") : TEXT("  |  Stop: ")) : (bItalian ? TEXT("  |  Prossima fermata: ") : TEXT("  |  Next stop: "));
+			Words += bHere ? Texts::Stop(bItalian) : Texts::NextStop(bItalian);
 			Words += Stop;
 		}
-		return DoorOpen >= 0.7f ? Words + (bItalian ? TEXT("  |  E: scendi") : TEXT("  |  E: get off")) : Words;
+		return DoorOpen >= 0.7f ? Words + Texts::GetOffKey(bItalian) : Words;
 	}
 	const FVector At = Person.GetActorLocation(), Door = Person.IsRiding() ? FVector::ZeroVector : FindOpenDoor(At);
 	if (Door.IsZero() || FVector::Dist2D(Door, At) > 190.0)
 	{
 		return FString();
 	}
-	return (bItalian ? TEXT("E: sali sul tram ") : TEXT("E: take tram ")) + Line + FString::Printf(TEXT(" (%d \u20AC)"), Ticket);
+	return Texts::TakeTramKey(bItalian) + Line + FString::Printf(TEXT(" (%d \u20AC)"), Ticket);
 }
 
 float AGttTram::ObstacleDistance() const

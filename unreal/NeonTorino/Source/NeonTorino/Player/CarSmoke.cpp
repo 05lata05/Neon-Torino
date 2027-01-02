@@ -3,7 +3,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
 
@@ -20,9 +20,9 @@ ACarSmoke::ACarSmoke()
 
 ACarSmoke* ACarSmoke::Get(UWorld* World)
 {
-	if (TActorIterator<ACarSmoke> It(World); It)
+	if (ACarSmoke* const It = FindSystem<ACarSmoke>(World))
 	{
-		return *It;
+		return It;
 	}
 	ACarSmoke* Smoke = World->SpawnActor<ACarSmoke>();
 	UMaterialInterface* Soft = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Materials/M_CitySmoke.M_CitySmoke"), nullptr, LOAD_NoWarn | LOAD_Quiet);

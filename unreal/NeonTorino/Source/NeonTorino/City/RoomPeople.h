@@ -12,7 +12,7 @@
 // and one pupil with a beard, always at the same desk of the Casalegno primary school (a joke: there is only one in the city).
 #pragma once
 
-#include "City/WalkingBody.h"
+#include "City/LentPeople.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "RoomPeople.generated.h"
@@ -20,7 +20,7 @@
 class ACityWeather;
 
 UCLASS()
-class ARoomPeople : public AActor
+class ARoomPeople : public ALentPeople
 {
 	GENERATED_BODY()
 
@@ -64,23 +64,13 @@ private:
 	TSet<int32> Canteens; // numbers of the buildings that have one
 
 	UPROPERTY()
-	TObjectPtr<USceneComponent> Root;
-
-	UPROPERTY()
 	TArray<TObjectPtr<USceneComponent>> Places;
-
-	UPROPERTY()
-	TArray<FWalkingBody> People;
-
-	UPROPERTY()
-	TObjectPtr<ACityWeather> Weather;
 
 	TArray<int32> Sitting; // the chair of each of them, or INDEX_NONE
 	TArray<float> Turned;  // degrees, towards the player
-	float NextLook = 0.f, Clock = 0.f, SeenHour = -1.f, SaidUntil = -1.f, GreetedAt = -1000.f;
+	float SaidUntil = -1.f, GreetedAt = -1000.f;
 	int32 Joke = INDEX_NONE; // the chair of the pupil with the beard
-	int32 SeenDay = -1, Facing = INDEX_NONE, Spoken = 0, Greeted = INDEX_NONE;
-	FVector SeenEye = FVector::ZeroVector;
+	int32 Facing = INDEX_NONE, Spoken = 0, Greeted = INDEX_NONE;
 	bool bInside = false;
 	FString SaidItalian, SaidEnglish;
 

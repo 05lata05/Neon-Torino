@@ -1,6 +1,6 @@
 #include "StuntRamps.h"
 
-#include "City/SantaRitaData.h"
+#include "City/CityData.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Dom/JsonValue.h"
 #include "Engine/StaticMesh.h"
@@ -40,7 +40,7 @@ AStuntRamps::AStuntRamps()
 void AStuntRamps::BeginPlay()
 {
 	Super::BeginPlay();
-	FSantaRitaData Data;
+	FCityData Data;
 	Data.Load(GetWorld());
 	for (const TSharedPtr<FJsonValue>& Row : Data.Array(TEXT("places"), TEXT("ramps")))
 	{

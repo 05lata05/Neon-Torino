@@ -1,4 +1,5 @@
 #include "TransitSubsystem.h"
+#include "City/CityData.h"
 
 #include "TramNetwork.h"
 #include "CityTraffic.h"
@@ -27,6 +28,27 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
+// puts it in the city, unless it was already placed in the level (to tweak its settings)
+template <class T>
+void UTransitSubsystem::Begin(UWorld& World)
+{
+	if (!Find(T::StaticClass()))
+	{
+		World.SpawnActor<T>(T::StaticClass(), FTransform::Identity);
+	}
+}
+
+AActor* UTransitSubsystem::Find(UClass* Class)
+{
+	TWeakObjectPtr<AActor>& Known = Found.FindOrAdd(Class);
+	if (!Known.IsValid())
+	{
+		TActorIterator<AActor> It(GetWorld(), Class);
+		Known = It ? *It : nullptr;
+	}
+	return Known.Get();
+}
+
 bool UTransitSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
 	// only while playing (game or Play In Editor), not in the editor's own world
@@ -37,67 +59,33 @@ bool UTransitSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 void UTransitSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
-	if (!InWorld.GetMapName().Contains(TEXT("SantaRita")))
+	if (!FCityData::IsCity(&InWorld))
 	{
 		return;
 	}
-	// spawn each one unless it was already placed in the level (to tweak its settings)
-	if (!TActorIterator<ATramNetwork>(&InWorld))
-	{
-		InWorld.SpawnActor<ATramNetwork>(ATramNetwork::StaticClass(), FTransform::Identity);
-	}
-	// the facade kit before the props: the props skip the shops whose sign is on a shop front of the kit
-	if (!TActorIterator<AFacadeKit>(&InWorld))
-	{
-		InWorld.SpawnActor<AFacadeKit>(AFacadeKit::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<AShopInteriors>(&InWorld))
-	{
-		InWorld.SpawnActor<AShopInteriors>(AShopInteriors::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<ACityProps>(&InWorld))
-	{
-		InWorld.SpawnActor<ACityProps>(ACityProps::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<ACityTraffic>(&InWorld))
-	{
-		InWorld.SpawnActor<ACityTraffic>(ACityTraffic::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<ACityPeople>(&InWorld))
-	{
-		InWorld.SpawnActor<ACityPeople>(ACityPeople::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<ADeliverySystem>(&InWorld))
-	{
-		InWorld.SpawnActor<ADeliverySystem>(ADeliverySystem::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<APropertySystem>(APropertySystem::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<APoliceHelicopter>(APoliceHelicopter::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<ARacket>(ARacket::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<ACarGarage>(ACarGarage::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<AStuntRamps>(AStuntRamps::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<ARoofTrack>(ARoofTrack::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<AWeaponry>(AWeaponry::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<ACityActivities>(ACityActivities::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<ACityEvents>(ACityEvents::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<ARoomPeople>(ARoomPeople::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<ACityGroups>(ACityGroups::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<AHomePeople>(AHomePeople::StaticClass(), FTransform::Identity);
-		InWorld.SpawnActor<AFireworks>(AFireworks::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<AStreetScene>(&InWorld))
-	{
-		InWorld.SpawnActor<AStreetScene>(AStreetScene::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<ACityWeather>(&InWorld))
-	{
-		InWorld.SpawnActor<ACityWeather>(ACityWeather::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<AStreetPhysics>(&InWorld))
-	{
-		InWorld.SpawnActor<AStreetPhysics>(AStreetPhysics::StaticClass(), FTransform::Identity);
-	}
-	if (!TActorIterator<ACityAudio>(&InWorld))
-	{
-		InWorld.SpawnActor<ACityAudio>(ACityAudio::StaticClass(), FTransform::Identity);
-	}
+	// in this order: some look for those before them when they begin
+	Begin<ATramNetwork>(InWorld);
+	Begin<AFacadeKit>(InWorld); // before the props: they skip the shops whose sign is on a shop front of the kit
+	Begin<AShopInteriors>(InWorld);
+	Begin<ACityProps>(InWorld);
+	Begin<ACityTraffic>(InWorld);
+	Begin<ACityPeople>(InWorld);
+	Begin<ADeliverySystem>(InWorld);
+	Begin<APropertySystem>(InWorld);
+	Begin<APoliceHelicopter>(InWorld);
+	Begin<ARacket>(InWorld);
+	Begin<ACarGarage>(InWorld);
+	Begin<AStuntRamps>(InWorld);
+	Begin<ARoofTrack>(InWorld);
+	Begin<AWeaponry>(InWorld);
+	Begin<ACityActivities>(InWorld);
+	Begin<ACityEvents>(InWorld);
+	Begin<ARoomPeople>(InWorld);
+	Begin<ACityGroups>(InWorld);
+	Begin<AHomePeople>(InWorld);
+	Begin<AFireworks>(InWorld);
+	Begin<AStreetScene>(InWorld);
+	Begin<ACityWeather>(InWorld);
+	Begin<AStreetPhysics>(InWorld);
+	Begin<ACityAudio>(InWorld);
 }

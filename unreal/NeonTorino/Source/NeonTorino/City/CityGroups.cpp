@@ -1,9 +1,10 @@
 #include "City/CityGroups.h"
 
+#include "City/Texts.h"
 #include "City/CityCalendar.h"
 #include "City/CityProps.h"
 #include "City/CityWeather.h"
-#include "City/SantaRitaData.h"
+#include "City/CityData.h"
 #include "City/ShopInteriors.h"
 #include "City/StreetScene.h"
 #include "Components/CapsuleComponent.h"
@@ -12,7 +13,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
@@ -62,9 +63,6 @@ using namespace CityGroup;
 
 ACityGroups::ACityGroups()
 {
-	PrimaryActorTick.bCanEverTick = true;
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	RootComponent = Root;
 	for (int32 i = 0; i < NumPeople; ++i)
 	{
 		UCapsuleComponent* C = CreateDefaultSubobject<UCapsuleComponent>(*FString::Printf(TEXT("Person%d"), i));
@@ -84,8 +82,8 @@ ACityGroups::ACityGroups()
 void ACityGroups::BeginPlay()
 {
 	Super::BeginPlay();
-	FSantaRitaData Gameplay, Data;
-	if (!Gameplay.Load(GetWorld()) || !Data.Load(GetWorld(), TEXT("../import/santa_rita_scatter.json"), Gameplay.AxisMode))
+	FCityData Gameplay, Data;
+	if (!Gameplay.Load(GetWorld()) || !Data.Load(GetWorld(), CityFiles::Scatter, Gameplay.AxisMode))
 	{
 		return;
 	}
@@ -193,13 +191,13 @@ void ACityGroups::FindBenches()
 {
 	bBenches = true;
 	TArray<AActor*> From;
-	for (TActorIterator<AStreetScene> It(GetWorld()); It; ++It)
+	if (AStreetScene* const It = FindSystem<AStreetScene>(GetWorld()))
 	{
-		From.Add(*It);
+		From.Add(It);
 	}
-	for (TActorIterator<ACityProps> It(GetWorld()); It; ++It)
+	if (ACityProps* const It = FindSystem<ACityProps>(GetWorld()))
 	{
-		From.Add(*It);
+		From.Add(It);
 	}
 	int32 Num = 0;
 	for (const AActor* Actor : From)
@@ -387,19 +385,7 @@ ACityGroups::FMember ACityGroups::Who(int32 Index, int32 Seat, int32 Mask, EThin
 
 bool ACityGroups::CanSee(const FVector& Eye, const FVector& Ahead, const FVector& Feet) const
 {
-	const FVector Head = Feet + FVector(0.0, 0.0, 130.0), Way = Head - Eye;
-	const double Far = Way.Size();
-	if (Far > Watched || (Far > 150.0 && FVector::DotProduct(Way / Far, Ahead) < 0.5))
-	{
-		return false;
-	}
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(CityGroups), false, this);
-	if (const APlayerController* Controller = GetWorld()->GetFirstPlayerController())
-	{
-		Params.AddIgnoredActor(Controller->GetPawn());
-	}
-	FHitResult Hit;
-	return !GetWorld()->LineTraceSingleByObjectType(Hit, Eye, Head, FCollisionObjectQueryParams(ECC_WorldStatic), Params) || Hit.bStartPenetrating;
+	return CanSeeHead(Eye, Ahead, Feet + FVector(0.0, 0.0, 130.0), Watched);
 }
 
 void ACityGroups::Release(int32 Index)
@@ -455,10 +441,7 @@ void ACityGroups::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 	const FCityDay& Day = Weather->GetDay();
 	const float Hour = Weather->GetHour();
 	// after a jump in time or place everything may change at once
-	const bool bAll = Day.Index != SeenDay || FMath::Abs(Hour - SeenHour) > 0.2f || FVector::Dist(Eye, SeenEye) > 1500.0;
-	SeenDay = Day.Index;
-	SeenHour = Hour;
-	SeenEye = Eye;
+	const bool bAll = HasJumped(Eye, 1500.0);
 
 	struct FNear
 	{
@@ -769,19 +752,12 @@ void ACityGroups::Tick(float DeltaSeconds)
 	{
 		return;
 	}
-	if (!Weather)
-	{
-		TActorIterator<ACityWeather> It(GetWorld());
-		Weather = It ? *It : nullptr;
-	}
 	if (!Shops)
 	{
-		TActorIterator<AShopInteriors> It(GetWorld());
-		Shops = It ? *It : nullptr;
+		Shops = FindSystem<AShopInteriors>(GetWorld());
 	}
-	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
-	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
-	if (!Weather || !Pawn)
+	const APawn* const Pawn = FindPlayer();
+	if (!Pawn)
 	{
 		return;
 	}
@@ -795,13 +771,11 @@ void ACityGroups::Tick(float DeltaSeconds)
 	{
 		Threaten(Me, Speed);
 	}
-	if (Clock >= NextLook)
+	if (IsTimeToLook(0.25f))
 	{
-		NextLook = Clock + 0.25f;
-		FVector Eye;
-		FRotator Turn;
-		Controller->GetPlayerViewPoint(Eye, Turn);
-		Look(Me, Eye, Turn.Vector());
+		FVector Eye, Ahead;
+		GetView(Eye, Ahead);
+		Look(Me, Eye, Ahead);
 	}
 	Facing = INDEX_NONE;
 	bPupils = false;
@@ -867,7 +841,7 @@ FString ACityGroups::GetWords(bool bItalian) const
 	{
 		return FString::Printf(TEXT("\u00AB%s\u00BB"), bItalian ? *SaidItalian : *SaidEnglish);
 	}
-	return Facing != INDEX_NONE ? FString(bItalian ? TEXT("G: parla") : TEXT("G: talk")) : FString();
+	return Facing != INDEX_NONE ? FString(Texts::TalkKey(bItalian)) : FString();
 }
 
 int32 ACityGroups::CountPlaces(int32 Kind) const

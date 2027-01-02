@@ -9,7 +9,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceConstant.h"
@@ -69,7 +69,7 @@ void AStreetScene::BeginPlay()
 {
 	Super::BeginPlay();
 	// the axis mapping is found from the gameplay data (its road graph against the imported ground), then reused
-	FSantaRitaData Gameplay;
+	FCityData Gameplay;
 	if (!Gameplay.Load(GetWorld(), DataFile, AxisMode) || !Data.Load(GetWorld(), ScatterFile, Gameplay.AxisMode))
 	{
 		return;
@@ -259,8 +259,7 @@ void AStreetScene::Tick(float DeltaSeconds)
 	}
 	if (!Weather)
 	{
-		TActorIterator<ACityWeather> It(GetWorld());
-		Weather = It ? *It : nullptr;
+		Weather = FindSystem<ACityWeather>(GetWorld());
 	}
 	// by day the sun must stay the stronger one: with brighter lamps the camera would show night outside the windows
 	const float Share = Weather ? FMath::Lerp(0.02f, 0.35f, Weather->GetNight()) : 0.35f;

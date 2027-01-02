@@ -24,7 +24,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "FacadeKit.generated.h"
 
 class UHierarchicalInstancedStaticMeshComponent;
@@ -51,15 +51,15 @@ public:
 
 	// the layout of the kit pieces (relative to the project folder)
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit")
-	FString LayoutFile = TEXT("../import/santa_rita_facades.json");
+	FString LayoutFile = CityFiles::Facades;
 
 	// the gameplay data, only used to find the axis mapping (see SantaRitaData.h)
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit")
-	FString DataFile = TEXT("../import/santa_rita_data.json");
+	FString DataFile = CityFiles::Gameplay;
 
 	// the shops one can enter: the supermarkets in buildings without the kit get their front from here
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit")
-	FString ShopFile = TEXT("../import/santa_rita_shops.json");
+	FString ShopFile = CityFiles::Shops;
 
 	// -1: automatic (see SantaRitaData.h); 0..7: forced
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Facade kit")
@@ -125,7 +125,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Cube;
 
-	FSantaRitaData Layout;
+	FCityData Layout;
 	float UnitCm = 150.f; // the kit's narrowest bay, from the layout file
 
 	TMap<int32, FFacadePieceType> Pieces; // by piece letter (W, B, S, E, X)

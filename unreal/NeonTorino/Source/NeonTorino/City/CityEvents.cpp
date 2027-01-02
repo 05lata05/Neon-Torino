@@ -7,10 +7,10 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCityEvents, Log, All);
 
@@ -211,7 +211,7 @@ FVector ACityEvents::PlayerAt(int32 Index, double T) const
 void ACityEvents::HangLights()
 {
 	// across the streets where people go shopping, from house to house
-	FSantaRitaData Data;
+	FCityData Data;
 	if (!Data.Load(GetWorld()))
 	{
 		return;
@@ -250,7 +250,7 @@ void ACityEvents::HangLights()
 		const int32 A = int32(E[0]->AsNumber()), B = int32(E[1]->AsNumber());
 		const FIntPoint Key(FMath::Min(A, B), FMath::Max(A, B));
 		double AE = 0, AS = 0, BE = 0, BS = 0;
-		if (Done.Contains(Key) || !Nodes.IsValidIndex(A) || !Nodes.IsValidIndex(B) || !FSantaRitaData::ReadPoint(Nodes[A], AE, AS) || !FSantaRitaData::ReadPoint(Nodes[B], BE, BS))
+		if (Done.Contains(Key) || !Nodes.IsValidIndex(A) || !Nodes.IsValidIndex(B) || !FCityData::ReadPoint(Nodes[A], AE, AS) || !FCityData::ReadPoint(Nodes[B], BE, BS))
 		{
 			continue;
 		}
@@ -355,10 +355,7 @@ void ACityEvents::Tick(float DeltaSeconds)
 	Clock += DeltaSeconds;
 	if (!Weather)
 	{
-		if (TActorIterator<ACityWeather> It(GetWorld()); It)
-		{
-			Weather = *It;
-		}
+		Weather = FindSystem<ACityWeather>(GetWorld());
 		return;
 	}
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();

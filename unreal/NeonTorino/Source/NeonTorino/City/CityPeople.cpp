@@ -1,5 +1,6 @@
 #include "CityPeople.h"
 
+#include "City/Texts.h"
 #include "CityWeather.h"
 #include "Player/DeliverySystem.h"
 #include "Kismet/GameplayStatics.h"
@@ -10,7 +11,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "Player/OnFootPlayer.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -75,7 +76,7 @@ void ACityPeople::BeginPlay()
 	{
 		Friends->LastDay.Add(-1);
 	}
-	FSantaRitaData Data;
+	FCityData Data;
 	Data.Load(GetWorld(), DataFile);
 	for (int32 k = 0; k < Neighbours::Num; ++k)
 	{
@@ -122,7 +123,7 @@ bool ACityPeople::NearestSidewalk(const FVector2D& P, float Reach, FVector2D& Ou
 
 bool ACityPeople::ReadStreets()
 {
-	FSantaRitaData Data, Scatter;
+	FCityData Data, Scatter;
 	if (!Data.Load(GetWorld(), DataFile) || !Scatter.Load(GetWorld(), ScatterFile, Data.AxisMode))
 	{
 		return false;
@@ -131,7 +132,7 @@ bool ACityPeople::ReadStreets()
 	for (const TSharedPtr<FJsonValue>& N : Data.Array(TEXT("roadGraph"), TEXT("nodes")))
 	{
 		double E = 0, S = 0;
-		FSantaRitaData::ReadPoint(N, E, S);
+		FCityData::ReadPoint(N, E, S);
 		const FVector W = Data.ToWorld(E, S);
 		Nodes.Add(FVector2D(W.X, W.Y));
 	}
@@ -408,7 +409,7 @@ bool ACityPeople::Known(FCityPerson& Person)
 	if (Friends->Days[Who] >= 2)
 	{
 		const FNeighbour& One = Neighbours::Get(Who);
-		if (TActorIterator<ADeliverySystem> Purse(GetWorld()); Purse && One.Euros > 0)
+		if (ADeliverySystem* const Purse = FindSystem<ADeliverySystem>(GetWorld()); Purse && One.Euros > 0)
 		{
 			Purse->Earn(One.Euros);
 		}
@@ -625,10 +626,7 @@ void ACityPeople::Tick(float DeltaSeconds)
 	}
 	if (!Weather)
 	{
-		if (TActorIterator<ACityWeather> It(GetWorld()); It)
-		{
-			Weather = *It;
-		}
+		Weather = FindSystem<ACityWeather>(GetWorld());
 	}
 	if ((NextCount -= Dt) <= 0.f && Weather)
 	{
@@ -866,7 +864,7 @@ void ACityPeople::OnPersonHit(UPrimitiveComponent* HitComponent, AActor* OtherAc
 		{
 			if (const APawn* Driver = Cast<APawn>(OtherActor); Driver && Driver->IsPlayerControlled())
 			{
-				for (TActorIterator<ACityTraffic> It(GetWorld()); It; ++It)
+				if (ACityTraffic* const It = FindSystem<ACityTraffic>(GetWorld()))
 				{
 					It->AddHeat(2);
 				}
@@ -883,7 +881,7 @@ void ACityPeople::AddChance(int32 Path, FPersonStep::EKind Kind, int32 Which, fl
 	Chances[Paths[Path].Back].Add({Kind, Which, Paths[Path].Length - S, bBack});
 }
 
-void ACityPeople::ReadCrossings(const FSantaRitaData& Data, const FSantaRitaData& Scatter, const TArray<FIntPoint>& Walks)
+void ACityPeople::ReadCrossings(const FCityData& Data, const FCityData& Scatter, const TArray<FIntPoint>& Walks)
 {
 	for (const TSharedPtr<FJsonValue>& V : Scatter.Array(TEXT("zebras")))
 	{
@@ -951,7 +949,7 @@ int32 ACityPeople::NearestPath(const FVector2D& P, double Reach, float& S) const
 	return Best;
 }
 
-void ACityPeople::ReadStops(const FSantaRitaData& Data)
+void ACityPeople::ReadStops(const FCityData& Data)
 {
 	for (const TCHAR* Kind : {TEXT("busStops"), TEXT("tramStops")})
 	{
@@ -959,7 +957,7 @@ void ACityPeople::ReadStops(const FSantaRitaData& Data)
 		{
 			const TSharedPtr<FJsonObject>* Row = nullptr;
 			double E = 0, S = 0;
-			if (!V->TryGetObject(Row) || !FSantaRitaData::ReadPoint((*Row)->TryGetField(TEXT("position")), E, S))
+			if (!V->TryGetObject(Row) || !FCityData::ReadPoint((*Row)->TryGetField(TEXT("position")), E, S))
 			{
 				continue;
 			}
@@ -1442,23 +1440,17 @@ void ACityPeople::UpdateStops(float Time, const FVector2D& Player)
 	NextStops = Time + 0.3f;
 	if (!Traffic)
 	{
-		if (TActorIterator<ACityTraffic> It(GetWorld()); It)
-		{
-			Traffic = *It;
-		}
+		Traffic = FindSystem<ACityTraffic>(GetWorld());
 	}
 	if (!Trams)
 	{
-		if (TActorIterator<ATramNetwork> It(GetWorld()); It)
-		{
-			Trams = *It;
-		}
+		Trams = FindSystem<ATramNetwork>(GetWorld());
 	}
 	if (!Shops)
 	{
-		if (TActorIterator<AShopInteriors> It(GetWorld()); It && It->GetNumShops() > 0)
+		if (AShopInteriors* const It = FindSystem<AShopInteriors>(GetWorld()); It && It->GetNumShops() > 0)
 		{
-			Shops = *It;
+			Shops = It;
 			FindShops();
 		}
 	}
@@ -1617,5 +1609,5 @@ FString ACityPeople::GetWords(bool bItalian) const
 		const TCHAR* Name = Neighbours::Get(People[Facing].Neighbour).Name;
 		return bItalian ? FString::Printf(TEXT("G: saluta %s"), Name) : FString::Printf(TEXT("G: greet %s"), Name);
 	}
-	return Facing != INDEX_NONE && People[Facing].Fear <= 0.f ? FString(bItalian ? TEXT("G: parla") : TEXT("G: talk")) : FString();
+	return Facing != INDEX_NONE && People[Facing].Fear <= 0.f ? FString(Texts::TalkKey(bItalian)) : FString();
 }

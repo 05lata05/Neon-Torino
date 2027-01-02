@@ -1,11 +1,11 @@
 #include "PropertySystem.h"
 
-#include "City/SantaRitaData.h"
+#include "City/CityData.h"
 #include "DeliverySystem.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -33,7 +33,7 @@ APropertySystem::APropertySystem()
 void APropertySystem::BeginPlay()
 {
 	Super::BeginPlay();
-	FSantaRitaData Data;
+	FCityData Data;
 	if (!Data.Load(GetWorld()))
 	{
 		SetActorTickEnabled(false);
@@ -45,7 +45,7 @@ void APropertySystem::BeginPlay()
 		const TSharedPtr<FJsonObject> Row = V->AsObject();
 		double East, South;
 		FBusiness One;
-		if (!Row.IsValid() || !Row->TryGetStringField(TEXT("id"), One.Id) || !FSantaRitaData::ReadPoint(Row->TryGetField(TEXT("at")), East, South))
+		if (!Row.IsValid() || !Row->TryGetStringField(TEXT("id"), One.Id) || !FCityData::ReadPoint(Row->TryGetField(TEXT("at")), East, South))
 		{
 			continue;
 		}
@@ -153,10 +153,7 @@ void APropertySystem::Tick(float DeltaSeconds)
 	SayTime = FMath::Max(0.f, SayTime - DeltaSeconds);
 	if (!Purse)
 	{
-		if (TActorIterator<ADeliverySystem> It(GetWorld()); It)
-		{
-			Purse = *It;
-		}
+		Purse = FindSystem<ADeliverySystem>(GetWorld());
 	}
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;

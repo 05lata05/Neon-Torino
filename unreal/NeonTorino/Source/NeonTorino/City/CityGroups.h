@@ -15,7 +15,7 @@
 // data) and how many; the parasols; the hours of the schools, the same as in City/RoomPeople.
 #pragma once
 
-#include "City/WalkingBody.h"
+#include "City/LentPeople.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "CityGroups.generated.h"
@@ -27,7 +27,7 @@ class UHierarchicalInstancedStaticMeshComponent;
 class UInstancedStaticMeshComponent;
 
 UCLASS()
-class ACityGroups : public AActor
+class ACityGroups : public ALentPeople
 {
 	GENERATED_BODY()
 
@@ -117,19 +117,13 @@ private:
 	};
 
 	UPROPERTY()
-	TObjectPtr<USceneComponent> Root;
-	UPROPERTY()
 	TArray<TObjectPtr<UCapsuleComponent>> Places;
-	UPROPERTY()
-	TArray<FWalkingBody> People;
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Things;
 	UPROPERTY()
 	TObjectPtr<UHierarchicalInstancedStaticMeshComponent> Tables;
 	UPROPERTY()
 	TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Parasols; // by colour
-	UPROPERTY()
-	TObjectPtr<ACityWeather> Weather;
 	UPROPERTY()
 	TObjectPtr<AShopInteriors> Shops;
 	UPROPERTY()
@@ -141,9 +135,7 @@ private:
 	TArray<FGuest> Guests; // one for each of People
 	bool Shadows[NumPeople]; // of their arms and legs
 	bool bBenches = false, bPupils = false;
-	float Clock = 0.f, NextLook = 0.f, SeenHour = -1.f;
-	int32 SeenDay = -1, Facing = INDEX_NONE, Spoken = 0;
-	FVector SeenEye = FVector::ZeroVector;
+	int32 Facing = INDEX_NONE, Spoken = 0;
 	FString SaidItalian, SaidEnglish;
 	float SaidUntil = -1.f;
 

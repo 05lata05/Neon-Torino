@@ -1,12 +1,12 @@
 #include "RoadRoute.h"
 
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "Algo/Reverse.h"
 #include "Dom/JsonValue.h"
 
 bool FRoadRoute::Load(UWorld* World)
 {
-	FSantaRitaData Data;
+	FCityData Data;
 	if (!Data.Load(World))
 	{
 		return false;
@@ -14,7 +14,7 @@ bool FRoadRoute::Load(UWorld* World)
 	for (const TSharedPtr<FJsonValue>& N : Data.Array(TEXT("roadGraph"), TEXT("nodes")))
 	{
 		double E = 0, S = 0;
-		FSantaRitaData::ReadPoint(N, E, S);
+		FCityData::ReadPoint(N, E, S);
 		const FVector W = Data.ToWorld(E, S);
 		Nodes.Add(FVector2D(W.X, W.Y));
 	}

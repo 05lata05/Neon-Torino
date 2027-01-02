@@ -25,6 +25,7 @@
 
 #include "City/CityCalendar.h"
 #include "City/WalkingBody.h"
+#include "City/CityData.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "ShopInteriors.generated.h"
@@ -130,7 +131,7 @@ public:
 	FString FindService(const FString& Kind, FVector Near, FVector& At, FVector& Way) const;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Shops")
-	FString ShopFile = TEXT("../import/santa_rita_shops.json");
+	FString ShopFile = CityFiles::Shops;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Shops")
 	float DrawDistance = 6000.f; // cm

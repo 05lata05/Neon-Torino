@@ -9,7 +9,7 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
 #include "NeonTorinoPawn.h"
@@ -112,7 +112,7 @@ void AStreetPhysics::Free(UInstancedStaticMeshComponent* From, int32 Index, cons
 	SinceBlow = 0.f;
 	if (FCString::Strncmp(Thing.Name, TEXT("SM_Lamp_"), 8) == 0)
 	{
-		if (TActorIterator<ACityWeather> Weather(GetWorld()); Weather)
+		if (ACityWeather* const Weather = FindSystem<ACityWeather>(GetWorld()))
 		{
 			Weather->PutOutLamp(Place.GetLocation());
 		}
@@ -137,7 +137,7 @@ void AStreetPhysics::DrawMarks(const ANeonTorinoPawn* Car)
 	const UChaosWheeledVehicleMovementComponent* Move = Car->GetChaosVehicleMovement();
 	const FVector Velocity = Car->GetVelocity();
 	const double Across = FMath::Abs(FVector::DotProduct(Velocity, Car->GetActorRightVector()));
-	const TActorIterator<ACityWeather> Weather(GetWorld());
+	ACityWeather* const Weather = FindSystem<ACityWeather>(GetWorld());
 	const bool bWet = Weather && Weather->GetWet() > 0.4f;
 	for (int32 k = 0; k < FMath::Min(4, Move->GetNumWheels()); ++k)
 	{

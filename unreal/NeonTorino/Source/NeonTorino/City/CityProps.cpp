@@ -194,7 +194,7 @@ void ACityProps::LoadStreets()
 
 	for (const TSharedPtr<FJsonValue>& T : Data.Array(TEXT("tramTracks")))
 	{
-		const TArray<FVector2D> P = FSantaRitaData::ReadPolyline(T);
+		const TArray<FVector2D> P = FCityData::ReadPolyline(T);
 		for (int32 i = 0; i + 1 < P.Num(); ++i)
 		{
 			const FVector A = Data.ToWorld(P[i].X, P[i].Y), B = Data.ToWorld(P[i + 1].X, P[i + 1].Y);
@@ -207,7 +207,7 @@ void ACityProps::LoadStreets()
 	for (const TSharedPtr<FJsonValue>& N : Data.Array(TEXT("roadGraph"), TEXT("nodes")))
 	{
 		double E, S;
-		if (FSantaRitaData::ReadPoint(N, E, S))
+		if (FCityData::ReadPoint(N, E, S))
 		{
 			const FVector W = Data.ToWorld(E, S);
 			Nodes.Emplace(W.X, W.Y);
@@ -325,7 +325,7 @@ void ACityProps::PlaceTrees()
 	{
 		const TSharedPtr<FJsonObject> Tree = T->AsObject();
 		double E, S;
-		if (!FSantaRitaData::ReadPosition(Tree, E, S))
+		if (!FCityData::ReadPosition(Tree, E, S))
 		{
 			continue;
 		}
@@ -406,7 +406,7 @@ void ACityProps::PlaceFurniture()
 	for (const TSharedPtr<FJsonValue>& L : Data.Array(TEXT("streetFurniture"), TEXT("streetLamps")))
 	{
 		double E, S;
-		if (!FSantaRitaData::ReadPosition(L->AsObject(), E, S))
+		if (!FCityData::ReadPosition(L->AsObject(), E, S))
 		{
 			continue;
 		}
@@ -429,7 +429,7 @@ void ACityProps::PlaceFurniture()
 	for (const TSharedPtr<FJsonValue>& B : Data.Array(TEXT("streetFurniture"), TEXT("benches")))
 	{
 		double E, S;
-		if (!FSantaRitaData::ReadPosition(B->AsObject(), E, S))
+		if (!FCityData::ReadPosition(B->AsObject(), E, S))
 		{
 			continue;
 		}
@@ -453,7 +453,7 @@ void ACityProps::PlaceFurniture()
 	for (const TSharedPtr<FJsonValue>& W : Data.Array(TEXT("streetFurniture"), TEXT("wasteBins")))
 	{
 		double E, S;
-		if (FSantaRitaData::ReadPosition(W->AsObject(), E, S))
+		if (FCityData::ReadPosition(W->AsObject(), E, S))
 		{
 			FVector P = ClearOfTracks(Data.ToWorld(E, S), 200.f);
 			P.Z = GroundZ(P);
@@ -480,7 +480,7 @@ void ACityProps::PlaceStops()
 	for (const TSharedPtr<FJsonValue>& B : Data.Array(TEXT("busStops")))
 	{
 		double E, S;
-		if (!FSantaRitaData::ReadPosition(B->AsObject(), E, S))
+		if (!FCityData::ReadPosition(B->AsObject(), E, S))
 		{
 			continue;
 		}
@@ -500,7 +500,7 @@ void ACityProps::PlaceStops()
 	for (const TSharedPtr<FJsonValue>& T : Data.Array(TEXT("tramStops")))
 	{
 		double E, S;
-		if (!FSantaRitaData::ReadPosition(T->AsObject(), E, S))
+		if (!FCityData::ReadPosition(T->AsObject(), E, S))
 		{
 			continue;
 		}
@@ -587,7 +587,7 @@ void ACityProps::PlaceShopSigns()
 		const TSharedPtr<FJsonObject> Shop = V->AsObject();
 		double E, S;
 		FString Name, Category;
-		if (!FSantaRitaData::ReadPosition(Shop, E, S) || !Shop->TryGetStringField(TEXT("name"), Name) || Name.IsEmpty())
+		if (!FCityData::ReadPosition(Shop, E, S) || !Shop->TryGetStringField(TEXT("name"), Name) || Name.IsEmpty())
 		{
 			continue;
 		}

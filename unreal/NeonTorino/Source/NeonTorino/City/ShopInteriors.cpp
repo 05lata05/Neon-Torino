@@ -1,17 +1,18 @@
 #include "ShopInteriors.h"
 
+#include "City/Texts.h"
 #include "CityWeather.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "Player/DeliverySystem.h"
 #include "Player/OnFootPlayer.h"
 #include "Transit/CityTraffic.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogShops, Log, All);
 
@@ -223,7 +224,7 @@ AShopInteriors::AShopInteriors()
 void AShopInteriors::BeginPlay()
 {
 	Super::BeginPlay();
-	FSantaRitaData Data, File;
+	FCityData Data, File;
 	if (!Data.Load(GetWorld()) || !File.Load(GetWorld(), ShopFile, Data.AxisMode))
 	{
 		return;
@@ -245,9 +246,9 @@ void AShopInteriors::BeginPlay()
 	{
 		const TSharedPtr<FJsonObject> Shop = V->AsObject();
 		double E, S, RE, RS, OE, OS, W, D, TX, TY;
-		if (!Shop.IsValid() || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("corner")), E, S) || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("right")), RE, RS) ||
-			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("out")), OE, OS) || !FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("size")), W, D) ||
-			!FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("till")), TX, TY))
+		if (!Shop.IsValid() || !FCityData::ReadPoint(Shop->TryGetField(TEXT("corner")), E, S) || !FCityData::ReadPoint(Shop->TryGetField(TEXT("right")), RE, RS) ||
+			!FCityData::ReadPoint(Shop->TryGetField(TEXT("out")), OE, OS) || !FCityData::ReadPoint(Shop->TryGetField(TEXT("size")), W, D) ||
+			!FCityData::ReadPoint(Shop->TryGetField(TEXT("till")), TX, TY))
 		{
 			continue;
 		}
@@ -262,10 +263,10 @@ void AShopInteriors::BeginPlay()
 		const FVector Faces[] = {-Room.In, Room.Right, Room.In, -Room.Right}; // the street, right, the back, left
 		Room.Till = At(TX, TY);
 		double F0 = 0.0, F1 = W;
-		FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("front")), F0, F1);
+		FCityData::ReadPoint(Shop->TryGetField(TEXT("front")), F0, F1);
 		Room.Door = At((F0 + F1) * 0.5, 0.0);
 		double WX = W * 0.5, WY = 2.0;
-		FSantaRitaData::ReadPoint(Shop->TryGetField(TEXT("wake")), WX, WY);
+		FCityData::ReadPoint(Shop->TryGetField(TEXT("wake")), WX, WY);
 		Room.Wake = At(WX, WY);
 		Room.bService = Room.Sells == TEXT("care") || Room.Sells == TEXT("police");
 		Room.bBig = Room.Sells == TEXT("groceries") && Room.Size.X > 950.0;
@@ -414,10 +415,7 @@ void AShopInteriors::OpenAndClose(const FVector& Eye)
 {
 	if (!Weather)
 	{
-		if (TActorIterator<ACityWeather> It(GetWorld()); It)
-		{
-			Weather = *It;
-		}
+		Weather = FindSystem<ACityWeather>(GetWorld());
 		return;
 	}
 	bool bChanged = false;
@@ -1064,10 +1062,7 @@ void AShopInteriors::Tick(float DeltaSeconds)
 	}
 	if (!Purse)
 	{
-		if (TActorIterator<ADeliverySystem> It(GetWorld()); It)
-		{
-			Purse = *It;
-		}
+		Purse = FindSystem<ADeliverySystem>(GetWorld());
 	}
 	const FVector At = Pawn->GetActorLocation();
 	if ((NextLook -= DeltaSeconds) <= 0.f)
@@ -1229,7 +1224,7 @@ bool AShopInteriors::Press()
 	}
 	if (Rooms[Here].Sells == TEXT("police"))
 	{
-		TActorIterator<ACityTraffic> Police(GetWorld());
+		ACityTraffic* const Police = FindSystem<ACityTraffic>(GetWorld());
 		const int32 Level = Police ? Police->GetWanted() : 0;
 		if (Level > 0)
 		{
@@ -1266,17 +1261,17 @@ FString AShopInteriors::GetWords(bool bItalian) const
 		const FGoods& One = GoodsOf(Rooms[Last].Sells);
 		if (Say == ESay::Back)
 		{
-			return bItalian ? TEXT("Hai rimesso a posto quello che non hai pagato") : TEXT("You put back what you had not paid for");
+			return Texts::GoodsPutBack(bItalian);
 		}
 		if (Say == ESay::Settled && !bPoor)
 		{
-			return bItalian ? TEXT("Verbale firmato: la polizia non ti cerca pi\u00F9") : TEXT("Report signed: the police are no longer looking for you");
+			return Texts::ReportSigned(bItalian);
 		}
 		if (Say == ESay::Paid && !bPoor)
 		{
-			return bItalian ? TEXT("Pagato, grazie e arrivederci!") : TEXT("Paid, thank you and goodbye!");
+			return Texts::ThankYou(bItalian);
 		}
-		return bPoor ? (bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money")) : (bItalian ? One.ItalianAfter : One.EnglishAfter);
+		return bPoor ? Texts::NotEnoughMoney(bItalian) : (bItalian ? One.ItalianAfter : One.EnglishAfter);
 	}
 	if (Rooms.IsValidIndex(Here))
 	{
@@ -1287,7 +1282,7 @@ FString AShopInteriors::GetWords(bool bItalian) const
 		}
 		if (Rooms[Here].Sells == TEXT("police"))
 		{
-			TActorIterator<ACityTraffic> Police(GetWorld());
+			ACityTraffic* const Police = FindSystem<ACityTraffic>(GetWorld());
 			const int32 Level = Police ? Police->GetWanted() : 0;
 			if (Level == 0)
 			{
@@ -1334,7 +1329,7 @@ FString AShopInteriors::GetWords(bool bItalian) const
 					FString When;
 					if (Later == 1)
 					{
-						When = bItalian ? TEXT("domani ") : TEXT("tomorrow ");
+						When = Texts::Tomorrow(bItalian);
 					}
 					else if (Later > 1)
 					{

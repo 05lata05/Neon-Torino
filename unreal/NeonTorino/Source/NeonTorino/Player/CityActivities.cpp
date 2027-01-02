@@ -1,12 +1,13 @@
 #include "CityActivities.h"
 
+#include "City/Texts.h"
 #include "City/CityWeather.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "DeliverySystem.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
@@ -187,7 +188,7 @@ bool ACityActivities::Press()
 		Flame->SetIntensity(FMath::Min(4.f + 3.f * Candles, 30.f));
 		return true;
 	case EActivity::Book:
-		if (TActorIterator<ACityWeather> Weather(GetWorld()); Weather)
+		if (ACityWeather* const Weather = FindSystem<ACityWeather>(GetWorld()))
 		{
 			Weather->SetHour(Weather->GetHour() + 1.f);
 		}
@@ -309,10 +310,7 @@ void ACityActivities::Tick(float DeltaSeconds)
 	SayTime = FMath::Max(0.f, SayTime - DeltaSeconds);
 	if (!Purse)
 	{
-		if (TActorIterator<ADeliverySystem> It(GetWorld()); It)
-		{
-			Purse = *It;
-		}
+		Purse = FindSystem<ADeliverySystem>(GetWorld());
 	}
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 	APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
@@ -423,35 +421,35 @@ FString ACityActivities::GetWords(bool bItalian) const
 	{
 		if (KindOf(Now) == EActivity::Swim)
 		{
-			return FString::Printf(TEXT("%s   %s"), bItalian ? TEXT("A e D, a turno: nuota!") : TEXT("A and D in turn: swim!"), *Seconds(int32(Clock * 10.f)));
+			return FString::Printf(TEXT("%s   %s"), Texts::SwimKeys(bItalian), *Seconds(int32(Clock * 10.f)));
 		}
-		const TCHAR* const How = bItalian ? TEXT("F quando il segno \u00E8 nel verde") : TEXT("F when the mark is in the green");
-		return KindOf(Now) == EActivity::Dive ? FString(How) : FString::Printf(TEXT("%s   %d/%d   %s %d"), How, FMath::Min(Round + 1, Rounds()), Rounds(), bItalian ? TEXT("segnati") : TEXT("scored"), Score);
+		const TCHAR* const How = Texts::AimKey(bItalian);
+		return KindOf(Now) == EActivity::Dive ? FString(How) : FString::Printf(TEXT("%s   %d/%d   %s %d"), How, FMath::Min(Round + 1, Rounds()), Rounds(), Texts::Scored(bItalian), Score);
 	}
 	if (SayTime > 0.f && Last != EActivity::Num)
 	{
 		if (bPoor)
 		{
-			return bItalian ? TEXT("Non hai abbastanza soldi") : TEXT("Not enough money");
+			return Texts::NotEnoughMoney(bItalian);
 		}
 		switch (KindOf(Last))
 		{
 		case EActivity::Kebab:
-			return bItalian ? TEXT("Buono! Per tre minuti corri pi\u00F9 forte") : TEXT("Tasty! For three minutes you run faster");
+			return Texts::KebabEaten(bItalian);
 		case EActivity::Sauna:
-			return bItalian ? TEXT("Che caldo! Ora stai benissimo") : TEXT("So hot! Now you feel great");
+			return Texts::SaunaDone(bItalian);
 		case EActivity::Candle:
-			return bItalian ? TEXT("Hai acceso una candela") : TEXT("You lit a candle");
+			return Texts::YouLitACandle(bItalian);
 		case EActivity::Book:
-			return bItalian ? TEXT("Un bel libro: \u00E8 passata un'ora") : TEXT("A good book: an hour has gone by");
+			return Texts::BookRead(bItalian);
 		default:
 			break;
 		}
 		const int32 K = int32(Last);
 		const FString Mine = KindOf(Last) == EActivity::Swim ? Seconds(Score) : KindOf(Last) == EActivity::Dive ? FString::Printf(TEXT("%d/10"), Score) : FString::Printf(TEXT("%d/5"), Score);
 		const FString Top = KindOf(Last) == EActivity::Swim ? Seconds(Best[K]) : FString::FromInt(Best[K]);
-		return Prize > 0 ? FString::Printf(TEXT("%s: %s   %s  +\u20AC %d"), bItalian ? Places[K].Italian : Places[K].English, *Mine, bItalian ? TEXT("record!") : TEXT("a record!"), Prize)
-						 : FString::Printf(TEXT("%s: %s   (%s %s)"), bItalian ? Places[K].Italian : Places[K].English, *Mine, bItalian ? TEXT("record") : TEXT("best"), *Top);
+		return Prize > 0 ? FString::Printf(TEXT("%s: %s   %s  +\u20AC %d"), bItalian ? Places[K].Italian : Places[K].English, *Mine, Texts::NewRecord(bItalian), Prize)
+						 : FString::Printf(TEXT("%s: %s   (%s %s)"), bItalian ? Places[K].Italian : Places[K].English, *Mine, Texts::OldRecord(bItalian), *Top);
 	}
 	if (Here != EActivity::Num)
 	{

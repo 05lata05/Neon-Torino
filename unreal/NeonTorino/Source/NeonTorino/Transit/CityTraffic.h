@@ -34,7 +34,7 @@
 #include "City/WalkingBody.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "City/SantaRitaData.h"
+#include "City/CityData.h"
 #include "CityTraffic.generated.h"
 
 class UMaterialInterface;
@@ -103,14 +103,14 @@ public:
 	ACityTraffic();
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic")
-	FString DataFile = TEXT("../import/santa_rita_data.json");
+	FString DataFile = CityFiles::Gameplay;
 
 	// only read for the positions of the traffic lights
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic")
-	FString ScatterFile = TEXT("../import/santa_rita_scatter.json");
+	FString ScatterFile = CityFiles::Scatter;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic")
-	FString BusLinesFile = TEXT("../import/santa_rita_bus_lines.json");
+	FString BusLinesFile = CityFiles::BusLines;
 
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Traffic", meta = (ClampMin = "0", ClampMax = "200"))
 	int32 NumCars = 50;
@@ -210,7 +210,7 @@ private:
 		float ClaimedAt = -10.f;  // world time
 	};
 	TArray<FZebra> Zebras;
-	void ReadZebras(const FSantaRitaData& Data, const FSantaRitaData& Scatter);
+	void ReadZebras(const FCityData& Data, const FCityData& Scatter);
 
 	struct FNode
 	{
@@ -296,8 +296,8 @@ private:
 	bool Spawn(int32 Index, bool bAnywhere);
 	void Drive(int32 Index, float Dt, const FVector& Player);
 	int32 ChooseNext(int32 Edge, bool bBus = false);
-	void ReadStops(const FSantaRitaData& Data);
-	void ReadBusLines(const FSantaRitaData& Data);
+	void ReadStops(const FCityData& Data);
+	void ReadBusLines(const FCityData& Data);
 	void FindRunning(TArray<int32>& Out) const; // the bus lines in service now
 	int32 NextOf(const FTrafficCar& Car);		// the edge after the present one
 	float AlongLine(const FTrafficCar& Car) const; // cm from the beginning of its line to P

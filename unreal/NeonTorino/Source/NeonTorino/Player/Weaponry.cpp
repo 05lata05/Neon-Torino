@@ -1,18 +1,19 @@
 #include "Weaponry.h"
 
+#include "City/Texts.h"
 #include "Racket.h"
 
 #include "City/CityAudio.h"
 #include "City/CityPeople.h"
 #include "City/CityGroups.h"
 #include "City/RoomPeople.h"
-#include "City/SantaRitaData.h"
+#include "City/CityData.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
@@ -131,19 +132,10 @@ void AWeaponry::BeginPlay()
 		Dark->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.015f, 0.014f, 0.013f));
 		Holes->SetMaterial(0, Dark);
 	}
-	for (TActorIterator<ACityPeople> It(GetWorld()); It; ++It)
-	{
-		People = *It;
-	}
-	for (TActorIterator<ACityTraffic> It(GetWorld()); It; ++It)
-	{
-		Traffic = *It;
-	}
-	for (TActorIterator<ADeliverySystem> It(GetWorld()); It; ++It)
-	{
-		Purse = *It;
-	}
-	FSantaRitaData Data;
+	People = FindSystem<ACityPeople>(GetWorld());
+	Traffic = FindSystem<ACityTraffic>(GetWorld());
+	Purse = FindSystem<ADeliverySystem>(GetWorld());
+	FCityData Data;
 	FString Street;
 	float Yaw = 0.f;
 	const bool bData = Data.Load(GetWorld());
@@ -212,16 +204,16 @@ FString AWeaponry::GetName(bool bItalian) const
 
 void AWeaponry::GetOffers(bool bItalian, TArray<FString>& Out) const
 {
-	Out.Add(bItalian ? TEXT("Armeria del Gianduiotto") : TEXT("Gianduiotto gun shop"));
-	const TCHAR* const Mine = bItalian ? TEXT("(ce l'hai)") : TEXT("(yours)");
+	Out.Add(Texts::GianduiottoGunShop(bItalian));
+	const TCHAR* const Mine = Texts::YouHaveIt(bItalian);
 	for (int32 i = 1; i < int32(EWeapon::Num); ++i)
 	{
 		const FString Name = bItalian ? Kinds[i].It : Kinds[i].En;
 		Out.Add(bOwned[i] ? FString::Printf(TEXT("%d: %s %s"), i, *Name, Mine) : FString::Printf(TEXT("%d: %s   \u20AC %d"), i, *Name, Kinds[i].Price));
 	}
 	const FKind& Gun = Kinds[IsGun() ? Now : int32(EWeapon::Pistol)];
-	Out.Add(FString::Printf(TEXT("4: %s %s x%d   \u20AC %d"), bItalian ? TEXT("Colpi per") : TEXT("Ammunition,"), *FString(bItalian ? Gun.It : Gun.En).ToLower(), Gun.Pack, Gun.PackPrice));
-	Out.Add(FString::Printf(TEXT("5: %s   \u20AC %d"), bItalian ? TEXT("Giubbotto antiproiettile") : TEXT("Armoured vest"), VestPrice));
+	Out.Add(FString::Printf(TEXT("4: %s %s x%d   \u20AC %d"), Texts::Ammunition(bItalian), *FString(bItalian ? Gun.It : Gun.En).ToLower(), Gun.Pack, Gun.PackPrice));
+	Out.Add(FString::Printf(TEXT("5: %s   \u20AC %d"), Texts::ArmouredVest(bItalian), VestPrice));
 }
 
 bool AWeaponry::Buy(int32 Item)
@@ -333,8 +325,8 @@ bool AWeaponry::Attack()
 	{
 		return false;
 	}
-	const TActorIterator<ARoomPeople> Rooms(GetWorld());
-	const TActorIterator<ACityGroups> Groups(GetWorld());
+	ARoomPeople* const Rooms = FindSystem<ARoomPeople>(GetWorld());
+	ACityGroups* const Groups = FindSystem<ACityGroups>(GetWorld());
 	if (!IsAllowed(*Who) || (Rooms && Rooms->IsInside()) || (Groups && Groups->IsNearPupils())) // schools and offices
 	{
 		SayNo = 2.5f;
@@ -424,7 +416,7 @@ void AWeaponry::Strike(AOnFootPlayer& Who)
 	if (GetWorld()->SweepSingleByObjectType(Hit, From, From + Way * (Kind.Reach - 35.f), FQuat::Identity, Types, FCollisionShape::MakeSphere(35.f), Params))
 	{
 		Meet(Hit, Way, Kind.Damage, Kind.Dent, Kind.Impulse);
-		for (TActorIterator<ACityAudio> It(GetWorld()); It; ++It)
+		if (ACityAudio* const It = FindSystem<ACityAudio>(GetWorld()))
 		{
 			It->Thump(Now == int32(EWeapon::Bat) ? 0.4f : 0.2f);
 		}
@@ -462,7 +454,7 @@ void AWeaponry::Shoot(AOnFootPlayer& Who)
 			Trace(Muzzle, bHit ? Hit.ImpactPoint : To);
 		}
 	}
-	for (TActorIterator<ACityAudio> It(GetWorld()); It; ++It)
+	if (ACityAudio* const It = FindSystem<ACityAudio>(GetWorld()))
 	{
 		It->Shot(Now == int32(EWeapon::Shotgun) ? 1.f : 0.7f);
 	}
@@ -471,7 +463,7 @@ void AWeaponry::Shoot(AOnFootPlayer& Who)
 	{
 		People->Scare(Who.GetActorLocation(), ShotHeard);
 	}
-	for (TActorIterator<ACityGroups> It(GetWorld()); It; ++It)
+	if (ACityGroups* const It = FindSystem<ACityGroups>(GetWorld()))
 	{
 		It->Scare(Who.GetActorLocation(), ShotHeard);
 	}
@@ -513,7 +505,7 @@ void AWeaponry::Police(AOnFootPlayer& Who)
 	const float Far = float(FVector::Distance(At, Car)) / 4000.f;
 	const bool bHit = FMath::FRand() < 0.6f - 0.35f * Far - (Who.GetVelocity().Size2D() > 350.0 ? 0.2f : 0.f);
 	Trace(Car, bHit ? At : At + FVector(FMath::FRandRange(-120.f, 120.f), FMath::FRandRange(-120.f, 120.f), 60.f));
-	for (TActorIterator<ACityAudio> It(GetWorld()); It; ++It)
+	if (ACityAudio* const It = FindSystem<ACityAudio>(GetWorld()))
 	{
 		It->Shot(0.55f * (1.f - 0.6f * Far));
 	}

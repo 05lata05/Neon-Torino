@@ -11,7 +11,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
@@ -440,12 +440,9 @@ void UCarHandling::TickComponent(float Dt, ELevelTick TickType, FActorComponentT
 	Super::TickComponent(Dt, TickType, ThisTickFunction);
 	if (!Weather)
 	{
-		TActorIterator<ACityWeather> It(GetWorld());
-		Weather = It ? *It : nullptr;
-		TActorIterator<ATramNetwork> Lines(GetWorld());
-		Trams = Lines ? *Lines : nullptr;
-		TActorIterator<ACityAudio> Ear(GetWorld());
-		Audio = Ear ? *Ear : nullptr;
+		Weather = FindSystem<ACityWeather>(GetWorld());
+		Trams = FindSystem<ATramNetwork>(GetWorld());
+		Audio = FindSystem<ACityAudio>(GetWorld());
 	}
 	const float Kmh = float(Car->GetVelocity().Size()) * 0.036f;
 

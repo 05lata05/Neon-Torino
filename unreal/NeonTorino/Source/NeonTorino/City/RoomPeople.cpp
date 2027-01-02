@@ -1,14 +1,15 @@
 #include "RoomPeople.h"
 
+#include "City/Texts.h"
 #include "CityCalendar.h"
 #include "CityWeather.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
+#include "City/CitySystems.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRoomPeople, Log, All);
 
@@ -72,23 +73,14 @@ namespace
 
 ARoomPeople::ARoomPeople()
 {
-	PrimaryActorTick.bCanEverTick = true;
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	RootComponent = Root;
-	for (int32 i = 0; i < NumPeople; ++i)
-	{
-		USceneComponent* C = CreateDefaultSubobject<USceneComponent>(*FString::Printf(TEXT("Place%d"), i));
-		C->SetupAttachment(Root);
-		C->SetMobility(EComponentMobility::Movable);
-		Places.Add(C);
-	}
+	MakePlaces(NumPeople, Places);
 }
 
 void ARoomPeople::BeginPlay()
 {
 	Super::BeginPlay();
-	FSantaRitaData Gameplay, Data;
-	if (!Gameplay.Load(GetWorld()) || !Data.Load(GetWorld(), TEXT("../import/santa_rita_scatter.json"), Gameplay.AxisMode))
+	FCityData Gameplay, Data;
+	if (!Gameplay.Load(GetWorld()) || !Data.Load(GetWorld(), CityFiles::Scatter, Gameplay.AxisMode))
 	{
 		return;
 	}
@@ -151,12 +143,7 @@ void ARoomPeople::BeginPlay()
 		People.AddDefaulted_GetRef().Build(this, Places[i], Face, 0.f, Small >= 0 ? Small / 6 + Small % 6 * 2 + 1 : ClothesOf(i), EWearer::Indoors); // each face in other clothes
 		Places[i]->SetVisibility(false, true);
 	}
-	TArray<UStaticMeshComponent*> Parts;
-	GetComponents(Parts);
-	for (UStaticMeshComponent* Part : Parts)
-	{
-		Part->SetCastShadow(false); // lamps of rooms cast none either
-	}
+	CastNoShadows(); // lamps of rooms cast none either
 	Sitting.Init(INDEX_NONE, NumPeople);
 	Turned.SetNumZeroed(NumPeople);
 	UE_LOG(LogRoomPeople, Log, TEXT("Rooms: %d chairs with an owner"), Seats.Num());
@@ -259,20 +246,7 @@ int32 ARoomPeople::CountTaken(int32 Kind) const
 
 bool ARoomPeople::CanSee(const FVector& Eye, const FVector& Ahead, int32 Index) const
 {
-	const FVector Head = Seats[Index].At + FVector(0.0, 0.0, 100.0), Way = Head - Eye;
-	const double Far = Way.Size();
-	if (Far > 1800.0 || (Far > 150.0 && FVector::DotProduct(Way / Far, Ahead) < 0.5))
-	{
-		return false;
-	}
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(RoomPeople), false, this);
-	if (const APlayerController* Controller = GetWorld()->GetFirstPlayerController())
-	{
-		Params.AddIgnoredActor(Controller->GetPawn());
-	}
-	FHitResult Hit;
-	// an eye that is inside a cupboard hides nobody
-	return !GetWorld()->LineTraceSingleByObjectType(Hit, Eye, Head, FCollisionObjectQueryParams(ECC_WorldStatic), Params) || Hit.bStartPenetrating;
+	return CanSeeHead(Eye, Ahead, Seats[Index].At + FVector(0.0, 0.0, 100.0), 1800.0);
 }
 
 void ARoomPeople::Place(int32 Who, int32 Index)
@@ -351,10 +325,7 @@ void ARoomPeople::Look(const FVector& Me, const FVector& Eye, const FVector& Ahe
 	const FCityDay& Day = Weather->GetDay();
 	const float Hour = Weather->GetHour();
 	// after a jump in time or place everything may change at once
-	const bool bAll = Day.Index != SeenDay || FMath::Abs(Hour - SeenHour) > 0.2f || FVector::Dist(Eye, SeenEye) > 800.0;
-	SeenDay = Day.Index;
-	SeenHour = Hour;
-	SeenEye = Eye;
+	const bool bAll = HasJumped(Eye, 800.0);
 
 	TArray<TPair<double, int32>> Near;
 	TMap<int32, double> Rooms; // how far the nearest taken chair of each is
@@ -433,26 +404,18 @@ void ARoomPeople::Tick(float DeltaSeconds)
 	{
 		return;
 	}
-	if (!Weather)
-	{
-		TActorIterator<ACityWeather> It(GetWorld());
-		Weather = It ? *It : nullptr;
-	}
-	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
-	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
-	if (!Weather || !Pawn)
+	const APawn* const Pawn = FindPlayer();
+	if (!Pawn)
 	{
 		return;
 	}
 	const FVector Me = Pawn->GetActorLocation();
 	Clock += DeltaSeconds;
-	if (Clock >= NextLook)
+	if (IsTimeToLook(0.25f))
 	{
-		NextLook = Clock + 0.25f;
-		FVector Eye;
-		FRotator Turn;
-		Controller->GetPlayerViewPoint(Eye, Turn);
-		Look(Me, Eye, Turn.Vector());
+		FVector Eye, Ahead;
+		GetView(Eye, Ahead);
+		Look(Me, Eye, Ahead);
 	}
 	Facing = INDEX_NONE;
 	double Best = 260.0;
@@ -514,5 +477,5 @@ FString ARoomPeople::GetWords(bool bItalian) const
 	{
 		return FString::Printf(TEXT("\u00AB%s\u00BB"), bItalian ? *SaidItalian : *SaidEnglish);
 	}
-	return Facing != INDEX_NONE ? FString(bItalian ? TEXT("G: parla") : TEXT("G: talk")) : FString();
+	return Facing != INDEX_NONE ? FString(Texts::TalkKey(bItalian)) : FString();
 }

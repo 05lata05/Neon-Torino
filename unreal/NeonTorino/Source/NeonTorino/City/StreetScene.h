@@ -15,7 +15,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "StreetScene.generated.h"
 
 class UHierarchicalInstancedStaticMeshComponent;
@@ -33,11 +33,11 @@ public:
 
 	// the layout (relative to the project folder)
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
-	FString ScatterFile = TEXT("../import/santa_rita_scatter.json");
+	FString ScatterFile = CityFiles::Scatter;
 
 	// the gameplay data, only used to find the axis mapping (see SantaRitaData.h)
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
-	FString DataFile = TEXT("../import/santa_rita_data.json");
+	FString DataFile = CityFiles::Gameplay;
 
 	// -1: automatic (see SantaRitaData.h); 0..7: forced
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Street scene")
@@ -96,7 +96,7 @@ private:
 
 	UPointLightComponent* MakeLamp();
 
-	FSantaRitaData Data;
+	FCityData Data;
 	TMap<UHierarchicalInstancedStaticMeshComponent*, FString> CarComponents; // parked cars: component -> model name
 
 	// the models and materials imported under /Game/Art, by asset name

@@ -7,12 +7,12 @@
 // Invented details: the rails are plain steel bars (standard gauge 1435 mm, as in Turin), two trams per line
 // direction, the tram shape and colour (see GttTram.h).
 //
-// Coordinates: see City/SantaRitaData.h (the axis mapping is found automatically; AxisMode 0..7 forces one).
+// Coordinates: see City/CityData.h (the axis mapping is found automatically; AxisMode 0..7 forces one).
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "SantaRitaData.h"
+#include "CityData.h"
 #include "TramNetwork.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -46,7 +46,7 @@ public:
 
 	// data file, relative to the project folder (unreal/NeonTorino/)
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Trams")
-	FString DataFile = TEXT("../import/santa_rita_data.json");
+	FString DataFile = CityFiles::Gameplay;
 
 	// -1: find the axis mapping automatically; 0..7: force one (see ToWorld)
 	UPROPERTY(EditAnywhere, Category = "Neon Torino|Trams")
@@ -96,7 +96,7 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<AGttTram>> Trams;
 
-	FSantaRitaData Data;
+	FCityData Data;
 
 	void BuildRails();
 	void BuildRoutes();
